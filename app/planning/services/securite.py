@@ -1,7 +1,9 @@
-from django.db import transaction
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
 from django.db.models import F
 from django.utils import timezone
 
+from ..migrations import _declencheurs_import_0020 as protection
 from ..models import SecuriteCompte
 
 
@@ -32,3 +34,8 @@ def revoquer_acces_compte(utilisateur_id):
     securite.refresh_from_db()
 
     return securite.version
+
+
+def verifier_protection_confirmations():
+    if protection.controles(protection.lire_declencheurs(connection)):
+        raise ValidationError("Protection des confirmations indisponible. Contactez l’administrateur.")

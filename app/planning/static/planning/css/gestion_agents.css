@@ -1,0 +1,241 @@
+.interface-agents {
+    max-width: 100rem;
+    margin: 0 auto;
+    padding: clamp(.85rem, 2.4vw, 2rem);
+    min-width: 0;
+}
+
+.interface-agents :where(a) {
+    color: var(--primary-text);
+}
+
+.interface-agents :focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+}
+
+.interface-agents :where(p) {
+    margin: .55rem 0;
+}
+
+.interface-agents h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.35vw, 2rem);
+}
+
+.entete-interface-agents {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1.25rem;
+    margin-bottom: .85rem;
+}
+
+.actions-interface-agents,
+.champs-interface-agents {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .6rem;
+}
+
+.champs-interface-agents {
+    align-items: end;
+}
+
+.carte-interface-agents,
+.conteneur-tableau-agents {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.carte-interface-agents {
+    padding: .65rem .8rem;
+    margin: 0 0 .65rem;
+    min-width: 0;
+}
+
+.champ-interface-agents,
+.champs-interface-agents > p {
+    display: grid;
+    gap: .2rem;
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.champs-interface-agents label {
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.champ-interface-agents input,
+.champ-interface-agents select,
+.champs-interface-agents select,
+.champs-interface-agents input {
+    width: 100%;
+}
+
+.interface-agents :where(input:not([type="checkbox"]):not([type="radio"]), select) {
+    max-width: 100%;
+    min-height: 2.2rem;
+    padding: .35rem .5rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: .4rem;
+}
+
+.interface-agents input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--primary);
+}
+
+.recherche-agents {
+    flex: 1 1 13rem;
+    max-width: 22rem;
+}
+
+.interface-agents .case-interface-agents {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.2rem;
+    cursor: pointer;
+}
+
+.interface-agents .errorlist {
+    margin: .25rem 0;
+    padding-inline-start: 1.1rem;
+    color: var(--danger);
+}
+
+.interface-agents .bouton-agents {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.2rem;
+    padding: .35rem .7rem;
+    font: inherit;
+    font-size: .87rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: .45rem;
+    cursor: pointer;
+}
+
+.interface-agents .bouton-agents:hover:not(:disabled) {
+    background: var(--surface-hover);
+}
+
+.interface-agents .bouton-agents-principal {
+    background: var(--primary);
+    border-color: transparent;
+    color: white;
+}
+
+.interface-agents .bouton-agents-principal:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.interface-agents .bouton-agents:disabled {
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border-color: var(--border);
+    cursor: default;
+}
+
+.conteneur-tableau-agents {
+    overflow: auto;
+}
+
+.tableau-agents {
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    width: 100%;
+    font-size: .9rem;
+}
+
+.tableau-agents :is(th, td) {
+    padding: .5rem .65rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.tableau-agents thead th {
+    background: var(--surface-alt);
+}
+
+.tableau-agents tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+:is(.liste-agents, .apercu-qualifications) tbody tr:hover > * {
+    background: var(--surface-hover);
+}
+
+.tableau-agents .colonne-triable {
+    padding: 0;
+}
+
+.colonne-triable a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    padding: .5rem .65rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.colonne-triable a:hover {
+    background: var(--surface-hover);
+}
+
+.colonne-triable a:focus-visible {
+    outline-offset: -3px;
+}
+
+.colonne-triable a span,
+.texte-secondaire-agents {
+    color: var(--text-muted);
+}
+
+.colonne-triable[aria-sort] a {
+    background: var(--primary-soft);
+}
+
+.colonne-triable[aria-sort] a span,
+.interface-agents .inactif {
+    color: var(--danger);
+}
+
+.liste-agents td:nth-child(3) {
+    font-variant-numeric: tabular-nums;
+}
+
+.actions-ligne-agent {
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .filtres-agents .champs-interface-agents {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filtres-agents :is(.recherche-agents, .champ-interface-agents:has(.case-interface-agents), button) {
+        grid-column: 1 / -1;
+    }
+
+    .filtres-agents button {
+        justify-self: start;
+    }
+}

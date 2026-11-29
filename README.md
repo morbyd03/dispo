@@ -23,6 +23,7 @@ de couverture opérationnelle.
 - Détection des qualifications manquantes.
 - Gestion des agents et des compétences.
 - Dates de validité des qualifications.
+- Matrice des qualifications avec filtres, tri et prévisualisation des modifications.
 - Gestion des droits administrateurs.
 - Activation des comptes par e-mail.
 - Réinitialisation des mots de passe.

@@ -1,3 +1,5 @@
+from unicodedata import category, normalize
+
 from django.db import transaction
 from django.db.backends.sqlite3.base import DatabaseWrapper as SQLiteDatabaseWrapper
 from django.db.backends.sqlite3.schema import DatabaseSchemaEditor as SQLiteSchemaEditor
@@ -36,5 +38,19 @@ class DatabaseSchemaEditor(SQLiteSchemaEditor):
             protection.creer(self.execute)
 
 
+def cle_alphabetique(texte):
+    if texte is None:
+        return None
+    return "".join(
+        caractere for caractere in normalize("NFD", texte.casefold())
+        if category(caractere) != "Mn"
+    )
+
+
 class DatabaseWrapper(SQLiteDatabaseWrapper):
     SchemaEditorClass = DatabaseSchemaEditor
+
+    def get_new_connection(self, conn_params):
+        connexion = super().get_new_connection(conn_params)
+        connexion.create_function("dispo_cle_alphabetique", 1, cle_alphabetique, deterministic=True)
+        return connexion

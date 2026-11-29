@@ -1,0 +1,93 @@
+{% extends "planning/base.html" %}
+{% load static %}
+
+{% block title %}Prévisualisation des qualifications · {{ dispo_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="interface-agents qualifications-collectives">
+    <header class="entete-interface-agents">
+        <div>
+            <h1>Prévisualisation des qualifications</h1>
+            <p><strong>{{ nombre_agents }} agent{{ nombre_agents|pluralize }} sélectionné{{ nombre_agents|pluralize }}</strong> ·
+                <strong>{{ nombre_modifications }} modification{{ nombre_modifications|pluralize }}</strong></p>
+        </div>
+        <p class="texte-secondaire-agents">Prévisualisation valable 30 minutes</p>
+    </header>
+
+    <dl class="bilan-qualifications">
+        <div class="carte-interface-agents changement-attributions">
+            <dt>Attributions</dt><dd>{{ bilan.attributions }}</dd>
+        </div>
+        <div class="carte-interface-agents changement-modifications">
+            <dt>Modifications de dates</dt><dd>{{ bilan.modifications }}</dd>
+        </div>
+        <div class="carte-interface-agents changement-retraits">
+            <dt>Retraits</dt><dd>{{ bilan.retraits }}</dd>
+        </div>
+        {% if bilan.inchanges %}
+        <div class="carte-interface-agents">
+            <dt>Qualifications inchangées</dt><dd>{{ bilan.inchanges }}</dd>
+        </div>
+        {% endif %}
+    </dl>
+
+    <div class="conteneur-tableau-agents conteneur-matrice" tabindex="0" role="region" aria-label="Détail des changements">
+        <table class="tableau-agents apercu-qualifications">
+            <thead>
+                <tr>
+                    <th scope="col">Agent</th>
+                    <th scope="col">Compétence</th>
+                    <th scope="col">Changement</th>
+                    <th scope="col">Avant</th>
+                    <th scope="col">Après</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in lignes %}
+                <tr>
+                    <th scope="row">{{ ligne.profil }} <small>{{ ligne.profil.utilisateur.username }}</small></th>
+                    <td>{{ ligne.competence.nom }}</td>
+                    <td><span class="changement-qualification changement-{{ ligne.code_changement }}">
+                        <b aria-hidden="true">{% if ligne.code_changement == "attributions" %}+{% elif ligne.code_changement == "modifications" %}↔{% elif ligne.code_changement == "retraits" %}−{% endif %}</b>
+                        {{ ligne.changement }}
+                    </span></td>
+                    <td>{% include "planning/dates_qualification.html" with dates=ligne.avant only %}</td>
+                    <td>{% include "planning/dates_qualification.html" with dates=ligne.apres only %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <form method="post" id="reprendre-apercu-qualifications" action="{% url 'reprendre_qualifications_collectives' identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+        {% csrf_token %}
+    </form>
+    <form method="post" id="annuler-apercu-qualifications" action="{% url 'annuler_qualifications_collectives' identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+        {% csrf_token %}
+    </form>
+    <form method="post" id="confirmer-apercu-qualifications" class="carte-interface-agents confirmation-qualifications" action="{% url 'confirmer_qualifications_collectives' identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+        {% csrf_token %}
+        <fieldset>
+            <legend>Confirmations obligatoires</legend>
+            <label class="case-interface-agents"><input type="checkbox" name="confirmation" value="oui" required> Je confirme ce bilan.</label>
+            {% if bilan.retraits %}
+            <label class="case-interface-agents confirmation-retraits"><input type="checkbox" name="confirmation_retraits" value="oui" required> Je confirme le retrait de {{ bilan.retraits }} qualification{{ bilan.retraits|pluralize }}.</label>
+            {% endif %}
+        </fieldset>
+        <div class="actions-interface-agents">
+            <button type="submit" form="annuler-apercu-qualifications" class="bouton-agents">Annuler la prévisualisation</button>
+            <button type="submit" form="reprendre-apercu-qualifications" class="bouton-agents">Revenir à la matrice pour corriger le lot</button>
+            <button type="submit" id="enregistrer-apercu-qualifications" class="bouton-agents bouton-agents-principal">Enregistrer le lot</button>
+        </div>
+    </form>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'planning/js/qualifications_collectives.js' %}" defer></script>
+{% endblock %}

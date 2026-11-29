@@ -1,0 +1,244 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const {runInNewContext} = require("node:vm");
+
+const script = readFileSync(path.join(__dirname, "../static/planning/js/qualifications_collectives.js"), "utf8");
+
+class Element {
+    constructor(proprietes = {}) {
+        Object.assign(this, proprietes);
+        this.ecouteurs = new Map();
+        const classes = new Set();
+        this.classList = {
+            toggle: (classe, valeur) => valeur ? classes.add(classe) : classes.delete(classe),
+            contains: classe => classes.has(classe),
+        };
+        this.attributs = {};
+    }
+
+    addEventListener(nom, fonction) { this.ecouteurs.set(nom, fonction); }
+    removeEventListener(nom, fonction) {
+        if (this.ecouteurs.get(nom) === fonction) this.ecouteurs.delete(nom);
+    }
+    setAttribute(nom, valeur) { this.attributs[nom] = valeur; }
+
+    emettre(nom, target = this) {
+        const evenement = {
+            target, defaultPrevented: false,
+            preventDefault() { this.defaultPrevented = true; },
+        };
+        this.ecouteurs.get(nom)?.(evenement);
+        return evenement;
+    }
+}
+
+function cellule(profil, competence, {attribuee = false, fin = "", droit = true} = {}) {
+    const elements = {
+        "[data-basculer]": droit ? new Element({hidden: true}) : null,
+        "[data-dates]": new Element({hidden: true}),
+        "[data-marqueur]": new Element(),
+        "[data-etat-attente]": new Element(),
+        "[data-etat-statique]": new Element(),
+    };
+    const corps = new Element({
+        dataset: {
+            profil, competence, attribuee: attribuee ? "oui" : "non",
+            debut: "", fin, modifier: droit ? "oui" : "non", libelle: "Agent fictif · Compétence",
+        },
+        querySelector: nom => elements[nom],
+    });
+    for (const bouton of [elements["[data-basculer]"], elements["[data-dates]"]].filter(Boolean)) {
+        bouton.closest = selecteur => selecteur === "[data-profil]" ? corps : bouton;
+    }
+    return {corps, basculer: elements["[data-basculer]"], dates: elements["[data-dates]"]};
+}
+
+function monterMatrice(lotInitial = []) {
+    const premiere = cellule("9007199254740993", "1");
+    const seconde = cellule("2", "2", {attribuee: true, fin: "2029-01-02"});
+    const troisieme = cellule("2", "1", {attribuee: true, fin: "2028-01-01"});
+    const lectureSeule = cellule("2", "3", {attribuee: true, droit: false});
+    const agents = ["9007199254740993", "2"].map(valeur => new Element({value: valeur, checked: false}));
+    const noms = [
+        "barre-lot", "envoyer-lot", "effacer-lot", "information-lot", "nombre-agents", "cible-dates-cellule",
+        "appliquer-dates-cellule", "annuler-dates-cellule", "fermer-dates-cellule", "aide-dates-cellule",
+        "total-attribuer", "total-modifier", "total-retirer", "total-lot", "selectionner-agents",
+        "deselectionner-agents", "appliquer-selection",
+    ];
+    const elements = Object.fromEntries(noms.map(nom => [nom, new Element()]));
+    const formulaire = new Element({
+        elements: {
+            competence: {value: "1"}, action: {value: "attribuer"},
+            date_validation: {value: ""}, date_expiration: {value: ""}, effacer_dates_vides: {checked: false},
+        },
+        querySelectorAll: selecteur => selecteur === 'input[name="agents"]' ? agents :
+            [premiere, seconde, troisieme, lectureSeule].map(cellule => cellule.corps),
+    });
+    const filtre = new Element();
+    const formulaireLot = new Element({elements: {lot: {value: ""}}, dataset: {limite: "5000"}});
+    const dialogue = new Element({
+        showModal() { this.open = true; }, close() { this.open = false; },
+    });
+    const formulaireDates = new Element({
+        elements: {
+            date_validation: new Element(),
+            date_expiration: new Element({
+                setCustomValidity(message) { this.erreur = message; },
+                reportValidity() { this.erreurAffichee = true; },
+            }),
+        },
+    });
+    Object.assign(elements, {
+        "operation-qualifications": formulaire, "previsualiser-lot": formulaireLot,
+        "dates-cellule": dialogue, "formulaire-dates-cellule": formulaireDates,
+        "lot-initial-qualifications": {textContent: JSON.stringify(lotInitial)},
+    });
+    const document = {
+        getElementById: id => elements[id], querySelectorAll: () => [], querySelector: () => filtre,
+    };
+    const window = new Element({confirmer: false, confirm() { return this.confirmer; }});
+    runInNewContext(script, {document, window});
+    return {
+        elements, formulaire, formulaireLot, formulaireDates, filtre, window, dialogue,
+        premiere, seconde, troisieme, lectureSeule,
+    };
+}
+
+function lireLot(matrice) {
+    const {formulaireLot} = matrice;
+    assert.equal(formulaireLot.emettre("submit").defaultPrevented, false);
+    return JSON.parse(formulaireLot.elements.lot.value);
+}
+
+test("les clics préparent des opérations sur plusieurs cellules et un second clic les annule", () => {
+    const matrice = monterMatrice();
+    const {formulaire, elements, premiere, seconde, window} = matrice;
+    assert.equal(elements["envoyer-lot"].disabled, true);
+    assert.equal(premiere.dates.hidden, true);
+    formulaire.emettre("click", premiere.basculer);
+    formulaire.emettre("click", seconde.basculer);
+    assert.equal(elements["total-lot"].textContent, 2);
+    assert.equal(premiere.basculer.attributs["aria-pressed"], "true");
+    assert.equal(seconde.corps.classList.contains("prevu-retirer"), true);
+    assert.equal(premiere.dates.hidden, false);
+    assert.equal(window.emettre("beforeunload").defaultPrevented, true);
+    formulaire.emettre("click", seconde.basculer);
+    assert.equal(elements["total-retirer"].textContent, 0);
+    assert.deepEqual(lireLot(matrice), [{
+        profil_id: "9007199254740993", competence_id: "1", action: "attribuer",
+        date_validation: "", date_expiration: "",
+    }]);
+    elements["effacer-lot"].emettre("click");
+    assert.equal(elements["envoyer-lot"].disabled, true);
+    assert.equal(window.emettre("beforeunload").defaultPrevented, false);
+});
+
+test("un clic sur l’icône du calendrier conserve le lot et ne bascule pas la cellule", () => {
+    const matrice = monterMatrice();
+    const {formulaire, premiere, elements, dialogue, window} = matrice;
+    formulaire.emettre("click", premiere.basculer);
+    const icone = new Element({closest: () => premiere.dates});
+    formulaire.emettre("click", icone);
+    assert.equal(dialogue.open, true);
+    assert.equal(elements["total-lot"].textContent, 1);
+    assert.equal(premiere.basculer.attributs["aria-pressed"], "true");
+    elements["fermer-dates-cellule"].emettre("click");
+    assert.equal(window.emettre("beforeunload").defaultPrevented, true);
+    assert.equal(lireLot(matrice)[0].action, "attribuer");
+});
+
+test("l’enregistrement attend toutes les confirmations requises", () => {
+    for (const avecRetrait of [false, true]) {
+        const cases = Array.from({length: avecRetrait ? 2 : 1}, () => new Element({checked: false}));
+        const enregistrer = new Element();
+        const formulaire = new Element({querySelectorAll: () => cases});
+        const elements = {
+            "confirmer-apercu-qualifications": formulaire,
+            "enregistrer-apercu-qualifications": enregistrer,
+        };
+        const document = {getElementById: id => elements[id]};
+        const window = new Element();
+        runInNewContext(script, {document, window});
+        assert.equal(enregistrer.disabled, true);
+        cases[0].checked = true;
+        formulaire.emettre("change");
+        assert.equal(enregistrer.disabled, avecRetrait);
+        cases.at(-1).checked = true;
+        formulaire.emettre("change");
+        assert.equal(enregistrer.disabled, false);
+        cases[0].checked = false;
+        window.emettre("pageshow");
+        assert.equal(enregistrer.disabled, true);
+    }
+});
+
+test("les dates préremplies ne changent que sur action explicite et une date invalide reste dans le dialogue", () => {
+    const matrice = monterMatrice();
+    const {formulaire, formulaireDates, seconde, lectureSeule, elements, dialogue} = matrice;
+    const champs = formulaireDates.elements;
+    formulaire.emettre("click", lectureSeule.dates);
+    assert.equal(champs.date_expiration.disabled, true);
+    assert.equal(elements["appliquer-dates-cellule"].hidden, true);
+    elements["fermer-dates-cellule"].emettre("click");
+    formulaire.emettre("click", seconde.dates);
+    assert.equal(champs.date_expiration.value, "2029-01-02");
+    formulaireDates.emettre("submit");
+    assert.equal(elements["total-lot"].textContent, 0);
+    formulaire.emettre("click", seconde.dates);
+    champs.date_validation.value = "2030-01-01";
+    formulaireDates.emettre("submit");
+    assert.equal(dialogue.open, true);
+    assert.equal(champs.date_expiration.erreurAffichee, true);
+    champs.date_expiration.value = "";
+    formulaireDates.emettre("input");
+    formulaireDates.emettre("submit");
+    assert.equal(dialogue.open, false);
+    assert.equal(elements["total-modifier"].textContent, 1);
+    assert.equal(lireLot(matrice)[0].date_expiration, "");
+});
+
+test("la reprise et les actions collectives alimentent le même lot en conservant les dates ciblées", () => {
+    const operation = {
+        profil_id: "9007199254740993", competence_id: "1", action: "attribuer",
+        date_validation: "2027-01-01", date_expiration: "2028-01-01",
+    };
+    const matrice = monterMatrice([operation]);
+    const {formulaire, elements, seconde, filtre, window} = matrice;
+    assert.equal(elements["total-attribuer"].textContent, 1);
+    assert.equal(filtre.emettre("submit").defaultPrevented, true);
+    assert.equal(window.emettre("beforeunload").defaultPrevented, true);
+    window.confirmer = true;
+    assert.equal(filtre.emettre("submit").defaultPrevented, false);
+    assert.equal(window.emettre("beforeunload").defaultPrevented, false);
+    window.emettre("pageshow");
+    assert.equal(window.emettre("beforeunload").defaultPrevented, true);
+    elements["selectionner-agents"].emettre("click");
+    assert.equal(formulaire.emettre("submit").defaultPrevented, true);
+    formulaire.emettre("click", seconde.basculer);
+    assert.deepEqual(lireLot(matrice), [operation, {
+        profil_id: "2", competence_id: "2", action: "retirer",
+        date_validation: "", date_expiration: "",
+    }]);
+    assert.equal(window.emettre("beforeunload").defaultPrevented, false);
+});
+
+test("la modification collective conserve les dates vides sauf demande explicite d’effacement", () => {
+    const matrice = monterMatrice();
+    const {formulaire, elements} = matrice;
+    elements["selectionner-agents"].emettre("click");
+    formulaire.elements.action.value = "modifier";
+    formulaire.elements.date_validation.value = "2030-01-01";
+    formulaire.emettre("submit");
+    assert.match(elements["information-lot"].textContent, /incohérentes/);
+    assert.equal(elements["total-lot"].textContent, 0);
+    formulaire.elements.date_validation.value = "2027-01-01";
+    formulaire.emettre("submit");
+    assert.equal(lireLot(matrice)[0].date_expiration, "2028-01-01");
+    formulaire.elements.effacer_dates_vides.checked = true;
+    formulaire.emettre("submit");
+    assert.equal(lireLot(matrice)[0].date_expiration, "");
+});

@@ -20,6 +20,7 @@ sont indépendants.
 | FonctionAgent | Référentiel des fonctions |
 | Competence | Référentiel des compétences |
 | CompetenceAgent | Attribution des compétences aux agents |
+| PrevisualisationQualifications | Brouillon à usage unique d’une modification de qualifications |
 | Disponibilite | Créneaux de disponibilité |
 
 ## Schéma relationnel

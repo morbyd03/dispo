@@ -49,3 +49,28 @@ def possede_competence(profil, code, date_reference=None):
     ).filter(
         competence__code=code,
     ).exists()
+
+
+DELAI_ALERTE_EXPIRATION_JOURS = 30
+
+LIBELLES_ETATS_QUALIFICATION = {
+    "non_attribuee": "Non attribuée",
+    "valide": "Valide",
+    "expiration_proche": "Expire bientôt",
+    "expiree": "Expirée",
+    "future": "Validité future",
+    "archivee": "Archivée",
+}
+
+
+def etat_affiche_qualification(attribution, date_reference):
+    if attribution is None:
+        return "non_attribuee"
+    etat = etat_validite_competence(attribution, date_reference)
+    if (
+        etat == "valide"
+        and attribution.date_expiration
+        and (attribution.date_expiration - date_reference).days <= DELAI_ALERTE_EXPIRATION_JOURS
+    ):
+        return "expiration_proche"
+    return etat

@@ -4,8 +4,29 @@ from . import views
 from . import gestion_agents
 from . import import_export_agents
 from . import profil
+from . import qualifications_collectives
 
 urlpatterns = [
+    path(
+        "agents/qualifications/",
+        qualifications_collectives.qualifications_collectives,
+        name="qualifications_collectives",
+    ),
+    path(
+        "agents/qualifications/<uuid:identifiant>/confirmer/",
+        qualifications_collectives.confirmer_qualifications_collectives,
+        name="confirmer_qualifications_collectives",
+    ),
+    path(
+        "agents/qualifications/<uuid:identifiant>/reprendre/",
+        qualifications_collectives.reprendre_qualifications_collectives,
+        name="reprendre_qualifications_collectives",
+    ),
+    path(
+        "agents/qualifications/<uuid:identifiant>/annuler/",
+        qualifications_collectives.annuler_qualifications_collectives,
+        name="annuler_qualifications_collectives",
+    ),
     path(
         "agents/importer/confirmer/",
         import_export_agents.confirmer_import_agents,

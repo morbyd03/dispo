@@ -1,0 +1,31 @@
+{% load l10n %}
+<td class="cellule-qualification" data-profil="{{ profil.pk|unlocalize }}" data-competence="{{ cellule.competence.pk|unlocalize }}"
+    data-libelle="{{ profil }} · {{ cellule.competence.nom }}" data-attribuee="{% if cellule.attribution %}oui{% else %}non{% endif %}"
+    data-debut="{{ cellule.attribution.date_validation|date:'Y-m-d' }}" data-fin="{{ cellule.attribution.date_expiration|date:'Y-m-d' }}"
+    data-modifier="{% if cellule.modifier %}oui{% else %}non{% endif %}">
+    <div class="contenu-cellule-qualification">
+        {% if cellule.basculer %}
+        <button type="button" class="basculer-cellule" data-basculer hidden aria-pressed="false"
+                aria-label="{% if cellule.attribution %}Préparer le retrait{% else %}Préparer l’attribution{% endif %} · {{ profil }} · {{ cellule.competence.nom }} · {{ cellule.etat }}"
+                title="{{ cellule.etat }}">
+            <span class="etat-{{ cellule.code_etat }}" aria-hidden="true">{{ cellule.symbole }}</span>
+            <span data-marqueur hidden aria-hidden="true"></span>
+        </button>
+        {% endif %}
+        <span {% if cellule.basculer %}data-etat-statique{% endif %} class="etat-{{ cellule.code_etat }}"
+              role="img" aria-label="{{ cellule.etat }} · {{ profil }} · {{ cellule.competence.nom }}"
+              title="{{ cellule.etat }}{% if cellule.attribution.date_validation %} · Début {{ cellule.attribution.date_validation|date:'d/m/Y' }}{% endif %}{% if cellule.attribution.date_expiration %} · Fin {{ cellule.attribution.date_expiration|date:'d/m/Y' }}{% endif %}">{{ cellule.symbole }}</span>
+        {% if cellule.attribution or cellule.basculer %}
+        <button type="button" class="dates-cellule" data-dates hidden aria-label="Dates · {{ profil }} · {{ cellule.competence.nom }}"
+                aria-haspopup="dialog"
+                title="Dates de validité{% if cellule.attribution.date_validation %} · Début {{ cellule.attribution.date_validation|date:'d/m/Y' }}{% endif %}{% if cellule.attribution.date_expiration %} · Fin {{ cellule.attribution.date_expiration|date:'d/m/Y' }}{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M7 3v5m10-5v5M3 10h18m-14 5h3m4 0h3"/>
+            </svg>
+        </button>
+        {% endif %}
+        <span data-etat-attente class="texte-accessible"></span>
+        {% if not cellule.basculer %}<span data-marqueur hidden aria-hidden="true"></span>{% endif %}
+    </div>
+</td>

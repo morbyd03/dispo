@@ -1,0 +1,6 @@
+{% if dates %}
+<small>Début {{ dates.0|date:"d/m/Y"|default:"sans date" }}</small>
+<small>Fin {{ dates.1|date:"d/m/Y"|default:"sans date" }}</small>
+{% else %}
+Non attribuée
+{% endif %}

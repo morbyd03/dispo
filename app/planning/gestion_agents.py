@@ -15,6 +15,7 @@ from .autorisations import (
     exiger_permission,
     exiger_gestion_compte,
 )
+from .filtres_agents import FiltresAgentsForm
 from .models import ProfilAgent
 from .formulaires_agents import AgentForm, AgentModificationForm
 from .services.agents import (
@@ -68,19 +69,15 @@ def liste_agents(request):
     if not acces_administratif and not acces_qualifications:
         raise PermissionDenied("Accès interdit.")
 
-    profils = list(
+    filtres = FiltresAgentsForm(request.GET)
+    profils = list(filtres.filtrer(
         ProfilAgent.objects
         .select_related("utilisateur", "grade")
         .prefetch_related(
             "fonctions",
             "attributions_competences__competence",
         )
-        .order_by(
-            "utilisateur__last_name",
-            "utilisateur__first_name",
-            "utilisateur__username",
-        )
-    )
+    ))
 
     peut_modifier = (
         acces_administratif
@@ -92,7 +89,7 @@ def liste_agents(request):
     for profil in profils:
         profil.qualifications_autorisees = False
 
-        if peut_gerer_qualifications(request.user):
+        if acces_qualifications:
             try:
                 verifier_cible_qualification(
                     request.user,
@@ -121,6 +118,8 @@ def liste_agents(request):
         "planning/gestion_agents.html",
         {
             "profils": profils,
+            "filtres": filtres,
+            "acces_qualifications": acces_qualifications,
             "acces_administratif": acces_administratif,
             "peut_ajouter": (
                 est_administrateur_dispo(request.user)

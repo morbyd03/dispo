@@ -7,6 +7,20 @@
 - Purge automatique des brouillons et assainissement des copies SQLite à la
   sauvegarde et à la restauration. Migration 0020 pour la révocation des imports.
 
+- Matrice des qualifications avec filtres, états de validité et opérations
+  collectives prévisualisées et confirmées. Migration 0021 pour les brouillons.
+- Tri des agents par nom, prénom, matricule, grade ou statut dans la liste
+  et la matrice. Les en-têtes de la liste permettent de trier et d’inverser
+  le sens d’un clic, avec conservation des filtres.
+- Cellules interactives et modifications de dates dans la matrice. Les
+  modifications de plusieurs agents et compétences se prévisualisent et
+  se confirment en un seul lot. La purge périodique traite aussi les
+  prévisualisations de qualifications expirées.
+- Harmonisation de la liste des agents, de la matrice et de l’aperçu
+  avec les thèmes de diSPo. Actions collectives repliables, cellules
+  cliquables avec calendrier séparé et enregistrement activé lorsque
+  les confirmations obligatoires sont cochées.
+
 ## 0.1.0 — Première version expérimentale — 2026-11-24
 
 ### Fonctionnalités

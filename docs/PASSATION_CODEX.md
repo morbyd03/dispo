@@ -313,3 +313,137 @@ L'ergonomie mobile des interfaces administratives reste
 secondaire et ne bloque pas la version v0.2.0.
 
 Prochain chantier : gestion collective des qualifications.
+
+
+## Mission Codex 02 — Gestion collective des qualifications
+
+La [matrice et le parcours de recette](QUALIFICATIONS_COLLECTIVES.md)
+décrivent les opérations prévues. La migration 0021 crée une table distincte
+pour les prévisualisations de qualifications. Un brouillon par auteur
+contient les identifiants de la sélection, les dates proposées, l’empreinte
+de l’état initial et l’échéance. La préparation d’un nouveau brouillon purge
+les brouillons expirés. Les modèles d’import CSV restent séparés.
+
+Validation sur l’image isolée `dispo-local-web:mission-02` :
+
+- 95 tests ciblés réussis.
+- 799 tests recensés dans la suite globale, dont 783 réussis et 16 ignorés.
+- 15 tests réussis séparément sur SQLite sur disque.
+- Un test historique de couverture reste suspendu.
+- Aucun échec ni erreur dans la validation finale.
+- Migration 0021 appliquée sur la base jetable. Contrôles Django et
+  cohérence des migrations vérifiés.
+
+La recette visuelle sur PC et smartphone reste à effectuer.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 02 bis — Matrice interactive
+
+Le responsable du projet a validé sur la recette locale l’attribution
+collective de la mission 02 et la migration 0021. La mission 02 bis ajoute
+les modifications de cellule, les actions collectives alimentant le même
+lot et la reprise depuis la prévisualisation. Le [guide et le parcours de
+recette](QUALIFICATIONS_COLLECTIVES.md) décrivent les interactions et la
+purge des brouillons expirés par la commande périodique existante.
+
+Validation dans l’image isolée `dispo-local-web:mission-02-bis` avec une
+base jetable.
+
+- 158 tests Django ciblés réussis.
+- 811 tests recensés dans la suite globale, dont 794 réussis et 17 ignorés.
+- 16 tests réussis séparément sur SQLite sur disque.
+- Un test historique de couverture reste suspendu.
+- 4 tests JavaScript réussis avec Node et un DOM simulé.
+- Aucun échec ni erreur dans la validation finale.
+- La migration 0021 suffit. Les contrôles Django et la cohérence des
+  migrations sont vérifiés.
+
+La recette visuelle et tactile de la mission 02 bis reste à effectuer.
+Le conteneur de recette et sa base ont été préservés. Les modifications
+des deux missions sont encore dans l’arbre de travail.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 02 ter — Ergonomie et harmonisation graphique
+
+La liste des agents affiche les actions dans son en-tête et propose le
+tri directement depuis ses cinq colonnes triables. Le sens s’inverse au
+clic suivant sur la même colonne. Le tri reste validé côté serveur et les
+filtres sont conservés.
+
+La liste, la matrice et la prévisualisation partagent les styles des
+formulaires, boutons et tableaux. La matrice utilise un panneau collectif
+repliable et un bouton de cellule qui couvre sa surface, avec un calendrier
+indépendant. La barre de validation est sous la zone défilante. L’aperçu
+regroupe les compteurs et les confirmations et met en évidence les retraits.
+Les formulaires serveur permettent toujours l’action collective sans
+JavaScript.
+
+Validation dans `dispo-local-web:mission-02-ter`, hors réseau et sur une
+base jetable.
+
+- 122 tests Django ciblés réussis.
+- 813 tests recensés dans la suite globale, dont 796 réussis et 17 ignorés.
+- Seize tests ignorés en configuration standard réussis séparément sur
+  SQLite sur disque. Le test historique de couverture reste suspendu.
+- Six tests JavaScript réussis avec Node et un DOM simulé.
+- Aucun échec ni erreur. Contrôles Django, cohérence des migrations et
+  `git diff --check` vérifiés. La migration 0021 suffit.
+
+Les trois écrans ont été contrôlés dans Firefox sur des pages rendues
+avec des données fictives, à 1 440 × 900 et 390 × 844, dans les deux
+thèmes. Les contrôles couvrent la surface cliquable des cellules, le
+calendrier indépendant, la conservation du lot au repli, le défilement
+de la matrice, l’accès au clavier et les confirmations de l’aperçu.
+
+Le [guide de recette](QUALIFICATIONS_COLLECTIVES.md) décrit le parcours
+de bout en bout à valider par le responsable, y compris sur appareil
+tactile. Le conteneur de recette et sa base ont été préservés. Les trois
+missions sont encore dans l’arbre de travail.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Recette humaine des missions 02, 02 bis et 02 ter
+
+Date : 29 novembre 2026.
+
+Validations effectuees sur AsthePC :
+
+- Migration 0021 appliquee.
+- Demarrage et controles Django reussis.
+- Gestion des agents et tri par en-tetes valides.
+- Matrice interactive fonctionnellement satisfaisante.
+- Presentation de la previsualisation validee.
+- Attribution collective validee.
+- Enregistrement d'un lot mixte valide.
+- Modification des dates de validite validee.
+- Retrait de qualification valide.
+- Detection des conflits entre deux onglets validee.
+- Absence d'enregistrement partiel du lot en conflit.
+- Six tests JavaScript reproduits localement.
+- Execution de la commande periodique de purge observee.
+
+Validations complementaires :
+
+- Annulation de la previsualisation validee.
+- Protection contre l'abandon involontaire du lot validee.
+- Actions collectives depuis le panneau repliable validees.
+
+La recette fonctionnelle sur PC est validee par le
+responsable du projet.
+
+Travaux restant a verifier ou reportes :
+
+- Recette sur appareil tactile physique.
+- Recette generale avant la mise en service.
+- Amelioration esthetique des symboles de la matrice
+  apres la version v0.2.0.
+
+La priorite reste le developpement fonctionnel.
+
+La feuille de route actualisee reste disponible sur
+la branche fonctionnalite/pwa.
+
+Travaux realises avec la collaboration de ChatGPT
+(OpenAI) et Codex.

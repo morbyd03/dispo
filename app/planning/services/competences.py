@@ -33,6 +33,14 @@ def verifier_date(valeur):
     raise ValidationError("Date invalide.")
 
 
+def verifier_dates_validite(date_validation, date_expiration):
+    debut = verifier_date(date_validation)
+    fin = verifier_date(date_expiration)
+    if debut is not None and fin is not None and fin < debut:
+        raise ValidationError("La date d'expiration précède la validation.")
+    return debut, fin
+
+
 def attribuer_competence(
     *,
     profil_id,
@@ -70,17 +78,9 @@ def attribuer_competence(
 
             verifier_cible_qualification(validateur, profil)
 
-            date_validation = verifier_date(date_validation)
-            date_expiration = verifier_date(date_expiration)
-
-            if (
-                date_validation is not None
-                and date_expiration is not None
-                and date_expiration < date_validation
-            ):
-                raise ValidationError(
-                    "La date d'expiration précède la validation."
-                )
+            date_validation, date_expiration = verifier_dates_validite(
+                date_validation, date_expiration,
+            )
 
             if CompetenceAgent.objects.filter(
                 profil=profil,
@@ -175,17 +175,9 @@ def modifier_competence(
                 validateur, attribution.profil
             )
 
-            date_validation = verifier_date(date_validation)
-            date_expiration = verifier_date(date_expiration)
-
-            if (
-                date_validation is not None
-                and date_expiration is not None
-                and date_expiration < date_validation
-            ):
-                raise ValidationError(
-                    "La date d'expiration précède la validation."
-                )
+            date_validation, date_expiration = verifier_dates_validite(
+                date_validation, date_expiration,
+            )
 
             if (
                 attribution.date_validation == date_validation

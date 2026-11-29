@@ -1,0 +1,12 @@
+<th scope="col" class="colonne-triable"{% if critere == filtres.critere_tri %}
+    aria-sort="{% if filtres.ordre_tri == 'desc' %}descending{% else %}ascending{% endif %}"{% endif %}>
+    {% if critere == filtres.critere_tri and filtres.ordre_tri == 'asc' %}
+    <a href="{% querystring tri=critere ordre='desc' %}" aria-label="{{ libelle }} · Trier par ordre décroissant">
+        {{ libelle }} <span aria-hidden="true">↑</span>
+    </a>
+    {% else %}
+    <a href="{% querystring tri=critere ordre='asc' %}" aria-label="{{ libelle }} · Trier par ordre croissant">
+        {{ libelle }} <span aria-hidden="true">{% if critere == filtres.critere_tri %}↓{% else %}↕{% endif %}</span>
+    </a>
+    {% endif %}
+</th>

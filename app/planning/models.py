@@ -360,3 +360,11 @@ class ImportAgentTemporaire(models.Model):
     class Meta:
         verbose_name = "Import temporaire des agents"
         verbose_name_plural = "Imports temporaires des agents"
+
+
+class PrevisualisationQualifications(models.Model):
+    auteur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    identifiant = models.UUIDField(default=uuid4, unique=True, editable=False)
+    selection = models.JSONField(editable=False)
+    empreinte = models.CharField(max_length=64, editable=False)
+    expire_le = models.DateTimeField()

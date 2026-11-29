@@ -154,8 +154,13 @@ Les services d'import et d'export sont implementes.
 Leurs interfaces web exigent un superutilisateur actif. Le même contrôle
 est effectué par les services au moment de l’opération.
 
-La gestion collective des qualifications et le
-planning mensuel restent a implementer.
+La [matrice des qualifications](QUALIFICATIONS_COLLECTIVES.md) réutilise
+les mêmes permissions pour chaque opération et chaque agent du lot.
+À la confirmation, le service relit les droits, compare l’état des cellules
+et vérifie la version de sécurité et la révision du compte suivie par
+les déclencheurs SQLite. Une opération interdite bloque le lot entier.
+
+Le planning mensuel reste à implémenter.
 
 Voir SECURITE_COMPTES.md pour la gestion des sessions,
 des mots de passe et des revocations.

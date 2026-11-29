@@ -1,0 +1,358 @@
+.qualifications-collectives [hidden] {
+    display: none !important;
+}
+
+.actions-qualifications summary {
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.actions-qualifications[open] summary {
+    margin-bottom: .45rem;
+}
+
+.actions-qualifications output {
+    color: var(--text-muted);
+    font-size: .87rem;
+}
+
+.qualifications-collectives .aide-qualifications,
+.actions-qualifications > p {
+    color: var(--text-muted);
+    font-size: .85rem;
+}
+
+.erreur-qualifications {
+    color: var(--danger);
+}
+
+.legende-qualifications {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .9rem;
+    list-style: none;
+    font-size: .8rem;
+}
+
+.legende-qualifications b {
+    display: inline-block;
+    min-width: 1.25rem;
+    border-radius: .25rem;
+    text-align: center;
+}
+
+.etat-valide { color: var(--success); }
+.etat-expiration_proche { color: var(--warning); }
+.etat-expiree { color: var(--danger); }
+.etat-future { color: LinkText; }
+.etat-non_attribuee,
+.etat-archivee { color: var(--text-muted); }
+
+.zone-matrice {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 1.5rem);
+    gap: .5rem;
+}
+
+.conteneur-matrice {
+    max-height: 60dvh;
+    min-height: 6rem;
+}
+
+@media (min-width: 801px) {
+    .zone-matrice .conteneur-matrice {
+        max-height: min(60dvh, max(15rem, calc(100dvh - 29rem)));
+    }
+}
+
+.matrice-qualifications :is(th, td) {
+    padding: .25rem .4rem;
+    border-inline-end: 1px solid var(--border);
+    background: var(--surface);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.qualifications-collectives thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.matrice-qualifications thead th {
+    min-width: 5.5rem;
+    font-size: .8rem;
+    text-align: center;
+    hyphens: auto;
+    text-wrap: balance;
+}
+
+.matrice-qualifications thead .categorie-matrice {
+    background: var(--surface-hover);
+    font-weight: 750;
+}
+
+.matrice-qualifications .agent-matrice {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: min(11rem, 43vw);
+    max-width: min(15rem, 48vw);
+    text-align: left;
+}
+
+.matrice-qualifications .archives-matrice {
+    min-width: 10.5rem;
+}
+
+.agent-matrice label {
+    cursor: pointer;
+}
+
+.qualifications-collectives :is(table small, .information-lot) {
+    color: var(--text-muted);
+}
+
+.qualifications-collectives table small {
+    display: block;
+}
+
+.matrice-qualifications td.cellule-qualification {
+    position: relative;
+    padding: 0;
+    min-width: 5.5rem;
+    text-align: center;
+}
+
+.contenu-cellule-qualification {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .2rem;
+    min-height: 2.3rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.cellule-qualification[data-attribuee="oui"] .contenu-cellule-qualification {
+    padding-inline-end: 1.45rem;
+}
+
+.qualifications-collectives :is(.basculer-cellule, .dates-cellule) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .2rem;
+    position: absolute;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.qualifications-collectives .basculer-cellule {
+    inset: 0;
+    width: 100%;
+}
+
+.cellule-qualification:has(.dates-cellule:not([hidden])) .basculer-cellule {
+    padding-inline-end: 1.45rem;
+}
+
+.qualifications-collectives .dates-cellule {
+    z-index: 1;
+    top: 50%;
+    inset-inline-end: .15rem;
+    transform: translateY(-50%);
+    width: 1.65rem;
+    height: 1.85rem;
+    border-radius: .3rem;
+    color: var(--text-muted);
+}
+
+.qualifications-collectives .basculer-cellule:hover {
+    box-shadow: inset 0 0 0 2px var(--border);
+}
+
+.qualifications-collectives .dates-cellule:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+.qualifications-collectives :is(.basculer-cellule, .dates-cellule):focus-visible {
+    outline-offset: -2px;
+}
+
+.matrice-qualifications td[data-attribuee="oui"] {
+    background: var(--surface-alt);
+}
+
+.matrice-qualifications td.prevu-attribuer,
+.qualifications-collectives :is(.prevu-attribuer, .changement-attributions) {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.matrice-qualifications td.prevu-modifier,
+.qualifications-collectives :is(.prevu-modifier, .changement-modifications) {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.matrice-qualifications td.prevu-retirer,
+.qualifications-collectives :is(.prevu-retirer, .changement-retraits) {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.cellule-qualification [data-marqueur] {
+    color: var(--text);
+    font-weight: 800;
+}
+
+.barre-lot-qualifications {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem .75rem;
+    margin: 0;
+}
+
+.bilan-lot-qualifications {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .7rem;
+    font-size: .85rem;
+}
+
+.bilan-lot-qualifications span:last-child {
+    font-weight: 650;
+}
+
+.information-lot {
+    margin: 0;
+    flex-basis: 100%;
+    font-size: .85rem;
+}
+
+.dialogue-qualification {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: min(30rem, calc(100vw - 2rem));
+}
+
+.dialogue-qualification h2 {
+    margin: 0 0 .5rem;
+}
+
+.dialogue-qualification label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .65rem;
+}
+
+.dialogue-qualification::backdrop {
+    background: var(--overlay);
+}
+
+.bilan-qualifications {
+    margin: 0 0 .65rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: .5rem;
+}
+
+.bilan-qualifications div {
+    margin: 0;
+    border-inline-start: .25rem solid currentColor;
+}
+
+.bilan-qualifications dt {
+    color: var(--text);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.bilan-qualifications dd {
+    margin: .1rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.apercu-qualifications {
+    min-width: 34rem;
+}
+
+.changement-qualification {
+    display: inline-block;
+    padding: .2rem .45rem;
+    border-radius: .3rem;
+    font-weight: 650;
+}
+
+.changement-qualification b:empty {
+    display: none;
+}
+
+.confirmation-qualifications {
+    margin-top: .65rem;
+}
+
+.confirmation-qualifications fieldset {
+    padding: 0;
+    margin: 0 0 .5rem;
+    border: 0;
+}
+
+.confirmation-qualifications legend {
+    padding: 0;
+    font-weight: 700;
+}
+
+.confirmation-qualifications .actions-interface-agents {
+    justify-content: flex-end;
+}
+
+.confirmation-retraits {
+    color: var(--danger);
+    font-weight: 650;
+}
+
+.texte-accessible {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 800px), (pointer: coarse) {
+    .matrice-qualifications td.cellule-qualification {
+        min-width: 6rem;
+    }
+
+    .contenu-cellule-qualification {
+        min-height: 2.9rem;
+    }
+
+    .qualifications-collectives .dates-cellule {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .cellule-qualification[data-attribuee="oui"] .contenu-cellule-qualification,
+    .cellule-qualification:has(.dates-cellule:not([hidden])) .basculer-cellule {
+        padding-inline-end: 2.5rem;
+    }
+}

@@ -1,0 +1,28 @@
+<form method="get"{% if url_filtres %} action="{{ url_filtres }}"{% endif %} class="filtres-agents carte-interface-agents">
+    {{ filtres.non_field_errors }}
+    {% if tri_par_entetes %}
+    {{ filtres.tri.errors }}
+    {{ filtres.ordre.errors }}
+    <input type="hidden" name="tri" value="{{ filtres.critere_tri }}">
+    <input type="hidden" name="ordre" value="{{ filtres.ordre_tri }}">
+    {% endif %}
+    <div class="champs-interface-agents">
+        {% for champ in filtres.visible_fields %}
+        {% if not tri_par_entetes or champ.name != "tri" and champ.name != "ordre" %}
+        {% if champ.field.widget.input_type == "checkbox" %}
+        <div class="champ-interface-agents">
+            <label class="case-interface-agents">{{ champ }} {{ champ.label }}</label>
+            {{ champ.errors }}
+        </div>
+        {% else %}
+        <div class="champ-interface-agents{% if champ.name == 'recherche' %} recherche-agents{% endif %}">
+            {{ champ.label_tag }}
+            {{ champ }}
+            {{ champ.errors }}
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+        <button type="submit" class="bouton-agents">{% if tri_par_entetes %}Filtrer{% else %}Appliquer les filtres et le tri{% endif %}</button>
+    </div>
+</form>

@@ -13,7 +13,6 @@ from .services.import_agents import preparer_confirmation_import, verifier_confi
 
 class MigrationProtectionImportTests(TransactionTestCase):
     ancien = ("planning", "0019_imports_temporaires")
-    actuel = ("planning", "0020_generation_import")
 
     def test_aller_retour_migration(self):
         MigrationExecutor(connection).migrate([self.ancien])
@@ -23,7 +22,8 @@ class MigrationProtectionImportTests(TransactionTestCase):
                 champs = connection.introspection.get_table_description(curseur, "planning_securitecompte")
             self.assertNotIn("generation_import", {champ.name for champ in champs})
         finally:
-            MigrationExecutor(connection).migrate([self.actuel])
+            executant = MigrationExecutor(connection)
+            executant.migrate(executant.loader.graph.leaf_nodes("planning"))
         self.assertFalse(protection.controles(protection.lire_declencheurs(connection)))
 
     def test_reconstruction_et_revocation(self):

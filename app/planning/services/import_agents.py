@@ -5,7 +5,7 @@ from functools import cache
 from django.db import transaction
 
 from ..models import ImportAgentTemporaire, SecuriteCompte
-from ..migrations import _declencheurs_import_0020 as protection
+from .securite import verifier_protection_confirmations
 from django.utils import timezone
 from .presentation_import import presenter_import_agents
 
@@ -642,12 +642,6 @@ def verifier_autorisation_import(utilisateur_id):
     exiger_superutilisateur(utilisateur)
 
     return utilisateur
-
-
-def verifier_protection_confirmations():
-    from django.db import connection
-    if protection.controles(protection.lire_declencheurs(connection)):
-        raise ValidationError("Protection des confirmations indisponible. Contactez l’administrateur.")
 
 
 @transaction.atomic
