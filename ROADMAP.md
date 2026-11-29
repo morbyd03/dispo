@@ -2,9 +2,8 @@
 
 Dispo — Déclarer simplement, anticiper collectivement.
 
-Cette feuille de route présente les orientations du projet.
-Les versions et leur contenu sont prévisionnels et peuvent
-évoluer selon les besoins et les retours des utilisateurs.
+Les orientations du projet évoluent selon les besoins
+opérationnels et les retours des utilisateurs.
 
 ## v0.1.0 — Socle initial
 
@@ -12,7 +11,7 @@ Statut : terminée et déployée en production.
 
 - [x] Gestion individuelle des disponibilités.
 - [x] Planning collectif hebdomadaire.
-- [x] Analyse de la couverture SSUAP et incendie.
+- [x] Analyse initiale de la couverture SSUAP et incendie.
 - [x] Gestion des agents et des qualifications.
 - [x] Activation et réinitialisation des comptes.
 - [x] Installation autonome avec Docker Compose.
@@ -22,118 +21,230 @@ Statut : terminée et déployée en production.
 
 ## v0.2.0 — Mise en service réelle
 
-Priorité : permettre l'intégration des agents d'un centre.
+Objectif : début janvier 2027.
 
-- [ ] Matricule ou identifiant de connexion.
-- [ ] Catalogue des grades et abréviations.
-- [ ] Représentations graphiques des galons.
-- [ ] Fiches agents enrichies.
-- [ ] Annuaire accessible aux agents connectés.
-- [ ] Modification des coordonnées avec validation administrative.
-- [ ] Définition et documentation du format d'import CSV.
-- [ ] Import et export des agents.
-- [ ] Import et export des qualifications.
-- [ ] Prévisualisation et validation des imports.
-- [ ] Activation des comptes en masse.
-- [ ] Désactivation des comptes.
+Les éléments cochés correspondent aux développements
+réalisés, sans préjuger de leur validation finale
+en préproduction.
+
+### Gestion des agents
+
+- [x] Catalogue des grades et abréviations.
+- [x] Fiches agents enrichies.
+- [x] Gestion des droits et délégations.
+- [x] Gestion individuelle des qualifications.
+- [x] Documentation du format CSV.
+- [x] Import et export des agents et qualifications.
+- [x] Prévisualisation et confirmation des imports.
+- [x] Sécurisation des imports et exports.
+- [x] Désactivation et révocation des accès.
+- [x] Journalisation des opérations sensibles.
+- [ ] Gestion collective des qualifications.
+- [ ] Tri, recherche et filtrage des agents.
+- [ ] Connexion par e-mail ou matricule.
 - [ ] Limitation des tentatives de connexion.
-- [ ] Contrôle des accès aux données personnelles.
-- [ ] Journalisation des opérations administratives sensibles.
+- [ ] Activation des comptes en masse.
 - [ ] Authentification renforcée des administrateurs.
+- [ ] Annuaire accessible aux agents connectés.
+- [ ] Modification sécurisée des coordonnées.
 
-Les imports ne doivent jamais écraser les mots de passe,
-modifier implicitement les droits administratifs ou supprimer
-automatiquement les agents absents du fichier.
+### Disponibilités et anticipation
 
-L'utilisation de données réelles nécessite une validation
-préalable des conditions d'hébergement, de sécurité et
-de protection des données.
-
-## v0.2.1 — Adoption mobile immédiate
-
-Priorité : faciliter l'accès quotidien à Dispo.
-
-- [ ] Progressive Web App (PWA).
-- [ ] Installation sur Android et iOS.
-- [ ] Icône sur l'écran d'accueil.
-- [ ] Optimisation de l'ergonomie mobile.
-- [ ] Connexion persistante, sécurisée et révocable.
-- [ ] Guide d'installation destiné aux agents.
-
-## v0.2.2 — Anticipation collective
-
-Priorité : obtenir un mois de visibilité prévisionnelle.
-
-- [ ] Planning mensuel accessible à tous les agents.
+- [x] Déclaration individuelle des disponibilités.
+- [x] Planning collectif hebdomadaire.
+- [ ] Finalisation de la modification depuis le planning.
+- [ ] Copie de journées depuis le planning.
+- [ ] Types de disponibilités configurables.
+- [ ] Planning collectif mensuel.
 - [ ] Horizon de prévision glissant à un mois.
-- [ ] Indicateurs de couverture insuffisante, fragile,
-      satisfaisante et non évaluée.
-- [ ] Marge de couverture configurable.
-- [ ] Distinction entre couverture collective et
-      déclaration individuelle.
-- [ ] Confirmation individuelle des déclarations
-      jusqu'à une date choisie.
+- [ ] Confirmation individuelle des déclarations.
 - [ ] Suivi administratif des déclarations manquantes.
+
+### Couverture opérationnelle
+
+- [ ] Moteur générique de calcul de couverture.
+- [ ] Règles de couverture configurables.
+- [ ] Compétences et effectifs requis configurables.
+- [ ] Périodes de surveillance configurables.
+- [ ] Marges de couverture configurables.
+- [ ] Indicateurs de couverture insuffisante,
+      fragile, satisfaisante et non évaluée.
+
+Aucune doctrine opérationnelle ne doit être imposée
+dans le code.
+
+En l'absence de règle active, Dispo affiche les
+disponibilités sans évaluation de couverture.
 
 Une couverture satisfaisante ne dispense jamais
 un agent de renseigner ses disponibilités.
 
-## v0.3.0 — Clients mobiles Android et iOS
+### Application mobile PWA
 
-Priorité : favoriser durablement l'adoption.
+- [x] Nouvelle identité graphique diSPo.
+- [x] Manifest dynamique.
+- [x] Icônes et variantes graphiques.
+- [x] Service Worker.
+- [x] Page générique hors connexion.
+- [x] Tests automatisés des fondations PWA.
+- [ ] Installation validée sur Android et iOS.
+- [ ] Connexion persistante, sécurisée et révocable.
+- [ ] Guide d'installation pour les agents.
+- [ ] Validation derrière HTTPS et Traefik.
 
-- [ ] API REST sécurisée et documentée.
-- [ ] Authentification adaptée aux clients mobiles.
-- [ ] Application Android.
-- [ ] Application iOS.
-- [ ] Configuration de l'adresse du serveur.
-- [ ] Notifications push.
-- [ ] Étude des modalités de distribution.
-- [ ] Authentification à deux facteurs des agents.
+La PWA constitue la solution mobile principale
+et durable de Dispo.
 
-## v0.3.1 — Faciliter les déclarations
+### Centre de notifications
 
-- [ ] Disponibilités récurrentes.
-- [ ] Gestion des exceptions aux récurrences.
-- [ ] Déclaration rapide sur plusieurs semaines.
-- [ ] Identification personnalisée des besoins de renfort.
-- [ ] Rappels mensuels configurables.
+- [ ] Catalogue configurable de thèmes.
+- [ ] Création manuelle de notifications.
+- [ ] Sélection des destinataires.
+- [ ] Envoi réservé aux utilisateurs habilités.
+- [ ] Historique individuel des notifications.
+- [ ] Distinction entre messages lus et non lus.
+- [ ] Notifications Web Push.
+- [ ] Gestion des abonnements et permissions.
+- [ ] Journalisation des envois.
+
+Exemples de thèmes : disponibilités, véhicules,
+caserne, pharmacie, manœuvres et information générale.
+
+Le service de notifications doit être réutilisable
+par les futurs modules et automatismes.
+
+Les notifications ne constituent pas un système
+de déclenchement opérationnel des secours.
+
+### Validation avant mise en service
+
+- [ ] Tests automatisés complets.
+- [ ] Recette fonctionnelle.
+- [ ] Validation de la sécurité.
+- [ ] Validation en préproduction.
+- [ ] Documentation utilisateur.
+- [ ] Validation des conditions d'hébergement
+      et de protection des données.
+- [ ] Publication et déploiement.
+
+## Évolutions prioritaires après la mise en service
+
+Les versions suivantes seront définies selon les
+retours des agents et des responsables du centre.
+
+### Vie du centre
+
+Priorité élevée.
+
+- [ ] Manœuvres.
+- [ ] Réunions.
+- [ ] Événements.
+- [ ] Inscriptions et réponses des agents.
+- [ ] Suivi des participations.
+
+### Modèles personnels de disponibilités
+
+Priorité élevée, intégration possible dès la v0.2.0
+si elle ne retarde pas la mise en service.
+
+- [ ] Modèles journaliers personnels.
+- [ ] Modèles hebdomadaires personnels.
+- [ ] Application à des journées ou semaines choisies.
+- [ ] Enregistrement d'une période comme modèle.
+- [ ] Prévisualisation et gestion des conflits.
+- [ ] Copie de semaines complètes.
+
+Les modèles sont appliqués volontairement par l'agent.
+Ils ne constituent pas des déclarations récurrentes
+automatiques.
+
+### Notifications automatisées et communications
+
+- [ ] Identification des besoins de renfort.
+- [ ] Demandes de renfort et réponses.
+- [ ] Rappels configurables.
 - [ ] Relances individuelles ciblées.
+- [ ] Accusés de lecture explicites.
 
 Les relances doivent encourager la participation
 sans culpabiliser les agents.
 
-## v0.4.0 — Préparation NEXSIS
+### Véhicules, matériels et inventaires
 
-- [ ] Vue administrative dédiée au report des disponibilités.
+Priorité élevée.
+
+- [ ] Gestion des véhicules.
+- [ ] Gestion des lots et matériels.
+- [ ] Inventaires des véhicules.
+- [ ] Suivi des matériels manquants.
+
+### Stocks et pharmacie
+
+Priorité élevée.
+
+- [ ] Gestion des stocks.
+- [ ] Gestion de la pharmacie.
+- [ ] Suivi des dates de péremption.
+- [ ] Alertes et besoins de réapprovisionnement.
+
+## Réserve de fonctionnalités
+
+L'ordre de développement sera décidé selon
+les besoins exprimés après la mise en service.
+
+- Consultation hors connexion sécurisée.
+- Disponibilités récurrentes et exceptions.
+- Vérifications périodiques.
+- Signalement et suivi des anomalies.
+- Logistique et maintenance.
+- Import direct XLSX.
+- Représentations graphiques des galons.
+- Statistiques prévisionnelles.
+- Suivi des échéances des qualifications.
+- Authentification à deux facteurs des agents.
+
+La consultation hors connexion devra afficher
+un avertissement et la dernière synchronisation.
+
+Les écritures hors connexion restent hors périmètre,
+mais pourront être étudiées pour les inventaires
+et la gestion des matériels.
+
+## Préparation NEXSIS
+
+Chantier secondaire.
+
+- [ ] Interface de préparation du report.
 - [ ] Filtres par période et par agent.
 - [ ] Export des créneaux prévisionnels.
 - [ ] Suivi des disponibilités déjà reportées.
-- [ ] Détection des modifications après report.
-- [ ] Détection des suppressions après report.
+- [ ] Détection des modifications et suppressions.
 - [ ] Historique des modifications.
+
+Interface réservée aux utilisateurs habilités :
+chefs de garde, gestionnaires PO et chefs de centre.
+
+Les habilitations doivent rester configurables.
 
 Dispo ne remplace pas NEXSIS.
 Le report manuel reste le fonctionnement de référence.
 
-## v0.5.0 — Personnalisation opérationnelle
+## Architecture et interopérabilité
 
-- [ ] Types de disponibilité configurables.
-- [ ] Étude des statuts Garde, A1, D1, D2, Conventionné.
-- [ ] Analyse de la couverture FDF.
-- [ ] Règles de couverture personnalisables.
-- [ ] Statistiques prévisionnelles.
-- [ ] Suivi des échéances des qualifications.
-- [ ] Étude des possibilités d'interopérabilité avec NEXSIS.
+Dispo repose sur une architecture Django modulaire
+séparant interfaces, services métier et modèles.
 
-## Sujets métier restant à étudier
+Les services métier doivent rester indépendants
+de leur mode d'exposition.
 
-- Signification et incidence opérationnelle des différents
-  types de disponibilité selon les SDIS.
-- Modalités concrètes de report des disponibilités dans NEXSIS.
-- Formats d'export éventuellement disponibles ou autorisés.
-- Définition précise des marges de couverture.
-- Modalités de distribution des applications mobiles.
+Des routes API seront développées progressivement
+lorsqu'elles apportent un bénéfice concret.
+
+Une API REST complète ou des applications natives
+ne constituent pas des prérequis.
+
+Le développement natif sera étudié uniquement
+si une limitation concrète de la PWA le justifie.
 
 ## Principes de développement
 
@@ -147,8 +258,11 @@ Chaque évolution significative suit un cycle comprenant :
 6. Publication d'une version.
 7. Déploiement en production.
 
+Après la mise en service, les priorités seront
+réévaluées avec les utilisateurs.
+
 La sécurité, la confidentialité, l'accessibilité,
-la documentation et la maintenabilité sont des
-exigences transversales à toutes les versions.
+la modularité, la documentation et la maintenabilité
+sont des exigences transversales.
 
 Consulter également [la vision du projet](docs/VISION.md).

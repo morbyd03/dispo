@@ -226,6 +226,22 @@ DISPO_PREPRODUCTION = env_bool("DISPO_PREPRODUCTION", False)
 DISPO_NAME = os.environ.get("DISPO_NAME", "Dispo")
 DISPO_CENTRE = os.environ.get("DISPO_CENTRE", "Centre de secours")
 
+# Variante du logo generique
+DISPO_LOGO_VARIANT = os.environ.get(
+    "DISPO_LOGO_VARIANT", "or"
+).strip()
+
+DISPO_LOGOS_GENERIQUES = {
+    "or": "planning/pwa/logo-or.svg",
+    "bleu-acier": "planning/pwa/logo-bleu-acier.svg",
+    "historique": "planning/logo_dispo.svg",
+}
+
+if DISPO_LOGO_VARIANT not in DISPO_LOGOS_GENERIQUES:
+    raise ImproperlyConfigured(
+        "DISPO_LOGO_VARIANT : variante inconnue."
+    )
+
 # Logo personnalise
 
 DISPO_LOGO = os.environ.get("DISPO_LOGO", "").strip()
@@ -257,4 +273,4 @@ if DISPO_LOGO:
 
     DISPO_LOGO_STATIC = f"branding/{DISPO_LOGO}"
 else:
-    DISPO_LOGO_STATIC = "planning/logo_dispo.svg"
+    DISPO_LOGO_STATIC = DISPO_LOGOS_GENERIQUES[DISPO_LOGO_VARIANT]

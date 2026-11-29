@@ -24,7 +24,13 @@ from planning.securite_vues import (
     ReinitialisationMotDePasseSecurisee,
 )
 
+from planning.pwa import apple_icon, manifest, service_worker
+
 urlpatterns = [
+    path("manifest.webmanifest", manifest, name="pwa_manifest"),
+    path("service-worker.js", service_worker, name="pwa_service_worker"),
+    path("apple-touch-icon.png", apple_icon, name="pwa_apple_icon"),
+
 
     # Réinitialisation des mots de passe
     path(

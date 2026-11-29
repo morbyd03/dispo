@@ -1,0 +1,9 @@
+{% load static %}
+<link rel="manifest" href="{% url 'pwa_manifest' %}">
+<meta name="theme-color" content="#b91c1c">
+<link rel="icon" href="{% static dispo_logo %}">
+<link rel="apple-touch-icon"
+      href="{% url 'pwa_apple_icon' %}">
+<meta name="apple-mobile-web-app-title" content="diSPo">
+
+<script defer src="{% static 'planning/pwa/register.js' %}"></script>

@@ -63,7 +63,28 @@ Les paramètres exacts dépendent du fournisseur SMTP.
 | DISPO_NAME | Nom de l'application |
 | DISPO_CENTRE | Nom du centre de secours |
 | DISPO_LOGO | Nom du fichier image personnalisé |
+| DISPO_LOGO_VARIANT | Variante du logo générique |
 | TZ | Fuseau horaire |
+
+## Variantes du logo générique
+
+Valeurs disponibles pour DISPO_LOGO_VARIANT :
+
+- or : production, valeur par défaut ;
+- bleu-acier : développement et préproduction ;
+- historique : ancien calendrier.
+
+Exemple pour un environnement de développement :
+
+    DISPO_LOGO_VARIANT=bleu-acier
+
+Recréer le conteneur après modification.
+
+Le logo personnalisé reste prioritaire dans
+l'interface web, mais les icônes PWA utilisent
+la variante générique sélectionnée.
+
+Consulter [la documentation PWA](PWA.md).
 
 ## Logo personnalisé
 

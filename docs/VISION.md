@@ -134,8 +134,19 @@ L'adoption par les agents constitue une priorité.
 Dispo doit être utilisable depuis un ordinateur,
 un smartphone Android ou un iPhone.
 
-Une première étape consiste à fournir une application
-web installable (PWA), suivie de clients mobiles dédiés.
+La PWA constitue la solution mobile principale et
+durable de Dispo.
+
+Les applications natives ne seront étudiées que si
+une limitation concrète de la PWA le justifie.
+
+Le centre de notifications manuelles et les
+notifications Web Push font partie des objectifs
+de la mise en service réelle.
+
+Les services métier restent indépendants des interfaces.
+Des routes API pourront être ajoutées selon les besoins,
+sans imposer une API REST complète.
 
 La déclaration des disponibilités doit rester rapide,
 simple et accessible.

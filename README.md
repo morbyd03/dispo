@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="app/planning/static/planning/pwa/logo-or.svg"
+       alt="Logo diSPo" width="180">
+</p>
+
 # Dispo
 
 ![Version](https://img.shields.io/badge/version-0.1.0-blue)
@@ -61,6 +66,8 @@ Consulter le [guide d'installation](docs/INSTALLATION.md).
 
 - [Installation](docs/INSTALLATION.md)
 - [Configuration](docs/CONFIGURATION.md)
+- [Application mobile PWA](docs/PWA.md)
+- [Disponibilités et couverture](docs/DISPONIBILITES.md)
 - [Reverse proxies et HTTPS](docs/REVERSE_PROXY.md)
 - [Sauvegarde et restauration](docs/SAUVEGARDES.md)
 - [Politique de sécurité](SECURITY.md)

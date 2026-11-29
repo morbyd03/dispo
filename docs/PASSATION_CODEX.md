@@ -313,3 +313,57 @@ L'ergonomie mobile des interfaces administratives reste
 secondaire et ne bloque pas la version v0.2.0.
 
 Prochain chantier : gestion collective des qualifications.
+
+## Chantier PWA manuel — 29 novembre 2026
+
+Développement réalisé avec ChatGPT (OpenAI),
+hors session Codex.
+
+Réalisations :
+
+- Nouvelle identité graphique diSPo.
+- Variantes or, bleu-acier et historique.
+- Manifest dynamique et icônes adaptatives.
+- Service Worker et page générique hors connexion.
+- Absence de cache applicatif des données métier.
+- Navigation réseau avec cache HTTP désactivé.
+- Sept tests automatisés dédiés à la PWA.
+
+Validation avant le dernier ajustement du Service Worker :
+
+- 779 tests recensés.
+- 766 tests réussis.
+- 13 tests ignorés.
+- Aucun échec ni erreur.
+- Recette locale sous Firefox réussie.
+- Aucune migration supplémentaire.
+
+Orientations validées :
+
+- PWA comme solution mobile principale.
+- API progressive selon les besoins techniques.
+- Centre de notifications manuelles dans la v0.2.0.
+- Statuts de disponibilités entièrement configurables.
+- Modèles personnels journaliers et hebdomadaires.
+- Priorités futures déterminées avec les utilisateurs.
+- Préparation NEXSIS secondaire.
+
+Documents de référence actualisés :
+
+- ROADMAP.md
+- docs/VISION.md
+- docs/CONFIGURATION.md
+- docs/PWA.md
+- docs/DISPONIBILITES.md
+
+Validations restant à effectuer :
+
+- Installation réelle sur Android et iOS.
+- Recette derrière HTTPS et Traefik.
+- Comportement des mises à jour du Service Worker.
+- Sécurité des futures fonctionnalités hors connexion.
+
+Aucune modification de Morbox.
+
+Prochain chantier Codex : mission 02,
+gestion collective des qualifications et tri des agents.
