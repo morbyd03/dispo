@@ -1,0 +1,80 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.checks import run_checks
+from django.core.exceptions import ValidationError
+from django.db import DatabaseError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TransactionTestCase
+
+from .migrations import _declencheurs_import_0020 as protection
+from .models import Grade, ImportAgentTemporaire, SecuriteCompte
+from .services.import_agents import preparer_confirmation_import, verifier_confirmation_import
+
+
+class MigrationProtectionImportTests(TransactionTestCase):
+    ancien = ("planning", "0019_imports_temporaires")
+    actuel = ("planning", "0020_generation_import")
+
+    def test_aller_retour_migration(self):
+        MigrationExecutor(connection).migrate([self.ancien])
+        try:
+            self.assertFalse(protection.lire_declencheurs(connection))
+            with connection.cursor() as curseur:
+                champs = connection.introspection.get_table_description(curseur, "planning_securitecompte")
+            self.assertNotIn("generation_import", {champ.name for champ in champs})
+        finally:
+            MigrationExecutor(connection).migrate([self.actuel])
+        self.assertFalse(protection.controles(protection.lire_declencheurs(connection)))
+
+    def test_reconstruction_et_revocation(self):
+        modele = get_user_model()
+        auteur = modele.objects.create(username="technique", is_superuser=True)
+        Grade.objects.get_or_create(code="G", defaults={"nom": "Grade fictif"})
+        arguments = {
+            "utilisateur_id": auteur.pk,
+            "contenu": b"matricule;nom;prenom;grade;email\n001;Martin;Jean;G;j@example.test\n",
+        }
+        jeton = preparer_confirmation_import(**arguments)["jeton"]
+        # Reconstruire auth_user seul, sans demander à Django de créer ses
+        # tables M2M implicites dans le cadre de cette opération de test.
+        etat = MigrationExecutor(connection).loader.project_state()
+        for champ in ("groups", "user_permissions"):
+            etat.remove_field("auth", "user", champ)
+        tables = [
+            etat.apps.get_model("auth", "User"), modele.groups.through,
+            modele.user_permissions.through, Group.permissions.through,
+            SecuriteCompte, ImportAgentTemporaire,
+        ]
+        for table in tables:
+            with self.subTest(table=table._meta.db_table), connection.schema_editor() as editeur:
+                editeur._remake_table(table)
+                self.assertFalse(protection.controles(protection.lire_declencheurs(connection)))
+        verifier_confirmation_import(**arguments, jeton=jeton)
+        for actif in (False, True):
+            modele.objects.filter(pk=auteur.pk).update(is_active=actif)
+        with self.assertRaisesMessage(ValidationError, "révoquée"):
+            verifier_confirmation_import(**arguments, jeton=jeton)
+
+    def test_detection_et_refus_d_une_protection_alteree(self):
+        auteur = get_user_model().objects.create(username="technique", is_superuser=True)
+        for remplacer in (False, True):
+            with self.subTest(remplacer=remplacer), transaction.atomic():
+                with connection.cursor() as curseur:
+                    curseur.execute("DROP TRIGGER dispo_import_compte")
+                    if remplacer:
+                        curseur.execute("CREATE TRIGGER dispo_import_compte AFTER UPDATE ON auth_user "
+                                        "BEGIN SELECT 1; END")
+                erreurs = run_checks(databases=["default"])
+                self.assertIn("planning.E001", {erreur.id for erreur in erreurs})
+                with self.assertRaisesMessage(ValidationError, "Protection des confirmations indisponible"):
+                    preparer_confirmation_import(contenu=b"", utilisateur_id=auteur.pk)
+                transaction.set_rollback(True)
+
+    def test_reconstruction_refuse_la_disparition_totale(self):
+        with connection.schema_editor() as editeur:
+            protection.retirer(editeur.execute)
+            try:
+                with self.assertRaisesMessage(DatabaseError, "Déclencheurs de révocation des imports absents"):
+                    editeur._remake_table(SecuriteCompte)
+            finally:
+                protection.creer(editeur.execute)

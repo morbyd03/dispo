@@ -192,6 +192,7 @@ def modifier_agent(
     grade_id,
     telephone,
     fonctions_ids,
+    origine_import=False,
 ):
     try:
         with transaction.atomic():
@@ -254,7 +255,7 @@ def modifier_agent(
                     action="agent.modifier",
                     objet=profil,
                     details={
-                        "changements": changements,
+                        "changements": sorted(changements) if origine_import else changements,
                     },
                 )
 

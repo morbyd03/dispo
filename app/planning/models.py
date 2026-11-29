@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.conf import settings
 from django.db import models
 from django.core.validators import RegexValidator
@@ -292,6 +294,7 @@ class ConfirmationImport(models.Model):
 
 
 class SecuriteCompte(models.Model):
+    generation_import = models.UUIDField(default=uuid4, editable=False)
     utilisateur = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

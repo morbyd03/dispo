@@ -58,6 +58,26 @@ class ExportAgentsTests(TestCase):
     def lire(self):
         return lire_csv_agents(self.exporter())
 
+    def test_entete_dynamique_protege(self):
+        from django.core.exceptions import ValidationError
+        Competence.objects.create(code="-code", nom="Compétence de test")
+        self.assertIn("'-code", self.lire()["colonnes"])
+        with self.assertRaises(ValidationError):
+            exporter_agents_csv(utilisateur_id=self.admin.pk, mode="reimport")
+
+    def test_fonction_avec_separateur_consultable(self):
+        from django.core.exceptions import ValidationError
+        self.profil.fonctions.add(FonctionAgent.objects.create(nom="A|B"))
+        self.assertEqual(self.lire()["lignes"][0]["donnees"]["fonction"], "A|B")
+        with self.assertRaises(ValidationError):
+            exporter_agents_csv(utilisateur_id=self.admin.pk, mode="reimport")
+
+    def test_reimport_guillemets_exact(self):
+        self.agent.last_name = 'Du "Lac"'
+        self.agent.save(update_fields=["last_name"])
+        contenu = exporter_agents_csv(utilisateur_id=self.admin.pk, mode="reimport")
+        self.assertEqual(lire_csv_agents(contenu)["lignes"][0]["donnees"]["nom"], self.agent.last_name)
+
     def test_encodage_utf8_bom(self):
         self.assertTrue(
             self.exporter().startswith(b"\xef\xbb\xbf")

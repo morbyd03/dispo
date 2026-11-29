@@ -5,15 +5,21 @@
 Permettre la gestion collective des agents sans dépendance
 à un tableur particulier ni à un service externe.
 
-Les opérations reposent sur les services métier de Dispo,
-indépendamment des futures interfaces web et API.
+Les pages « Importer les agents » et « Exporter les agents » utilisent
+les mêmes services métier que les appels internes.
 
 ## Format CSV
 
 - Encodage UTF-8, avec ou sans BOM à l'import.
 - Séparateur point-virgule ou virgule à l'import.
 - Séparateur point-virgule à l'export.
-- Limite d'import : 2 Mio et 1000 lignes de données.
+- Limite de 2 Mio par CSV et 1 000 lignes de données non vides.
+- La réception accepte un seul fichier et réserve 64 Kio supplémentaires
+  à l’enveloppe HTTP multipart. Gunicorn et la configuration Traefik fournie
+  appliquent la limite via l’application et le routeur d’import respectivement.
+- Les doubles guillemets échappent un guillemet dans un champ cité.
+  Un retour à la ligne dans un champ cité fait partie du même enregistrement.
+  Les contrôles et normalisations métier s’appliquent ensuite.
 
 ### Colonnes obligatoires
 
@@ -70,8 +76,8 @@ Trois opérations sont possibles :
 L'absence d'un agent dans le fichier ne provoque
 ni suppression ni désactivation.
 
-Les comptes historiques incomplets peuvent nécessiter
-une régularisation préalable.
+Le rattachement exige un nom, un prénom et un e-mail existants valides.
+La prévisualisation indique la ligne à régulariser avant une nouvelle analyse.
 
 ## Adresses électroniques
 
@@ -95,7 +101,9 @@ nécessite une procédure distincte.
 
 ## Prévisualisation et confirmation
 
-La prévisualisation ne réalise aucune écriture.
+La prévisualisation conserve les agents en l’état. Pour une confirmation
+web, elle enregistre le CSV et le jeton en base et transmet au navigateur
+l’identifiant opaque de l’import. Chaque auteur dispose d’un seul brouillon.
 
 Elle présente les créations, modifications, rattachements,
 attributions et retraits envisagés.
@@ -106,7 +114,10 @@ La confirmation repose sur un jeton signé :
 - Association à l'administrateur.
 - Identifiant unique.
 - Empreinte du fichier original.
-- Empreinte de la prévisualisation et de l'état initial.
+- Empreinte de la prévisualisation, de l’état initial et des libellés affichés.
+- Version de sécurité du compte et valeur aléatoire renouvelée aux changements
+  de mot de passe, statut, privilèges techniques, groupes ou permissions.
+- Vérification de la présence du brouillon pour les confirmations issues du web.
 - Protection contre les rejeux par unicité en base.
 
 Un changement détecté depuis la prévisualisation
@@ -161,7 +172,11 @@ tableur susceptible d'interpréter les cellules.
 Les imports et exports sont actuellement réservés
 aux superutilisateurs actifs.
 
-Les opérations de modification sont journalisées.
+Le journal identifie l’auteur, l’objet et l’opération. Pour les modifications
+par import il conserve les noms des champs modifiés. Les anciennes valeurs
+personnelles restent soumises à la politique de conservation de l’historique.
+Les rapports d’erreur des vues CSV écartent le contenu, les variables locales
+et les jetons.
 
 La prévisualisation et l'export ne modifient pas
 les données des agents.
@@ -178,11 +193,12 @@ les données des agents.
 - Les tableurs peuvent supprimer les zéros initiaux.
 - La protection CSV ne garantit pas la sécurité dans
   tous les tableurs.
-- Les tests de concurrence réelle restent à réaliser.
-- La gestion des verrouillages SQLite reste à compléter.
+- Les écritures SQLite restent sérialisées. Un conflit temporaire peut produire
+  une réponse 503 avec un délai de reprise de cinq secondes. L’export utilise
+  une transaction de lecture différée pour conserver un instantané cohérent.
 - La politique de purge des confirmations consommées
   et de conservation du journal reste à définir.
-- Les interfaces web et API restent à développer.
+
 
 ## Tests automatisés
 
@@ -197,3 +213,51 @@ Les tests métier sont regroupés notamment dans :
 - planning.test_journal
 
 Ces tests utilisent exclusivement des données fictives.
+
+
+## Purge automatique
+
+Au démarrage normal du conteneur web, le superviseur de Gunicorn lance la commande
+`purger_imports_temporaires` puis la répète à chaque tranche de cinq minutes.
+Elle fonctionne sans trafic et supprime les brouillons expirés ou révoqués.
+La cible nominale est de 35 minutes après préparation, dont 30 minutes de
+validité. Un arrêt du service ou un échec peut prolonger le stockage. Le
+redémarrage déclenche un passage immédiat. Les journaux du service web
+indiquent le nombre supprimé ou l’échec, suivi d’un nouvel essai au cycle
+suivant. À l’arrêt, le superviseur transmet le signal au maître Gunicorn,
+interrompt une purge active et attend les deux processus. Une installation
+avec un démarrage personnalisé doit planifier la
+même commande toutes les cinq minutes.
+
+## Recette PC et mobile
+
+Sur une installation de recette autorisée, utiliser exclusivement des agents
+fictifs. Refaire le parcours sur PC et sur téléphone en portrait.
+
+1. Exporter en consultation puis en réimport. Contrôler les noms de fichiers,
+   les accents, les guillemets et un matricule avec zéros initiaux dans un
+   éditeur texte.
+2. Charger un lot avec création, rattachement et retrait. Vérifier la lisibilité
+   des colonnes avant/après, des erreurs à la ligne et des deux cases de
+   confirmation, y compris au clavier et sur écran étroit.
+3. Annuler, revenir à la prévisualisation précédente et vérifier le refus.
+   Recharger le fichier, confirmer les retraits et comparer le bilan final
+   avec les profils fictifs.
+4. Renommer une qualification du lot après la prévisualisation et vérifier
+   la demande de nouvelle analyse. Vérifier également le message pour un
+   fichier trop volumineux et l’interdiction pour un administrateur délégué.
+
+Voir aussi [Sauvegarde et restauration](SAUVEGARDES.md) et
+[Sécurité des comptes](SECURITE_COMPTES.md).
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+### Vérification sur Traefik
+
+Sur la recette Traefik existante, vérifier que le routeur `-import` reçoit
+`POST /agents/importer/`. Avec une session et un jeton CSRF valides, envoyer
+un CSV fictif par HTTP/1.1 chunked sans `Content-Length` et observer la
+prévisualisation. Vérifier qu’un CSV de plus de 2 Mio reçoit `413` et qu’un
+corps multipart de plus de 2 162 688 octets est rejeté par Traefik avant
+transmission à Django. Vérifier le `403` pour un petit CSV sans jeton CSRF
+et une connexion normale via `POST /connexion/`.

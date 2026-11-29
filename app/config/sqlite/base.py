@@ -1,0 +1,40 @@
+from django.db import transaction
+from django.db.backends.sqlite3.base import DatabaseWrapper as SQLiteDatabaseWrapper
+from django.db.backends.sqlite3.schema import DatabaseSchemaEditor as SQLiteSchemaEditor
+from django.db.utils import DatabaseError
+
+from planning.migrations import _declencheurs_import_0020 as protection
+
+
+class DatabaseSchemaEditor(SQLiteSchemaEditor):
+    def _remake_table(self, model, *args, **kwargs):
+        if model._meta.db_table not in protection.TABLES:
+            return super()._remake_table(model, *args, **kwargs)
+
+        installes = protection.lire_declencheurs(self.connection)
+        if not installes:
+            with self.connection.cursor() as curseur:
+                curseur.execute("PRAGMA table_info(planning_securitecompte)")
+                champs = {colonne[1] for colonne in curseur.fetchall()}
+            champ_supprime = kwargs.get("delete_field")
+            retour_0020 = (model._meta.db_table == "planning_securitecompte"
+                           and getattr(champ_supprime, "column", None) == "generation_import")
+            if "generation_import" in champs and not retour_0020:
+                raise DatabaseError("Déclencheurs de révocation des imports absents.")
+            return super()._remake_table(model, *args, **kwargs)
+
+        anomalies = protection.controles(installes)
+        if anomalies:
+            raise DatabaseError("Déclencheurs d'import absents ou modifiés : " + ", ".join(anomalies))
+
+        # Django reconstruit la table dans l'éditeur transactionnel SQLite.
+        # Ce bloc rend également le retrait et la recréation indivisibles
+        # lorsqu'une future migration est déclarée non atomique.
+        with transaction.atomic(using=self.connection.alias):
+            protection.retirer(self.execute)
+            super()._remake_table(model, *args, **kwargs)
+            protection.creer(self.execute)
+
+
+class DatabaseWrapper(SQLiteDatabaseWrapper):
+    SchemaEditorClass = DatabaseSchemaEditor

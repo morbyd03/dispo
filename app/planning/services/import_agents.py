@@ -1,5 +1,13 @@
 import csv
 import io
+from functools import cache
+
+from django.db import transaction
+
+from ..models import ImportAgentTemporaire, SecuriteCompte
+from ..migrations import _declencheurs_import_0020 as protection
+from django.utils import timezone
+from .presentation_import import presenter_import_agents
 
 from django.core.exceptions import ValidationError
 
@@ -46,7 +54,8 @@ def lire_csv_agents(contenu):
 
         lecteur = csv.reader(
             io.StringIO(texte, newline=""),
-            dialect=dialecte,
+            delimiter=dialecte.delimiter,
+            doublequote=True,
             strict=True,
         )
 
@@ -117,6 +126,9 @@ def analyser_colonnes_import(colonnes):
 
     for competence in Competence.objects.all():
         code = competence.code.lower()
+
+        if code not in colonnes:
+            continue
 
         if code in qualifications:
             raise ValidationError(
@@ -233,6 +245,15 @@ def analyser_identite_import(donnees):
     if utilisateur is None:
         action = "creer"
     elif profil is None:
+        try:
+            normaliser_nom(utilisateur.last_name)
+            normaliser_prenom(utilisateur.first_name)
+            normaliser_email(utilisateur.email)
+        except ValidationError as erreur:
+            raise ValidationError(
+                "Compte historique à régulariser avant rattachement. "
+                + " ".join(erreur.messages)
+            ) from erreur
         action = "rattacher"
     else:
         action = "modifier"
@@ -254,8 +275,21 @@ def analyser_identite_import(donnees):
     }
 
 
-def analyser_profil_import(donnees, identite):
-    from ..models import FonctionAgent, ProfilAgent
+def charger_catalogue_fonctions():
+    from ..models import FonctionAgent
+
+    catalogue = {}
+
+    for fonction in FonctionAgent.objects.all():
+        cle = fonction.nom.strip().casefold()
+
+        catalogue.setdefault(cle, []).append(fonction)
+
+    return catalogue
+
+
+def analyser_profil_import(donnees, identite, catalogue_fonctions=charger_catalogue_fonctions):
+    from ..models import ProfilAgent
     from .agents import verifier_profil
 
     profil = None
@@ -282,17 +316,7 @@ def analyser_profil_import(donnees, identite):
     if fonctions_saisies:
         fonctions_ids = set()
 
-        catalogue = {}
-
-        for fonction in FonctionAgent.objects.all():
-            cle = fonction.nom.strip().casefold()
-
-            if cle in catalogue:
-                raise ValidationError(
-                    "Le catalogue contient des fonctions ambiguës."
-                )
-
-            catalogue[cle] = fonction
+        catalogue = catalogue_fonctions()
 
         for nom in fonctions_saisies.split("|"):
             nom = nom.strip()
@@ -302,14 +326,15 @@ def analyser_profil_import(donnees, identite):
                     "Nom de fonction vide."
                 )
 
-            fonction = catalogue.get(nom.casefold())
-
-            if fonction is None:
+            candidates = catalogue.get(nom.casefold(), [])
+            if len(candidates) > 1:
+                raise ValidationError(f"Fonction ambiguë : {nom}.")
+            if not candidates:
                 raise ValidationError(
                     f"Fonction inconnue : {nom}."
                 )
 
-            fonctions_ids.add(fonction.pk)
+            fonctions_ids.add(candidates[0].pk)
 
     grade, telephone, fonctions = verifier_profil(
         identite["grade_id"],
@@ -351,6 +376,8 @@ def previsualiser_import_agents(contenu):
     matricules = {}
     emails = {}
 
+    catalogue_fonctions = cache(charger_catalogue_fonctions)
+
     for ligne in fichier["lignes"]:
         numero = ligne["ligne"]
         donnees = ligne["donnees"]
@@ -363,6 +390,7 @@ def previsualiser_import_agents(contenu):
             profil = analyser_profil_import(
                 donnees,
                 identite,
+                catalogue_fonctions,
             )
 
             qualifications = analyser_qualifications_import(
@@ -419,6 +447,7 @@ def previsualiser_import_agents(contenu):
             })
 
     resultat["valide"] = not resultat["erreurs"]
+    resultat["presentation"] = presenter_import_agents(resultat)
 
     return resultat
 
@@ -602,7 +631,7 @@ def verifier_previsualisation_import(
 
 
 DUREE_CONFIRMATION_IMPORT = 1800
-SIGNATURE_IMPORT = "planning.import_agents.v1"
+SIGNATURE_IMPORT = "planning.import_agents.v2"
 
 
 def verifier_autorisation_import(utilisateur_id):
@@ -615,10 +644,18 @@ def verifier_autorisation_import(utilisateur_id):
     return utilisateur
 
 
+def verifier_protection_confirmations():
+    from django.db import connection
+    if protection.controles(protection.lire_declencheurs(connection)):
+        raise ValidationError("Protection des confirmations indisponible. Contactez l’administrateur.")
+
+
+@transaction.atomic
 def preparer_confirmation_import(
     *,
     contenu,
     utilisateur_id,
+    identifiant_temporaire=None,
 ):
     import hashlib
     from uuid import uuid4
@@ -627,6 +664,7 @@ def preparer_confirmation_import(
     utilisateur = verifier_autorisation_import(
         utilisateur_id
     )
+    verifier_protection_confirmations()
 
     resultat = previsualiser_import_agents(
         contenu,
@@ -635,10 +673,14 @@ def preparer_confirmation_import(
     jeton = None
 
     if resultat["valide"]:
+        securite, _ = SecuriteCompte.objects.get_or_create(utilisateur=utilisateur)
         jeton = signing.dumps(
             {
                 "utilisateur_id": utilisateur.pk,
                 "identifiant": uuid4().hex,
+                "temporaire": identifiant_temporaire,
+                "version_securite": securite.version,
+                "generation_import": securite.generation_import.hex,
                 "empreinte": empreinte_previsualisation(resultat),
                 "fichier": hashlib.sha256(contenu).hexdigest(),
             },
@@ -665,6 +707,7 @@ def verifier_confirmation_import(
     utilisateur = verifier_autorisation_import(
         utilisateur_id
     )
+    verifier_protection_confirmations()
 
     if not isinstance(jeton, str) or not jeton:
         raise ValidationError(
@@ -693,6 +736,19 @@ def verifier_confirmation_import(
         raise PermissionDenied(
             "Cette confirmation appartient à un autre utilisateur."
         )
+
+    securite = SecuriteCompte.objects.filter(utilisateur=utilisateur).first()
+    if (
+        securite is None
+        or donnees.get("version_securite") != securite.version
+        or donnees.get("generation_import") != securite.generation_import.hex
+    ):
+        raise ValidationError("Cette confirmation a été révoquée.")
+
+    if donnees["temporaire"] is not None and not ImportAgentTemporaire.objects.filter(
+        identifiant=donnees["temporaire"], utilisateur=utilisateur, expire_le__gt=timezone.now(),
+    ).exists():
+        raise ValidationError("Cette prévisualisation a expiré ou a été annulée.")
 
     if not isinstance(contenu, bytes):
         raise ValidationError("Format de fichier invalide.")
@@ -892,6 +948,7 @@ def executer_import_agents(
                     profil = modifier_agent(
                         auteur_id=auteur.pk,
                         profil_id=profil.pk,
+                        origine_import=True,
                         nom=ligne["nom"],
                         prenom=ligne["prenom"],
                         grade_id=ligne["grade_id"],
@@ -908,7 +965,7 @@ def executer_import_agents(
                             "operation": "rattacher",
                             "utilisateur_id": ligne["utilisateur_id"],
                             "grade_id": profil.grade_id,
-                            "changements": ligne["changements"],
+                            "changements": sorted(ligne["changements"]),
                         },
                     )
 
@@ -919,6 +976,7 @@ def executer_import_agents(
                         profil = modifier_agent(
                             auteur_id=auteur.pk,
                             profil_id=ligne["profil_id"],
+                            origine_import=True,
                             nom=ligne["nom"],
                             prenom=ligne["prenom"],
                             grade_id=ligne["grade_id"],
@@ -933,7 +991,7 @@ def executer_import_agents(
                             details={
                                 "origine": "csv",
                                 "operation": "modifier",
-                                "changements": ligne["changements"],
+                                "changements": sorted(ligne["changements"]),
                             },
                         )
 

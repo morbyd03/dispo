@@ -481,3 +481,93 @@ class InterfaceImportAgentsTests(TestCase):
         self.assertContains(
             reponse, "qualifications uniquement : 0"
         )
+
+    def test_reception_limite_exacte(self):
+        from .services.import_agents import TAILLE_MAXIMALE
+        self.connecter()
+        # Bourrage par lignes vides de taille inférieure à csv.field_size_limit().
+        reste = TAILLE_MAXIMALE - len(self.contenu)
+        remplissage = (b" " * 8191 + b"\n") * (reste // 8192) + b" " * (reste % 8192)
+        contenu = self.contenu + remplissage
+        self.assertEqual(self.analyser(contenu).status_code, 200)
+        self.assertEqual(self.analyser(contenu + b" ").status_code, 413)
+
+    def test_limite_lignes_http(self):
+        self.connecter()
+        entete = self.contenu.splitlines(keepends=True)[0]
+        lignes = [f"{i};Martin;Jean;SAP1;j{i}@example.test\n".encode() for i in range(1001)]
+        reponse = self.analyser(entete + b"".join(lignes[:-1]))
+        self.assertTrue(reponse.context["confirmable"])
+        self.assertEqual(self.analyser(entete + b"".join(lignes)).status_code, 400)
+
+    def test_fichiers_multiples(self):
+        self.connecter()
+        for champ in ("fichier", "autre"):
+            fichiers = {"fichier": [SimpleUploadedFile("a.csv", self.contenu)]}
+            fichiers.setdefault(champ, []).append(SimpleUploadedFile("b.csv", self.contenu))
+            self.assertEqual(self.client.post(self.url, fichiers, secure=True).status_code, 400)
+        self.assertFalse(ImportAgentTemporaire.objects.exists())
+
+    def test_multipart_tronque(self):
+        from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
+        self.connecter()
+        corps = encode_multipart(BOUNDARY, {"fichier": SimpleUploadedFile("a.csv", self.contenu)})
+        reponse = self.client.generic("POST", self.url, corps[:-10], MULTIPART_CONTENT, secure=True)
+        self.assertEqual(reponse.status_code, 400)
+
+    def test_corps_reel_depasse_annonce(self):
+        from io import BytesIO
+        from django.test import RequestFactory
+        from .reception_import import ReceptionImportMiddleware, TAILLE_REQUETE, RefusReception
+        requete = RequestFactory().post(self.url, {"champ": "texte"})
+        requete.META["wsgi.input_terminated"] = True
+        frontiere = requete.content_params["boundary"].encode()
+        corps = (b"--" + frontiere + b'\r\nContent-Disposition: form-data; name="champ"\r\n\r\n'
+                 + b"x" * TAILLE_REQUETE + b"\r\n--" + frontiere + b"--\r\n")
+        requete.META["wsgi.input"] = BytesIO(corps)
+        with self.assertRaises(RefusReception) as rejet:
+            ReceptionImportMiddleware.recevoir(requete)
+        self.assertEqual(rejet.exception.statut, 413)
+
+    def test_erreur_interne_confidentielle(self):
+        from unittest.mock import patch
+        self.connecter()
+        with patch("planning.import_export_agents.preparer_import_temporaire",
+                   side_effect=RuntimeError("MARQUEUR-CSV-FICTIF")):
+            with self.assertLogs("planning.reception_import", level="ERROR") as traces:
+                reponse = self.analyser()
+        self.assertEqual(reponse.status_code, 500)
+        self.assertNotIn("MARQUEUR", str(traces.output))
+        self.assertNotIn(b"MARQUEUR", reponse.content)
+        rapport = reponse.wsgi_request.exception_reporter_class(
+            reponse.wsgi_request, RuntimeError, RuntimeError("MARQUEUR"), None,
+        )
+        for rendu in (rapport.get_traceback_text(), rapport.get_traceback_html()):
+            self.assertNotIn("MARQUEUR", rendu)
+
+    def test_bilan_mixte_avec_retrait(self):
+        from .models import Grade, Competence, CompetenceAgent
+        self.connecter()
+        comptes = [get_user_model().objects.create_user(
+            username=f"00{i}", first_name="Jean", last_name="Martin", email=f"j{i}@example.test"
+        ) for i in (1, 2)]
+        profil = ProfilAgent.objects.create(utilisateur=comptes[0], grade=Grade.objects.get(code="SAP1"))
+        CompetenceAgent.objects.create(profil=profil, competence=Competence.objects.get(code="cod1"))
+        contenu = (b"matricule;nom;prenom;grade;email;cod1\n"
+                   b"001;Durand;Jean;SAP1;j1@example.test;0\n"
+                   b"002;Martin;Jean;SAP1;j2@example.test;1\n"
+                   b"003;Martin;Jean;SAP1;j3@example.test;\n")
+        analyse = self.analyser(contenu)
+        for champ in ("creations", "rattachements", "modifications",
+                      "qualifications_attribuees", "qualifications_retirees"):
+            self.assertEqual(analyse.context["bilan"][champ], 1)
+        identifiant = ImportAgentTemporaire.objects.get().identifiant
+        self.confirmer(identifiant)
+        self.assertEqual(ProfilAgent.objects.count(), 1)
+        self.confirmer(identifiant, confirmer_retraits="on")
+        self.assertEqual(ProfilAgent.objects.count(), 3)
+        self.assertFalse(profil.attributions_competences.exists())
+        bilan = self.client.get(self.url, secure=True)
+        for libelle in ("Creations", "rattachements", "modifications de profil",
+                        "qualifications attribuees", "qualifications retirees"):
+            self.assertContains(bilan, f"{libelle} : 1")

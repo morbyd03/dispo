@@ -49,8 +49,12 @@ echo "Collecte des fichiers statiques..."
 python manage.py collectstatic --noinput --clear
 
 echo "Verification de la configuration..."
-python manage.py check
+python manage.py check --database default
 
 echo "=== Dispo : demarrage ==="
+
+if [ "${1:-}" = gunicorn ]; then
+    exec python /app/superviser_web.py "$@"
+fi
 
 exec "$@"

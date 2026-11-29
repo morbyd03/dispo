@@ -13,6 +13,13 @@ services:
       - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
       - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}.tls=true"
       - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}-import.rule=Host(`${DISPO_DOMAIN}`) && Path(`/agents/importer/`)"
+      - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}-import.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}-import.tls=true"
+      - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}-import.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}-import.service=${TRAEFIK_ROUTER:-dispo}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}-import.middlewares=${TRAEFIK_ROUTER:-dispo}-limite-import"
+      - "traefik.http.middlewares.${TRAEFIK_ROUTER:-dispo}-limite-import.buffering.maxRequestBodyBytes=2162688"
       - "traefik.http.routers.${TRAEFIK_ROUTER:-dispo}.service=${TRAEFIK_ROUTER:-dispo}"
       - "traefik.http.services.${TRAEFIK_ROUTER:-dispo}.loadbalancer.server.port=8000"
 

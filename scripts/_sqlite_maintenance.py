@@ -50,6 +50,30 @@ def verifier(fichier):
             raise RuntimeError("Relations SQLite invalides")
 
 
+def assainir_copie(fichier, *, restauration=False):
+    """Agir exclusivement sur la copie privée, avant publication/remplacement."""
+    with closing(sqlite3.connect(fichier)) as connexion:
+        tables = {nom for nom, in connexion.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )}
+        with connexion:
+            if "planning_importagenttemporaire" in tables:
+                connexion.execute("DELETE FROM planning_importagenttemporaire")
+            if restauration and "planning_securitecompte" in tables:
+                colonnes = {ligne[1] for ligne in connexion.execute(
+                    "PRAGMA table_info(planning_securitecompte)"
+                )}
+                if "generation_import" in colonnes:
+                    connexion.execute(
+                        "UPDATE planning_securitecompte "
+                        "SET generation_import=lower(hex(randomblob(16)))"
+                    )
+        connexion.execute("VACUUM")
+        if connexion.execute("PRAGMA freelist_count").fetchone() != (0,):
+            raise RuntimeError("La copie SQLite contient encore des pages libres")
+    verifier(fichier)
+
+
 def sauvegarder():
     with tempfile.TemporaryDirectory() as dossier:
         fichier = Path(dossier) / "backup.sqlite3"
@@ -59,6 +83,7 @@ def sauvegarder():
                 source.backup(destination)
 
         verifier(fichier)
+        assainir_copie(fichier)
 
         with fichier.open("rb") as flux:
             shutil.copyfileobj(flux, sys.stdout.buffer)
@@ -80,6 +105,7 @@ def restaurer():
             os.fsync(flux.fileno())
 
         verifier(temporaire)
+        assainir_copie(temporaire, restauration=True)
 
         if BASE.exists():
             with closing(sqlite3.connect(

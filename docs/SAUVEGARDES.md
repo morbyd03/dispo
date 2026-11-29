@@ -140,3 +140,22 @@ Définir une durée de conservation adaptée aux besoins
 et aux obligations applicables.
 
 Tester régulièrement la restauration des sauvegardes.
+
+## Imports d’agents en attente
+
+La sauvegarde reconstruit sa copie privée après suppression des brouillons
+d’import CSV, puis vérifie l’absence de pages libres, l’intégrité et les
+relations. La base utilisée par le service reste disponible. La reconstruction
+nécessite de l’espace temporaire supplémentaire proportionnel à la taille
+de la base.
+
+La restauration assainit aussi la copie de travail d’une ancienne archive,
+et renouvelle les générations de confirmation présentes avant de remplacer
+la base. Les archives historiques restent intactes. Les données définitives
+des agents, les journaux et les confirmations consommées restent sauvegardés.
+
+La suppression logique dans la base active ne garantit pas l’effacement
+physique des anciennes pages, journaux SQLite, instantanés du système de
+fichiers, supports SSD ou copies déjà archivées. La reconstruction porte sur
+le contenu du nouveau fichier publié. Restreindre les accès aux supports et
+appliquer la politique de conservation de l’installation.

@@ -2,6 +2,7 @@ from datetime import timedelta
 from uuid import uuid4
 
 from django.db import transaction
+from django.db.models import F, Q
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 
@@ -44,9 +45,11 @@ def preparer_import_temporaire(
 
     maintenant = timezone.now()
 
+    identifiant = uuid4().hex
     preparation = preparer_confirmation_import(
         contenu=contenu,
         utilisateur_id=utilisateur.pk,
+        identifiant_temporaire=identifiant,
     )
 
     previsualisation = preparation["previsualisation"]
@@ -80,7 +83,7 @@ def preparer_import_temporaire(
 
     temporaire = ImportAgentTemporaire.objects.create(
         utilisateur=utilisateur,
-        identifiant=uuid4().hex,
+        identifiant=identifiant,
         contenu=contenu,
         jeton=preparation["jeton"],
         version_securite=version_securite_compte(
@@ -194,23 +197,10 @@ def purger_imports_temporaires():
     maintenant = timezone.now()
 
     nombre, _ = ImportAgentTemporaire.objects.filter(
-        expire_le__lte=maintenant
+        Q(expire_le__lte=maintenant)
+        | Q(utilisateur__is_active=False)
+        | Q(utilisateur__is_superuser=False)
+        | Q(utilisateur__securite_compte__isnull=True)
+        | ~Q(version_securite=F("utilisateur__securite_compte__version"))
     ).delete()
-
-    temporaires = ImportAgentTemporaire.objects.select_related(
-        "utilisateur"
-    )
-
-    for temporaire in temporaires:
-        utilisateur = temporaire.utilisateur
-
-        if (
-            not utilisateur.is_active
-            or not utilisateur.is_superuser
-            or temporaire.version_securite
-            != version_securite_compte(utilisateur.pk)
-        ):
-            supprimes, _ = temporaire.delete()
-            nombre += supprimes
-
     return nombre

@@ -33,6 +33,8 @@ class PreparationImportTemporaireTests(TestCase):
 
         self.agent = self.User.objects.create(
             username="000999",
+            first_name="Jean",
+            last_name="Martin",
             email="agent@example.com",
         )
 

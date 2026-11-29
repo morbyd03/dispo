@@ -140,3 +140,27 @@ GitHub avec une configuration dediee.
 
 La validation locale ne constitue pas un audit
 de securite exhaustif.
+
+## Confirmations d’import CSV
+
+La migration 0020 ajoute à la version de sécurité une génération aléatoire
+propre aux imports. Des déclencheurs SQLite la renouvellent lors des
+changements effectifs de statut actif, staff, superutilisateur ou de mot de
+passe, y compris dans Django Admin. Les ajouts et retraits de groupes, de
+permissions individuelles ou de permissions des groupes concernés la
+renouvellent aussi. Les temporaires correspondants expirent dans la même
+transaction. Le rétablissement des droits exige une nouvelle prévisualisation.
+
+Cette génération laisse Django gérer normalement la session courante lors
+d’un changement de mot de passe. Une révocation explicite par version de
+sécurité invalide également les jetons métier. Les anciens jetons d’import
+doivent être renouvelés après migration ou restauration.
+
+L’éditeur SQLite de Dispo retire et recrée les sept déclencheurs dans la
+transaction de reconstruction d’une table concernée. Le démarrage exécute
+`manage.py check --database default` pour comparer leurs définitions à celles
+attendues. Une protection absente ou altérée interdit aussi la préparation et
+la confirmation d’import. Une future migration qui renomme une table ou une
+colonne utilisée par ces déclencheurs doit versionner leurs définitions.
+Après une intervention SQL externe ayant désactivé les protections, renouveler
+les générations de confirmation avant de rétablir le service d’import.

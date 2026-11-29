@@ -3,6 +3,7 @@ import io
 import re
 
 from django.core.exceptions import ValidationError
+from django.db import connection
 
 from ..models import ProfilAgent, Competence
 from .import_agents import (
@@ -38,6 +39,19 @@ def exporter_agents_csv(
     utilisateur_id,
     mode="consultation",
 ):
+    # Un instantané multirequête suffit. BEGIN IMMEDIATE réserverait le seul
+    # verrou d'écriture SQLite pour toute la génération du fichier.
+    if not connection.get_autocommit():
+        return _generer_export(utilisateur_id, mode)
+    with connection.cursor() as curseur:
+        curseur.execute("BEGIN DEFERRED")
+    try:
+        return _generer_export(utilisateur_id, mode)
+    finally:
+        connection.rollback()
+
+
+def _generer_export(utilisateur_id, mode):
     if mode not in ("consultation", "reimport"):
         raise ValidationError("Mode d'export invalide.")
     verifier_autorisation_import(utilisateur_id)
@@ -78,14 +92,17 @@ def exporter_agents_csv(
         lineterminator="\r\n",
     )
 
-    redacteur.writerow(colonnes)
+    entetes = [securiser_cellule_csv(colonne) for colonne in colonnes]
+    if mode == "reimport" and entetes != colonnes:
+        raise ValidationError("En-tête de qualification incompatible avec le réimport.")
+    redacteur.writerow(entetes)
 
     for profil in profils:
         utilisateur = profil.utilisateur
 
         fonctions = list(profil.fonctions.all())
 
-        if any("|" in fonction.nom for fonction in fonctions):
+        if mode == "reimport" and any("|" in fonction.nom for fonction in fonctions):
             raise ValidationError(
                 "Une fonction contient un separateur incompatible."
             )

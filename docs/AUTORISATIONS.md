@@ -151,7 +151,8 @@ Le profil personnel et la gestion des disponibilites
 utilisent le nouveau modele ProfilAgent.
 
 Les services d'import et d'export sont implementes.
-Leurs interfaces restent a construire.
+Leurs interfaces web exigent un superutilisateur actif. Le même contrôle
+est effectué par les services au moment de l’opération.
 
 La gestion collective des qualifications et le
 planning mensuel restent a implementer.

@@ -271,6 +271,8 @@ class IdentitesImportAgentsTests(TestCase):
     def test_compte_historique(self):
         self.donnees["email"] = "historique@example.com"
         utilisateur = self.User.objects.create(
+            first_name="Jean",
+            last_name="Martin",
             username="000123",
             email="historique@example.com",
         )
@@ -307,6 +309,8 @@ class IdentitesImportAgentsTests(TestCase):
 
     def test_changement_email_detecte(self):
         utilisateur = self.User.objects.create(
+            first_name="Jean",
+            last_name="Martin",
             username="000123",
             email="historique@example.com",
         )
@@ -644,6 +648,8 @@ class PrevisualisationImportAgentsTests(TestCase):
         User = get_user_model()
 
         User.objects.create(
+            first_name="Jean",
+            last_name="Martin",
             username="000124",
             email="paul.martin@example.com",
         )
@@ -677,6 +683,8 @@ class PrevisualisationImportAgentsTests(TestCase):
         from django.contrib.auth import get_user_model
 
         get_user_model().objects.create(
+            first_name="Jean",
+            last_name="Martin",
             username="000123",
             email="ancien@example.com",
         )

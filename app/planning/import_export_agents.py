@@ -3,7 +3,7 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import OperationalError, transaction
+from django.db import OperationalError
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
@@ -46,11 +46,10 @@ def telecharger_export_agents(request):
         )
 
     try:
-        with transaction.atomic():
-            contenu = exporter_agents_csv(
-                utilisateur_id=request.user.pk,
-                mode=mode,
-            )
+        contenu = exporter_agents_csv(
+            utilisateur_id=request.user.pk,
+            mode=mode,
+        )
 
     except ValidationError as erreur:
         for message in erreur.messages:
@@ -59,7 +58,7 @@ def telecharger_export_agents(request):
         return redirect("export_agents")
 
     except OperationalError:
-        logger.exception("Echec transactionnel de l'export CSV")
+        logger.error("Echec transactionnel de l'export CSV")
 
         reponse = HttpResponse(
             "Export temporairement indisponible.",
@@ -99,9 +98,6 @@ from .services.imports_temporaires import (
     preparer_import_temporaire,
 )
 
-from .services.presentation_import import (
-    presenter_import_agents,
-)
 
 
 @login_required
@@ -135,15 +131,10 @@ def import_agents(request):
     try:
         fichier = formulaire.cleaned_data["fichier"]
 
-        with transaction.atomic():
-            preparation = preparer_import_temporaire(
-                contenu=fichier.read(),
-                utilisateur_id=request.user.pk,
-            )
-
-            lignes_presentees = presenter_import_agents(
-                preparation["previsualisation"]
-            )
+        preparation = preparer_import_temporaire(
+            contenu=fichier.read(),
+            utilisateur_id=request.user.pk,
+        )
 
     except ValidationError as erreur:
         for message in erreur.messages:
@@ -157,7 +148,7 @@ def import_agents(request):
         )
 
     except OperationalError:
-        logger.exception(
+        logger.error(
             "Echec transactionnel de la preparation d'import"
         )
 
@@ -208,7 +199,7 @@ def import_agents(request):
 
     contexte = {
         "previsualisation": previsualisation,
-        "lignes_presentees": lignes_presentees,
+        "lignes_presentees": previsualisation["presentation"],
         "bilan": bilan,
         "confirmable": preparation["confirmable"],
         "changements_email": preparation["changements_email"],
@@ -295,7 +286,7 @@ def confirmer_import_agents(request):
         return redirect("import_agents")
 
     except OperationalError:
-        logger.exception(
+        logger.error(
             "Echec transactionnel de la confirmation d'import"
         )
 
@@ -355,7 +346,7 @@ def annuler_import_agents(request):
         return redirect("import_agents")
 
     except OperationalError:
-        logger.exception(
+        logger.error(
             "Echec transactionnel de l'annulation d'import"
         )
 

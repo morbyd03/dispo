@@ -274,3 +274,42 @@ Priorité proposée : terminer les travaux ouverts du
 chantier import/export avant les nouvelles fonctionnalités.
 
 Aucune modification de Morbox.
+
+## Reprise de la mission 01
+
+Les travaux de finalisation de l’import/export, leurs règles de sécurité
+et le parcours de recette PC/mobile sont décrits dans
+[Import et export des agents](IMPORT_EXPORT_AGENTS.md). Les listes d’étapes
+et bilans précédents décrivent le point de départ historique. La validation
+visuelle et la décision de publication appartiennent au responsable du projet.
+
+## Cloture de la mission Codex 01 — 29 novembre 2026
+
+Finalisation et securisation du module import/export CSV.
+
+Validation :
+
+- 772 tests recenses.
+- 759 reussis dans la suite globale.
+- 12 tests ignores reussis separement sur SQLite sur disque.
+- Un test historique de couverture reste suspendu.
+- Aucun echec ni erreur.
+- Migration 0020 appliquee sur la recette locale.
+- Recette fonctionnelle PC et responsive validee.
+- Purge automatique observee en fonctionnement.
+
+Limites et travaux reportes :
+
+- Recette derriere un proxy Traefik reel.
+- Verification des protections du routeur de preproduction.
+- Validation sur smartphone physique.
+- Maintenance des declencheurs lors des futures migrations.
+- Ergonomie mobile de la gestion administrative des agents.
+
+Decision du responsable du projet :
+
+La priorite est donnee aux fonctionnalites operationnelles.
+L'ergonomie mobile des interfaces administratives reste
+secondaire et ne bloque pas la version v0.2.0.
+
+Prochain chantier : gestion collective des qualifications.

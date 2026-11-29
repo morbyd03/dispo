@@ -2,6 +2,11 @@
 
 ## En développement — Unreleased
 
+- Finalisation de l’import/export CSV des agents. Confirmations révocables,
+  références affichées signées, réception bornée et lecture des champs cités.
+- Purge automatique des brouillons et assainissement des copies SQLite à la
+  sauvegarde et à la restauration. Migration 0020 pour la révocation des imports.
+
 ## 0.1.0 — Première version expérimentale — 2026-11-24
 
 ### Fonctionnalités
