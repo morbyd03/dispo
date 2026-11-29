@@ -59,6 +59,8 @@ def assainir_copie(fichier, *, restauration=False):
         with connexion:
             if "planning_importagenttemporaire" in tables:
                 connexion.execute("DELETE FROM planning_importagenttemporaire")
+            if "planning_demanderecuperation" in tables:
+                connexion.execute("DELETE FROM planning_demanderecuperation")
             if restauration and "planning_securitecompte" in tables:
                 colonnes = {ligne[1] for ligne in connexion.execute(
                     "PRAGMA table_info(planning_securitecompte)"

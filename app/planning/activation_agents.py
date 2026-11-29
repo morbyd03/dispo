@@ -4,25 +4,28 @@ from django.core.mail import send_mail
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.views.decorators.debug import sensitive_variables
 
 
-def envoyer_activation_agent(request, agent):
+@sensitive_variables("jeton", "token", "lien", "message", "chemin")
+def envoyer_activation_agent(agent, *, jeton=None):
     if not agent.is_active or not agent.email:
         raise ValueError("Le compte doit être actif et posséder un e-mail.")
 
     uid = urlsafe_base64_encode(force_bytes(agent.pk))
-    token = generateur_jetons_compte.make_token(agent)
+    token = jeton if jeton is not None else generateur_jetons_compte.make_token(agent)
 
     chemin = reverse(
         "password_reset_confirm",
         kwargs={"uidb64": uid, "token": token},
     )
 
-    lien = request.build_absolute_uri(chemin)
+    lien = settings.DISPO_ORIGINE + chemin
 
     message = (
         f"Bonjour {agent.first_name or agent.username},\n\n"
         f"Votre identifiant de connexion : {agent.username}\n\n"
+        "Vous pouvez aussi utiliser votre adresse e-mail pour vous connecter.\n\n"
         f"Votre compte {settings.DISPO_NAME} a été créé.\n\n"
         "Pour définir votre mot de passe, cliquez sur ce lien :\n"
         f"{lien}\n\n"
@@ -38,25 +41,27 @@ def envoyer_activation_agent(request, agent):
     )
 
 
-def envoyer_reinitialisation_agent(request, agent):
+@sensitive_variables("jeton", "token", "lien", "message", "chemin")
+def envoyer_reinitialisation_agent(agent, *, jeton=None):
     if not agent.is_active or not agent.email:
         raise ValueError(
             "Le compte doit être actif et posséder un e-mail."
         )
 
     uid = urlsafe_base64_encode(force_bytes(agent.pk))
-    token = generateur_jetons_compte.make_token(agent)
+    token = jeton if jeton is not None else generateur_jetons_compte.make_token(agent)
 
     chemin = reverse(
         "password_reset_confirm",
         kwargs={"uidb64": uid, "token": token},
     )
 
-    lien = request.build_absolute_uri(chemin)
+    lien = settings.DISPO_ORIGINE + chemin
 
     message = (
         f"Bonjour {agent.first_name or agent.username},\n\n"
         f"Votre identifiant de connexion : {agent.username}\n\n"
+        "Vous pouvez aussi utiliser votre adresse e-mail pour vous connecter.\n\n"
         f"Votre administrateur {settings.DISPO_NAME} vous invite à définir "
         "un nouveau mot de passe.\n\n"
         "Cliquez sur le lien suivant :\n"

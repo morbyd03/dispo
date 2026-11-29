@@ -28,6 +28,10 @@ de couverture opérationnelle.
 - Activation des comptes par e-mail.
 - Réinitialisation des mots de passe.
 - Rappel de l'identifiant de connexion dans les e-mails.
+- Connexion par matricule, identifiant historique ou adresse e-mail.
+- Limitation des tentatives de connexion et des demandes de courriels.
+- Définition administrative du mot de passe avec changement obligatoire en option.
+- Connexion persistante facultative et déconnexion de toutes ses sessions.
 - Interface adaptée aux ordinateurs et smartphones.
 - Thèmes clair et sombre.
 - Personnalisation du nom, du centre et du logo.
@@ -65,6 +69,7 @@ Consulter le [guide d'installation](docs/INSTALLATION.md).
 - [Reverse proxies et HTTPS](docs/REVERSE_PROXY.md)
 - [Sauvegarde et restauration](docs/SAUVEGARDES.md)
 - [Politique de sécurité](SECURITY.md)
+- [Sécurité des comptes et parcours de recette](docs/SECURITE_COMPTES.md)
 - [Historique des versions](CHANGELOG.md)
 - [Composants tiers](THIRD_PARTY_NOTICES.md)
 - [Licence AGPL-3.0](LICENSE)

@@ -13,6 +13,7 @@ from .services.droits import (
     preparer_confirmation_droits,
     confirmer_modification_droits,
 )
+from .services.securite import revoquer_acces_compte
 
 
 class ConfirmationDroitsTests(TestCase):
@@ -148,6 +149,16 @@ class ConfirmationDroitsTests(TestCase):
 
         with self.assertRaises(ValidationError):
             self.confirmer(administrateur_dispo=False)
+
+    def test_ancien_jeton_apres_revocation(self):
+        for utilisateur in (self.admin, self.agent):
+            with self.subTest(utilisateur=utilisateur.username):
+                self.jeton = preparer_confirmation_droits(
+                    auteur_id=self.admin.pk, profil=self.profil,
+                )
+                revoquer_acces_compte(utilisateur.pk)
+                with self.assertRaises(ValidationError):
+                    self.confirmer()
 
     def test_auteur_devenu_inactif(self):
         self.admin.is_active = False

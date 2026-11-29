@@ -12,7 +12,7 @@ Après une modification du fichier .env :
 
 | Variable | Description |
 |---|---|
-| DISPO_DOMAIN | Nom de domaine sans protocole ni chemin |
+| DISPO_DOMAIN | Hôte public des liens de compte, avec port facultatif, sans protocole ni chemin |
 | DISPO_PORT | Port HTTP local sur la machine hôte |
 | DJANGO_ALLOWED_HOSTS | Domaines autorisés, séparés par des virgules |
 | DJANGO_CSRF_TRUSTED_ORIGINS | Origines CSRF autorisées avec protocole |
@@ -26,6 +26,7 @@ Après une modification du fichier .env :
 | DJANGO_HTTPS | Active les protections liées à HTTPS |
 | DJANGO_TRUST_PROXY | Autorise la confiance dans X-Forwarded-Proto |
 | DJANGO_HSTS_SECONDS | Durée HSTS en secondes |
+| DISPO_PROXYS_IP | Adresses ou réseaux CIDR IPv4/IPv6 des proxys autorisés à transmettre l’IP du client |
 
 DJANGO_TRUST_PROXY ne doit être activé que derrière un
 reverse proxy de confiance qui contrôle les en-têtes transmis.
@@ -37,6 +38,33 @@ Activer HSTS progressivement après validation du HTTPS.
 
 HSTS pour les sous-domaines et HSTS Preload ne sont pas
 activés par défaut.
+
+### Connexions et sécurité des comptes
+
+| Variable | Valeur initiale | Limite de configuration | Effet |
+|---|---:|---:|---|
+| DISPO_CONNEXION_SEUIL_COMPTE | 5 | 1 000 | Échecs par compte |
+| DISPO_CONNEXION_SEUIL_IP | 100 | 10 000 | Échecs par source, avec marge pour une connexion partagée |
+| DISPO_CONNEXION_FENETRE | 900 | 86 400 | Fenêtre des échecs, en secondes |
+| DISPO_CONNEXION_BLOCAGE | 900 | 86 400 | Blocage à partir de l’échec au seuil, en secondes |
+| DISPO_COURRIEL_SEUIL_DESTINATAIRE | 3 | 1 000 | Demandes publiques par adresse ou administratives par cible, compteurs séparés |
+| DISPO_COURRIEL_SEUIL_IP | 30 | 10 000 | Demandes publiques par source |
+| DISPO_COURRIEL_SEUIL_ADMIN | 100 | 10 000 | Envois administratifs par auteur, pour plusieurs agents |
+| DISPO_COURRIEL_FENETRE | 900 | 86 400 | Fenêtre des demandes et envois, en secondes |
+| DISPO_SESSION_NAVIGATEUR | 43 200 | 86 400 | Durée maximale d’une session navigateur ordinaire, en secondes |
+| DISPO_SESSION_PRIVILEGIEE | 28 800 | 86 400 | Durée maximale d’une session privilégiée, en secondes |
+| DISPO_SESSION_PERSISTANTE | 2 592 000 | 7 776 000 | Durée maximale d’une session persistante, en secondes |
+
+Les valeurs sont des entiers strictement positifs, vérifiés au démarrage.
+La durée privilégiée doit être inférieure ou égale à la durée navigateur,
+elle-même inférieure ou égale à la durée persistante. Les sessions en cours
+conservent l’échéance fixée à leur ouverture. Les compteurs restent en base
+en cas de redémarrage. Les changements de délais s’appliquent aux prochaines
+fenêtres et aux prochains blocages.
+
+`DISPO_PROXYS_IP` est vide par défaut. Les listes de confiance sont
+séparées par des virgules. Les réseaux universels `0.0.0.0/0` et `::/0`
+sont refusés. [Configuration du reverse proxy](REVERSE_PROXY.md)
 
 ## Messagerie
 
@@ -55,6 +83,18 @@ activés par défaut.
 Ne pas activer simultanément EMAIL_USE_TLS et EMAIL_USE_SSL.
 
 Les paramètres exacts dépendent du fournisseur SMTP.
+
+Les liens d’activation et de récupération utilisent l’hôte `DISPO_DOMAIN`
+et le protocole choisi par `DJANGO_HTTPS`. Si `DJANGO_ALLOWED_HOSTS` est
+renseigné, sa liste doit autoriser cet hôte. Pour un accès local sur un port
+non standard, renseigner l’hôte et le port visibles par le navigateur,
+par exemple `DISPO_DOMAIN=localhost:18003`.
+
+Le superviseur du conteneur planifie `traiter_demandes_recuperation` toutes
+les 30 secondes et `purger_imports_temporaires` toutes les cinq minutes.
+La limite d’attente SMTP reste de dix secondes. Si Gunicorn est lancé sans
+le superviseur fourni, planifier séparément les deux commandes à ces
+fréquences. [Sécurité des comptes](SECURITE_COMPTES.md)
 
 ## Personnalisation
 

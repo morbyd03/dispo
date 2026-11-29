@@ -5,6 +5,7 @@ from . import gestion_agents
 from . import import_export_agents
 from . import profil
 from . import qualifications_collectives
+from .securite_vues import deconnecter_toutes_sessions
 
 urlpatterns = [
     path(
@@ -78,6 +79,16 @@ urlpatterns = [
         "agents/<int:pk>/reinitialiser/",
         gestion_agents.reinitialiser_agent,
         name="reinitialiser_agent",
+    ),
+    path(
+        "profil/deconnecter-toutes-sessions/",
+        deconnecter_toutes_sessions,
+        name="deconnecter_toutes_sessions",
+    ),
+    path(
+        "agents/<int:pk>/mot-de-passe/",
+        gestion_agents.definir_mot_de_passe,
+        name="definir_mot_de_passe",
     ),
 
     path(

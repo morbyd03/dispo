@@ -447,3 +447,165 @@ la branche fonctionnalite/pwa.
 
 Travaux realises avec la collaboration de ChatGPT
 (OpenAI) et Codex.
+
+## Mission Codex 03 — Authentification et sécurité des comptes
+
+La connexion fonctionnelle accepte le matricule, l’identifiant historique
+ou l’adresse e-mail. Django Admin conserve la connexion par identifiant.
+Les deux entrées partagent les limites de connexion persistées en SQLite.
+La maintenance périodique purge les limites expirées et traite la file
+des demandes publiques de mot de passe oublié. Les envois administratifs
+utilisent un quota distinct.
+
+La fiche agent permet de définir un mot de passe temporaire. Un changement
+obligatoire en cours est levé par le parcours personnel. Les utilisateurs
+peuvent fermer toutes leurs sessions depuis leur profil. Les modifications
+techniques effectives du statut ou de l’identité révoquent les accès.
+
+La migration 0022 ajoute l’obligation de changement à `SecuriteCompte`,
+les compteurs et la file de récupération. Elle conserve les sept
+déclencheurs 0020 ainsi que l’index d’unicité 0015. À la mise à niveau,
+les mots de passe existants restent valables. Une reconnexion établit
+l’échéance absolue des anciennes sessions. La recette peut utiliser
+l’image isolée `dispo-local-web:mission-03`.
+
+Validation de cette image sous Python 3.13.18 et Django 5.2.19, hors réseau
+et avec des bases jetables.
+
+- 99 tests Django ciblés réussis.
+- 844 tests recensés dans la suite globale, dont 824 réussis et 20 ignorés.
+- 27 tests réussis sur SQLite sur disque, dont les 19 ignorés en configuration
+  standard pour leur besoin de SQLite sur disque.
+- Un test historique de couverture reste suspendu. Aucun échec ni erreur.
+- Deux tests de sauvegarde et de restauration réussis.
+- Migrations vérifiées sur une base neuve et une base de version 0021
+  contenant un compte et un profil fictifs. Sept déclencheurs vérifiés
+  sur chacune des bases.
+- Collecte statique, contrôles Django, cohérence des migrations et
+  `git diff --check` vérifiés.
+
+Le conteneur et la base de recette restent disponibles pour la validation
+humaine. Les réglages, les limites, les effets de la mise à niveau et le
+parcours de recette PC, mobile et reverse proxy sont documentés.
+[Sécurité des comptes](SECURITE_COMPTES.md)
+[Configuration](CONFIGURATION.md)
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Correction ciblée de la mission 03 — File de récupération
+
+Le superviseur de l’image isolée `dispo-local-web:mission-03-bis` lance
+Gunicorn et planifie deux commandes indépendantes. La purge des imports,
+des prévisualisations de qualifications et des compteurs reste à cinq
+minutes. `traiter_demandes_recuperation` est planifiée toutes les
+30 secondes. Un verrou par base protège la file contre le chevauchement,
+y compris lors d’un lancement manuel. À l’arrêt, le processus de courriel
+termine l’envoi en cours et rend la main au superviseur. Le délai SMTP
+reste de dix secondes et l’arrêt coordonné est borné à 34 secondes.
+
+Les liens publics et administratifs utilisent l’origine configurée avec
+`DISPO_DOMAIN` et `DJANGO_HTTPS`. En accès local, renseigner le port
+visible du navigateur dans `DISPO_DOMAIN` si nécessaire. Les journaux
+Django et Gunicorn masquent les jetons. La migration 0022 suffit. La
+correction utilise les dépendances déjà verrouillées dans la mission 03.
+[Configuration des courriels](CONFIGURATION.md)
+[Sécurité des comptes](SECURITE_COMPTES.md)
+
+Validation sur l’image isolée et une base jetable.
+
+- 54 tests ciblés réussis.
+- 852 tests recensés dans la suite globale, dont 832 réussis et 20 ignorés.
+- Les trois tests de concurrence de l’authentification ignorés dans la
+  suite standard ont réussi sur SQLite sur disque.
+- L’horloge simulée du superviseur vérifie les cadences et le verrou de
+  processus. L’essai conteneur exerce la purge initiale, le cycle réel
+  des courriels, le verrou sur la base et un serveur SMTP muet sur la
+  boucle locale.
+- Gunicorn et la purge restent disponibles pendant l’attente SMTP. Les
+  journaux masquent les jetons et l’arrêt sous verrou SQLite est coordonné.
+- Collecte statique, contrôle Django avec la base, cohérence des migrations
+  et `git diff --check` vérifiés.
+
+Correction réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Recette humaine des missions 03 et 03 bis
+
+Date : 29 novembre 2026.
+
+Validations effectuees sur AsthePC :
+
+- Sauvegarde SQLite avant migration : integrite verifiee.
+- Migration 0022 appliquee avec succes.
+- Controles Django et coherence des migrations valides.
+- Demarrage de Gunicorn et maintenance valides.
+- Connexion par matricule complet validee.
+- Connexion par adresse e-mail validee.
+- Definition administrative du mot de passe validee.
+- Changement obligatoire du mot de passe valide.
+- Definition sans changement obligatoire validee.
+- Connexion persistante validee fonctionnellement.
+- Revocation des sessions validee.
+
+La recette fonctionnelle sur PC est validee par le
+responsable du projet.
+
+### Evolution a realiser avant la v0.2.0
+
+Autoriser la connexion fonctionnelle par matricule numerique
+avec ou sans zeros initiaux.
+
+Exemples :
+- 000002, 002 et 2 doivent permettre la connexion au meme compte.
+- 0003631 et 3631 doivent permettre la connexion au meme compte.
+
+Conserver strictement le matricule original en base, dans
+les fiches agents, les imports, les exports et les affichages.
+
+Ne pas modifier les identifiants alphanumeriques.
+Ne pas imposer de longueur fixe aux matricules.
+Refuser les correspondances ambigues entre plusieurs comptes.
+Verifier les collisions lors de la creation, de la modification
+et de l'import des agents.
+Partager les compteurs de securite entre toutes les variantes
+de connexion d'un meme compte.
+
+Cette evolution est prioritaire pour la prochaine session,
+avant la mission 04.
+
+### Validations restantes avant mise en service
+
+- Recette sur smartphone physique.
+- Validation SMTP reel.
+- Validation derriere Traefik.
+- Verification des cookies persistants en HTTPS.
+- Configuration des proxys de confiance.
+- Recette generale de securite.
+- Reexecution des tests SQLite sur disque non rejoues
+  apres la mission 03 bis.
+- Correction du test historique de couverture suspendu.
+
+### Decisions de deploiement
+
+Domaine de production retenu :
+https://dispo.pompiers-noyant.fr
+
+Hebergement initial sur Morbox, puis migration eventuelle
+vers un VPS apres stabilisation de l'application.
+
+Adresses e-mail retenues :
+- noreply@pompiers-noyant.fr
+- contact@pompiers-noyant.fr
+
+Configuration DNS et SMTP a effectuer lors du deploiement.
+
+Les notifications manuelles et l'envoi Web Push pourront
+etre reportes a la v0.2.1 ou v0.2.2.
+
+La v0.2.0 doit toutefois preparer les abonnements Web Push,
+la demande d'autorisation apres installation de la PWA,
+la gestion des appareils et la persistance des cles VAPID.
+
+La branche fonctionnalite/pwa reste separee.
+
+Travaux realises avec la collaboration de ChatGPT
+(OpenAI) et Codex.

@@ -143,6 +143,21 @@ La présence de cet index doit être vérifiée après chaque
 Les doublons historiques bloquent la migration sans
 modification automatique des comptes existants.
 
-Les règles de validation des identités agents et la
-normalisation des adresses seront appliquées dans les
-services métier et les interfaces de gestion.
+Les services agents et l’administration technique contrôlent les
+collisions entre adresses et identifiants. La résolution d’une connexion
+par adresse utilise une comparaison sans distinction de casse, y compris
+pour les adresses historiques. Une résolution avec plusieurs comptes échoue.
+
+## Sécurité de l’authentification
+
+La migration 0022 étend `SecuriteCompte` d’un indicateur de changement de
+mot de passe obligatoire. Un compte sans ligne a implicitement la version
+0 et aucune obligation. La migration conserve les déclencheurs de la
+migration 0020 et les valeurs de sécurité existantes.
+
+`CompteurSecurite` enregistre des compteurs à échéance indexée, identifiés
+par référence de compte ou compartiment HMAC. `DemandeRecuperation` stocke
+brièvement des demandes de récupération à échéance, avec une référence
+facultative au destinataire et une empreinte de l’état du compte. Les
+sessions Django portent la version du compte et leur échéance absolue.
+[Sécurité des comptes](SECURITE_COMPTES.md)

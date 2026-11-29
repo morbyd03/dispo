@@ -3,9 +3,12 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.decorators.http import require_POST
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .autorisations import (
     peut_consulter_gestion_agents,
@@ -18,6 +21,14 @@ from .autorisations import (
 from .filtres_agents import FiltresAgentsForm
 from .models import ProfilAgent
 from .formulaires_agents import AgentForm, AgentModificationForm
+from .formulaires_securite import DefinitionMotDePasseForm
+from .identites import comptes_par_email
+from .limitations_securite import reserver_courriel
+from .securite_jetons import generateur_jetons_compte
+from .securite_sessions import actualiser_utilisateur_session
+from .securite_vues import reponse_conflit_securite
+from .services.mots_de_passe import definir_mot_de_passe_agent, preparer_definition_mot_de_passe
+from .services.securite import changement_mot_de_passe_requis
 from .services.agents import (
     creer_agent,
     modifier_agent as modifier_profil_agent,
@@ -214,30 +225,37 @@ def modifier_agent(request, pk):
     )
 
 
+@sensitive_variables("jeton")
+@never_cache
 @login_required
 @require_POST
 def reinitialiser_agent(request, pk):
-    profil = obtenir_profil_modifiable(request, pk)
-    agent = profil.utilisateur
-
-    if not agent.is_active or not agent.email:
-        messages.error(
-            request,
-            "Le compte doit être autorisé et posséder "
-            "une adresse e-mail.",
-        )
-
-        return redirect("modifier_agent", pk=profil.pk)
+    try:
+        with transaction.atomic():
+            if not actualiser_utilisateur_session(request):
+                return redirect("login")
+            profil = obtenir_profil_modifiable(request, pk)
+            agent = profil.utilisateur
+            if (not agent.is_active or not agent.email or
+                list(comptes_par_email(agent.email).values_list("pk", flat=True)[:2]) != [agent.pk]):
+                messages.error(request, "Ce compte ne peut pas recevoir de lien par e-mail.")
+                return redirect("modifier_agent", pk=profil.pk)
+            if not reserver_courriel(request, agent.pk, request.user.pk, maintenant=timezone.now()):
+                messages.error(request, "Limite d’envoi atteinte. Réessayez dans quelques minutes.")
+                return redirect("modifier_agent", pk=profil.pk)
+            jeton = generateur_jetons_compte.make_token(agent)
+    except OperationalError:
+        return reponse_conflit_securite()
 
     try:
         if agent.has_usable_password():
             resultat = envoyer_reinitialisation_agent(
-                request, agent
+                agent, jeton=jeton,
             )
             nature = "réinitialisation"
         else:
             resultat = envoyer_activation_agent(
-                request, agent
+                agent, jeton=jeton,
             )
             nature = "activation"
 
@@ -253,7 +271,7 @@ def reinitialiser_agent(request, pk):
             )
 
     except Exception:
-        logger.exception(
+        logger.error(
             "Echec de l'envoi du courriel pour le profil %s",
             profil.pk,
         )
@@ -266,6 +284,45 @@ def reinitialiser_agent(request, pk):
     return redirect("modifier_agent", pk=profil.pk)
 
 
+
+
+@sensitive_post_parameters()
+@never_cache
+@login_required
+@require_http_methods(["GET", "POST"])
+def definir_mot_de_passe(request, pk):
+    profil = obtenir_profil_modifiable(request, pk)
+    if request.method == "POST":
+        try:
+            with transaction.atomic():
+                if not actualiser_utilisateur_session(request):
+                    return redirect("login")
+                profil = obtenir_profil_modifiable(request, pk)
+                formulaire = DefinitionMotDePasseForm(profil.utilisateur, request.POST)
+                if formulaire.is_valid():
+                    try:
+                        definir_mot_de_passe_agent(request.user, profil, formulaire.cleaned_data)
+                    except ValidationError as erreur:
+                        formulaire.add_error(None, erreur)
+                    else:
+                        messages.success(request, "Le mot de passe de l’agent a été défini.")
+                        return redirect("modifier_agent", pk=profil.pk)
+        except OperationalError:
+            return reponse_conflit_securite()
+    else:
+        formulaire = DefinitionMotDePasseForm(
+            profil.utilisateur,
+            initial={"confirmation": preparer_definition_mot_de_passe(request.user, profil)},
+        )
+    return render(
+        request, "planning/definir_mot_de_passe.html",
+        {
+            "form": formulaire,
+            "agent": profil.utilisateur,
+            "profil": profil,
+            "changement_requis": changement_mot_de_passe_requis(profil.utilisateur_id),
+        },
+    )
 
 
 @login_required

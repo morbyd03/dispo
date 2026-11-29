@@ -54,7 +54,7 @@ python manage.py check --database default
 echo "=== Dispo : demarrage ==="
 
 if [ "${1:-}" = gunicorn ]; then
-    exec python /app/superviser_web.py "$@"
+    exec python /app/superviser_web.py "$@" --logger-class planning.journalisation_securite.JournalGunicorn
 fi
 
 exec "$@"

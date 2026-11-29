@@ -160,13 +160,19 @@
             {% csrf_token %}
 
             <div class="field">
-                <label for="id_username">Identifiant</label>
+                {{ form.username.label_tag }}
                 {{ form.username }}
             </div>
 
             <div class="field">
                 <label for="id_password">Mot de passe</label>
                 {{ form.password }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.rester_connecte.id_for_label }}">
+                    {{ form.rester_connecte }} {{ form.rester_connecte.label }}
+                </label>
             </div>
 
             <input type="hidden" name="next" value="{{ next }}">

@@ -295,6 +295,7 @@ class ConfirmationImport(models.Model):
 
 class SecuriteCompte(models.Model):
     generation_import = models.UUIDField(default=uuid4, editable=False)
+    changement_mot_de_passe_requis = models.BooleanField(default=False, editable=False)
     utilisateur = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -319,6 +320,22 @@ class SecuriteCompte(models.Model):
     class Meta:
         verbose_name = "Sécurité du compte"
         verbose_name_plural = "Sécurité des comptes"
+
+
+class CompteurSecurite(models.Model):
+    cle = models.CharField(max_length=64, primary_key=True)
+    nombre = models.PositiveIntegerField()
+    expire_le = models.DateTimeField(db_index=True)
+
+
+class DemandeRecuperation(models.Model):
+    utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True,
+    )
+    empreinte = models.CharField(max_length=64, blank=True)
+    domaine = models.CharField(max_length=255)
+    https = models.BooleanField()
+    expire_le = models.DateTimeField(db_index=True)
 
 
 class ImportAgentTemporaire(models.Model):

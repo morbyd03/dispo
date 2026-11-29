@@ -19,21 +19,25 @@ def version_securite_compte(utilisateur_id):
 
 
 @transaction.atomic
-def revoquer_acces_compte(utilisateur_id):
+def revoquer_acces_compte(utilisateur_id, *, changement_requis=None):
     securite, _ = SecuriteCompte.objects.get_or_create(
         utilisateur_id=utilisateur_id,
     )
 
-    SecuriteCompte.objects.filter(
-        pk=securite.pk,
-    ).update(
-        version=F("version") + 1,
-        modifie_le=timezone.now(),
-    )
+    modifications = {"version": F("version") + 1, "modifie_le": timezone.now()}
+    if changement_requis is not None:
+        modifications["changement_mot_de_passe_requis"] = changement_requis
+    SecuriteCompte.objects.filter(pk=securite.pk).update(**modifications)
 
     securite.refresh_from_db()
 
     return securite.version
+
+
+def changement_mot_de_passe_requis(utilisateur_id):
+    return SecuriteCompte.objects.filter(
+        utilisateur_id=utilisateur_id, changement_mot_de_passe_requis=True,
+    ).exists()
 
 
 def verifier_protection_confirmations():

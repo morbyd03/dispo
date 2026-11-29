@@ -7,19 +7,21 @@ from ...services.imports_temporaires import (
 
 
 from ...services.qualifications_collectives import purger_previsualisations_qualifications
+from ...limitations_securite import purger_compteurs_securite
 
 
 class Command(BaseCommand):
     help = (
         "Supprime les imports temporaires expires, "
         "revoques ou devenus non autorises, et les previsualisations "
-        "de qualifications expirees."
+        "de qualifications expirees. Purge les compteurs de sécurité."
     )
 
     def handle(self, *args, **options):
         try:
             nombre = purger_imports_temporaires()
             qualifications = purger_previsualisations_qualifications()
+            compteurs = purger_compteurs_securite()
 
         except OperationalError as erreur:
             raise CommandError(
@@ -34,3 +36,4 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(f"Previsualisations de qualifications supprimees : {qualifications}")
         )
+        self.stdout.write(self.style.SUCCESS(f"Compteurs de sécurité supprimés : {compteurs}"))

@@ -33,7 +33,7 @@ Ne jamais partager cette clé ni publier le fichier .env.
 Pour tester l'application avant son exposition publique,
 renseigner les paramètres suivants dans .env :
 
-    DISPO_DOMAIN=localhost
+    DISPO_DOMAIN=localhost:8000
     DISPO_PORT=8000
     DJANGO_DEBUG=False
     DJANGO_HTTPS=False
@@ -42,6 +42,8 @@ renseigner les paramètres suivants dans .env :
 
 Le mode console affiche les e-mails dans les journaux.
 Il ne doit être utilisé que pour les essais.
+Si le port publié localement change, reporter le port accessible au
+navigateur dans `DISPO_DOMAIN` pour les liens de compte.
 
 ## 4. Construire et démarrer Dispo
 

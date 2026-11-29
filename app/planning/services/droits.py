@@ -1,6 +1,7 @@
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.crypto import salted_hmac
 
 from ..autorisations import (
     GROUPE_ADMINISTRATEURS,
@@ -12,6 +13,7 @@ from ..autorisations import (
 from ..models import ProfilAgent
 from .agents import charger_auteur, verifier_identifiant
 from .journal import journaliser
+from .securite import revoquer_acces_compte, version_securite_compte
 
 
 def permissions_delegables():
@@ -125,6 +127,8 @@ def modifier_droits_agent(
         else:
             utilisateur.user_permissions.remove(permission)
 
+    revoquer_acces_compte(utilisateur.pk)
+
     journaliser(
         auteur=auteur,
         action="agent.modifier_droits",
@@ -138,7 +142,7 @@ def modifier_droits_agent(
     return True
 
 
-SIGNATURE_DROITS = "planning.droits_agent.v1"
+SIGNATURE_DROITS = "planning.droits_agent.v2"
 DUREE_CONFIRMATION_DROITS = 1800
 
 
@@ -151,6 +155,7 @@ def empreinte_droits_agent(profil):
     etat = {
         "profil_id": profil.pk,
         "utilisateur_id": utilisateur.pk,
+        "version": version_securite_compte(utilisateur.pk),
         "actif": utilisateur.is_active,
         "staff": utilisateur.is_staff,
         "superutilisateur": utilisateur.is_superuser,
@@ -180,6 +185,13 @@ def empreinte_droits_agent(profil):
     return hashlib.sha256(contenu).hexdigest()
 
 
+def empreinte_auteur_droits(auteur):
+    version = version_securite_compte(auteur.pk)
+    return salted_hmac(
+        SIGNATURE_DROITS, f"{auteur.get_session_auth_hash()}:{version}", algorithm="sha256",
+    ).hexdigest()
+
+
 def preparer_confirmation_droits(*, auteur_id, profil):
     from django.core import signing
 
@@ -192,6 +204,7 @@ def preparer_confirmation_droits(*, auteur_id, profil):
         {
             "auteur_id": auteur.pk,
             "profil_id": profil.pk,
+            "empreinte_auteur": empreinte_auteur_droits(auteur),
             "empreinte": empreinte_droits_agent(profil),
         },
         salt=SIGNATURE_DROITS,
@@ -242,7 +255,7 @@ def verifier_confirmation_droits(*, auteur_id, profil, jeton):
     if not compare_digest(
         actuelle,
         donnees["empreinte"],
-    ):
+    ) or donnees.get("empreinte_auteur") != empreinte_auteur_droits(auteur):
         raise ValidationError(
             "Les droits du compte ont changé depuis "
             "l'ouverture du formulaire. Rechargez la fiche."

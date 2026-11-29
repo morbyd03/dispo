@@ -14,13 +14,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from django.contrib.auth import views as auth_views
-from planning.securite_jetons import generateur_jetons_compte
 from planning.securite_vues import (
     ConnexionSecurisee,
+    DemandeRecuperationSecurisee,
     ReinitialisationMotDePasseSecurisee,
 )
 
@@ -29,15 +28,8 @@ urlpatterns = [
     # Réinitialisation des mots de passe
     path(
         "mot-de-passe-oublie/",
-        auth_views.PasswordResetView.as_view(
-            token_generator=generateur_jetons_compte,
+        DemandeRecuperationSecurisee.as_view(
             template_name="registration/password_reset_form.html",
-            email_template_name="registration/password_reset_email.html",
-            subject_template_name="registration/password_reset_subject.txt",
-            extra_email_context={
-                "dispo_name": settings.DISPO_NAME,
-                "dispo_centre": settings.DISPO_CENTRE,
-            },
         ),
         name="password_reset",
     ),
@@ -51,7 +43,6 @@ urlpatterns = [
     path(
         "reinitialisation/<uidb64>/<token>/",
         ReinitialisationMotDePasseSecurisee.as_view(
-            token_generator=generateur_jetons_compte,
             template_name="registration/password_reset_confirm.html",
         ),
         name="password_reset_confirm",

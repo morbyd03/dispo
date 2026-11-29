@@ -3,13 +3,14 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from planning.activation_agents import (
     envoyer_activation_agent,
     envoyer_reinitialisation_agent,
 )
+from planning.recuperation_compte import traiter_demandes_recuperation
 
 
 @override_settings(
@@ -31,8 +32,6 @@ class ActivationAgentsTests(TestCase):
             password=self.ancien_mot_de_passe,
         )
 
-        self.request = RequestFactory().get("/")
-
     def verifier_email(self):
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
@@ -49,6 +48,8 @@ class ActivationAgentsTests(TestCase):
             {"email": self.agent.email},
         )
         self.assertEqual(reponse.status_code, 302)
+        self.assertEqual(len(mail.outbox), 0)
+        traiter_demandes_recuperation()
 
     def definir_mot_de_passe(self):
         liens = re.findall(
@@ -105,14 +106,11 @@ class ActivationAgentsTests(TestCase):
         )
 
     def test_email_activation(self):
-        envoyer_activation_agent(self.request, self.agent)
+        envoyer_activation_agent(self.agent)
         self.verifier_email()
 
     def test_email_reinitialisation_administrateur(self):
-        envoyer_reinitialisation_agent(
-            self.request,
-            self.agent,
-        )
+        envoyer_reinitialisation_agent(self.agent)
         self.verifier_email()
 
     def test_email_mot_de_passe_oublie(self):
@@ -123,7 +121,7 @@ class ActivationAgentsTests(TestCase):
         self.agent.set_unusable_password()
         self.agent.save(update_fields=["password"])
 
-        envoyer_activation_agent(self.request, self.agent)
+        envoyer_activation_agent(self.agent)
 
         self.definir_mot_de_passe()
         self.verifier_connexion()

@@ -1,4 +1,9 @@
 from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
+from django.core.exceptions import PermissionDenied
+from .identites import comptes_par_email, identifiants_par_email
 
 from .models import (
     Grade,
@@ -7,6 +12,8 @@ from .models import (
     Competence,
     CompetenceAgent,
 )
+from .services.journal import journaliser
+from .services.securite import revoquer_acces_compte
 
 
 class AdministrationLectureSeule(admin.ModelAdmin):
@@ -137,13 +144,47 @@ class JournalActionAdmin(AdministrationLectureSeule):
         )
 
 
-from django.contrib.auth import get_user_model
-from django.contrib.auth.admin import UserAdmin
+class IdentiteTechniqueMixin:
+    def clean(self):
+        donnees = super().clean()
+        username = donnees.get("username", "")
+        email = donnees.get("email", "")
+        if username and "username" in self.changed_data and comptes_par_email(username).exclude(
+            pk=self.instance.pk,
+        ).exists():
+            self.add_error("username", "Cet identifiant correspond déjà à l’adresse d’un autre compte.")
+        if email and "email" in self.changed_data:
+            if (identifiants_par_email(email).exclude(pk=self.instance.pk).exists()
+                or comptes_par_email(email).exclude(pk=self.instance.pk).exists()):
+                self.add_error("email", "Cette adresse correspond déjà à un autre compte.")
+        return donnees
+
+
+class CreationUtilisateurTechniqueForm(IdentiteTechniqueMixin, AdminUserCreationForm):
+    pass
+
+
+class ModificationUtilisateurTechniqueForm(IdentiteTechniqueMixin, UserChangeForm):
+    pass
 
 
 class UtilisateurTechniqueAdmin(UserAdmin):
 
     actions = None
+    form = ModificationUtilisateurTechniqueForm
+    add_form = CreationUtilisateurTechniqueForm
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        champs = {
+            "username", "email", "is_active", "is_staff", "is_superuser", "groups", "user_permissions",
+        }.intersection(form.changed_data)
+        if change and champs:
+            revoquer_acces_compte(form.instance.pk)
+            journaliser(
+                auteur=request.user, action="compte.modifier_securite_technique",
+                objet=form.instance, details={"champs": sorted(champs)},
+            )
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -158,8 +199,6 @@ class UtilisateurTechniqueAdmin(UserAdmin):
         return super().has_change_permission(request, obj)
 
     def user_change_password(self, request, id, form_url=""):
-        from django.core.exceptions import PermissionDenied
-
         if ProfilAgent.objects.filter(
             utilisateur_id=id
         ).exists():

@@ -247,6 +247,12 @@
                   font-weight: 600;">
             Changer mon mot de passe
         </a>
+
+        <form method="post" action="{% url 'deconnecter_toutes_sessions' %}">
+            {% csrf_token %}
+            <p>Cette action vous déconnecte de tous les appareils, y compris celui-ci.</p>
+            <button type="submit">Déconnecter toutes mes sessions</button>
+        </form>
     </section>
 
 </main>

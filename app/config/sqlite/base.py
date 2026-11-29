@@ -53,4 +53,7 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
     def get_new_connection(self, conn_params):
         connexion = super().get_new_connection(conn_params)
         connexion.create_function("dispo_cle_alphabetique", 1, cle_alphabetique, deterministic=True)
+        connexion.create_function(
+            "dispo_email_normalise", 1, lambda valeur: valeur.strip().casefold(), deterministic=True,
+        )
         return connexion

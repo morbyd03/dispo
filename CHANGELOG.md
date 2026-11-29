@@ -2,6 +2,18 @@
 
 ## En développement — Unreleased
 
+- Connexion par matricule, identifiant historique ou adresse e-mail.
+  Limitation persistante des connexions et des demandes de courriels.
+- Définition administrative du mot de passe et changement obligatoire
+  à la connexion selon l’option choisie. Sessions à échéance absolue,
+  option **Rester connecté** et déconnexion globale journalisée.
+- Révocation des accès sur les changements techniques de statut et
+  d’identité. Migration 0022 pour l’état de sécurité, les compteurs
+  et la file de récupération.
+- Traitement des demandes de récupération toutes les 30 secondes dans
+  un processus indépendant de Gunicorn et des purges. Les liens utilisent
+  l’origine configurée pour l’installation.
+
 - Finalisation de l’import/export CSV des agents. Confirmations révocables,
   références affichées signées, réception bornée et lecture des champs cités.
 - Purge automatique des brouillons et assainissement des copies SQLite à la

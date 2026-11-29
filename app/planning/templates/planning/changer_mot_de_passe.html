@@ -37,7 +37,7 @@
         margin-bottom: 8px;
     }
 
-    .password-field input {
+    .password-field input:not([type="checkbox"]) {
         width: 100%;
         padding: 12px;
         border: 1px solid var(--border);
@@ -126,19 +126,26 @@
 
     <section class="password-card">
 
-        <h1>Changer mon mot de passe</h1>
+        <h1>{% block titre_formulaire %}Changer mon mot de passe{% endblock %}</h1>
 
+        {% block description_formulaire %}
         <p class="password-description">
+            {% if changement_requis %}Vous devez choisir un nouveau mot de passe pour continuer.{% endif %}
             Pour votre sécurité, saisissez votre mot de passe
             actuel avant d'en définir un nouveau.
         </p>
+        {% endblock %}
 
         <form method="post">
             {% csrf_token %}
 
             {{ form.non_field_errors }}
+            {% for field in form.hidden_fields %}
+                {{ field }}
+                {{ field.errors }}
+            {% endfor %}
 
-            {% for field in form %}
+            {% for field in form.visible_fields %}
                 <div class="password-field">
 
                     {{ field.label_tag }}
@@ -157,13 +164,17 @@
             <div class="password-actions">
 
                 <button type="submit" class="password-submit">
-                    Enregistrer mon nouveau mot de passe
+                    {% block libelle_enregistrement %}Enregistrer mon nouveau mot de passe{% endblock %}
                 </button>
 
+                {% block annulation_formulaire %}
+                {% if not changement_requis %}
                 <a class="password-cancel"
                    href="{% url 'mon_profil' %}">
                     Annuler
                 </a>
+                {% endif %}
+                {% endblock %}
 
             </div>
         </form>

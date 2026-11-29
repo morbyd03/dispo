@@ -10,9 +10,14 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
+from copy import deepcopy
+from ipaddress import ip_network
 import os
+from pathlib import Path
+
 from django.core.exceptions import ImproperlyConfigured
+from django.http.request import split_domain_port, validate_host
+from django.utils.log import DEFAULT_LOGGING
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -43,6 +48,39 @@ def env_list(nom, defaut=""):
     ]
 
 
+def env_entier(nom, defaut, maximum):
+    try:
+        valeur = int(os.environ.get(nom, defaut))
+    except ValueError as erreur:
+        raise ImproperlyConfigured(f"{nom} : entier invalide.") from erreur
+    if not 1 <= valeur <= maximum:
+        raise ImproperlyConfigured(f"{nom} : valeur attendue entre 1 et {maximum}.")
+    return valeur
+
+
+try:
+    DISPO_PROXYS_IP = tuple(ip_network(valeur) for valeur in env_list("DISPO_PROXYS_IP"))
+except ValueError as erreur:
+    raise ImproperlyConfigured("DISPO_PROXYS_IP : réseau IPv4 ou IPv6 invalide.") from erreur
+
+if any(reseau.prefixlen == 0 for reseau in DISPO_PROXYS_IP):
+    raise ImproperlyConfigured("DISPO_PROXYS_IP : renseignez uniquement les réseaux des proxys.")
+
+DISPO_CONNEXION_SEUIL_COMPTE = env_entier("DISPO_CONNEXION_SEUIL_COMPTE", 5, 1000)
+DISPO_CONNEXION_SEUIL_IP = env_entier("DISPO_CONNEXION_SEUIL_IP", 100, 10000)
+DISPO_CONNEXION_FENETRE = env_entier("DISPO_CONNEXION_FENETRE", 900, 86400)
+DISPO_CONNEXION_BLOCAGE = env_entier("DISPO_CONNEXION_BLOCAGE", 900, 86400)
+DISPO_COURRIEL_SEUIL_DESTINATAIRE = env_entier("DISPO_COURRIEL_SEUIL_DESTINATAIRE", 3, 1000)
+DISPO_COURRIEL_SEUIL_IP = env_entier("DISPO_COURRIEL_SEUIL_IP", 30, 10000)
+DISPO_COURRIEL_SEUIL_ADMIN = env_entier("DISPO_COURRIEL_SEUIL_ADMIN", 100, 10000)
+DISPO_COURRIEL_FENETRE = env_entier("DISPO_COURRIEL_FENETRE", 900, 86400)
+DISPO_SESSION_NAVIGATEUR = env_entier("DISPO_SESSION_NAVIGATEUR", 43200, 86400)
+DISPO_SESSION_PRIVILEGIEE = env_entier("DISPO_SESSION_PRIVILEGIEE", 28800, 86400)
+DISPO_SESSION_PERSISTANTE = env_entier("DISPO_SESSION_PERSISTANTE", 2592000, 7776000)
+if not DISPO_SESSION_PRIVILEGIEE <= DISPO_SESSION_NAVIGATEUR <= DISPO_SESSION_PERSISTANTE:
+    raise ImproperlyConfigured("Les durées de session doivent être croissantes par type.")
+
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 
 if not SECRET_KEY.strip():
@@ -52,20 +90,35 @@ if not SECRET_KEY.strip():
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env_bool("DJANGO_DEBUG", False)
 
+LOGGING = deepcopy(DEFAULT_LOGGING)
+LOGGING["filters"]["masquer_liens_recuperation"] = {
+    "()": "planning.journalisation_securite.MasquerLiensRecuperation",
+}
+for gestionnaire in LOGGING["handlers"].values():
+    gestionnaire.setdefault("filters", []).append("masquer_liens_recuperation")
+
 DISPO_DOMAIN = os.environ.get(
     "DISPO_DOMAIN", "localhost"
-)
+).strip()
+hote_dispo, port_dispo = split_domain_port(DISPO_DOMAIN)
+if not hote_dispo or hote_dispo.startswith(".") or (
+    port_dispo and (len(port_dispo) > 5 or not 1 <= int(port_dispo) <= 65535)
+):
+    raise ImproperlyConfigured("DISPO_DOMAIN : renseignez un hôte avec un port facultatif.")
 
 ALLOWED_HOSTS = env_list(
-    "DJANGO_ALLOWED_HOSTS", DISPO_DOMAIN
+    "DJANGO_ALLOWED_HOSTS", hote_dispo
 )
+if not validate_host(hote_dispo, ALLOWED_HOSTS):
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS doit autoriser l’hôte de DISPO_DOMAIN.")
 
 DISPO_HTTPS = env_bool("DJANGO_HTTPS", True)
 DISPO_SCHEME = "https" if DISPO_HTTPS else "http"
+DISPO_ORIGINE = f"{DISPO_SCHEME}://{DISPO_DOMAIN}"
 
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
-    f"{DISPO_SCHEME}://{DISPO_DOMAIN}"
+    DISPO_ORIGINE
 )
 
 SECURE_PROXY_SSL_HEADER = None

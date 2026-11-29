@@ -41,6 +41,8 @@ class SauvegardeImportTests(unittest.TestCase):
                     CREATE TABLE planning_disponibilite (id INTEGER PRIMARY KEY);
                     INSERT INTO planning_disponibilite VALUES (42);
                     CREATE TABLE planning_importagenttemporaire (contenu BLOB);
+                    CREATE TABLE planning_demanderecuperation (empreinte TEXT);
+                    INSERT INTO planning_demanderecuperation VALUES ('DEMANDE-RECUPERATION-TEST');
                     CREATE TABLE planning_securitecompte (generation_import TEXT);
                     INSERT INTO planning_securitecompte VALUES ('generation-historique');
                 """)
@@ -58,6 +60,7 @@ class SauvegardeImportTests(unittest.TestCase):
             archive.write_bytes(sortie.getvalue())
             self.assertEqual(base.read_bytes(), historique)
             self.assertNotIn(marqueur[:30], archive.read_bytes())
+            self.assertNotIn(b"DEMANDE-RECUPERATION-TEST", archive.read_bytes())
             with contextlib.closing(sqlite3.connect(archive)) as connexion:
                 self.assertEqual(connexion.execute("PRAGMA freelist_count").fetchone(), (0,))
             with patch.object(maintenance, "BASE", base), patch.object(maintenance.sys, "stdin") as stdin:
@@ -66,6 +69,7 @@ class SauvegardeImportTests(unittest.TestCase):
             with contextlib.closing(sqlite3.connect(base)) as connexion:
                 self.assertEqual(connexion.execute("SELECT * FROM planning_disponibilite").fetchone(), (42,))
                 self.assertIsNone(connexion.execute("SELECT * FROM planning_importagenttemporaire").fetchone())
+                self.assertIsNone(connexion.execute("SELECT * FROM planning_demanderecuperation").fetchone())
                 self.assertNotEqual(connexion.execute("SELECT * FROM planning_securitecompte").fetchone(),
                                     ("generation-historique",))
             self.assertNotIn(marqueur[:30], base.read_bytes())

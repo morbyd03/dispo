@@ -22,6 +22,30 @@ notamment X-Forwarded-Proto, et préserver le nom d'hôte.
 Le serveur Gunicorn ne doit pas être directement accessible
 depuis Internet.
 
+### Adresse utilisée pour la limitation
+
+En accès direct, laisser `DISPO_PROXYS_IP` vide. Dispo utilise
+`REMOTE_ADDR`. Derrière un proxy, renseigner dans cette variable les
+adresses ou réseaux des seuls relais de confiance, tels que Gunicorn les
+voit. Sur Docker, vérifier l’adresse source effective. Un relais sur
+l’hôte peut être vu depuis le conteneur comme la passerelle du réseau.
+Utiliser un réseau réservé aux relais et au service.
+
+Le premier proxy exposé doit reconstruire `X-Forwarded-For` à partir
+de l’adresse réseau du client ou ajouter cette adresse à la droite de
+la chaîne. Les proxies suivants doivent faire de même avec leur pair
+immédiat. Dispo lit la chaîne depuis la droite uniquement lorsque
+`REMOTE_ADDR` appartient à la liste de confiance. Le premier saut hors
+de cette liste devient la source et les valeurs à sa gauche sont
+ignorées. Une chaîne vide, trop longue ou invalide avant ce saut ramène
+au pair immédiat. `X-Real-IP` et `Forwarded` sont ignorés. Les IPv4
+encapsulées dans IPv6 sont ramenées à IPv4. Les sources IPv6 partagent
+un quota par préfixe /64.
+
+La confiance dans `X-Forwarded-Proto` relève de `DJANGO_TRUST_PROXY`.
+Si activée, isoler le port de Gunicorn pour que seuls les relais
+autorisés puissent l’atteindre.
+
 ## Nginx
 
 Exemple de bloc serveur HTTPS pour Nginx installé sur l'hôte.
@@ -39,7 +63,7 @@ Les certificats doivent être obtenus au préalable.
             proxy_pass http://127.0.0.1:8000;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-For $remote_addr;
             proxy_set_header X-Forwarded-Proto $scheme;
         }
     }
@@ -87,6 +111,14 @@ Dans le fichier .env, adapter :
 Le réseau Docker doit déjà exister et Traefik doit
 y être connecté.
 
+Inclure l’adresse effective de Traefik dans `DISPO_PROXYS_IP` et réserver
+le réseau partagé à des services de confiance. Garder
+`forwardedHeaders.insecure=false` et l’ajout de l’adresse du pair à
+`X-Forwarded-For` activé. Si un relais authentifié précède Traefik,
+configurer `forwardedHeaders.trustedIPs` sur le point d’entrée Traefik
+avec les seules adresses de ce relais.
+[Documentation officielle des points d’entrée Traefik](https://doc.traefik.io/traefik/reference/install-configuration/entrypoints/)
+
 Le nom du routeur doit être unique pour chaque
 installation utilisant le même Traefik.
 
@@ -120,6 +152,9 @@ Vérifier :
 - L'absence d'erreur CSRF.
 - Le chargement des ressources statiques.
 - Les liens HTTPS dans les e-mails.
+- Une limite par source indépendante pour deux clients distincts.
+- La suppression ou le masquage du segment de jeton des URL
+  `/reinitialisation/<uidb64>/<token>/` dans les journaux d’accès.
 - L'impossibilité d'accéder directement à Gunicorn
   depuis Internet.
 

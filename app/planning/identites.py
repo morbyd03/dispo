@@ -83,21 +83,31 @@ def verifier_matricule_unique(valeur, utilisateur_id=None):
 
 
 def verifier_email_unique(valeur, utilisateur_id=None):
-    from django.contrib.auth import get_user_model
-    from django.db.models.functions import Lower, Trim
-
     email = normaliser_email(valeur)
-
-    comptes = get_user_model().objects.annotate(
-        email_normalise=Lower(Trim("email"))
-    ).filter(email_normalise=email)
-
-    if utilisateur_id is not None:
-        comptes = comptes.exclude(pk=utilisateur_id)
-
-    if comptes.exists():
+    if comptes_par_email(email).exclude(pk=utilisateur_id).exists():
         raise ValidationError(
             "Cette adresse e-mail est déjà utilisée."
         )
-
+    if identifiants_par_email(email).exclude(pk=utilisateur_id).exists():
+        raise ValidationError(
+            "Cette adresse e-mail correspond à l’identifiant d’un autre compte."
+        )
     return email
+
+
+def comptes_par_email(email):
+    from django.contrib.auth import get_user_model
+    from django.db.models import Func
+
+    return get_user_model().objects.alias(
+        email_normalise=Func("email", function="dispo_email_normalise"),
+    ).filter(email_normalise=email.strip().casefold()).exclude(email="")
+
+
+def identifiants_par_email(email):
+    from django.contrib.auth import get_user_model
+    from django.db.models import Func
+
+    return get_user_model().objects.alias(
+        identifiant_normalise=Func("username", function="dispo_email_normalise"),
+    ).filter(identifiant_normalise=email.strip().casefold())

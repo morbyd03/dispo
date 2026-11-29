@@ -141,11 +141,12 @@ et aux obligations applicables.
 
 Tester régulièrement la restauration des sauvegardes.
 
-## Imports d’agents en attente
+## Imports d’agents et demandes de récupération en attente
 
 La sauvegarde reconstruit sa copie privée après suppression des brouillons
-d’import CSV, puis vérifie l’absence de pages libres, l’intégrité et les
-relations. La base utilisée par le service reste disponible. La reconstruction
+d’import CSV et des demandes de récupération de compte, puis vérifie
+l’absence de pages libres, l’intégrité et les relations. La base utilisée
+par le service reste disponible. La reconstruction
 nécessite de l’espace temporaire supplémentaire proportionnel à la taille
 de la base.
 

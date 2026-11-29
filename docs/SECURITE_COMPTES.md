@@ -1,166 +1,247 @@
-# Securite des comptes Dispo
+# Sécurité des comptes Dispo
 
-## Architecture
+## Identifiants et accès
 
-Dispo conserve les comptes utilisateurs, les sessions
-et les mecanismes cryptographiques natifs de Django.
+Sur l’écran de connexion Dispo, saisir le matricule complet, l’identifiant
+historique ou l’adresse e-mail, puis le mot de passe habituel. Les identifiants
+sont comparés exactement. Ainsi, `00073` et `73` sont distincts et un ancien
+identifiant alphanumérique reste utilisable. Les adresses e-mail sont comparées
+sans tenir compte de la casse. Les comptes sans adresse ou sans profil peuvent
+utiliser leur identifiant. L’accès aux fonctions opérationnelles dépend
+toujours du profil et des autorisations de la personne.
 
-Le modele SecuriteCompte, introduit par la migration
-0018, ajoute une version de securite independante
-du profil operationnel.
+Si une saisie correspond à plusieurs comptes, elle est refusée. Un compte
+inactif ou sans mot de passe utilisable reçoit le même message public qu’un
+compte inconnu. L’administration technique conserve l’identifiant Django
+et l’accès réservé aux superutilisateurs staff actifs.
 
-Un compte sans enregistrement de securite possede
-implicitement la version initiale 0.
+Les saisies d’identité des parcours fonctionnels et techniques vérifient les
+conflits sur les adresses. La migration 0015 protège aussi l’unicité des
+adresses ASCII en SQLite. Des identités historiques peuvent nécessiter une
+régularisation, notamment une adresse en doublon ou utilisée comme identifiant
+d’un autre compte. Django Admin permet au superutilisateur de corriger
+l’adresse d’un compte technique et révoque alors les sessions et anciens liens.
+La modification des adresses des profils opérationnels demande une procédure
+dédiée à définir. Les imports n’écrivent pas cette adresse pour un compte
+existant.
 
-## Revocation des acces
+## Limitations en base
 
-Le service revoquer_acces_compte incremente la version
-de securite directement en base de donnees.
+Les connexions fonctionnelles et techniques partagent le compteur de chaque
+compte. Les échecs via le matricule, l’e-mail ou l’identifiant technique
+s’additionnent. Une réussite remet à zéro le compteur du compte, tandis que
+le compteur par source reste commun aux personnes partageant le même accès.
+Les saisies inconnues ou ambiguës alimentent uniquement le compteur par
+source. La fenêtre démarre au premier échec. Au seuil, le blocage démarre
+pour la durée configurée. Les essais pendant le blocage conservent son
+échéance. Le message public reste générique. [Paramètres de configuration](CONFIGURATION.md)
 
-Les changements effectifs de statut realises par
-le service modifier_statut_agent declenchent
-automatiquement cette revocation.
+Les sources IPv4 et les préfixes IPv6 /64 sont distribués dans 65 536
+compartiments HMAC par type de compteur. Les destinataires publics utilisent
+une autre série de compartiments. SQLite ne conserve ni les IP en clair,
+ni les chaînes d’identifiant inconnues, ni les mots de passe présentés.
+Deux sources ou adresses peuvent partager un compartiment et son quota.
+La commande périodique retire les entrées expirées. L’expiration s’applique
+dès que l’échéance est atteinte, même entre deux purges.
+[Configuration des adresses derrière un proxy](REVERSE_PROXY.md)
 
-Une desactivation suivie d'une reactivation ne
-restaure pas les anciennes autorisations de session.
+Un tiers qui connaît un identifiant peut provoquer un blocage temporaire
+du compte. Attendre l’échéance complète avant de réessayer. Si le compte
+reste ciblé, contacter l’administrateur et traiter la source au niveau du
+proxy. Le parcours de récupération applique ses propres quotas.
 
-Le mot de passe, les disponibilites et les qualifications
-sont conserves.
+## Courriels d’activation et de récupération
 
-## Sessions
+Les demandes publiques valides affichent la même confirmation pour les
+adresses éligibles, inactives, inconnues, ambiguës ou ayant épuisé leur
+quota. La commande `traiter_demandes_recuperation` est planifiée au
+démarrage puis toutes les 30 secondes. Une exécution encore active
+occupe son créneau jusqu’à sa fin. Un verrou à côté de la base empêche
+également le chevauchement avec un lancement manuel. Chaque exécution
+traite jusqu’à 30 entrées, dans une file bornée à 250 demandes. Les entrées
+expirent après 15 minutes. La base stocke temporairement la référence du
+compte, l’empreinte de son état et le domaine du lien. Les demandes sans
+destinataire éligible suivent le même enregistrement avec une référence
+vide. La vérification du compte et la fabrication du jeton précèdent le
+contact avec SMTP. La file ne contient aucun lien ni jeton.
 
-La version de securite est enregistree lors de la
-connexion de l'utilisateur.
+Gunicorn, la purge des brouillons et des compteurs, et le traitement de
+la file ont chacun leur processus. La purge reste planifiée toutes les
+cinq minutes. Le délai SMTP de dix secondes limite les opérations sur
+le socket. À l’arrêt du conteneur, le traitement termine le courriel en
+cours avant de quitter. Le superviseur donne aux processus un délai
+commun de 34 secondes avant de terminer ceux qui restent actifs.
 
-Un middleware controle ensuite cette version lors
-des requetes authentifiees.
+L’envoi administratif d’un lien est immédiat, avec un quota par cible et
+un quota par auteur communs à l’activation et à la réinitialisation. Les
+autorisations, l’éligibilité et la réservation du quota sont vérifiées
+dans la transaction. L’envoi a lieu après sa fermeture. Un échec ou un arrêt
+durant l’envoi consomme le quota et ne produit aucune relance automatique.
+Le demandeur peut renouveler sa demande dans la limite de son quota.
+Les journaux applicatifs d’erreur se limitent à un message et, s’il s’agit
+d’un envoi administratif, à l’identifiant du profil.
 
-Une session obsolete ou depourvue de version est
-invalidee.
+Les trois parcours utilisent le générateur de jetons Django étendu à la
+version de sécurité et au statut du compte. Un changement du mot de passe,
+d’adresse, de statut ou une révocation invalide les liens déjà émis. Le
+formulaire de confirmation vérifie le jeton dans sa transaction d’écriture.
+Les liens utilisent l’origine configurée par `DISPO_DOMAIN` et
+`DJANGO_HTTPS`, y compris pour les demandes déjà en file. Les journaux
+Django et les journaux d’accès Gunicorn du conteneur masquent les chemins
+de confirmation. Configurer le même masquage dans les journaux d’accès
+du proxy. Le transport de courriel console est réservé aux données
+fictives. Les copies de sauvegarde et de restauration sont vidées des
+demandes en attente.
 
-La revocation intervient lors de la prochaine requete.
-Elle n'interrompt pas une requete deja en cours.
+## Mot de passe défini par un administrateur
 
-## Activation et reinitialisation
+Depuis la fiche modifiable d’un agent, choisir **Définir un mot de passe**
+et saisir deux fois le nouveau mot de passe. Les validateurs Django utilisent
+le compte cible. L’option **Exiger le changement du mot de passe à la
+prochaine connexion** est cochée à l’ouverture. L’enregistrement fonctionne
+pour un premier mot de passe, pour un remplacement et pour un compte
+désactivé. Le statut, les droits et les données opérationnelles sont
+conservés. Si un changement est déjà exigé, seul le parcours personnel
+peut lever l’obligation. Les restrictions de gestion des comptes s’appliquent, y compris
+l’interdiction d’auto-administration et la protection des comptes privilégiés.
+[Autorisations](AUTORISATIONS.md)
 
-Le generateur de jetons etend celui de Django avec :
+Le formulaire est lié à l’état du compte et à son auteur pour 30 minutes.
+Une modification concurrente pertinente impose de recharger la fiche.
+La définition journalise l’auteur, la cible, la date et l’option retenue.
+La même transaction révoque les sessions, les jetons et les confirmations
+métier de la cible. Choisir un canal de transmission sûr pour communiquer
+un mot de passe temporaire.
 
-- La version de securite du compte.
-- Le statut actif du compte.
+Les formulaires de confirmation d’un changement de droits tiennent
+compte de l’état de sécurité de l’auteur et du compte cible.
 
-Les liens d'activation, de reinitialisation administrative
-et de mot de passe oublie utilisent ce generateur commun.
+Lorsqu’un changement est exigé, les vues fonctionnelles, techniques et
+JSON redirigent vers le formulaire personnel. Les parcours de changement,
+de récupération et de déconnexion restent accessibles. Un changement
+personnel valide choisit un mot de passe différent. Il conserve la session
+courante et ses échéances, actualise sa version et révoque les autres
+sessions ainsi que les anciens jetons. Une réinitialisation personnelle
+avec un lien encore valide lève aussi l’obligation. Une révocation
+survenue depuis l’ouverture du lien empêche sa confirmation.
 
-Les protections natives de Django sont conservees,
-notamment la duree de validite des jetons.
+## Sessions et révocation
 
-Les anciens liens restent invalides apres reactivation.
+La session ordinaire se termine à la fermeture du navigateur et le serveur
+l’accepte au maximum 12 heures après connexion. Certains navigateurs
+restaurent les cookies de session, auquel cas la limite serveur reste
+applicable. La case **Rester connecté** est facultative, décochée par défaut,
+et autorise un agent sans droit privilégié à conserver sa session jusqu’à
+30 jours. Une activité ultérieure ne décale pas l’échéance. Les comptes
+staff, superutilisateurs, membres d’un groupe ou détenteurs d’une permission
+individuelle utilisent une session navigateur de 8 heures maximum. Une
+session persistante est refusée si le compte devient privilégié. Les
+connexions de Django Admin utilisent la politique navigateur.
 
-Un formulaire de reinitialisation deja ouvert ne permet
-pas de contourner une revocation ulterieure.
+Les cookies de session Django restent HttpOnly, SameSite=Lax et Secure
+en HTTPS. Django renouvelle la clé de session à la connexion et à un
+changement personnel de mot de passe. La version enregistrée à la
+connexion est vérifiée à chaque requête. **Déconnecter toutes mes
+sessions**, dans **Mon profil**, déclenche une révocation explicite
+journalisée et ferme la session courante.
 
-## Changement de mot de passe
+Les modifications effectives de statut via le service fonctionnel et
+Django Admin révoquent les accès. Une désactivation suivie d’une
+réactivation impose une nouvelle connexion. La gestion fonctionnelle des
+droits et l’édition des droits, du statut ou de l’identité d’un utilisateur
+dans Django Admin révoquent également ses accès. Les permissions de
+groupe modifiées depuis la fiche du groupe sont relues aux requêtes
+suivantes et les déclencheurs renouvellent la génération métier. Une
+requête déjà autorisée peut se terminer. Une intervention directe en SQL
+ou via le shell Django sur les utilisateurs doit appeler le service de
+révocation dans la même transaction. Une indisponibilité de SQLite peut
+retarder la suppression physique d’une session déjà refusée.
 
-Le changement de mot de passe personnel conserve
-la session courante en cas de succes.
+## Déploiement et déclencheurs SQLite
 
-Les autres sessions et anciens liens de reinitialisation
-sont invalides par les mecanismes de Django.
+Appliquer la migration 0022. Son nouvel indicateur est désactivé pour
+les comptes existants. Les mots de passe restent utilisables. Les sessions
+antérieures à cette évolution exigent une reconnexion pour établir une
+échéance absolue. Les liens existants restent utilisables jusqu’à leur
+expiration ou leur révocation habituelle. Un retour à 0021 perd l’état
+de changement obligatoire ainsi que les compteurs et la file d’attente.
 
-L'utilisateur et son etat de securite sont verifies
-a nouveau dans la transaction avant modification.
+La migration 0020 ajoute une génération aléatoire aux confirmations
+métier. Ses sept déclencheurs réagissent aux changements effectifs de
+statut, de privilèges, de mot de passe et aux ajouts et retraits des
+groupes ou permissions. Ils font expirer les temporaires d’import.
+La matrice contrôle également cette génération. L’éditeur SQLite retire
+et recrée les déclencheurs dans la même transaction lorsqu’une table
+concernée est reconstruite. Le contrôle Django de la base compare leurs
+définitions à celles attendues. Après une maintenance SQL qui désactive
+les protections, renouveler les générations de confirmation avant de
+rouvrir les parcours concernés.
 
-## Transactions
+## Recette humaine
 
-SQLite utilise le mode IMMEDIATE avec un delai
-de verrouillage de 20 secondes.
+Utiliser une base jetable, trois comptes ordinaires fictifs dont un compte
+sans mot de passe et un compte désactivé, un compte délégué et un
+superutilisateur technique. Prévoir une boîte de test ou le transport
+console sur cet environnement de recette.
 
-Les transactions automatiques globales par requete
-HTTP ne sont pas activees.
+Pour une recette locale séparée, lancer l’image sur un port de boucle
+locale dédié et créer le superutilisateur dans ce conteneur.
 
-Les connexions fonctionnelles et techniques,
-la reinitialisation et le changement personnel de
-mot de passe utilisent des transactions ciblees.
+```sh
+docker run --rm --name dispo-recette-mission-03 \
+    --tmpfs /data:rw,mode=1777 -p 127.0.0.1:18003:8000 \
+    -e DISPO_DOMAIN=localhost:18003 -e DJANGO_HTTPS=False \
+    -e DJANGO_SECRET_KEY=cle-fictive-recette-isolee-mission-03 \
+    -e EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend \
+    dispo-local-web:mission-03
+docker exec -it dispo-recette-mission-03 python manage.py createsuperuser
+```
 
-En cas d'erreur operationnelle, une reponse HTTP 503
-est retournee et une deconnexion preventive est tentee.
+Ouvrir `http://localhost:18003` et créer les agents fictifs depuis la
+gestion des agents. Arrêter le conteneur de recette isolé après les essais.
 
-Les transactions IMMEDIATE serialisent les transactions
-d'ecriture mais peuvent aussi reserver un verrou
-lors d'une transaction de lecture explicite.
+1. En thème clair puis sombre, sur ordinateur et smartphone, utiliser
+   **Tab** pour parcourir le formulaire. Tester le matricule avec zéros,
+   l’adresse avec une casse différente et un identifiant historique.
+   Vérifier les libellés, le collage et les gestionnaires de mots de passe.
+2. Alterner matricule et e-mail lors de cinq échecs. Vérifier le refus
+   du mot de passe correct pendant la fenêtre, puis la connexion après
+   l’échéance. Avec des seuils de recette réduits, vérifier le quota
+   commun sur plusieurs agents partageant une adresse.
+3. Derrière le proxy de recette, vérifier deux IP sources distinctes,
+   dont une IPv6 si disponible. Contrôler qu’un en-tête transmis par un
+   client direct ou par le premier proxy exposé ne change pas le compteur.
+   Vérifier HTTPS, les cookies Secure et l’indisponibilité publique de
+   Gunicorn.
+4. Demander un lien pour l’adresse d’un agent actif, une adresse
+   inconnue et un compte inactif. Vérifier le même écran de confirmation,
+   puis la livraison au seul destinataire éligible au prochain passage
+   du traitement. Vérifier l’origine du lien. Répéter pour vérifier les
+   quotas et simuler un échec SMTP tout en consultant Dispo.
+5. Depuis le compte autorisé, définir le premier mot de passe avec
+   l’option cochée. Se connecter en tant qu’agent, tenter d’ouvrir une
+   URL du planning et une page technique, puis tester un mot de passe
+   nouveau identique à l’ancien et un changement valide. Vérifier
+   la conservation de la session courante. Tester aussi une réinitialisation
+   personnelle depuis un lien récent.
+6. Remplacer le mot de passe d’un compte actif avec l’option décochée.
+   Vérifier la révocation d’une session ouverte et d’un ancien lien.
+   Vérifier que la définition fonctionne pour le compte désactivé et
+   qu’il ne se connecte qu’après réactivation. Depuis les comptes
+   délégué et administrateur fonctionnel, vérifier les refus sur
+   les cibles protégées.
+7. Ouvrir deux navigateurs. Comparer la durée des cookies avec et sans
+   **Rester connecté**, puis essayer **Déconnecter toutes mes sessions**.
+   Vérifier que les deux sessions se ferment et que l’opération apparaît
+   au journal. Refaire le contrôle après désactivation puis réactivation
+   d’un compte technique dans Django Admin.
+8. Préparer un brouillon d’import et une modification collective avec
+   un compte de test autorisé. Changer son mot de passe ou révoquer les
+   accès. Vérifier que l’ancienne confirmation est refusée et qu’un
+   nouveau brouillon peut être confirmé après reconnexion.
 
-## Consequences du deploiement
+La recette derrière un vrai proxy, la livraison SMTP réelle et la vérification
+sur appareil tactile complètent la validation automatisée. Le test historique
+`TestsAffichageDiagnostics` de couverture reste suspendu.
 
-Lors du deploiement de cette evolution :
-
-- La migration 0018 doit etre appliquee.
-- Les anciennes sessions deviennent invalides.
-- Les utilisateurs doivent se reconnecter.
-- Les anciens liens d'activation et de reinitialisation
-  doivent etre renouveles.
-
-Les mots de passe existants restent utilisables.
-
-## Validation
-
-Bilan local du 28 novembre 2026 :
-
-- 616 tests recenses.
-- 612 tests reussis dans la suite standard.
-- 3 tests de concurrence Django ignores dans cette suite
-  et valides separement sur une base SQLite sur disque.
-- 1 test historique d'affichage suspendu.
-- Aucun echec ni erreur dans la suite standard.
-
-Les tests de concurrence sont integres au workflow
-GitHub avec une configuration dediee.
-
-## Limites et travaux restants
-
-- Les changements directs de statut des comptes techniques
-  depuis Django Admin ne declenchent pas encore
-  automatiquement la revocation par version.
-- Une indisponibilite de la base peut empecher la
-  suppression persistante d'une session.
-- Les tests concurrents valident le moteur SQLite et
-  le service de revocation, pas tous les parcours HTTP
-  simultanes.
-- Les requetes deja autorisees et en cours ne sont
-  pas systematiquement interrompues par une revocation.
-- La limitation des tentatives de connexion et des
-  demandes de courriels reste a implementer.
-- La connexion par matricule ou adresse electronique
-  reste a finaliser.
-- La gestion securisee des changements d'adresse
-  electronique reste a implementer.
-- La politique de conservation des journaux reste
-  a definir.
-- Le test TestsAffichageDiagnostics doit etre adapte
-  ou reactive avant la publication de la v0.2.0.
-
-La validation locale ne constitue pas un audit
-de securite exhaustif.
-
-## Confirmations d’import CSV
-
-La migration 0020 ajoute à la version de sécurité une génération aléatoire
-propre aux imports. Des déclencheurs SQLite la renouvellent lors des
-changements effectifs de statut actif, staff, superutilisateur ou de mot de
-passe, y compris dans Django Admin. Les ajouts et retraits de groupes, de
-permissions individuelles ou de permissions des groupes concernés la
-renouvellent aussi. Les temporaires correspondants expirent dans la même
-transaction. Le rétablissement des droits exige une nouvelle prévisualisation.
-
-Cette génération laisse Django gérer normalement la session courante lors
-d’un changement de mot de passe. Une révocation explicite par version de
-sécurité invalide également les jetons métier. Les anciens jetons d’import
-doivent être renouvelés après migration ou restauration.
-
-L’éditeur SQLite de Dispo retire et recrée les sept déclencheurs dans la
-transaction de reconstruction d’une table concernée. Le démarrage exécute
-`manage.py check --database default` pour comparer leurs définitions à celles
-attendues. Une protection absente ou altérée interdit aussi la préparation et
-la confirmation d’import. Une future migration qui renomme une table ou une
-colonne utilisée par ces déclencheurs doit versionner leurs définitions.
-Après une intervention SQL externe ayant désactivé les protections, renouveler
-les générations de confirmation avant de rétablir le service d’import.
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.

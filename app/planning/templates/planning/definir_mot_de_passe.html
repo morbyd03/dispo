@@ -1,0 +1,14 @@
+{% extends "planning/changer_mot_de_passe.html" %}
+
+{% block title %}Définir un mot de passe · {{ dispo_name }}{% endblock %}
+{% block titre_formulaire %}Définir un mot de passe{% endblock %}
+{% block description_formulaire %}
+    <p class="password-description">Compte de {{ agent.get_full_name|default:agent.username }} ({{ agent.username }}).</p>
+    {% if changement_requis %}
+        <p>Un changement est déjà exigé. Seul l’agent peut lever cette obligation en choisissant son mot de passe.</p>
+    {% endif %}
+{% endblock %}
+{% block libelle_enregistrement %}Définir le mot de passe{% endblock %}
+{% block annulation_formulaire %}
+    <a class="password-cancel" href="{% url 'modifier_agent' profil.pk %}">Annuler</a>
+{% endblock %}

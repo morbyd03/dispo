@@ -18,6 +18,7 @@ sur la visibilite des boutons dans les interfaces.
 - Consultation du planning collectif.
 - Consultation de ses informations personnelles.
 - Changement de son mot de passe.
+- Déconnexion de toutes ses sessions depuis son profil.
 - Aucune administration des autres comptes.
 
 Un profil operationnel est necessaire pour declarer
@@ -41,6 +42,9 @@ Ce groupe dispose des permissions suivantes :
 Les administrateurs peuvent consulter, creer et modifier
 les agents ordinaires, gerer leur statut et transmettre
 des liens d'activation ou de reinitialisation.
+Ils peuvent définir le mot de passe d’un agent ordinaire et exiger
+son changement à la prochaine connexion. L’opération est journalisée
+et révoque les sessions et anciens liens du compte cible.
 
 Ils peuvent gerer les qualifications selon leurs droits.
 
@@ -100,6 +104,10 @@ Les services agents exigent un auteur actif et identifie.
 
 Les comptes staff et superutilisateurs sont exclus
 des operations fonctionnelles de gestion des agents.
+
+Un changement de mot de passe obligatoire limite le compte aux parcours
+de changement, de récupération et de déconnexion. Les autorisations
+ordinaires s’appliquent de nouveau après un changement valide.
 
 ## Modification des droits
 
