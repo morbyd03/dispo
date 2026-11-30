@@ -28,7 +28,8 @@ de couverture opérationnelle.
 - Activation des comptes par e-mail.
 - Réinitialisation des mots de passe.
 - Rappel de l'identifiant de connexion dans les e-mails.
-- Connexion par matricule, identifiant historique ou adresse e-mail.
+- Connexion par matricule numérique avec ou sans ses zéros initiaux,
+  identifiant historique ou adresse e-mail.
 - Limitation des tentatives de connexion et des demandes de courriels.
 - Définition administrative du mot de passe avec changement obligatoire en option.
 - Connexion persistante facultative et déconnexion de toutes ses sessions.

@@ -21,6 +21,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from .autorisations import GROUPE_ADMINISTRATEURS
+from .migrations import _declencheurs_matricules_0023 as protection_matricules
 from .journalisation_securite import MasquerLiensRecuperation
 from .limitations_securite import adresse_client, purger_compteurs_securite
 from .models import (
@@ -53,12 +54,54 @@ class ConnexionDispoTests(TestCase):
         )
 
     def test_matricule_et_email_insensible_a_la_casse(self):
-        for identifiant in ("00073", "EXEMPLE.agent@EXAMPLE.TEST"):
+        for identifiant in ("00073", "073", "73", "0000073", "EXEMPLE.agent@EXAMPLE.TEST"):
             with self.subTest(identifiant=identifiant):
                 client = Client()
                 self.assertEqual(connexion(client, identifiant).status_code, 302)
                 self.assertEqual(client.session[SESSION_KEY], str(self.agent.pk))
-        self.assertEqual(connexion(self.client, "73").status_code, 200)
+        self.agent.refresh_from_db()
+        self.assertEqual(self.agent.username, "00073")
+
+    def test_matricules_longs_et_uniquement_composes_de_zeros(self):
+        for variantes in (("0" * 60 + "9" * 90, "9" * 90), ("0" * 150, "000", "0")):
+            compte = get_user_model().objects.create_user(
+                username=variantes[0], password=MOT_DE_PASSE,
+            )
+            for identifiant in variantes:
+                with self.subTest(identifiant=identifiant):
+                    client = Client()
+                    self.assertEqual(connexion(client, identifiant).status_code, 302)
+                    self.assertEqual(client.session[SESSION_KEY], str(compte.pk))
+
+    @override_settings(DISPO_CONNEXION_SEUIL_IP=10)
+    def test_collision_historique_refusee_meme_sur_saisie_exacte(self):
+        # Simule des comptes présents avant la migration 0023.
+        with connection.cursor() as curseur:
+            protection_matricules.retirer(curseur.execute)
+            technique = get_user_model().objects.create_superuser(
+                username="73", email="numerique@example.test", password=MOT_DE_PASSE,
+            )
+            protection_matricules.creer(curseur.execute)
+
+        for actif in (True, False):
+            technique.is_active = actif
+            technique.save()
+            for identifiant in ("00073", "73", "073"):
+                with self.subTest(actif=actif, identifiant=identifiant):
+                    client = Client()
+                    self.assertContains(connexion(client, identifiant), "Identifiant ou mot de passe incorrect.")
+                    self.assertNotIn(SESSION_KEY, client.session)
+
+        self.assertEqual(CompteurSecurite.objects.count(), 1)
+        self.assertEqual(connexion(Client(), self.agent.email).status_code, 302)
+
+    def test_connexion_technique_numerique_exacte(self):
+        compte = get_user_model().objects.create_superuser(
+            username="00074", email="numerique@example.test", password=MOT_DE_PASSE,
+        )
+        self.assertEqual(connexion(Client(), "74").status_code, 302)
+        self.assertEqual(connexion(Client(), "74", technique=True).status_code, 200)
+        self.assertEqual(connexion(Client(), compte.username, technique=True).status_code, 302)
 
     def test_identifiants_historiques_et_admin_technique(self):
         admin = get_user_model().objects.create_superuser(
@@ -70,6 +113,9 @@ class ConnexionDispoTests(TestCase):
         self.assertEqual(connexion(Client(), admin.username, technique=True).status_code, 302)
         get_user_model().objects.create_user(username="Rustique-A", password=MOT_DE_PASSE)
         self.assertEqual(connexion(Client(), "Rustique-A").status_code, 302)
+        get_user_model().objects.create_user(username="00073-A", password=MOT_DE_PASSE)
+        self.assertEqual(connexion(Client(), "00073-A").status_code, 302)
+        self.assertEqual(connexion(Client(), "73-A").status_code, 200)
 
     def test_collision_inter_comptes_mais_pas_sur_le_meme_compte(self):
         get_user_model().objects.create_user(username=self.agent.email, password=MOT_DE_PASSE)
@@ -94,14 +140,16 @@ class ConnexionDispoTests(TestCase):
             self.assertContains(reponse, "Identifiant ou mot de passe incorrect.")
             self.assertNotIn(SESSION_KEY, self.client.session)
 
-    @override_settings(DISPO_CONNEXION_SEUIL_COMPTE=2, DISPO_CONNEXION_BLOCAGE=30)
+    @override_settings(DISPO_CONNEXION_SEUIL_COMPTE=3, DISPO_CONNEXION_BLOCAGE=30)
     def test_blocage_partage_et_expiration_fixe(self):
-        for identifiant in (self.agent.username, self.agent.email):
+        for identifiant in (self.agent.username, "73", self.agent.email):
             self.assertEqual(connexion(Client(), identifiant, "errone").status_code, 200)
         cle = f"connexion:compte:{self.agent.pk}"
-        expiration = CompteurSecurite.objects.get(pk=cle).expire_le
+        compteur = CompteurSecurite.objects.get(pk=cle)
+        self.assertEqual(compteur.nombre, 3)
+        expiration = compteur.expire_le
 
-        self.assertEqual(connexion(Client(), self.agent.email).status_code, 200)
+        self.assertEqual(connexion(Client(), "073").status_code, 200)
         self.assertEqual(CompteurSecurite.objects.get(pk=cle).expire_le, expiration)
         with patch("django.utils.timezone.now", return_value=expiration + timedelta(seconds=1)):
             self.assertEqual(purger_compteurs_securite(), 1)
@@ -508,11 +556,12 @@ class RevocationAdminTechniqueTests(TestCase):
     def setUp(self):
         self.client.force_login(self.admin)
 
-    def modifier(self, *, actif=True, email=None):
+    def modifier(self, *, actif=True, email=None, identifiant=None):
         self.compte.refresh_from_db()
         date_creation = timezone.localtime(self.compte.date_joined)
         donnees = {
-            "username": self.compte.username, "email": email or self.compte.email, "is_staff": "on",
+            "username": identifiant or self.compte.username,
+            "email": email or self.compte.email, "is_staff": "on",
             "date_joined_0": date_creation.date().isoformat(), "date_joined_1": date_creation.strftime("%H:%M:%S"),
             "_save": "Enregistrer",
         }
@@ -542,3 +591,23 @@ class RevocationAdminTechniqueTests(TestCase):
         self.compte.refresh_from_db()
         self.assertEqual(self.compte.email, "nouveau@example.test")
         self.assertFalse(generateur_jetons_compte.check_token(self.compte, ancien_jeton))
+
+    def test_creation_et_modification_techniques_refusent_la_variante(self):
+        get_user_model().objects.create_user(username="00012", is_active=False)
+        reponse = self.client.post(reverse("admin:auth_user_add"), {
+            "username": "012", "usable_password": "false", "_save": "Enregistrer",
+        }, secure=True)
+        self.assertIn("avec ou sans ses zéros initiaux", reponse.context["adminform"].form.errors["username"][0])
+        self.assertFalse(get_user_model().objects.filter(username="012").exists())
+        self.assertContains(self.modifier(identifiant="12"), "avec ou sans ses zéros initiaux")
+        self.compte.refresh_from_db()
+        self.assertEqual(self.compte.username, "technique")
+
+    def test_modification_technique_sans_collision_revoque_la_session(self):
+        client = Client()
+        self.assertEqual(connexion(client, self.compte.username).status_code, 302)
+        self.assertEqual(self.modifier(identifiant="00012").status_code, 302)
+        self.compte.refresh_from_db()
+        self.assertEqual(self.compte.username, "00012")
+        self.assertEqual(client.get(reverse("mon_profil"), secure=True).status_code, 302)
+        self.assertEqual(connexion(Client(), "12").status_code, 302)

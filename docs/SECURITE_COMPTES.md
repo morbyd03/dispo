@@ -2,24 +2,28 @@
 
 ## Identifiants et accès
 
-Sur l’écran de connexion Dispo, saisir le matricule complet, l’identifiant
-historique ou l’adresse e-mail, puis le mot de passe habituel. Les identifiants
-sont comparés exactement. Ainsi, `00073` et `73` sont distincts et un ancien
-identifiant alphanumérique reste utilisable. Les adresses e-mail sont comparées
-sans tenir compte de la casse. Les comptes sans adresse ou sans profil peuvent
-utiliser leur identifiant. L’accès aux fonctions opérationnelles dépend
-toujours du profil et des autorisations de la personne.
+Sur l’écran de connexion Dispo, saisir le matricule numérique, l’identifiant
+historique ou l’adresse e-mail, puis le mot de passe habituel. Les zéros
+initiaux sont facultatifs à la connexion. Les saisies `00073`, `073`
+et `73` sont équivalentes. Un matricule constitué de zéros accepte aussi
+la saisie `0`. Le matricule complet reste enregistré et utilisé dans les
+fiches, les affichages et les CSV. Les identifiants alphanumériques sont
+comparés exactement et les adresses e-mail sans distinction de casse.
+Les comptes sans adresse ou sans profil peuvent utiliser leur identifiant.
+L’accès aux fonctions opérationnelles dépend du profil et des autorisations.
 
-Si une saisie correspond à plusieurs comptes, elle est refusée. Un compte
-inactif ou sans mot de passe utilisable reçoit le même message public qu’un
-compte inconnu. L’administration technique conserve l’identifiant Django
-et l’accès réservé aux superutilisateurs staff actifs.
+Si une saisie correspond à plusieurs comptes, elle est refusée, même si
+l’un des matricules correspond exactement ou si le compte en conflit
+est inactif. Une adresse e-mail unique reste utilisable. Un compte inactif
+ou sans mot de passe utilisable reçoit le même message public qu’un compte
+inconnu. Dans Django Admin, les superutilisateurs staff actifs saisissent
+leur identifiant exact, zéros initiaux compris.
 
 Les saisies d’identité des parcours fonctionnels et techniques vérifient les
-conflits sur les adresses. La migration 0015 protège aussi l’unicité des
-adresses ASCII en SQLite. Des identités historiques peuvent nécessiter une
-régularisation, notamment une adresse en doublon ou utilisée comme identifiant
-d’un autre compte. Django Admin permet au superutilisateur de corriger
+conflits sur les adresses et les matricules numériques. La migration 0015
+protège aussi l’unicité des adresses ASCII en SQLite. Des identités
+historiques peuvent nécessiter une régularisation, notamment une adresse en
+doublon ou utilisée comme identifiant d’un autre compte. Django Admin permet au superutilisateur de corriger
 l’adresse d’un compte technique et révoque alors les sessions et anciens liens.
 La modification des adresses des profils opérationnels demande une procédure
 dédiée à définir. Les imports n’écrivent pas cette adresse pour un compte
@@ -28,9 +32,9 @@ existant.
 ## Limitations en base
 
 Les connexions fonctionnelles et techniques partagent le compteur de chaque
-compte. Les échecs via le matricule, l’e-mail ou l’identifiant technique
-s’additionnent. Une réussite remet à zéro le compteur du compte, tandis que
-le compteur par source reste commun aux personnes partageant le même accès.
+compte. Les échecs via les variantes du matricule, l’e-mail ou l’identifiant
+technique s’additionnent. Une réussite remet à zéro le compteur du compte.
+Le compteur par source reste commun aux personnes partageant le même accès.
 Les saisies inconnues ou ambiguës alimentent uniquement le compteur par
 source. La fenêtre démarre au premier échec. Au seuil, le blocage démarre
 pour la durée configurée. Les essais pendant le blocage conservent son
@@ -159,7 +163,14 @@ retarder la suppression physique d’une session déjà refusée.
 
 ## Déploiement et déclencheurs SQLite
 
-Appliquer la migration 0022. Son nouvel indicateur est désactivé pour
+Appliquer les migrations jusqu’à 0023. Cette migration installe deux
+déclencheurs SQLite pour la création d’un compte et la modification de son
+identifiant. Ils bloquent une nouvelle
+collision numérique, y compris depuis `createsuperuser`, et préservent
+les comptes historiques. Si des comptes historiques sont en collision,
+leur connexion Dispo reste disponible par e-mail unique.
+
+L’indicateur ajouté en 0022 est désactivé pour
 les comptes existants. Les mots de passe restent utilisables. Les sessions
 antérieures à cette évolution exigent une reconnexion pour établir une
 échéance absolue. Les liens existants restent utilisables jusqu’à leur
@@ -201,12 +212,13 @@ Ouvrir `http://localhost:18003` et créer les agents fictifs depuis la
 gestion des agents. Arrêter le conteneur de recette isolé après les essais.
 
 1. En thème clair puis sombre, sur ordinateur et smartphone, utiliser
-   **Tab** pour parcourir le formulaire. Tester le matricule avec zéros,
+   **Tab** pour parcourir le formulaire. Tester le matricule avec tous
+   ses zéros, avec une partie d’entre eux et sans eux. Tester aussi
    l’adresse avec une casse différente et un identifiant historique.
    Vérifier les libellés, le collage et les gestionnaires de mots de passe.
-2. Alterner matricule et e-mail lors de cinq échecs. Vérifier le refus
-   du mot de passe correct pendant la fenêtre, puis la connexion après
-   l’échéance. Avec des seuils de recette réduits, vérifier le quota
+2. Alterner les variantes du matricule et l’e-mail lors de cinq échecs.
+   Vérifier le refus du mot de passe correct pendant la fenêtre, puis
+   la connexion après l’échéance. Avec des seuils de recette réduits, vérifier le quota
    commun sur plusieurs agents partageant une adresse.
 3. Derrière le proxy de recette, vérifier deux IP sources distinctes,
    dont une IPv6 si disponible. Contrôler qu’un en-tête transmis par un

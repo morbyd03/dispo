@@ -7,7 +7,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from .identites import comptes_par_email
+from .identites import cle_matricule, comptes_par_email, comptes_par_matricule
 from .limitations_securite import atteint, cle_ip, enregistrer_tentative, lire_compteur
 from .services.securite import changement_mot_de_passe_requis
 
@@ -19,7 +19,8 @@ def resoudre_identifiant(identifiant, technique=False):
     if "@" in identifiant:
         comptes = comptes_par_email(identifiant) | comptes.filter(username=identifiant)
     else:
-        comptes = comptes.filter(username=identifiant)
+        cle = cle_matricule(identifiant)
+        comptes = comptes_par_matricule(cle) if cle is not None else comptes.filter(username=identifiant)
     candidats = list(comptes.order_by("pk")[:2])
     return candidats[0] if len(candidats) == 1 else None
 

@@ -38,10 +38,9 @@ les mêmes services métier que les appels internes.
 | telephone | Numéro de téléphone |
 | fonction | Fonctions séparées par une barre verticale |
 
-Les matricules sont actuellement validés comme des chaînes
-de chiffres ASCII. Les zéros initiaux sont conservés.
-
-Le format définitif des matricules reste à confirmer.
+Les matricules sont validés comme des chaînes de chiffres ASCII. Les deux
+exports conservent les zéros initiaux. Saisir le matricule complet dans le
+CSV, même si les zéros sont facultatifs lors de la connexion à Dispo.
 
 Les grades, fonctions et qualifications proviennent des
 référentiels configurés dans Dispo.
@@ -65,7 +64,11 @@ Tout retrait nécessite une confirmation explicite.
 
 ## Identification des agents
 
-Le rapprochement repose sur le matricule.
+Le rapprochement repose sur le matricule exact. Une variante numérique
+d’un matricule enregistré constitue une erreur, y compris pour les
+comptes inactifs ou techniques. L’import refuse aussi un matricule en
+collision historique et les variantes d’un même matricule dans un lot.
+La confirmation revérifie ces collisions dans sa transaction.
 
 Trois opérations sont possibles :
 

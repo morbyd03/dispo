@@ -307,6 +307,15 @@ class IdentitesImportAgentsTests(TestCase):
         self.assertEqual(resultat["action"], "modifier")
         self.assertEqual(resultat["profil_id"], profil.pk)
 
+    def test_variante_refusee_sans_rattacher_le_compte_existant(self):
+        compte = self.User.objects.create(
+            username="123", email=self.donnees["email"], is_active=False,
+        )
+        with self.assertRaisesMessage(ValidationError, "avec ou sans ses zéros initiaux"):
+            self.analyser()
+        self.assertFalse(hasattr(compte, "profil_agent"))
+        self.assertEqual(self.User.objects.get().username, "123")
+
     def test_changement_email_detecte(self):
         utilisateur = self.User.objects.create(
             first_name="Jean",
@@ -570,6 +579,18 @@ class PrevisualisationImportAgentsTests(TestCase):
         self.assertFalse(resultat["valide"])
         self.assertEqual(len(resultat["erreurs"]), 1)
         self.assertEqual(resultat["erreurs"][0]["ligne"], 3)
+
+    def test_variantes_de_matricule_dans_le_meme_lot(self):
+        for premier, second in (("000123", "123"), ("000", "0")):
+            with self.subTest(premier=premier, second=second):
+                resultat = self.previsualiser([
+                    f"{premier};Dupont;Jean;SAP1;jean@example.test;1",
+                    f"{second};Martin;Paul;CPL;paul@example.test;0",
+                ])
+                self.assertFalse(resultat["valide"])
+                self.assertEqual(resultat["erreurs"][0]["ligne"], 3)
+                self.assertIn("ligne 2", resultat["erreurs"][0]["messages"][0])
+                self.assertEqual(resultat["lignes"][0]["matricule"], premier)
 
     def test_email_duplique(self):
         resultat = self.previsualiser([

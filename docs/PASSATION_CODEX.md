@@ -549,29 +549,6 @@ Validations effectuees sur AsthePC :
 La recette fonctionnelle sur PC est validee par le
 responsable du projet.
 
-### Evolution a realiser avant la v0.2.0
-
-Autoriser la connexion fonctionnelle par matricule numerique
-avec ou sans zeros initiaux.
-
-Exemples :
-- 000002, 002 et 2 doivent permettre la connexion au meme compte.
-- 0003631 et 3631 doivent permettre la connexion au meme compte.
-
-Conserver strictement le matricule original en base, dans
-les fiches agents, les imports, les exports et les affichages.
-
-Ne pas modifier les identifiants alphanumeriques.
-Ne pas imposer de longueur fixe aux matricules.
-Refuser les correspondances ambigues entre plusieurs comptes.
-Verifier les collisions lors de la creation, de la modification
-et de l'import des agents.
-Partager les compteurs de securite entre toutes les variantes
-de connexion d'un meme compte.
-
-Cette evolution est prioritaire pour la prochaine session,
-avant la mission 04.
-
 ### Validations restantes avant mise en service
 
 - Recette sur smartphone physique.
@@ -580,8 +557,6 @@ avant la mission 04.
 - Verification des cookies persistants en HTTPS.
 - Configuration des proxys de confiance.
 - Recette generale de securite.
-- Reexecution des tests SQLite sur disque non rejoues
-  apres la mission 03 bis.
 - Correction du test historique de couverture suspendu.
 
 ### Decisions de deploiement
@@ -609,3 +584,51 @@ La branche fonctionnalite/pwa reste separee.
 
 Travaux realises avec la collaboration de ChatGPT
 (OpenAI) et Codex.
+
+## Mission Codex 03 ter — Connexion par matricule numérique
+
+L’écran Dispo accepte les variantes numériques avec ou sans zéros initiaux.
+Le matricule exact est conservé en base, dans les fiches et dans les CSV.
+Les variantes et l’e-mail partagent le compteur du compte. Django Admin
+demande toujours l’identifiant exact. Une collision historique rend la
+connexion numérique ambiguë et l’e-mail unique reste utilisable.
+
+Les imports rapprochent les comptes sur le matricule exact et vérifient
+les collisions à la prévisualisation et à la confirmation. SQLite sérialise
+les écritures des parcours web. La migration 0023 protège aussi les écritures
+directes, dont `createsuperuser`, avec deux déclencheurs qui conservent les
+collisions historiques. [Sécurité des comptes](SECURITE_COMPTES.md)
+[Import et export des agents](IMPORT_EXPORT_AGENTS.md)
+
+Validation dans `dispo-local-web:mission-03-ter`, hors réseau et sur
+bases jetables, avec Python 3.13.18 et Django 5.2.19.
+
+- 275 tests ciblés réussis.
+- 863 tests recensés dans la suite globale, dont 842 réussis et 21 ignorés.
+- 36 tests réussis sur SQLite sur disque, dont les 20 ignorés en
+  configuration standard pour leur besoin d’une base sur disque.
+- Le test historique de couverture reste suspendu. Aucun échec ni erreur.
+- Migration 0023 vérifiée sur une base neuve et sur une base 0022 contenant
+  une collision historique. Collecte statique, contrôles Django, cohérence
+  des migrations et `git diff --check` vérifiés.
+
+Pour la recette humaine, utiliser des comptes fictifs sur une base isolée.
+Vérifier les variantes d’un matricule, l’e-mail, le quota commun, la saisie
+exacte dans Django Admin et le refus d’un CSV contenant une variante.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Exigences à reprendre pour la future mission 05
+
+**Découpage journalier des disponibilités.** Toute déclaration sur plusieurs
+jours doit produire des créneaux indépendants, découpés à minuit. Une journée
+complète court de 00h00 à 00h00 le lendemain. La modification ou suppression
+d’une journée doit préserver les autres journées. Préserver la couverture
+continue et gérer les changements d’heure.
+
+**Insertion de disponibilités par remplacement.** Depuis la fenêtre ouverte
+par un clic sur un créneau existant, permettre l’insertion d’un créneau
+d’un autre statut, avec préremplissage de l’heure cliquée. Découper
+automatiquement les créneaux concernés, conserver les portions non
+recouvertes et empêcher les chevauchements. Effectuer l’opération
+dans une seule transaction.

@@ -63,23 +63,33 @@ def normaliser_prenom(valeur):
 
 
 def verifier_matricule_unique(valeur, utilisateur_id=None):
-    from django.contrib.auth import get_user_model
-
     matricule = normaliser_matricule(valeur)
+    verifier_identifiant_numerique_unique(matricule, utilisateur_id)
+    return matricule
 
-    comptes = get_user_model().objects.filter(
-        username=matricule
+
+def cle_matricule(matricule):
+    if matricule.isascii() and matricule.isdigit():
+        return matricule.lstrip("0") or "0"
+    return None
+
+
+def comptes_par_matricule(cle):
+    from django.contrib.auth import get_user_model
+    from django.db.models import Func, Value
+
+    return get_user_model().objects.alias(
+        matricule_sans_zeros=Func("username", Value("0"), function="LTRIM"),
+    ).filter(
+        username__regex=r"\A[0-9]+\Z",
+        matricule_sans_zeros="" if cle == "0" else cle,
     )
 
-    if utilisateur_id is not None:
-        comptes = comptes.exclude(pk=utilisateur_id)
 
-    if comptes.exists():
-        raise ValidationError(
-            "Ce matricule est déjà utilisé."
-        )
-
-    return matricule
+def verifier_identifiant_numerique_unique(identifiant, utilisateur_id=None):
+    cle = cle_matricule(identifiant)
+    if cle is not None and comptes_par_matricule(cle).exclude(pk=utilisateur_id).exists():
+        raise ValidationError("Ce matricule est déjà utilisé, avec ou sans ses zéros initiaux.")
 
 
 def verifier_email_unique(valeur, utilisateur_id=None):

@@ -39,7 +39,7 @@ class ConcurrenceAuthentificationTests(TransactionTestCase):
     @override_settings(DISPO_CONNEXION_SEUIL_COMPTE=2)
     def test_echecs_concurrents_par_matricule_et_email(self):
         reponses = self.realiser_concurremment(
-            lambda: connexion(Client(), self.agent.username, "errone"),
+            lambda: connexion(Client(), "45", "errone"),
             lambda: connexion(Client(), self.agent.email, "errone"),
         )
         self.assertEqual([reponse.status_code for reponse in reponses], [200, 200])

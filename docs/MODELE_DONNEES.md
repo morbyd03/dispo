@@ -43,8 +43,8 @@ Le compte Django conserve le matricule dans le champ username.
 Le matricule est une chaîne de caractères afin de préserver
 les éventuels zéros initiaux.
 
-La connexion par matricule ou email sera introduite
-dans une évolution ultérieure.
+La connexion Dispo accepte le matricule numérique avec ou sans ses
+zéros initiaux, l’identifiant historique ou l’adresse e-mail.
 
 ## Profil agent
 
@@ -147,6 +147,13 @@ Les services agents et l’administration technique contrôlent les
 collisions entre adresses et identifiants. La résolution d’une connexion
 par adresse utilise une comparaison sans distinction de casse, y compris
 pour les adresses historiques. Une résolution avec plusieurs comptes échoue.
+
+La migration 0023 ajoute deux déclencheurs sur `auth_user` pour refuser
+les collisions numériques à la création et lors d’un changement de
+`username`. La comparaison porte sur des chaînes sans zéros initiaux et
+traite tous les matricules composés uniquement de zéros comme équivalents.
+Les collisions historiques restent enregistrées. Les relations métier
+conservent les mêmes clés.
 
 ## Sécurité de l’authentification
 

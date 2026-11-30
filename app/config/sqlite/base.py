@@ -6,6 +6,7 @@ from django.db.backends.sqlite3.schema import DatabaseSchemaEditor as SQLiteSche
 from django.db.utils import DatabaseError
 
 from planning.migrations import _declencheurs_import_0020 as protection
+from planning.migrations import _declencheurs_matricules_0023 as protection_matricules
 
 
 class DatabaseSchemaEditor(SQLiteSchemaEditor):
@@ -33,9 +34,19 @@ class DatabaseSchemaEditor(SQLiteSchemaEditor):
         # Ce bloc rend également le retrait et la recréation indivisibles
         # lorsqu'une future migration est déclarée non atomique.
         with transaction.atomic(using=self.connection.alias):
+            matricules = (
+                protection_matricules.lire_declencheurs(self.connection)
+                if model._meta.db_table == "auth_user" else {}
+            )
+            if matricules:
+                if protection_matricules.anomalies(matricules):
+                    raise DatabaseError("Déclencheurs d’unicité des matricules absents ou modifiés.")
+                protection_matricules.retirer(self.execute)
             protection.retirer(self.execute)
             super()._remake_table(model, *args, **kwargs)
             protection.creer(self.execute)
+            if matricules:
+                protection_matricules.creer(self.execute)
 
 
 def cle_alphabetique(texte):

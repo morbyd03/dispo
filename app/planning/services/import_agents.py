@@ -4,6 +4,7 @@ from functools import cache
 
 from django.db import transaction
 
+from ..identites import cle_matricule
 from ..models import ImportAgentTemporaire, SecuriteCompte
 from .securite import verifier_protection_confirmations
 from django.utils import timezone
@@ -193,6 +194,7 @@ def analyser_identite_import(donnees):
         normaliser_prenom,
         normaliser_email,
         verifier_email_unique,
+        verifier_identifiant_numerique_unique,
     )
     from ..models import Grade, ProfilAgent
 
@@ -215,6 +217,8 @@ def analyser_identite_import(donnees):
     utilisateur = get_user_model().objects.filter(
         username=matricule,
     ).first()
+
+    verifier_identifiant_numerique_unique(matricule, utilisateur.pk if utilisateur else None)
 
     profil = None
 
@@ -398,7 +402,7 @@ def previsualiser_import_agents(contenu):
                 colonnes_qualifications,
             )
 
-            matricule = identite["matricule"]
+            matricule = cle_matricule(identite["matricule"])
             email = identite["email"]
 
             if matricule in matricules:

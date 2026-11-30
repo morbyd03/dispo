@@ -2,11 +2,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.checks import run_checks
 from django.core.exceptions import ValidationError
-from django.db import DatabaseError, connection, transaction
+from django.core.management import call_command
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase
 
 from .migrations import _declencheurs_import_0020 as protection
+from .migrations import _declencheurs_matricules_0023 as protection_matricules
 from .models import Grade, ImportAgentTemporaire, SecuriteCompte
 from .services.import_agents import preparer_confirmation_import, verifier_confirmation_import
 
@@ -49,6 +51,9 @@ class MigrationProtectionImportTests(TransactionTestCase):
             with self.subTest(table=table._meta.db_table), connection.schema_editor() as editeur:
                 editeur._remake_table(table)
                 self.assertFalse(protection.controles(protection.lire_declencheurs(connection)))
+                self.assertFalse(protection_matricules.anomalies(
+                    protection_matricules.lire_declencheurs(connection),
+                ))
         verifier_confirmation_import(**arguments, jeton=jeton)
         for actif in (False, True):
             modele.objects.filter(pk=auteur.pk).update(is_active=actif)
@@ -78,3 +83,28 @@ class MigrationProtectionImportTests(TransactionTestCase):
                     editeur._remake_table(SecuriteCompte)
             finally:
                 protection.creer(editeur.execute)
+
+
+class MigrationUniciteMatriculesTests(TransactionTestCase):
+    def test_migration_preserve_les_collisions_historiques_et_bloque_les_nouvelles(self):
+        utilisateur = get_user_model()
+        MigrationExecutor(connection).migrate([("planning", "0022_securite_authentification")])
+        try:
+            premier = utilisateur.objects.create(username="0002")
+            second = utilisateur.objects.create(username="2", is_active=False)
+        finally:
+            executant = MigrationExecutor(connection)
+            executant.migrate(executant.loader.graph.leaf_nodes("planning"))
+
+        self.assertCountEqual(
+            utilisateur.objects.values_list("pk", "username"),
+            [(premier.pk, "0002"), (second.pk, "2")],
+        )
+        premier.first_name = "Agent"
+        premier.save()
+        with self.assertRaisesMessage(IntegrityError, "Matricule numérique déjà utilisé"):
+            call_command("createsuperuser", username="002", email="technique@example.test", interactive=False)
+        with self.assertRaisesMessage(IntegrityError, "Matricule numérique déjà utilisé"):
+            utilisateur.objects.filter(pk=second.pk).update(username="02")
+        utilisateur.objects.filter(pk=second.pk).update(username="0003")
+        self.assertEqual(utilisateur.objects.get(pk=second.pk).username, "0003")

@@ -92,6 +92,16 @@ class ExportAgentsTests(TestCase):
         self.assertEqual(donnees["grade"], "SAP1")
         self.assertEqual(donnees["telephone"], "0600000000")
 
+    def test_matricules_longs_et_zeros_conserves_dans_les_deux_exports(self):
+        for matricule in ("0" * 150, "0" * 60 + "9" * 90):
+            self.agent.username = matricule
+            self.agent.save(update_fields=["username"])
+            for mode in ("consultation", "reimport"):
+                with self.subTest(matricule=matricule, mode=mode):
+                    contenu = exporter_agents_csv(utilisateur_id=self.admin.pk, mode=mode)
+                    donnees = lire_csv_agents(contenu)["lignes"][0]["donnees"]
+                    self.assertEqual(donnees["matricule"], matricule)
+
     def test_exclusion_comptes_sans_profil(self):
         self.assertEqual(len(self.lire()["lignes"]), 1)
 

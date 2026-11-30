@@ -14,6 +14,7 @@ from .models import (
     Competence, CompetenceAgent, ConfirmationImport, Grade, ImportAgentTemporaire,
     JournalAction, ProfilAgent,
 )
+from .services.agents import creer_agent
 from .services.imports_temporaires import (
     annuler_import_temporaire, confirmer_import_temporaire, preparer_import_temporaire,
     purger_imports_temporaires,
@@ -91,6 +92,21 @@ class ConcurrenceImportsTests(TransactionTestCase):
         _, second = self.courses(self.confirmer, self.confirmer)
         self.assertEqual(second, "refus")
         self.verifier_integrite(1, 0)
+
+    def test_creation_concurrente_d_une_variante_invalide_la_confirmation(self):
+        def creer_variante():
+            return creer_agent(
+                auteur_id=self.auteur.pk, matricule="1", nom="Agent", prenom="Fictif",
+                email="autre@example.test", grade_id=Grade.objects.get(code="G").pk,
+            )
+
+        profil, resultat = self.courses(creer_variante, self.confirmer)
+        self.assertEqual(resultat, "refus")
+        self.assertEqual(profil.utilisateur.username, "1")
+        self.assertEqual(ProfilAgent.objects.count(), 1)
+        self.assertFalse(get_user_model().objects.filter(username="001").exists())
+        self.assertFalse(ConfirmationImport.objects.exists())
+        self.assertTrue(ImportAgentTemporaire.objects.filter(identifiant=self.identifiant).exists())
 
     def test_double_preparation(self):
         premier, second = self.courses(self.preparer, self.preparer)

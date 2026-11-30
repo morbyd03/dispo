@@ -2,8 +2,8 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
-from django.core.exceptions import PermissionDenied
-from .identites import comptes_par_email, identifiants_par_email
+from django.core.exceptions import PermissionDenied, ValidationError
+from .identites import comptes_par_email, identifiants_par_email, verifier_identifiant_numerique_unique
 
 from .models import (
     Grade,
@@ -149,10 +149,14 @@ class IdentiteTechniqueMixin:
         donnees = super().clean()
         username = donnees.get("username", "")
         email = donnees.get("email", "")
-        if username and "username" in self.changed_data and comptes_par_email(username).exclude(
-            pk=self.instance.pk,
-        ).exists():
-            self.add_error("username", "Cet identifiant correspond déjà à l’adresse d’un autre compte.")
+        if username and "username" in self.changed_data:
+            try:
+                verifier_identifiant_numerique_unique(username, self.instance.pk)
+            except ValidationError as erreur:
+                self.add_error("username", erreur)
+            else:
+                if comptes_par_email(username).exclude(pk=self.instance.pk).exists():
+                    self.add_error("username", "Cet identifiant correspond déjà à l’adresse d’un autre compte.")
         if email and "email" in self.changed_data:
             if (identifiants_par_email(email).exclude(pk=self.instance.pk).exists()
                 or comptes_par_email(email).exclude(pk=self.instance.pk).exists()):

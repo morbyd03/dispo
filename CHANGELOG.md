@@ -4,6 +4,10 @@
 
 - Connexion par matricule, identifiant historique ou adresse e-mail.
   Limitation persistante des connexions et des demandes de courriels.
+- Zéros initiaux facultatifs à la connexion Dispo et conservés dans les
+  fiches agents et les CSV. Les variantes et l’adresse e-mail partagent
+  le compteur du compte. La migration 0023 bloque les nouvelles collisions
+  numériques et conserve les comptes historiques.
 - Définition administrative du mot de passe et changement obligatoire
   à la connexion selon l’option choisie. Sessions à échéance absolue,
   option **Rester connecté** et déconnexion globale journalisée.

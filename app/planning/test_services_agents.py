@@ -73,6 +73,12 @@ class CreationAgentTests(TestCase):
 
         self.assertEqual(ProfilAgent.objects.count(), 1)
 
+    def test_matricule_equivalent_a_un_compte_technique_inactif(self):
+        get_user_model().objects.create(username="123", is_staff=True, is_active=False)
+        with self.assertRaisesMessage(ValidationError, "avec ou sans ses zéros initiaux"):
+            creer_agent(**self.donnees)
+        self.assertFalse(ProfilAgent.objects.exists())
+
     def test_email_duplique(self):
         creer_agent(**self.donnees)
         self.donnees["matricule"] = "000124"

@@ -152,6 +152,7 @@ class InterfacesAgentsTests(TestCase):
 
     def test_modification_profil(self):
         profil = self.creer_profil()
+        self.donnees["matricule"] = "456"
 
         reponse = self.client.post(
             reverse("modifier_agent", args=[profil.pk]),
