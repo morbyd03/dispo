@@ -5,10 +5,11 @@ from django.http import JsonResponse
 from .forms import DisponibiliteForm, CopieJourneeForm
 from .models import Disponibilite, ProfilAgent
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from datetime import date, datetime, time, timedelta
 from django.utils import timezone
 from django.contrib import messages
-from .copie import copier_journee
+from .copie import StatutArchiveCopie, copier_journee
 
 def profil_operationnel(utilisateur):
     if not utilisateur.is_active:
@@ -24,6 +25,18 @@ def profil_operationnel(utilisateur):
     return profil
 
 
+def couleur_texte_evenement(couleur):
+    composantes = [int(couleur[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    rouge, vert, bleu = (
+        canal / 12.92 if canal <= 0.04045 else ((canal + 0.055) / 1.055) ** 2.4
+        for canal in composantes
+    )
+    luminance = 0.2126 * rouge + 0.7152 * vert + 0.0722 * bleu
+    contraste_noir = (luminance + 0.05) / 0.05
+    contraste_blanc = 1.05 / (luminance + 0.05)
+    return "#000000" if contraste_noir >= contraste_blanc else "#FFFFFF"
+
+
 @login_required
 def mes_disponibilites(request):
     if not ProfilAgent.objects.filter(
@@ -36,7 +49,7 @@ def mes_disponibilites(request):
     disponibilites = list(
         Disponibilite.objects.filter(
             profil=profil
-        ).order_by("debut")
+        ).select_related("statut").order_by("debut")
     )
 
     evenements = []
@@ -45,11 +58,20 @@ def mes_disponibilites(request):
         debut = timezone.localtime(disponibilite.debut)
         fin = timezone.localtime(disponibilite.fin)
 
+        statut = disponibilite.statut
+        couleur = statut.couleur_affichage
+        titre = str(statut)
+        if not statut.mobilisable:
+            titre += " · Non mobilisable"
         evenements.append({
             "id": disponibilite.pk,
-            "title": "Disponible",
+            "title": titre,
             "start": debut.isoformat(),
             "end": fin.isoformat(),
+            "backgroundColor": couleur,
+            "borderColor": couleur,
+            "textColor": couleur_texte_evenement(couleur),
+            "codeStatut": statut.code,
         })
 
     return render(
@@ -67,17 +89,18 @@ def ajouter_disponibilite(request):
     modal = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if request.method == "POST":
-        formulaire = DisponibiliteForm(request.POST)
+        with transaction.atomic():
+            formulaire = DisponibiliteForm(request.POST)
 
-        if formulaire.is_valid():
-            disponibilite = formulaire.save(commit=False)
-            disponibilite.profil = profil
-            disponibilite.save()
+            if formulaire.is_valid():
+                disponibilite = formulaire.save(commit=False)
+                disponibilite.profil = profil
+                disponibilite.save()
 
-            if modal:
-                return JsonResponse({"success": True})
+                if modal:
+                    return JsonResponse({"success": True})
 
-            return redirect("mes_disponibilites")
+                return redirect("mes_disponibilites")
     else:
         formulaire = DisponibiliteForm()
 
@@ -122,31 +145,22 @@ def ajouter_disponibilite(request):
 @login_required
 def modifier_disponibilite(request, pk):
     profil = profil_operationnel(request.user)
-    disponibilite = get_object_or_404(
-        Disponibilite,
-        pk=pk,
-        profil=profil,
-    )
-
     modal = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    disponibilites = Disponibilite.objects.filter(pk=pk, profil=profil)
 
     if request.method == "POST":
-        formulaire = DisponibiliteForm(
-            request.POST,
-            instance=disponibilite,
-        )
+        with transaction.atomic():
+            formulaire = DisponibiliteForm(request.POST, instance=get_object_or_404(disponibilites))
 
-        if formulaire.is_valid():
-            formulaire.save()
+            if formulaire.is_valid():
+                formulaire.save()
 
-            if modal:
-                return JsonResponse({"success": True})
+                if modal:
+                    return JsonResponse({"success": True})
 
-            return redirect("mes_disponibilites")
+                return redirect("mes_disponibilites")
     else:
-        formulaire = DisponibiliteForm(
-            instance=disponibilite,
-        )
+        formulaire = DisponibiliteForm(instance=get_object_or_404(disponibilites))
 
     template = (
         "planning/_formulaire_modal.html"
@@ -218,7 +232,7 @@ def planning_hebdomadaire(request):
             fin__gt=debut_semaine,
         )
         .filter(profil__utilisateur__is_active=True)
-        .select_related("profil__utilisateur")
+        .select_related("profil__utilisateur", "statut")
         .order_by("debut", "profil__utilisateur__username")
     )
 
@@ -293,10 +307,13 @@ def copier_journee_disponibilites(request):
                     dates_destination=dates_destination,
                 )
             except (ValidationError, OverflowError) as erreur:
+                explication = (
+                    erreur.message if isinstance(erreur, StatutArchiveCopie)
+                    else "Copie impossible : horaires ou dates invalides."
+                )
                 formulaire.add_error(
                     None,
-                    "Copie impossible : horaires ou dates invalides. "
-                    "Aucune disponibilite n'a ete modifiee.",
+                    f"{explication} Aucune disponibilité n’a été modifiée.",
                 )
                 return render(
                     request,

@@ -618,6 +618,68 @@ exacte dans Django Admin et le refus d’un CSV contenant une variante.
 
 Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
 
+## Mission Codex 04 — Catalogue des statuts de disponibilité
+
+Le catalogue fonctionnel permet de créer, modifier, archiver, réactiver
+et supprimer les statuts inutilisés. Les modifications sont soumises aux
+permissions Django dédiées et les opérations effectives sont journalisées.
+Une version par statut protège contre les modifications concurrentes.
+
+La migration 0024 installe le catalogue initial et rattache les créneaux
+historiques à A1. Les déclarations affichent leur statut dans le planning
+collectif et le calendrier personnel. Les calculs SSUAP et INC ne prennent
+en compte que les statuts mobilisables. Le [guide des statuts](STATUTS_DISPONIBILITE.md)
+décrit les effets de la modification et de l’archivage, les conditions de
+copie et la recette humaine.
+
+Validation dans `dispo-local-web:mission-04`, hors réseau et sur bases
+jetables, avec Python 3.13.18 et Django 5.2.19.
+
+- 76 tests ciblés recensés, dont 74 réussis et 2 ignorés.
+- 877 tests recensés dans la suite globale, dont 855 réussis et 22 ignorés.
+- 37 tests réussis sur SQLite sur disque, dont les 21 écartés en
+  configuration standard pour leur besoin d’une base sur disque.
+- Le test historique de couverture reste suspendu. Aucun échec ni erreur.
+- Migration 0024 vérifiée sur une base neuve et en mise à niveau depuis
+  0023. Vérification de l’index d’e-mail 0015 et des déclencheurs 0020 et
+  0023. Collecte statique, contrôles Django, cohérence des migrations et
+  `git diff --check` vérifiés.
+- Catalogue, confirmation d’édition, planning collectif, calendrier et
+  formulaires de déclaration contrôlés sous Firefox à 1 440 × 900 et
+  390 × 844, dans les thèmes clair et sombre, sur des pages rendues par
+  Django avec données fictives. La recette sur smartphone physique reste à
+  effectuer.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 04 ter — Ergonomie du calendrier personnel
+
+Le fond et la bordure du créneau reprennent la couleur du statut.
+Le texte noir ou blanc est choisi selon le contraste. La vue Semaine
+s’ouvre par défaut sur tous les écrans. Sur smartphone, le code reste
+visible dans les colonnes étroites et les vues Jour et Mois restent
+accessibles.
+[Guide des statuts](STATUTS_DISPONIBILITE.md)
+
+Validation dans `dispo-local-web:mission-04-ter`, hors réseau et sur bases
+jetables. Les tests ciblés comptent 38 réussites et un test ignoré. La suite
+globale compte 856 réussites sur 878 tests. Parmi les 22 tests ignorés,
+21 ont réussi au rejeu sur SQLite sur disque, qui totalise 37 réussites.
+Le test historique de couverture reste suspendu. Les contrôles Django,
+la cohérence des migrations et `git diff --check` sont vérifiés.
+
+Firefox a été vérifié à 1 440 × 900 et 390 × 844, en clair et en sombre.
+Les essais ont couvert les six statuts initiaux, deux couleurs personnalisées,
+le contraste du texte, la vue Semaine par défaut, le changement manuel de vue,
+l’ouverture du formulaire et les repères du planning collectif.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Future mission 04 bis — Référentiels des agents
+
+Compléter l’espace **Référentiels** avec la gestion fonctionnelle des
+grades, des fonctions et du catalogue des qualifications.
+
 ## Exigences à reprendre pour la future mission 05
 
 **Découpage journalier des disponibilités.** Toute déclaration sur plusieurs
@@ -632,3 +694,89 @@ d’un autre statut, avec préremplissage de l’heure cliquée. Découper
 automatiquement les créneaux concernés, conserver les portions non
 recouvertes et empêcher les chevauchements. Effectuer l’opération
 dans une seule transaction.
+
+## Recette humaine des missions 04 et 04 ter — 30 novembre 2026
+
+Migration 0024 appliquee avec succes sur AsthePC.
+Catalogue initial conforme et declarations historiques conservees.
+Rendu des couleurs du calendrier valide par le responsable du projet.
+
+La vue hebdomadaire reste la vue par defaut sur tous les ecrans.
+
+Le decoupage journalier et l'insertion par remplacement
+restent integralement dans la mission 05.
+
+La recette sur smartphone physique reste a effectuer.
+Le test historique de couverture reste suspendu.
+
+## Complements pour la mission 04 bis
+
+- Gestion fonctionnelle des grades, fonctions et qualifications.
+- Conserver la colonne Fonctions dans la gestion des agents.
+- Reorganiser le menu lateral avec une rubrique Configuration.
+- Prevoir une navigation extensible vers les futurs referentiels.
+- Conserver le bouton de theme a son emplacement actuel.
+- Ajouter un bouton de theme sur la page de connexion.
+- Conserver la preference de theme entre connexion et deconnexion.
+- Corriger l'alignement des colonnes et des boutons dans
+  les referentiels, meme lorsque certaines actions sont absentes.
+- Appliquer cette coherence visuelle aux nouveaux referentiels.
+
+## Orientations architecturales a long terme
+
+Une instance diSPo correspond a un seul centre de secours.
+
+La gestion multicentre dans une meme instance est exclue.
+Un organisme souhaitant equiper plusieurs centres devra
+deployer plusieurs instances independantes.
+
+Une authentification commune entre instances pourra etre
+etudiee a long terme pour les agents en double affectation.
+Les droits et les donnees resteront propres a chaque centre.
+Aucun developpement anticipe sur ce sujet.
+
+Conserver une architecture de monolithe Django modulaire,
+avec un socle commun et des modules metier facultatifs.
+
+Chaque centre doit pouvoir activer les modules necessaires
+et attribuer les permissions independamment par module.
+
+Les fonctions des agents et leurs permissions doivent
+rester deux notions distinctes.
+
+diSPo s'inspire de la separation fonctionnelle de NexSIS
+sans chercher a reproduire ses fonctions operationnelles.
+
+diSPo reste un outil de gestion quotidienne du centre,
+complementaire aux outils institutionnels du SDIS.
+Il ne doit pas devenir un systeme de gestion departemental.
+
+## Pistes de modules futurs
+
+- Gestion des vehicules et suivi des anomalies.
+- Gestion du materiel et des stocks.
+- Pharmacie et consommables.
+- Habillement.
+- Formation et manoeuvres.
+- Communication interne.
+- Annuaire des services et contacts utiles.
+
+Pour la gestion des stocks, tous les agents doivent pouvoir
+declarer les sorties de stock.
+
+Les referents autorises doivent pouvoir preparer les commandes
+ou generer un export des besoins de commande.
+
+L'annuaire doit etre entierement configurable par centre :
+rubriques, services, liens externes, adresses e-mail,
+numeros de telephone et ordre d'affichage.
+
+Prevoir notamment des liens cliquables vers le webmail,
+l'extranet et les coordonnees des services du SDIS.
+Aucune coordonnee propre a un SDIS ne doit etre codee en dur.
+
+Ces orientations ne modifient pas le perimetre de la v0.2.0.
+Les futurs modules seront etudies et valides individuellement.
+
+Travaux realises avec la collaboration de ChatGPT
+(OpenAI) et Codex.

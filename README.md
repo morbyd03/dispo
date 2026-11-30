@@ -15,6 +15,7 @@ de couverture opérationnelle.
 ## Fonctionnalités
 
 - Déclaration et modification des disponibilités.
+- Statuts configurables, dont les indisponibilités déclarées.
 - Créneaux horaires pouvant traverser minuit.
 - Calendrier individuel interactif.
 - Copie des disponibilités vers plusieurs journées.
@@ -71,6 +72,7 @@ Consulter le [guide d'installation](docs/INSTALLATION.md).
 - [Sauvegarde et restauration](docs/SAUVEGARDES.md)
 - [Politique de sécurité](SECURITY.md)
 - [Sécurité des comptes et parcours de recette](docs/SECURITE_COMPTES.md)
+- [Statuts de disponibilité](docs/STATUTS_DISPONIBILITE.md)
 - [Historique des versions](CHANGELOG.md)
 - [Composants tiers](THIRD_PARTY_NOTICES.md)
 - [Licence AGPL-3.0](LICENSE)

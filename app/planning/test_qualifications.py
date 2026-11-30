@@ -80,7 +80,7 @@ class TestsExpirationPendantGarde(TestCase):
         from zoneinfo import ZoneInfo
 
         from .incendie import analyser_periode_inc
-        from .models import Disponibilite
+        from .models import Disponibilite, StatutDisponibilite
 
         User = get_user_model()
         fuseau = ZoneInfo("Europe/Paris")
@@ -103,6 +103,7 @@ class TestsExpirationPendantGarde(TestCase):
             profil = ProfilAgent.objects.create(utilisateur=agent)
 
             Disponibilite.objects.create(
+                statut=StatutDisponibilite.objects.get(code="A1"),
                 profil=profil,
                 debut=debut,
                 fin=fin,

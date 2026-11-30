@@ -9,6 +9,7 @@ from .models import (
     Grade,
     FonctionAgent,
     ProfilAgent,
+    StatutDisponibilite,
     Competence,
     CompetenceAgent,
 )
@@ -36,6 +37,13 @@ class AdministrationReferentiel(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(StatutDisponibilite)
+class StatutDisponibiliteAdmin(AdministrationLectureSeule):
+    list_display = ("code", "libelle", "couleur", "priorite", "mobilisable", "actif")
+    fields = ("code", "libelle", "description", "couleur", "priorite", "mobilisable", "actif")
+    readonly_fields = fields
 
 
 @admin.register(Grade)

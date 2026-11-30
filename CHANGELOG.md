@@ -2,6 +2,14 @@
 
 ## En développement — Unreleased
 
+- Le calendrier personnel reprend la couleur du statut en fond de créneau,
+  avec un texte contrasté. La vue Semaine s’ouvre par défaut sur tous les écrans.
+- Catalogue des statuts de disponibilité dans **Administration → Référentiels**.
+  Les déclarations distinguent les statuts mobilisables, les indisponibilités
+  explicites et les périodes sans déclaration. La migration 0024 rattache
+  les créneaux existants à A1. Les calculs SSUAP et INC comptent uniquement
+  les agents ayant un créneau mobilisable.
+
 - Connexion par matricule, identifiant historique ou adresse e-mail.
   Limitation persistante des connexions et des demandes de courriels.
 - Zéros initiaux facultatifs à la connexion Dispo et conservés dans les

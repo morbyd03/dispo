@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Disponibilite, ProfilAgent, Grade
+from .models import Disponibilite, Grade, ProfilAgent, StatutDisponibilite
 from .copie import copier_journee
 
 
@@ -28,6 +28,7 @@ class CopieJourneeTests(TestCase):
 
     def creer_disponibilite(self, agent, debut, fin):
         return Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=agent.profil_agent,
             debut=timezone.make_aware(
                 datetime.fromisoformat(debut)
@@ -196,6 +197,7 @@ class CopieJourneeVueTests(TestCase):
 
     def creer_disponibilite(self, agent, debut, fin):
         return Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=agent.profil_agent,
             debut=timezone.make_aware(
                 datetime.fromisoformat(debut)
@@ -310,6 +312,7 @@ class CopieJourneeDecoupageTests(TestCase):
 
     def creer_disponibilite(self, debut, fin):
         return Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=self.agent.profil_agent,
             debut=timezone.make_aware(
                 datetime.fromisoformat(debut)
@@ -419,6 +422,7 @@ class CopieChangementHeureTests(TestCase):
 
     def test_passage_heure_ete(self):
         Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=self.agent.profil_agent,
             debut=timezone.make_aware(
                 datetime(2026, 3, 29, 0, 0)
@@ -452,6 +456,7 @@ class CopieChangementHeureTests(TestCase):
 
     def test_passage_heure_hiver(self):
         Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=self.agent.profil_agent,
             debut=timezone.make_aware(
                 datetime(2026, 10, 25, 0, 0)
@@ -546,6 +551,7 @@ class DisponibilitesFonctionnellesTests(TestCase):
         self.client.force_login(self.agent)
 
         self.donnees = {
+            "statut": StatutDisponibilite.objects.get(code="A1").pk,
             "debut_0": "2027-01-04",
             "debut_1": "21:00",
             "fin_0": "2027-01-05",
@@ -554,6 +560,7 @@ class DisponibilitesFonctionnellesTests(TestCase):
 
     def creer(self, profil, debut, fin):
         return Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=profil,
             debut=timezone.make_aware(datetime.fromisoformat(debut)),
             fin=timezone.make_aware(datetime.fromisoformat(fin)),

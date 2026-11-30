@@ -151,3 +151,22 @@ body.dispo-with-preproduction {
         padding: 3px 6px;
     }
 }
+
+.etiquette-statut {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .4rem;
+    max-width: 100%;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.etiquette-statut::before {
+    content: "";
+    flex: none;
+    width: .7rem;
+    height: .7rem;
+    border: 1px solid var(--border);
+    border-radius: .2rem;
+    background: var(--couleur-statut);
+}

@@ -238,7 +238,7 @@ class ModificationAgentTests(TestCase):
     def test_preservation_des_donnees_operationnelles(self):
         from datetime import timedelta
         from django.utils import timezone
-        from .models import Competence, CompetenceAgent, Disponibilite
+        from .models import Competence, CompetenceAgent, Disponibilite, StatutDisponibilite
         from .services.agents import modifier_agent
 
         competence = Competence.objects.get(code="cod1")
@@ -251,6 +251,7 @@ class ModificationAgentTests(TestCase):
         debut = timezone.now()
 
         disponibilite = Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=self.profil,
             debut=debut,
             fin=debut + timedelta(hours=9),

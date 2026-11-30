@@ -13,6 +13,7 @@ from .models import (
     ProfilAgent,
     JournalAction,
     Disponibilite,
+    StatutDisponibilite,
     Competence,
     CompetenceAgent,
 )
@@ -145,6 +146,7 @@ class StatutAgentTests(TestCase):
         mot_de_passe = self.agent.password
 
         dispo = Disponibilite.objects.create(
+            statut=StatutDisponibilite.objects.get(code="A1"),
             profil=self.profil,
             debut=timezone.make_aware(datetime(2027, 1, 4, 21)),
             fin=timezone.make_aware(datetime(2027, 1, 5, 6)),

@@ -121,6 +121,7 @@ def couverture_ssuap_a_un_instant(instant):
     profils_disponibles = (
         Disponibilite.objects
         .filter(
+            statut__mobilisable=True,
             debut__lte=instant,
             fin__gt=instant,
         )
@@ -159,6 +160,7 @@ def analyser_periode_ssuap(debut, fin):
         raise ValueError("La fin doit être postérieure au début.")
 
     disponibilites = Disponibilite.objects.filter(
+        statut__mobilisable=True,
         debut__lt=fin,
         fin__gt=debut,
     )

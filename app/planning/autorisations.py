@@ -4,6 +4,11 @@ from django.core.exceptions import PermissionDenied
 
 GROUPE_ADMINISTRATEURS = "Administrateurs Dispo"
 
+PERMISSIONS_STATUTS = {
+    action: f"planning.{action}_statutdisponibilite"
+    for action in ("view", "add", "change", "delete")
+}
+
 PERMISSIONS_ADMINISTRATEURS = (
     "auth.add_user",
     "auth.change_user",
@@ -12,6 +17,7 @@ PERMISSIONS_ADMINISTRATEURS = (
     "planning.change_competenceagent",
     "planning.delete_competenceagent",
     "planning.view_competenceagent",
+    *PERMISSIONS_STATUTS.values(),
 )
 
 PERMISSIONS_DELEGATION_QUALIFICATIONS = (
@@ -117,3 +123,17 @@ def peut_consulter_gestion_agents(utilisateur):
         est_administrateur_dispo(utilisateur)
         and utilisateur.has_perm("auth.view_user")
     )
+
+
+def peut_consulter_referentiels(utilisateur):
+    return (
+        est_administrateur_dispo(utilisateur)
+        and utilisateur.has_perm(PERMISSIONS_STATUTS["view"])
+    )
+
+
+def exiger_gestion_statuts(utilisateur, action="view"):
+    exiger_administrateur_dispo(utilisateur)
+    exiger_permission(utilisateur, PERMISSIONS_STATUTS["view"])
+    if action != "view":
+        exiger_permission(utilisateur, PERMISSIONS_STATUTS[action])

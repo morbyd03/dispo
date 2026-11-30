@@ -10,6 +10,7 @@ from .models import (
     Competence,
     CompetenceAgent,
     Disponibilite,
+    StatutDisponibilite,
 )
 
 
@@ -55,6 +56,7 @@ class IntegriteDonneesTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Disponibilite.objects.create(
+                    statut=StatutDisponibilite.objects.get(code="A1"),
                     profil=self.profil,
                     debut=debut,
                     fin=debut - timedelta(hours=1),
@@ -66,6 +68,7 @@ class IntegriteDonneesTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Disponibilite.objects.create(
+                    statut=StatutDisponibilite.objects.get(code="A1"),
                     profil=self.profil,
                     debut=debut,
                     fin=debut,
@@ -100,6 +103,7 @@ class IntegriteDonneesTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Disponibilite.objects.create(
+                    statut=StatutDisponibilite.objects.get(code="A1"),
                     debut=debut,
                     fin=debut + timedelta(hours=9),
                 )

@@ -1,0 +1,32 @@
+{% extends "planning/referentiels_base.html" %}
+
+{% block referentiel %}
+<header class="entete-interface-agents">
+    <h1>{% if operation == "supprimer" %}Supprimer le statut{% elif operation == "archiver" %}Archiver le statut{% else %}Réactiver le statut{% endif %}</h1>
+</header>
+<form method="post" class="carte-interface-agents formulaire-statut">
+    {% csrf_token %}
+    {{ formulaire.non_field_errors }}
+    {{ formulaire.version }}{{ formulaire.version.errors }}
+    <p>{% include "planning/_etiquette_statut_disponibilite.html" %}</p>
+    {% if suppression_interdite %}
+        <p>Des déclarations utilisent ce statut. Vous pouvez l’archiver.</p>
+    {% else %}
+        {% if operation == "supprimer" %}
+            <p>La suppression de ce statut est définitive.</p>
+        {% elif operation == "archiver" %}
+            <p>Le statut restera visible dans les déclarations existantes et conservera son effet sur la couverture.
+               Il disparaîtra des choix pour les nouvelles déclarations.</p>
+        {% else %}
+            <p>Le statut pourra de nouveau être choisi pour les nouvelles déclarations.</p>
+        {% endif %}
+        <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
+    {% endif %}
+    <div class="actions-interface-agents">
+        {% if not suppression_interdite %}
+            <button class="bouton-agents bouton-agents-principal" type="submit">Confirmer</button>
+        {% endif %}
+        <a class="bouton-agents" href="{% url 'liste_statuts_disponibilite' %}">Retour au catalogue</a>
+    </div>
+</form>
+{% endblock %}

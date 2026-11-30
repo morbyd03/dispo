@@ -8,6 +8,10 @@ from django.utils import timezone
 from .models import Disponibilite
 
 
+class StatutArchiveCopie(ValidationError):
+    pass
+
+
 @transaction.atomic
 def copier_journee(profil, date_source, dates_destination):
     """
@@ -34,13 +38,14 @@ def copier_journee(profil, date_source, dates_destination):
     debut_source = minuit(date_source)
     fin_source = minuit(date_source + timedelta(days=1))
 
-    disponibilites = list(
+    disponibilites = (
         Disponibilite.objects.filter(
             profil=profil,
             debut__lt=fin_source,
             fin__gt=debut_source,
-        ).order_by("debut")
+        ).select_related("statut")
     )
+    destinations = sorted(set(dates_destination) - {date_source})
 
     portions = []
 
@@ -49,6 +54,11 @@ def copier_journee(profil, date_source, dates_destination):
         fin = min(dispo.fin, fin_source)
 
         if debut < fin:
+            if destinations and not dispo.statut.actif:
+                raise StatutArchiveCopie(
+                    f"La journée source contient le statut archivé {dispo.statut.code}. "
+                    "Choisissez une autre journée ou modifiez le statut du créneau source."
+                )
             debut_local = timezone.localtime(debut, fuseau)
             fin_local = timezone.localtime(fin, fuseau)
 
@@ -56,6 +66,7 @@ def copier_journee(profil, date_source, dates_destination):
                 debut_local.time().replace(tzinfo=None),
                 fin_local.time().replace(tzinfo=None),
                 fin == fin_source,
+                dispo.statut_id,
             ))
 
     if not portions:
@@ -67,74 +78,54 @@ def copier_journee(profil, date_source, dates_destination):
 
     creations = 0
 
-    with transaction.atomic():
-        for destination in sorted(set(dates_destination)):
+    # Traiter les jours contigus ensemble pour ne pas recréer de portions provisoires.
+    plages_destination = []
+    for destination in destinations:
+        debut = minuit(destination)
+        fin = minuit(destination + timedelta(days=1))
+        if plages_destination and plages_destination[-1][1] == debut:
+            plages_destination[-1] = (plages_destination[-1][0], fin)
+        else:
+            plages_destination.append((debut, fin))
 
-            if destination == date_source:
-                continue
-
-            debut_destination = minuit(destination)
-            fin_destination = minuit(
-                destination + timedelta(days=1)
-            )
-
-            # Supprimer les disponibilités de l'agent
-            # qui touchent la journée cible.
-            existantes = list(
-                Disponibilite.objects.filter(
-                    profil=profil,
-                    debut__lt=fin_destination,
-                    fin__gt=debut_destination,
+    for debut_destination, fin_destination in plages_destination:
+        existantes = list(Disponibilite.objects.filter(
+            profil=profil, debut__lt=fin_destination, fin__gt=debut_destination,
+        ).select_related("statut"))
+        for dispo in existantes:
+            avant = dispo.debut < debut_destination
+            apres = dispo.fin > fin_destination
+            if avant and apres:
+                if not dispo.statut.actif:
+                    raise StatutArchiveCopie(
+                        f"La copie devrait scinder un créneau de destination "
+                        f"utilisant le statut archivé {dispo.statut.code}."
+                    )
+                Disponibilite.objects.create(
+                    profil=profil, statut_id=dispo.statut_id, debut=fin_destination, fin=dispo.fin,
                 )
-            )
-
-            for dispo in existantes:
-                # Préserver la partie située avant la journée.
-                avant = (
-                    (dispo.debut, debut_destination)
-                    if dispo.debut < debut_destination
-                    else None
-                )
-
-                # Préserver la partie située après la journée.
-                apres = (
-                    (fin_destination, dispo.fin)
-                    if dispo.fin > fin_destination
-                    else None
-                )
-
+            if avant:
+                dispo.fin = debut_destination
+                dispo.save(update_fields=["fin", "modifie_le"])
+            elif apres:
+                dispo.debut = fin_destination
+                dispo.save(update_fields=["debut", "modifie_le"])
+            else:
                 dispo.delete()
 
-                for segment in (avant, apres):
-                    if segment:
-                        Disponibilite.objects.create(
-                            profil=profil,
-                            debut=segment[0],
-                            fin=segment[1],
-                        )
-
-            # Recréer exactement les portions de la source.
-            for heure_debut, heure_fin, finit_a_minuit in portions:
-                nouveau_debut = heure_locale(destination, heure_debut)
-
-                if finit_a_minuit:
-                    nouvelle_fin = fin_destination
-                else:
-                    nouvelle_fin = heure_locale(destination, heure_fin)
-
-                if nouvelle_fin <= nouveau_debut:
-                    raise ValidationError(
-                        "La période copiée doit avoir "
-                        "une durée positive."
-                    )
-
-                Disponibilite.objects.create(
-                    profil=profil,
-                    debut=nouveau_debut,
-                    fin=nouvelle_fin,
-                )
-
-                creations += 1
+    for destination in destinations:
+        for heure_debut, heure_fin, finit_a_minuit, statut_id in portions:
+            nouveau_debut = heure_locale(destination, heure_debut)
+            nouvelle_fin = (
+                minuit(destination + timedelta(days=1))
+                if finit_a_minuit else heure_locale(destination, heure_fin)
+            )
+            if nouvelle_fin <= nouveau_debut:
+                raise ValidationError("La période copiée doit avoir une durée positive.")
+            Disponibilite.objects.create(
+                profil=profil, statut_id=statut_id, debut=nouveau_debut, fin=nouvelle_fin,
+            )
+            creations += 1
 
     return {
         "creations": creations,

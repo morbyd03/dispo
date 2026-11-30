@@ -1,0 +1,18 @@
+{% extends "planning/base.html" %}
+{% load static %}
+
+{% block title %}Référentiels · {{ dispo_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/referentiels.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="interface-agents interface-referentiels">
+    {% for message in messages %}
+        <p role="status" class="carte-interface-agents">{{ message }}</p>
+    {% endfor %}
+    {% block referentiel %}{% endblock %}
+</main>
+{% endblock %}

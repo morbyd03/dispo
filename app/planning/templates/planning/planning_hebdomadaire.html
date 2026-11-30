@@ -55,6 +55,11 @@
             margin-bottom: 10px;
         }
 
+        .statut-non-mobilisable {
+            display: block;
+            color: var(--text-muted);
+        }
+
         .agent {
             font-weight: bold;
             margin-bottom: 5px;
@@ -286,10 +291,14 @@
                             Du {{ dispo.debut|date:"d/m H:i" }}
                             au {{ dispo.fin|date:"d/m H:i" }}
                         </div>
+                        {% include "planning/_etiquette_statut_disponibilite.html" with statut=dispo.statut %}
+                        {% if not dispo.statut.mobilisable %}
+                            <small class="statut-non-mobilisable">Non mobilisable</small>
+                        {% endif %}
                     </div>
                 {% empty %}
                     <p class="vide">
-                        Aucune disponibilité
+                        Aucune déclaration
                     </p>
                 {% endfor %}
             </section>

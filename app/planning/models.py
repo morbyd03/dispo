@@ -2,7 +2,8 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
+from django.db.models.functions import Lower
 
 
 class Grade(models.Model):
@@ -105,6 +106,68 @@ class ProfilAgent(models.Model):
         verbose_name_plural = "Profils agents"
 
 
+valider_couleur_statut = RegexValidator(
+    r"\A#[0-9A-Fa-f]{6}\Z",
+    "Saisissez une couleur RGB au format #RRGGBB.",
+)
+
+
+class StatutDisponibilite(models.Model):
+    code = models.CharField(
+        max_length=32,
+        validators=[RegexValidator(
+            r"\A[A-Za-z0-9][A-Za-z0-9_-]*\Z",
+            "Le code doit commencer par une lettre ou un chiffre et peut contenir des tirets.",
+        )],
+    )
+    libelle = models.CharField("Libellé", max_length=100)
+    description = models.TextField(blank=True)
+    couleur = models.CharField(max_length=7, validators=[valider_couleur_statut])
+    priorite = models.PositiveIntegerField(
+        "Priorité", null=True, blank=True, validators=[MinValueValidator(1)],
+    )
+    mobilisable = models.BooleanField(default=True)
+    actif = models.BooleanField(default=True)
+    version = models.UUIDField(default=uuid4, editable=False)
+
+    class Meta:
+        verbose_name = "Statut de disponibilité"
+        verbose_name_plural = "Statuts de disponibilité"
+        ordering = [models.F("priorite").asc(nulls_last=True), "code", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("code"), name="statut_disponibilite_code_unique",
+                violation_error_message="Ce code est déjà utilisé, quelle que soit sa casse.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(priorite__isnull=True) | models.Q(priorite__gte=1),
+                name="statut_disponibilite_priorite_positive",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+
+        if not (self.libelle or "").strip():
+            raise ValidationError({"libelle": "Le libellé est obligatoire."})
+
+    @property
+    def couleur_affichage(self):
+        # Les imports SQL et le shell peuvent contourner les validateurs Django.
+        from django.core.exceptions import ValidationError
+
+        try:
+            valider_couleur_statut(self.couleur)
+        except ValidationError:
+            return "#808080"
+        return self.couleur
+
+    def __str__(self):
+        nom = self.code if self.code == self.libelle else f"{self.code} — {self.libelle}"
+        return nom if self.actif else f"{nom} (archivé)"
+
+
 class Disponibilite(models.Model):
     profil = models.ForeignKey(
         ProfilAgent,
@@ -112,7 +175,12 @@ class Disponibilite(models.Model):
         related_name="disponibilites_operationnelles",
         verbose_name="Profil agent",
     )
-
+    statut = models.ForeignKey(
+        StatutDisponibilite,
+        on_delete=models.PROTECT,
+        related_name="declarations",
+        verbose_name="Statut",
+    )
 
     debut = models.DateTimeField(
         verbose_name="Début de disponibilité",

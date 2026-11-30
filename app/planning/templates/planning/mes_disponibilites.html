@@ -159,6 +159,7 @@
 
         .fc {
             --fc-border-color: var(--border);
+            --fc-page-bg-color: var(--surface);
             --fc-today-bg-color: var(--primary-soft);
             --fc-button-bg-color: var(--surface);
             --fc-button-border-color: var(--border);
@@ -167,9 +168,9 @@
             --fc-button-hover-border-color: var(--border);
             --fc-button-active-bg-color: var(--primary-soft);
             --fc-button-active-border-color: var(--primary);
-            --fc-event-bg-color: var(--success-bg);
+            --fc-event-bg-color: var(--surface-alt);
             --fc-event-border-color: var(--success);
-            --fc-event-text-color: var(--success);
+            --fc-event-text-color: var(--text);
             font-size: 13px;
         }
 
@@ -210,10 +211,6 @@
             font-weight: 550;
         }
 
-        .fc .fc-daygrid-event-dot {
-            border-color: var(--primary);
-        }
-
         .fc .fc-timegrid-slot,
         .fc .fc-daygrid-day-frame {
             cursor: pointer;
@@ -248,6 +245,28 @@
             .fc .fc-toolbar-title { font-size: 17px; }
             .fc .fc-button { padding: 7px 9px; }
             .account { gap: 8px; }
+
+            .fc .fc-timeGridWeek-view .fc-timegrid-event:has([data-code-statut]) {
+                padding: 0;
+            }
+
+            .fc .fc-timeGridWeek-view [data-code-statut] {
+                padding: 1px;
+            }
+
+            .fc .fc-timeGridWeek-view [data-code-statut]::before {
+                content: attr(data-code-statut);
+                display: block;
+                font-size: 9px;
+                line-height: 1;
+                font-weight: 700;
+                letter-spacing: -.04em;
+                overflow-wrap: anywhere;
+            }
+
+            .fc .fc-timeGridWeek-view [data-code-statut] .fc-event-main-frame {
+                display: none;
+            }
         }
     </style>
 
@@ -295,13 +314,17 @@
     margin-bottom: 6px;
     font-weight: 600;
 }
-.modal-field input {
+.modal-field input,
+.modal-field select {
     width: 100%;
     box-sizing: border-box;
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
 }
+.modal-field-statut { grid-column: 1 / -1; }
 .modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -578,6 +601,16 @@
                 },
 
                 events: evenements,
+                eventDidMount: function (info) {
+                    info.el.title = info.event.title;
+                    info.el.setAttribute(
+                        "aria-label", [info.timeText, info.event.title].filter(Boolean).join(" · ")
+                    );
+                    if (info.view.type === "timeGridWeek" && info.event.extendedProps.codeStatut) {
+                        const contenu = info.el.querySelector(".fc-event-main");
+                        if (contenu) contenu.dataset.codeStatut = info.event.extendedProps.codeStatut;
+                    }
+                },
 
                 dateClick: function (info) {
                     ouvrirAjout(info.dateStr, info.allDay);

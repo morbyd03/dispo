@@ -1,0 +1,33 @@
+{% extends "planning/referentiels_base.html" %}
+
+{% block referentiel %}
+<header class="entete-interface-agents">
+    <h1>{% if modification %}Modifier le statut{% else %}Ajouter un statut{% endif %}</h1>
+</header>
+<form method="post" class="carte-interface-agents formulaire-statut">
+    {% csrf_token %}
+    {{ formulaire.non_field_errors }}
+    {{ formulaire.version }}{{ formulaire.version.errors }}
+    {% for champ in formulaire.visible_fields %}
+        {% if champ.name != "confirmer" %}
+            <div class="champ-interface-agents{% if champ.name == 'mobilisable' %} case-interface-agents{% endif %}">
+                {{ champ.label_tag }}
+                {{ champ }}
+                {{ champ.errors }}
+                {% if champ.help_text %}<small id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</small>{% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    {% if utilise %}
+        <div class="confirmation-statut">
+            <p>Les changements s’appliquent à toutes les déclarations qui utilisent ce statut.
+               Modifier le caractère mobilisable change aussi leur prise en compte par les calculs de couverture.</p>
+            <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
+        </div>
+    {% endif %}
+    <div class="actions-interface-agents">
+        <button class="bouton-agents bouton-agents-principal" type="submit">Enregistrer</button>
+        <a class="bouton-agents" href="{% url 'liste_statuts_disponibilite' %}">Annuler</a>
+    </div>
+</form>
+{% endblock %}

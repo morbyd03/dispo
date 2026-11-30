@@ -98,7 +98,7 @@ def couverture_inc_a_un_instant(instant):
 
     profils_disponibles = (
         Disponibilite.objects
-        .filter(debut__lte=instant, fin__gt=instant)
+        .filter(statut__mobilisable=True, debut__lte=instant, fin__gt=instant)
         .values_list("profil_id", flat=True)
         .distinct()
     )
@@ -134,6 +134,7 @@ def analyser_periode_inc(debut, fin):
         raise ValueError("La fin doit être postérieure au début.")
 
     disponibilites = Disponibilite.objects.filter(
+        statut__mobilisable=True,
         debut__lt=fin,
         fin__gt=debut,
     )

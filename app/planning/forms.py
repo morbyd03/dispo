@@ -1,5 +1,6 @@
 from django import forms
-from .models import Disponibilite
+from django.db.models import Q
+from .models import Disponibilite, StatutDisponibilite
 
 
 class DisponibiliteForm(forms.ModelForm):
@@ -25,7 +26,15 @@ class DisponibiliteForm(forms.ModelForm):
 
     class Meta:
         model = Disponibilite
-        fields = ["debut", "fin"]
+        fields = ["debut", "fin", "statut"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        statuts = Q(actif=True)
+        if self.instance.pk:
+            statuts |= Q(pk=self.instance.statut_id)
+        self.fields["statut"].queryset = StatutDisponibilite.objects.filter(statuts)
+        self.fields["statut"].empty_label = "Choisir un statut"
 
     def clean(self):
         cleaned_data = super().clean()

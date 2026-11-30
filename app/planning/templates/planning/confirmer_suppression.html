@@ -52,6 +52,7 @@
         Du {{ disponibilite.debut|date:"d/m/Y H:i" }}
         au {{ disponibilite.fin|date:"d/m/Y H:i" }}
     </p>
+    <p>{% include "planning/_etiquette_statut_disponibilite.html" with statut=disponibilite.statut %}</p>
 
     <form method="post">
         {% csrf_token %}

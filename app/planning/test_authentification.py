@@ -26,7 +26,7 @@ from .journalisation_securite import MasquerLiensRecuperation
 from .limitations_securite import adresse_client, purger_compteurs_securite
 from .models import (
     CompteurSecurite, Competence, CompetenceAgent, DemandeRecuperation, Disponibilite,
-    JournalAction, ProfilAgent, SecuriteCompte,
+    JournalAction, ProfilAgent, SecuriteCompte, StatutDisponibilite,
 )
 from .recuperation_compte import traiter_demandes_recuperation
 from .securite_jetons import generateur_jetons_compte
@@ -315,7 +315,10 @@ class MotsDePasseAgentsTests(TestCase):
         self.agent.refresh_from_db()
         ancien_jeton = generateur_jetons_compte.make_token(self.agent)
         debut = timezone.now()
-        Disponibilite.objects.create(profil=self.profil, debut=debut, fin=debut + timedelta(hours=1))
+        Disponibilite.objects.create(
+            profil=self.profil, statut=StatutDisponibilite.objects.get(code="A1"),
+            debut=debut, fin=debut + timedelta(hours=1),
+        )
         competence = Competence.objects.create(code="fictive", nom="Compétence fictive")
         CompetenceAgent.objects.create(profil=self.profil, competence=competence)
 

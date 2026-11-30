@@ -21,6 +21,7 @@ sont indépendants.
 | Competence | Référentiel des compétences |
 | CompetenceAgent | Attribution des compétences aux agents |
 | PrevisualisationQualifications | Brouillon à usage unique d’une modification de qualifications |
+| StatutDisponibilite | Catalogue des statuts de déclaration |
 | Disponibilite | Créneaux de disponibilité |
 
 ## Schéma relationnel
@@ -30,6 +31,7 @@ erDiagram
     USER ||--o| PROFIL_AGENT : possede
     GRADE o|--o{ PROFIL_AGENT : caracterise
     PROFIL_AGENT }o--o{ FONCTION_AGENT : exerce
+    STATUT_DISPONIBILITE ||--o{ DISPONIBILITE : qualifie
     PROFIL_AGENT ||--o{ COMPETENCE_AGENT : detient
     COMPETENCE ||--o{ COMPETENCE_AGENT : reference
     PROFIL_AGENT ||--o{ DISPONIBILITE : declare
@@ -72,10 +74,17 @@ au même agent.
 
 ## Disponibilités
 
-Les disponibilités sont stockées indépendamment des compétences.
+Les disponibilités sont stockées indépendamment des compétences. Chaque
+déclaration référence un statut par son identifiant interne. Le code est
+modifiable et unique sans distinction de casse. La relation est obligatoire
+et protège les statuts utilisés contre la suppression.
 
-Les moteurs de couverture exploitent ces deux sources
-sans modifier leurs données.
+La migration 0024 crée le catalogue initial et rattache les créneaux
+existants à A1. Le statut conserve son effet sur les déclarations qui le
+référencent après archivage. La priorité sert à ordonner les statuts.
+Les moteurs SSUAP et INC s’appuient sur l’indicateur mobilisable et
+comptent chaque agent une seule fois.
+[Statuts de disponibilité](STATUTS_DISPONIBILITE.md)
 
 ## Intégrité et évolutivité
 

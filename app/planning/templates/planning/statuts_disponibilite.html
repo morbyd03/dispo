@@ -1,0 +1,43 @@
+{% extends "planning/referentiels_base.html" %}
+
+{% block referentiel %}
+<header class="entete-interface-agents">
+    <div>
+        <p>Référentiels</p>
+        <h1>Statuts de disponibilité</h1>
+    </div>
+    {% if perms.planning.add_statutdisponibilite %}
+    <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_statut_disponibilite' %}">Ajouter un statut</a>
+    {% endif %}
+</header>
+<ul class="catalogue-statuts">
+    {% for statut in statuts %}
+    <li class="carte-interface-agents carte-statut">
+        <div>
+            <h2>{% include "planning/_etiquette_statut_disponibilite.html" %}</h2>
+            {% if statut.description %}<p>{{ statut.description }}</p>{% endif %}
+        </div>
+        <dl>
+            <dt>Mobilisable</dt><dd>{{ statut.mobilisable|yesno:"Oui,Non" }}</dd>
+            <dt>Priorité</dt><dd>{{ statut.priorite|default_if_none:"Aucune" }}</dd>
+            <dt>Couleur</dt><dd>{{ statut.couleur_affichage }}</dd>
+        </dl>
+        <div class="actions-interface-agents">
+            {% if perms.planning.change_statutdisponibilite %}
+                <a class="bouton-agents" href="{% url 'modifier_statut_disponibilite' statut.pk %}">Modifier</a>
+                {% if statut.actif %}
+                    <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'archiver' %}">Archiver</a>
+                {% else %}
+                    <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'reactiver' %}">Réactiver</a>
+                {% endif %}
+            {% endif %}
+            {% if perms.planning.delete_statutdisponibilite and not statut.utilise %}
+                <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">Supprimer</a>
+            {% endif %}
+        </div>
+    </li>
+    {% empty %}
+    <li class="carte-interface-agents">Aucun statut de disponibilité.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

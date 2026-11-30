@@ -47,18 +47,22 @@ class MigrationProtectionImportTests(TransactionTestCase):
             modele.user_permissions.through, Group.permissions.through,
             SecuriteCompte, ImportAgentTemporaire,
         ]
-        for table in tables:
-            with self.subTest(table=table._meta.db_table), connection.schema_editor() as editeur:
-                editeur._remake_table(table)
-                self.assertFalse(protection.controles(protection.lire_declencheurs(connection)))
-                self.assertFalse(protection_matricules.anomalies(
-                    protection_matricules.lire_declencheurs(connection),
-                ))
-        verifier_confirmation_import(**arguments, jeton=jeton)
-        for actif in (False, True):
-            modele.objects.filter(pk=auteur.pk).update(is_active=actif)
-        with self.assertRaisesMessage(ValidationError, "révoquée"):
+        # Isoler la reconstruction de test, y compris l'index d'e-mail 0015
+        # que l'état historique du modèle natif User ne déclare pas.
+        with connection.constraint_checks_disabled(), transaction.atomic():
+            for table in tables:
+                with self.subTest(table=table._meta.db_table), connection.schema_editor() as editeur:
+                    editeur._remake_table(table)
+                    self.assertFalse(protection.controles(protection.lire_declencheurs(connection)))
+                    self.assertFalse(protection_matricules.anomalies(
+                        protection_matricules.lire_declencheurs(connection),
+                    ))
             verifier_confirmation_import(**arguments, jeton=jeton)
+            for actif in (False, True):
+                modele.objects.filter(pk=auteur.pk).update(is_active=actif)
+            with self.assertRaisesMessage(ValidationError, "révoquée"):
+                verifier_confirmation_import(**arguments, jeton=jeton)
+            transaction.set_rollback(True)
 
     def test_detection_et_refus_d_une_protection_alteree(self):
         auteur = get_user_model().objects.create(username="technique", is_superuser=True)
