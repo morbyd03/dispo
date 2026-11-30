@@ -85,7 +85,7 @@
                                 {% else %}
                                     {{ ligne.profil }}{% if not ligne.selectionnable %}<small>Compte protégé</small>{% endif %}
                                 {% endif %}
-                                <small>{{ ligne.profil.utilisateur.username }} · {{ ligne.profil.grade.nom|default:"Sans grade" }}</small>
+                                <small>{{ ligne.profil.utilisateur.username }} · {% include "planning/_grade.html" with grade=ligne.profil.grade grade_absent="Sans grade" only %}</small>
                                 <small>{% include "planning/statut_agent.html" with utilisateur=ligne.profil.utilisateur only %}</small>
                             </th>
                             {% for cellule in ligne.cellules %}

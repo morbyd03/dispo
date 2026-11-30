@@ -556,18 +556,18 @@ class ProtectionAdministrationReferentielsTests(TestCase):
     def interface(self, objet):
         return admin.site.get_model_admin(type(objet))
 
-    def test_creation_autorisee(self):
+    def test_creation_interdite(self):
         for objet in self.objets:
             with self.subTest(modele=type(objet)):
-                self.assertTrue(
+                self.assertFalse(
                     self.interface(objet)
                     .has_add_permission(self.request)
                 )
 
-    def test_modification_autorisee(self):
+    def test_modification_interdite(self):
         for objet in self.objets:
             with self.subTest(modele=type(objet)):
-                self.assertTrue(
+                self.assertFalse(
                     self.interface(objet)
                     .has_change_permission(
                         self.request,

@@ -61,6 +61,12 @@ la migration des installations existantes.
 
 ## Compétences
 
+La migration 0025 ajoute une version de concurrence à `Grade`,
+`FonctionAgent` et `Competence`. L’archivage conserve les clés et relations.
+Les suppressions passent par le service de référentiel qui contrôle aussi
+les associations ManyToMany et les codes des moteurs historiques.
+[Référentiels](REFERENTIELS.md)
+
 Les compétences sont définies dans un catalogue indépendant.
 
 La table CompetenceAgent assure la liaison entre les profils

@@ -1,0 +1,15 @@
+GALONS = {
+    "sapeur-deuxieme-classe.svg": "Sapeur de 2e classe",
+    "sapeur-premiere-classe.svg": "Sapeur de 1re classe",
+    "caporal.svg": "Caporal",
+    "caporal-chef.svg": "Caporal-chef",
+    "sergent.svg": "Sergent",
+    "sergent-chef.svg": "Sergent-chef",
+    "adjudant.svg": "Adjudant",
+    "adjudant-chef.svg": "Adjudant-chef",
+    "lieutenant.svg": "Lieutenant SPV",
+    "capitaine.svg": "Capitaine",
+    "commandant.svg": "Commandant",
+    "lieutenant-colonel.svg": "Lieutenant-colonel",
+    "colonel.svg": "Colonel",
+}

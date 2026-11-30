@@ -1,0 +1,4 @@
+<span class="dispo-grade">
+    {% include "planning/_galon.html" with fichier=grade.galon only %}
+    <span>{% if grade %}{{ grade.nom }}{% else %}{{ grade_absent|default:"—" }}{% endif %}</span>
+</span>

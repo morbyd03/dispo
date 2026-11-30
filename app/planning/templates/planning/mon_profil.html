@@ -156,7 +156,7 @@
             <div>
                 <div class="profil-label">Grade</div>
                 <div class="profil-valeur">
-                    {{ profil.grade.nom|default:"Non renseigné" }}
+                    {% include "planning/_grade.html" with grade=profil.grade grade_absent="Non renseigné" only %}
                 </div>
             </div>
 

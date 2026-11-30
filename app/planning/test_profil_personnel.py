@@ -202,7 +202,7 @@ class ProfilPersonnelTests(TestCase):
         )
 
         self.assertContains(
-            reponse, "Gestion des qualifications"
+            reponse, "Qualifications individuelles"
         )
 
     def test_menu_administrateur_dispo(self):

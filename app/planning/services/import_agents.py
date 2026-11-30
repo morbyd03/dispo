@@ -116,7 +116,7 @@ def lire_csv_agents(contenu):
     }
 
 
-def analyser_colonnes_import(colonnes):
+def analyser_colonnes_import(colonnes, *, autoriser_archivees=False):
     from ..models import Competence
 
     colonnes_standard = (
@@ -156,7 +156,7 @@ def analyser_colonnes_import(colonnes):
                 f"Colonne inconnue : {colonne}."
             )
 
-        if not competence.active:
+        if not competence.active and not autoriser_archivees:
             raise ValidationError(
                 f"Qualification inactive : {colonne}."
             )
@@ -204,16 +204,6 @@ def analyser_identite_import(donnees):
 
     code_grade = donnees["grade"].strip().upper()
 
-    grade = Grade.objects.filter(
-        code=code_grade,
-        active=True,
-    ).first()
-
-    if grade is None:
-        raise ValidationError(
-            f"Grade inconnu ou inactif : {code_grade}."
-        )
-
     utilisateur = get_user_model().objects.filter(
         username=matricule,
     ).first()
@@ -231,6 +221,10 @@ def analyser_identite_import(donnees):
         profil = ProfilAgent.objects.filter(
             utilisateur=utilisateur,
         ).first()
+
+    grade = Grade.objects.filter(code=code_grade).first()
+    if grade is None or (not grade.active and (profil is None or profil.grade_id != grade.pk)):
+        raise ValidationError(f"Grade inconnu ou inactif : {code_grade}.")
 
     email = donnees.get("email", "").strip()
 
@@ -274,6 +268,7 @@ def analyser_identite_import(donnees):
         ),
         "grade_id": grade.pk,
         "grade": grade.code,
+        "etat_grade": (grade.active, grade.ordre, str(grade.version)),
         "utilisateur_id": utilisateur.pk if utilisateur else None,
         "profil_id": profil.pk if profil else None,
     }
@@ -318,7 +313,10 @@ def analyser_profil_import(donnees, identite, catalogue_fonctions=charger_catalo
     fonctions_saisies = donnees.get("fonction", "").strip()
 
     if fonctions_saisies:
-        fonctions_ids = set()
+        fonctions_ids = (
+            set(profil.fonctions.filter(active=False).values_list("pk", flat=True))
+            if profil is not None else set()
+        )
 
         catalogue = catalogue_fonctions()
 
@@ -355,15 +353,22 @@ def analyser_profil_import(donnees, identite, catalogue_fonctions=charger_catalo
         "fonctions": sorted(
             fonction.nom for fonction in fonctions
         ),
+        "etat_fonctions": sorted(
+            (fonction.pk, fonction.active, str(fonction.version)) for fonction in fonctions
+        ),
     }
 
 
 def previsualiser_import_agents(contenu):
+    from ..models import Competence
+
     fichier = lire_csv_agents(contenu)
 
     colonnes_qualifications = analyser_colonnes_import(
-        fichier["colonnes"]
+        fichier["colonnes"], autoriser_archivees=True,
     )
+    competences = Competence.objects.in_bulk(colonnes_qualifications.values())
+    competences_archivees = {c.pk for c in competences.values() if not c.active}
 
     resultat = {
         "lignes": [],
@@ -375,6 +380,10 @@ def previsualiser_import_agents(contenu):
             "modifier": 0,
         },
         "valide": False,
+        "etat_qualifications_catalogue": sorted(
+            (c.pk, c.code, c.nom, c.categorie, c.active, str(c.version))
+            for c in competences.values()
+        ),
     }
 
     matricules = {}
@@ -428,7 +437,9 @@ def previsualiser_import_agents(contenu):
             }
 
             proposition.update(
-                analyser_changements_import(proposition)
+                analyser_changements_import(
+                    proposition, competences_archivees=competences_archivees,
+                )
             )
 
             resultat["lignes"].append(proposition)
@@ -456,7 +467,7 @@ def previsualiser_import_agents(contenu):
     return resultat
 
 
-def analyser_changements_import(ligne):
+def analyser_changements_import(ligne, *, competences_archivees=()):
     from django.contrib.auth import get_user_model
 
     from ..models import ProfilAgent, CompetenceAgent
@@ -551,6 +562,8 @@ def analyser_changements_import(ligne):
         )
 
         if souhaitee and existante is None:
+            if competence_id in competences_archivees:
+                raise ValidationError("Une qualification archivée ne peut pas être attribuée.")
             operations_qualifications.append({
                 "action": "attribuer",
                 "competence_id": competence_id,

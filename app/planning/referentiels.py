@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import OperationalError
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -19,6 +19,29 @@ from .services.statuts_disponibilite import (
 class ConfirmationStatutForm(forms.Form):
     version = forms.UUIDField(widget=forms.HiddenInput)
     confirmer = forms.BooleanField(label="Je confirme cette opération.", required=False)
+
+
+class FiltresCatalogueForm(forms.Form):
+    recherche = forms.CharField(label="Rechercher", required=False, max_length=150)
+    etat = forms.ChoiceField(
+        label="État", required=False,
+        choices=(("", "Tous"), ("actifs", "Actifs"), ("archives", "Archivés")),
+    )
+
+
+def filtrer_catalogue(request, objets, champs, champ_actif="active"):
+    formulaire = FiltresCatalogueForm(request.GET)
+    if formulaire.is_valid():
+        recherche = formulaire.cleaned_data["recherche"]
+        if recherche:
+            criteres = Q()
+            for champ in champs:
+                criteres |= Q(**{f"{champ}__icontains": recherche})
+            objets = objets.filter(criteres)
+        etat = formulaire.cleaned_data["etat"]
+        if etat:
+            objets = objets.filter(**{champ_actif: etat == "actifs"})
+    return objets, formulaire
 
 
 class StatutDisponibiliteForm(forms.ModelForm):
@@ -51,7 +74,10 @@ def liste_statuts_disponibilite(request):
     statuts = StatutDisponibilite.objects.annotate(
         utilise=Exists(Disponibilite.objects.filter(statut_id=OuterRef("pk"))),
     )
-    return render(request, "planning/statuts_disponibilite.html", {"statuts": statuts})
+    statuts, filtres = filtrer_catalogue(
+        request, statuts, ("code", "libelle", "description"), champ_actif="actif",
+    )
+    return render(request, "planning/statuts_disponibilite.html", {"statuts": statuts, "filtres": filtres})
 
 
 @login_required

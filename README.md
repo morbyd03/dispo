@@ -23,6 +23,7 @@ de couverture opérationnelle.
 - Analyse de la couverture SSUAP et incendie.
 - Détection des qualifications manquantes.
 - Gestion des agents et des compétences.
+- Référentiels fonctionnels des statuts, grades, fonctions et qualifications.
 - Dates de validité des qualifications.
 - Matrice des qualifications avec filtres, tri et prévisualisation des modifications.
 - Gestion des droits administrateurs.
@@ -73,6 +74,8 @@ Consulter le [guide d'installation](docs/INSTALLATION.md).
 - [Politique de sécurité](SECURITY.md)
 - [Sécurité des comptes et parcours de recette](docs/SECURITE_COMPTES.md)
 - [Statuts de disponibilité](docs/STATUTS_DISPONIBILITE.md)
+- [Référentiels des agents](docs/REFERENTIELS.md)
+- [Galons des grades](docs/GALONS.md)
 - [Historique des versions](CHANGELOG.md)
 - [Composants tiers](THIRD_PARTY_NOTICES.md)
 - [Licence AGPL-3.0](LICENSE)

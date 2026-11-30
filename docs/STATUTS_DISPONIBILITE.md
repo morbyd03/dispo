@@ -33,7 +33,8 @@ Le planning affiche les déclarations même quand la couverture est désactivée
 
 ## Gérer le catalogue
 
-Dans **Administration → Référentiels**, ouvrir le catalogue des statuts.
+Dans **Configuration → Référentiels → Statuts de disponibilité**, ouvrir le
+catalogue des statuts. La recherche et le filtre d’état affinent la liste.
 La liste est ordonnée par priorité croissante, puis code. Les statuts
 sans priorité sont affichés à la fin. Les codes acceptent des lettres
 ASCII, des chiffres, des tirets et des tirets bas et commencent par une

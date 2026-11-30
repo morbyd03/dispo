@@ -1,28 +1,40 @@
 {% load static %}
 
 <script>
-    (function () {
-        function appliquerTheme() {
-            let theme = null;
+    (() => {
+        const racine = document.documentElement;
+        const cle = "dispo-theme";
 
-            try {
-                theme = localStorage.getItem("dispo-theme");
-            } catch (e) {}
-
-            if (theme !== "light" && theme !== "dark") {
-                theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? "dark" : "light";
-            }
-
-            document.documentElement.dataset.theme = theme;
+        function appliquerPreference() {
+            let theme;
+            try { theme = localStorage.getItem(cle); } catch {}
+            racine.dataset.theme = theme === "light" || theme === "dark"
+                ? theme : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         }
 
-        appliquerTheme();
+        appliquerPreference();
 
-        window.addEventListener("storage", function (event) {
-            if (event.key === "dispo-theme") {
-                appliquerTheme();
+        document.addEventListener("DOMContentLoaded", () => {
+            const bouton = document.getElementById("dispo-theme-toggle");
+            function actualiserBouton() {
+                if (!bouton) return;
+                const sombre = racine.dataset.theme === "dark";
+                bouton.setAttribute("aria-checked", String(sombre));
+                bouton.title = sombre ? "Activer le thème clair" : "Activer le thème sombre";
             }
+            actualiserBouton();
+            bouton?.addEventListener("click", () => {
+                const theme = racine.dataset.theme === "dark" ? "light" : "dark";
+                racine.dataset.theme = theme;
+                try { localStorage.setItem(cle, theme); } catch {}
+                actualiserBouton();
+            });
+            window.addEventListener("storage", (evenement) => {
+                if (evenement.key === cle || evenement.key === null) {
+                    appliquerPreference();
+                    actualiserBouton();
+                }
+            });
         });
     })();
 </script>

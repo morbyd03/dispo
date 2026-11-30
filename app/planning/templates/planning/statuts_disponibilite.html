@@ -10,6 +10,7 @@
     <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_statut_disponibilite' %}">Ajouter un statut</a>
     {% endif %}
 </header>
+{% include "planning/_filtres_referentiels.html" %}
 <ul class="catalogue-statuts">
     {% for statut in statuts %}
     <li class="carte-interface-agents carte-statut">
@@ -22,7 +23,7 @@
             <dt>Priorité</dt><dd>{{ statut.priorite|default_if_none:"Aucune" }}</dd>
             <dt>Couleur</dt><dd>{{ statut.couleur_affichage }}</dd>
         </dl>
-        <div class="actions-interface-agents">
+        <div class="actions-interface-agents actions-referentiel">
             {% if perms.planning.change_statutdisponibilite %}
                 <a class="bouton-agents" href="{% url 'modifier_statut_disponibilite' statut.pk %}">Modifier</a>
                 {% if statut.actif %}
@@ -32,7 +33,7 @@
                 {% endif %}
             {% endif %}
             {% if perms.planning.delete_statutdisponibilite and not statut.utilise %}
-                <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">Supprimer</a>
+                <a class="bouton-agents action-supprimer" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">Supprimer</a>
             {% endif %}
         </div>
     </li>

@@ -247,6 +247,7 @@
             {% endif %}
 
             <h1>Modifier l'agent {{ agent.username }}</h1>
+            <p>{% include "planning/_grade.html" with grade=profil.grade only %}</p>
 
             <form method="post">
                 {% csrf_token %}

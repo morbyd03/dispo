@@ -147,7 +147,8 @@ def _analyser_selection(*, auteur, lot):
             profil.pk, utilisateur.pk, utilisateur.username, utilisateur.first_name,
             utilisateur.last_name, utilisateur.is_active, profil.grade_id,
             profil.grade.nom if profil.grade else None,
-            competence.pk, competence.code, competence.nom, competence.categorie,
+            str(profil.grade.version) if profil.grade else None,
+            competence.pk, competence.code, competence.nom, competence.categorie, str(competence.version),
             (attribution.pk, etat_attribution(attribution)) if attribution else None,
         ))
 

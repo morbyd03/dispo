@@ -31,14 +31,6 @@ class AdministrationLectureSeule(admin.ModelAdmin):
         return False
 
 
-class AdministrationReferentiel(admin.ModelAdmin):
-
-    actions = None
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-
 @admin.register(StatutDisponibilite)
 class StatutDisponibiliteAdmin(AdministrationLectureSeule):
     list_display = ("code", "libelle", "couleur", "priorite", "mobilisable", "actif")
@@ -47,7 +39,7 @@ class StatutDisponibiliteAdmin(AdministrationLectureSeule):
 
 
 @admin.register(Grade)
-class GradeAdmin(AdministrationReferentiel):
+class GradeAdmin(AdministrationLectureSeule):
     list_display = ("code", "nom", "ordre", "active")
     list_filter = ("active",)
     search_fields = ("code", "nom")
@@ -57,7 +49,7 @@ class GradeAdmin(AdministrationReferentiel):
 
 
 @admin.register(FonctionAgent)
-class FonctionAgentAdmin(AdministrationReferentiel):
+class FonctionAgentAdmin(AdministrationLectureSeule):
     list_display = ("nom", "active")
     list_filter = ("active",)
     search_fields = ("nom",)
@@ -78,7 +70,7 @@ class ProfilAgentAdmin(AdministrationLectureSeule):
 
 
 @admin.register(Competence)
-class CompetenceAdmin(AdministrationReferentiel):
+class CompetenceAdmin(AdministrationLectureSeule):
     list_display = ("code", "nom", "categorie", "active")
     list_filter = ("categorie", "active")
     search_fields = ("code", "nom", "description")

@@ -46,7 +46,7 @@
                     <td>{{ profil.utilisateur.last_name|default:"—" }}</td>
                     <td>{{ profil.utilisateur.first_name|default:"—" }}</td>
                     <td>{{ profil.utilisateur.username }}</td>
-                    <td>{{ profil.grade.nom|default:"—" }}</td>
+                    <td>{% include "planning/_grade.html" with grade=profil.grade only %}</td>
                     <td>
                         {% for fonction in profil.fonctions.all %}
                             {{ fonction.nom }}{% if not forloop.last %}, {% endif %}

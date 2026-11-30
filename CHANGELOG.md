@@ -2,9 +2,17 @@
 
 ## En développement — Unreleased
 
+- Gestion fonctionnelle des grades, fonctions et qualifications. Archivage
+  conservant les associations, protection des suppressions et confirmations
+  sensibles. Les versions du catalogue protègent les brouillons concernés.
+- Menu adapté aux permissions et sélecteur de thème partagé avec la connexion.
+  Migration 0025 pour les versions et l’association initiale des galons SVG.
+- Galons de poitrine pour les sapeurs de 1re classe, caporaux et sergents.
+  La migration 0026 associe un carré uni à SAP2 lorsque son galon est vide.
+
 - Le calendrier personnel reprend la couleur du statut en fond de créneau,
   avec un texte contrasté. La vue Semaine s’ouvre par défaut sur tous les écrans.
-- Catalogue des statuts de disponibilité dans **Administration → Référentiels**.
+- Catalogue des statuts de disponibilité dans **Configuration → Référentiels**.
   Les déclarations distinguent les statuts mobilisables, les indisponibilités
   explicites et les périodes sans déclaration. La migration 0024 rattache
   les créneaux existants à A1. Les calculs SSUAP et INC comptent uniquement

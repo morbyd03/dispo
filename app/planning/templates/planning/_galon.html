@@ -1,0 +1,5 @@
+{% load galons %}
+{% url_galon fichier as image_galon %}
+<span class="dispo-galon" aria-hidden="true">
+    {% if image_galon %}<img src="{{ image_galon }}" width="24" height="24" alt="">{% endif %}
+</span>

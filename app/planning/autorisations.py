@@ -8,6 +8,7 @@ PERMISSIONS_STATUTS = {
     action: f"planning.{action}_statutdisponibilite"
     for action in ("view", "add", "change", "delete")
 }
+MODELES_REFERENTIELS = ("statutdisponibilite", "grade", "fonctionagent", "competence")
 
 PERMISSIONS_ADMINISTRATEURS = (
     "auth.add_user",
@@ -18,6 +19,7 @@ PERMISSIONS_ADMINISTRATEURS = (
     "planning.delete_competenceagent",
     "planning.view_competenceagent",
     *PERMISSIONS_STATUTS.values(),
+    *(f"planning.{action}_{modele}" for modele in MODELES_REFERENTIELS[1:] for action in PERMISSIONS_STATUTS),
 )
 
 PERMISSIONS_DELEGATION_QUALIFICATIONS = (
@@ -125,15 +127,12 @@ def peut_consulter_gestion_agents(utilisateur):
     )
 
 
-def peut_consulter_referentiels(utilisateur):
-    return (
-        est_administrateur_dispo(utilisateur)
-        and utilisateur.has_perm(PERMISSIONS_STATUTS["view"])
-    )
+def exiger_gestion_referentiel(utilisateur, modele, action="view"):
+    exiger_administrateur_dispo(utilisateur)
+    exiger_permission(utilisateur, f"planning.view_{modele}")
+    if action != "view":
+        exiger_permission(utilisateur, f"planning.{action}_{modele}")
 
 
 def exiger_gestion_statuts(utilisateur, action="view"):
-    exiger_administrateur_dispo(utilisateur)
-    exiger_permission(utilisateur, PERMISSIONS_STATUTS["view"])
-    if action != "view":
-        exiger_permission(utilisateur, PERMISSIONS_STATUTS[action])
+    exiger_gestion_referentiel(utilisateur, "statutdisponibilite", action)

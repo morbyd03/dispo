@@ -37,6 +37,8 @@ class Grade(models.Model):
         verbose_name="Actif",
     )
 
+    version = models.UUIDField(default=uuid4, editable=False)
+
     class Meta:
         ordering = ["-ordre", "nom"]
         verbose_name = "Grade"
@@ -60,6 +62,8 @@ class FonctionAgent(models.Model):
         default=True,
         verbose_name="Active",
     )
+
+    version = models.UUIDField(default=uuid4, editable=False)
 
     class Meta:
         ordering = ["nom"]
@@ -233,6 +237,8 @@ class Competence(models.Model):
     categorie = models.CharField(max_length=100, blank=True)
     description = models.TextField(blank=True)
     active = models.BooleanField(default=True)
+
+    version = models.UUIDField(default=uuid4, editable=False)
 
     class Meta:
         ordering = ["categorie", "nom"]

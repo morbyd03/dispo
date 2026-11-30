@@ -356,7 +356,6 @@ class StatutsDesDeclarationsTests(TestCase):
 class MigrationStatutsTests(TransactionTestCase):
     def test_migration_0023_conserve_declaration_et_protections(self):
         ancienne = ("planning", "0023_unicite_matricule_numerique")
-        actuelle = ("planning", "0024_statuts_disponibilite")
         executant = MigrationExecutor(connection)
         executant.migrate([ancienne])
         try:
@@ -367,7 +366,8 @@ class MigrationStatutsTests(TransactionTestCase):
                 profil=profil, debut=instant(4, 21), fin=instant(5, 6),
             )
         finally:
-            MigrationExecutor(connection).migrate([actuelle])
+            executant = MigrationExecutor(connection)
+            executant.migrate(executant.loader.graph.leaf_nodes("planning"))
 
         declaration = Disponibilite.objects.get(pk=ancien.pk)
         self.assertEqual(declaration.profil_id, ancien.profil_id)

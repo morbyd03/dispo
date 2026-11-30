@@ -77,6 +77,16 @@
             color: white;
         }
 
+        .dispo-nav-referentiels summary {
+            padding: 12px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .dispo-nav-referentiels a {
+            margin-left: 12px;
+        }
+
         .dispo-account {
             margin-top: auto;
             padding: 20px 10px 0;
@@ -96,86 +106,6 @@
             border: 1px solid var(--sidebar-muted);
             border-radius: 8px;
             cursor: pointer;
-        }
-
-        .dispo-theme-row {
-            display: flex;
-            justify-content: flex-start;
-            margin-bottom: 8px;
-        }
-
-        .dispo-theme-toggle {
-            position: relative;
-            display: block;
-            width: 64px;
-            height: 32px;
-            padding: 0;
-            border: 0;
-            border-radius: 999px;
-            background: #3f4148;
-            cursor: pointer;
-            transition: background 0.25s ease;
-            flex-shrink: 0;
-        }
-
-        :root[data-theme="dark"] .dispo-theme-toggle {
-            background: var(--primary);
-        }
-
-        .dispo-theme-toggle:focus-visible {
-            outline: 2px solid white;
-            outline-offset: 4px;
-        }
-
-        .dispo-theme-thumb {
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: white;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
-            transition: transform 0.25s ease;
-        }
-
-        :root[data-theme="dark"] .dispo-theme-thumb {
-            transform: translateX(32px);
-        }
-
-        .dispo-theme-toggle svg {
-            position: absolute;
-            top: 8px;
-            width: 16px;
-            height: 16px;
-            z-index: 1;
-            pointer-events: none;
-            color: white;
-            transition: color 0.25s ease;
-        }
-
-        .dispo-theme-sun {
-            left: 8px;
-        }
-
-        .dispo-theme-moon {
-            right: 8px;
-        }
-
-        :root:not([data-theme="dark"]) .dispo-theme-sun {
-            color: #555555;
-        }
-
-        :root[data-theme="dark"] .dispo-theme-moon {
-            color: var(--primary);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .dispo-theme-toggle,
-            .dispo-theme-thumb,
-            .dispo-theme-toggle svg {
-                transition: none;
-            }
         }
 
         .dispo-content {
@@ -248,48 +178,7 @@
         <aside class="dispo-sidebar" id="dispo-sidebar">
 
 
-            <div class="dispo-theme-row">
-                <button type="button"
-                        id="dispo-theme-toggle"
-                        class="dispo-theme-toggle"
-                        role="switch"
-                        aria-checked="false"
-                        aria-label="Thème sombre"
-                        title="Changer de thème"
-                        onclick="basculerTheme()">
-
-                    <span class="dispo-theme-thumb"></span>
-
-                    <svg class="dispo-theme-sun"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         aria-hidden="true">
-                        <circle cx="12" cy="12" r="4"/>
-                        <path d="M12 2v2 M12 20v2
-                                 M2 12h2 M20 12h2
-                                 M4.93 4.93l1.42 1.42
-                                 M17.65 17.65l1.42 1.42
-                                 M4.93 19.07l1.42-1.42
-                                 M17.65 6.35l1.42-1.42"/>
-                    </svg>
-
-                    <svg class="dispo-theme-moon"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
-                        <path d="M20.9 13.35A9 9 0 0 1
-                                 10.65 3.1 9 9 0 1 0
-                                 20.9 13.35Z"/>
-                    </svg>
-                </button>
-            </div>
+            {% include "planning/_bouton_theme.html" %}
 
             <div class="dispo-logo">
                 <img src="{% static dispo_logo %}"
@@ -302,43 +191,21 @@
                 <div class="dispo-nav-label">Mon espace</div>
 
                 <a href="{% url 'mes_disponibilites' %}"
-                   class="{% if request.resolver_match.url_name == 'mes_disponibilites' %}active{% endif %}">
+                   class="{% if request.resolver_match.url_name == 'mes_disponibilites' %}active{% endif %}"{% if request.resolver_match.url_name == 'mes_disponibilites' %} aria-current="page"{% endif %}>
                     Mes disponibilités
                 </a>
 
                 <a href="{% url 'planning_hebdomadaire' %}"
-                   class="{% if request.resolver_match.url_name == 'planning_hebdomadaire' %}active{% endif %}">
+                   class="{% if request.resolver_match.url_name == 'planning_hebdomadaire' %}active{% endif %}"{% if request.resolver_match.url_name == 'planning_hebdomadaire' %} aria-current="page"{% endif %}>
                     Planning de l'équipe
                 </a>
 
                 <a href="{% url 'mon_profil' %}"
-                   class="{% if request.resolver_match.url_name == 'mon_profil' %}active{% endif %}">
+                   class="{% if request.resolver_match.url_name == 'mon_profil' %}active{% endif %}"{% if request.resolver_match.url_name == 'mon_profil' %} aria-current="page"{% endif %}>
                     Mon profil
                 </a>
 
-                {% if dispo_acces_gestion_agents or dispo_acces_qualifications or dispo_acces_referentiels %}
-                    <div class="dispo-nav-label">
-                        Administration
-                    </div>
-
-                    {% if dispo_acces_gestion_agents or dispo_acces_qualifications %}
-                    <a href="{% url 'liste_agents' %}"
-                       class="{% if request.resolver_match.url_name == 'liste_agents' %}active{% endif %}">
-                        {% if dispo_acces_gestion_agents %}
-                        Gestion des agents
-                    {% else %}
-                        Gestion des qualifications
-                    {% endif %}
-                    </a>
-                    {% endif %}
-
-                    {% if dispo_acces_referentiels %}
-                    <a href="{% url 'liste_statuts_disponibilite' %}"
-                       class="{% if request.resolver_match.url_name == 'liste_statuts_disponibilite' or request.resolver_match.url_name == 'ajouter_statut_disponibilite' or request.resolver_match.url_name == 'modifier_statut_disponibilite' or request.resolver_match.url_name == 'operation_statut_disponibilite' %}active{% endif %}">
-                        Référentiels
-                    </a>
-                    {% endif %}
-                {% endif %}
+                {% include "planning/_navigation_administration.html" %}
             </nav>
 
             <div class="dispo-account">
@@ -368,31 +235,6 @@
     </div>
 
     <script>
-        function actualiserBoutonTheme() {
-            const sombre = document.documentElement.dataset.theme === "dark";
-            const bouton = document.getElementById("dispo-theme-toggle");
-
-            bouton.setAttribute("aria-checked", String(sombre));
-            bouton.title = sombre
-                ? "Activer le thème clair"
-                : "Activer le thème sombre";
-        }
-
-        function basculerTheme() {
-            const theme = document.documentElement.dataset.theme === "dark"
-                ? "light" : "dark";
-
-            document.documentElement.dataset.theme = theme;
-
-            try {
-                localStorage.setItem("dispo-theme", theme);
-            } catch (e) {}
-
-            actualiserBoutonTheme();
-        }
-
-        actualiserBoutonTheme();
-
         function basculerMenu(bouton) {
             const ouvert = document.getElementById("dispo-sidebar")
                 .classList.toggle("ouverte");

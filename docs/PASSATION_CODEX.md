@@ -675,10 +675,57 @@ l’ouverture du formulaire et les repères du planning collectif.
 
 Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
 
-## Future mission 04 bis — Référentiels des agents
+## Mission Codex 04 bis — Référentiels des agents
 
-Compléter l’espace **Référentiels** avec la gestion fonctionnelle des
-grades, des fonctions et du catalogue des qualifications.
+Les grades, fonctions et qualifications sont administrables dans
+**Configuration → Référentiels** à côté des statuts de disponibilité.
+La migration 0025 ajoute les versions de concurrence et associe les
+galons initiaux aux grades dont le champ est vide. Les imports et lots
+collectifs vérifient les versions utilisées. Le sélecteur de thème de
+la connexion partage la préférence du menu latéral.
+[Référentiels](REFERENTIELS.md) · [Galons](GALONS.md)
+
+Validation dans `dispo-local-web:mission-04-bis`, hors réseau et sur bases
+jetables, avec Python 3.13.18 et Django 5.2.19.
+
+- Suite ciblée de 318 tests, dont 316 réussis et 2 ignorés.
+- Suite globale de 890 tests, dont 867 réussis et 23 ignorés.
+- 38 tests rejoués avec succès sur SQLite sur disque. Les 22 tests
+  nécessitant cette configuration sont couverts. Le test historique de
+  couverture reste suspendu.
+- Suite JavaScript existante de la matrice réussie avec Node.
+- Installation neuve, migration depuis 0024, index d’e-mail et neuf
+  déclencheurs SQLite vérifiés. Collecte statique, contrôles Django,
+  cohérence des migrations et `git diff --check` vérifiés.
+- Firefox contrôlé sur l’application avec connexion et déconnexion
+  effectives, à 1 440 × 900 et 390 × 844, dans les deux thèmes. Les quatre
+  catalogues, menus selon les rôles, alignements, galons, formulaires et
+  confirmations ont été vérifiés. La recette tactile sur smartphone
+  physique reste à effectuer.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Correctif des galons de la mission 04 bis
+
+La recette humaine a validé les fonctionnalités de la mission 04 bis.
+Les cinq SVG de SAP1, CPL, CCH, SGT et SCH reprennent les demi-chevrons
+montants de la planche des galons de poitrine de la DGSCGC. La migration
+0026 associe le support carré uni à SAP2 lorsque son champ galon est vide.
+[Galons](GALONS.md)
+
+Le correctif a été vérifié sur l’image isolée
+`dispo-local-web:mission-04-bis-galons` et sur des bases jetables.
+La suite ciblée a donné 13 réussites et un test ignoré. La suite globale
+a donné 869 réussites et 23 tests ignorés sur 892. Sur SQLite sur disque,
+891 tests ont réussi. Seul le test historique de couverture reste suspendu.
+La migration 0026 a été vérifiée sur base neuve et depuis 0025, avec un
+champ SAP2 vide puis personnalisé.
+
+Firefox a affiché les six galons à 24 × 24 pixels dans le catalogue
+des grades, la gestion des agents, la matrice des qualifications et le
+profil, en clair et en sombre, aux formats 1 440 × 900 et 390 × 844.
+
+Correctif réalisé avec la collaboration de ChatGPT (OpenAI) et Codex.
 
 ## Exigences à reprendre pour la future mission 05
 
@@ -777,6 +824,141 @@ Aucune coordonnee propre a un SDIS ne doit etre codee en dur.
 
 Ces orientations ne modifient pas le perimetre de la v0.2.0.
 Les futurs modules seront etudies et valides individuellement.
+
+Travaux realises avec la collaboration de ChatGPT
+(OpenAI) et Codex.
+
+## Recette humaine de la mission 04 bis — 30 novembre 2026
+
+Recette fonctionnelle sur AsthePC validee :
+
+- Navigation et sous-menu Referentiels.
+- Gestion des grades et selection des galons.
+- Creation et attribution des fonctions.
+- Protection des fonctions deja attribuees.
+- Archivage et reactivation des fonctions.
+- Creation et attribution des qualifications.
+- Conservation des qualifications archivees.
+- Refus des nouvelles attributions archivees.
+- Alignement des colonnes et des actions.
+- Selecteur de theme sur la connexion.
+- Conservation du theme entre connexion et deconnexion.
+- Refus des modifications concurrentes obsoletes.
+
+Le correctif graphique des galons est valide :
+
+- SAP2 : carre noir sans distinction interieure.
+- SAP1, CPL, CCH, SGT et SCH : galons de poitrine.
+- Les sept autres galons restent inchanges.
+- Les galons sont des representations graphiques
+  simplifiees a vocation illustrative.
+
+Les migrations 0025 et 0026 sont appliquees en recette.
+
+Derniere image active :
+sha256:5dc7a4b0bfb5202aea396bbfff33641167c34e9b207d94e47290c36ed4074241
+
+Controles Django et coherence des migrations valides.
+
+Dernier bilan automatise :
+891 tests reussis sur 892 apres rejeu sur SQLite sur disque.
+
+Restent a verifier avant publication de la v0.2.0 :
+
+- Recette sur smartphone physique.
+- Recette humaine des confirmations CSV obsoletes.
+- Recette humaine des lots de qualifications obsoletes.
+- Test historique de couverture suspendu.
+
+Aucune intervention sur Morbox.
+
+## Future mission 04 quater — Profil personnel
+
+Permettre a chaque agent de tenir son profil a jour.
+
+L'agent doit pouvoir demander la modification de ses
+informations personnelles et professionnelles.
+
+Certaines modifications sont directes, d'autres sont
+soumises a validation par un administrateur ou un
+referent disposant des permissions appropriees.
+
+### Modifications directes
+
+- Numero de telephone.
+- Photo de profil facultative.
+- Mot de passe selon le parcours securise existant.
+
+La photo de profil doit pouvoir etre ajoutee,
+remplacee ou supprimee.
+
+Afficher une silhouette generique en l'absence de photo.
+
+Prevoir un stockage local persistant et protege,
+une validation des images et la suppression des
+metadonnees personnelles inutiles.
+
+Les informations de profil devront etre reutilisables
+dans le futur annuaire interne.
+
+### Modifications soumises a validation
+
+Etudier et definir precisement les procedures pour :
+
+- Nom et prenom.
+- Matricule.
+- Adresse e-mail.
+- Grade.
+- Fonctions.
+- Qualifications.
+- Dates de validation et d'expiration des qualifications.
+
+L'adresse e-mail necessite une attention particuliere
+en raison de son utilisation pour l'authentification
+et la recuperation du mot de passe.
+
+Les permissions applicatives restent exclues
+de l'autoedition du profil.
+
+Les donnees officielles restent inchangees tant que
+la demande n'est pas validee.
+
+Prevoir le suivi, l'acceptation, le refus et
+l'annulation des demandes encore en attente.
+
+Journaliser les modifications et decisions.
+
+Verifier les droits du validateur au moment
+de la validation effective.
+
+Les demandes de qualifications doivent rester sans
+effet sur la couverture avant validation.
+
+### Perimetre des workflows
+
+Pour la v0.2.0, limiter les mecanismes de demandes
+et validations aux deux domaines suivants :
+
+- Profil personnel.
+- Qualifications.
+
+Ne pas developper de moteur de workflow generique.
+
+Conserver une architecture permettant une future
+mutualisation si plusieurs modules en ont besoin.
+
+Les besoins de validation pour l'habillement,
+le materiel, la pharmacie, la formation,
+la communication et les vehicules seront etudies
+lors du developpement de chaque module.
+
+Ne pas developper ces modules par anticipation.
+
+La mission 04 quater doit rester proportionnee
+aux besoins d'un centre d'une quinzaine d'agents.
+
+Les exigences de la mission 05 restent prioritaires
+et integralement conservees.
 
 Travaux realises avec la collaboration de ChatGPT
 (OpenAI) et Codex.

@@ -6,6 +6,7 @@ from . import import_export_agents
 from . import profil
 from . import qualifications_collectives
 from . import referentiels
+from . import referentiels_agents
 from .securite_vues import deconnecter_toutes_sessions
 
 urlpatterns = [
@@ -25,6 +26,10 @@ urlpatterns = [
         "referentiels/statuts/<int:pk>/<str:operation>/", referentiels.operation_statut_disponibilite,
         name="operation_statut_disponibilite",
     ),
+    path("referentiels/<str:catalogue>/", referentiels_agents.liste, name="liste_referentiel_agents"),
+    path("referentiels/<str:catalogue>/ajouter/", referentiels_agents.formulaire, name="ajouter_referentiel_agents"),
+    path("referentiels/<str:catalogue>/<int:pk>/modifier/", referentiels_agents.formulaire, name="modifier_referentiel_agents"),
+    path("referentiels/<str:catalogue>/<int:pk>/<str:operation>/", referentiels_agents.operation, name="operation_referentiel_agents"),
     path(
         "agents/qualifications/",
         qualifications_collectives.qualifications_collectives,

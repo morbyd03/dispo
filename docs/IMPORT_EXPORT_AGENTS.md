@@ -70,6 +70,14 @@ comptes inactifs ou techniques. L’import refuse aussi un matricule en
 collision historique et les variantes d’un même matricule dans un lot.
 La confirmation revérifie ces collisions dans sa transaction.
 
+Un import peut conserver un grade archivé déjà attribué à l’agent. Les
+fonctions archivées de son profil sont conservées même si la cellule fixe
+un nouvel ensemble de fonctions actives. Une cellule de qualification
+archivée contenant `1` peut uniquement conserver une attribution existante.
+Les qualifications archivées restent exclues des colonnes générées par
+l’export. La confirmation contrôle les versions des éléments du
+catalogue utilisés par le brouillon.
+
 Trois opérations sont possibles :
 
 - Création d'un compte et de son profil.

@@ -1,0 +1,6 @@
+<form method="get" class="carte-interface-agents champs-interface-agents">
+    {% for champ in filtres %}
+    <div class="champ-interface-agents">{{ champ.label_tag }}{{ champ }}{{ champ.errors }}</div>
+    {% endfor %}
+    <button class="bouton-agents" type="submit">Filtrer</button>
+</form>

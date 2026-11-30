@@ -231,7 +231,7 @@
         <h2>{{ agent.get_full_name }}</h2>
 
         <p>
-            {{ profil.grade.nom }} —
+            {% include "planning/_grade.html" with grade=profil.grade only %} —
             Matricule {{ agent.username }}
         </p>
 

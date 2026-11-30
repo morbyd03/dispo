@@ -55,3 +55,41 @@
     .carte-statut { grid-template-columns: 1fr; }
     .carte-statut dl { justify-content: start; }
 }
+
+.actions-referentiel .action-supprimer { grid-column: 3; }
+
+.choix-galons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .4rem;
+    margin: 0;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: .4rem;
+}
+
+.carte-galon {
+    display: flex;
+    gap: .35rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .25rem;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 951px) {
+    .carte-statut {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 15rem) 17rem;
+    }
+    .actions-referentiel {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .25rem;
+    }
+    .actions-referentiel .bouton-agents { padding-inline: .25rem; }
+}
+
+@media (max-width: 950px) {
+    .actions-referentiel .bouton-agents { min-height: 2.75rem; }
+}

@@ -136,12 +136,17 @@
             text-decoration: underline;
         }
 
+        .login-card .dispo-theme-toggle:focus-visible {
+            outline-color: var(--primary-text);
+        }
+
     </style>
 </head>
 
 <body{% if dispo_preproduction %} class="dispo-with-preproduction"{% endif %}>
     {% include "planning/_bandeau_preproduction.html" %}
     <main class="login-card">
+        {% include "planning/_bouton_theme.html" %}
         <img class="logo"
              src="{% static dispo_logo %}"
              alt="Logo du centre">

@@ -1,0 +1,35 @@
+{% extends "planning/referentiels_base.html" %}
+
+{% block referentiel %}
+<header class="entete-interface-agents">
+    <h1>{{ titre_catalogue }} · {% if operation == "supprimer" %}Supprimer{% elif operation == "archiver" %}Archiver{% else %}Réactiver{% endif %}</h1>
+</header>
+<form method="post" class="carte-interface-agents formulaire-statut">
+    {% csrf_token %}
+    {{ formulaire.non_field_errors }}
+    {{ formulaire.version }}{{ formulaire.version.errors }}
+    <p><strong>{{ objet.nom }}</strong></p>
+    {% if motif_suppression %}
+        <p>{{ motif_suppression }}</p>
+    {% else %}
+        {% if operation == "supprimer" %}
+            <p>Cet élément inutilisé sera supprimé définitivement.</p>
+        {% elif operation == "archiver" %}
+            <p>Les associations et attributions existantes sont conservées. Cet élément disparaît des choix de nouvelle attribution.</p>
+            {% if catalogue == "qualifications" %}
+                <p>Les attributions de cette qualification cessent de compter dans les calculs historiques de couverture SSUAP et INC.</p>
+            {% endif %}
+        {% else %}
+            <p>Cet élément sera de nouveau proposé pour les nouvelles attributions.</p>
+            {% if catalogue == "qualifications" %}
+                <p>Les attributions encore valides pourront de nouveau compter dans les calculs historiques.</p>
+            {% endif %}
+        {% endif %}
+        <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
+    {% endif %}
+    <div class="actions-interface-agents">
+        {% if not motif_suppression %}<button class="bouton-agents bouton-agents-principal" type="submit">Confirmer</button>{% endif %}
+        <a class="bouton-agents" href="{% url 'liste_referentiel_agents' catalogue %}">Retour au catalogue</a>
+    </div>
+</form>
+{% endblock %}

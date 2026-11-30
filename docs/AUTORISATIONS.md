@@ -42,6 +42,9 @@ Ce groupe dispose des permissions suivantes :
 - planning.add_statutdisponibilite
 - planning.change_statutdisponibilite
 - planning.delete_statutdisponibilite
+- planning.view_grade, planning.add_grade, planning.change_grade, planning.delete_grade
+- planning.view_fonctionagent, planning.add_fonctionagent, planning.change_fonctionagent, planning.delete_fonctionagent
+- planning.view_competence, planning.add_competence, planning.change_competence, planning.delete_competence
 
 Les administrateurs peuvent consulter, creer et modifier
 les agents ordinaires, gerer leur statut et transmettre
@@ -59,12 +62,13 @@ les comptes privilegies.
 La commande initialiser_dispo maintient la composition
 exacte des permissions du groupe reserve.
 
-Pour les statuts, la consultation exige la permission `view`. La création,
+Pour chaque référentiel, la consultation exige la permission `view`. La création,
 les modifications (dont archivage et réactivation) et la suppression
 exigent en plus leur permission respective. Les services contrôlent
 l’appartenance au groupe ou la qualité de superutilisateur actif.
 La délégation individuelle des qualifications n’ouvre aucun accès au
-catalogue. Django Admin affiche les statuts en lecture seule.
+catalogue. Django Admin affiche les référentiels en lecture seule. Une
+fonction opérationnelle attribuée à un agent ne lui donne aucun droit dans diSPo.
 
 ## Superutilisateur
 

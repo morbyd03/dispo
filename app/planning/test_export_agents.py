@@ -392,18 +392,13 @@ class ExportAgentsTests(TestCase):
 
         self.assertEqual(donnees["grade"], "")
 
-    def test_reimport_grade_inactif(self):
-        from django.core.exceptions import ValidationError
-
+    def test_reimport_conserve_le_grade_inactif_deja_attribue(self):
         grade = self.profil.grade
         grade.active = False
         grade.save(update_fields=["active"])
 
-        with self.assertRaises(ValidationError):
-            exporter_agents_csv(
-                utilisateur_id=self.admin.pk,
-                mode="reimport",
-            )
+        contenu = exporter_agents_csv(utilisateur_id=self.admin.pk, mode="reimport")
+        self.assertEqual(lire_csv_agents(contenu)["lignes"][0]["donnees"]["grade"], grade.code)
 
     def test_reimport_compte_protege(self):
         from django.core.exceptions import ValidationError

@@ -1,0 +1,45 @@
+{% with route=request.resolver_match.url_name %}
+{% if dispo_acces_gestion_agents or dispo_acces_qualifications or dispo_acces_csv %}
+    <div class="dispo-nav-label">Administration</div>
+    {% if dispo_acces_gestion_agents or dispo_acces_qualifications %}
+        <a href="{% url 'liste_agents' %}"{% if route == 'liste_agents' or route == 'ajouter_agent' or route == 'modifier_agent' or route == 'qualifications_agent' or route == 'droits_agent' or route == 'definir_mot_de_passe' %} class="active" aria-current="page"{% endif %}>
+            {% if dispo_acces_gestion_agents %}Gestion des agents{% else %}Qualifications individuelles{% endif %}
+        </a>
+    {% endif %}
+    {% if dispo_acces_qualifications %}
+        <a href="{% url 'qualifications_collectives' %}"{% if 'qualifications_collectives' in route %} class="active" aria-current="page"{% endif %}>Qualifications collectives</a>
+    {% endif %}
+    {% if dispo_acces_csv %}
+        <a href="{% url 'import_agents' %}"{% if 'import_agents' in route %} class="active" aria-current="page"{% endif %}>Importer les agents</a>
+        <a href="{% url 'export_agents' %}"{% if 'export_agents' in route %} class="active" aria-current="page"{% endif %}>Exporter les agents</a>
+    {% endif %}
+{% endif %}
+{% if dispo_referentiels %}
+    <div class="dispo-nav-label">Configuration</div>
+    <details class="dispo-nav-referentiels" id="dispo-nav-referentiels"{% if dispo_referentiel_courant %} open data-courant{% endif %}>
+        <summary aria-controls="dispo-nav-catalogues" aria-expanded="{{ dispo_referentiel_courant|yesno:'true,false' }}">Référentiels</summary>
+        <div id="dispo-nav-catalogues">
+            {% for lien in dispo_referentiels %}
+            <a href="{{ lien.url }}"{% if lien.actif %} class="active" aria-current="page"{% endif %}>{{ lien.titre }}</a>
+            {% endfor %}
+        </div>
+    </details>
+    <script>
+        (() => {
+            const menu = document.getElementById("dispo-nav-referentiels");
+            const titre = menu.querySelector("summary");
+            if (!menu.hasAttribute("data-courant")) {
+                try { menu.open = localStorage.getItem("dispo-referentiels-ouvert") === "true"; } catch {}
+            }
+            titre.setAttribute("aria-expanded", String(menu.open));
+            let ouvert = menu.open;
+            menu.addEventListener("toggle", () => {
+                if (menu.open === ouvert) return;
+                ouvert = menu.open;
+                titre.setAttribute("aria-expanded", String(ouvert));
+                try { localStorage.setItem("dispo-referentiels-ouvert", String(ouvert)); } catch {}
+            });
+        })();
+    </script>
+{% endif %}
+{% endwith %}
