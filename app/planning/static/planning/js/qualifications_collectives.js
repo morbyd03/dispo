@@ -50,8 +50,8 @@ function activerMatrice() {
     const annulerDates = document.getElementById("annuler-dates-cellule");
     const fermerDates = document.getElementById("fermer-dates-cellule");
     const aideDates = document.getElementById("aide-dates-cellule");
-    const debut = formulaireDates.elements.date_validation;
-    const fin = formulaireDates.elements.date_expiration;
+    const debut = formulaireDates?.elements.date_validation;
+    const fin = formulaireDates?.elements.date_expiration;
     const lot = new Map();
     const cellules = new Map();
     const limite = Number(formulaireLot.dataset.limite);
@@ -75,7 +75,8 @@ function activerMatrice() {
     function actualiserBilan() {
         const compteurs = compterOperations(lot);
         for (const [action, nombre] of Object.entries(compteurs)) {
-            document.getElementById(`total-${action}`).textContent = nombre;
+            const compteur = document.getElementById(`total-${action}`);
+            if (compteur) compteur.textContent = nombre;
         }
         document.getElementById("total-lot").textContent = lot.size;
         envoyer.disabled = !lot.size || lot.size > limite;
@@ -185,8 +186,8 @@ function activerMatrice() {
         dialogue.showModal();
     });
 
-    formulaireDates.addEventListener("input", () => fin.setCustomValidity(""));
-    formulaireDates.addEventListener("submit", evenement => {
+    formulaireDates?.addEventListener("input", () => fin.setCustomValidity(""));
+    formulaireDates?.addEventListener("submit", evenement => {
         evenement.preventDefault();
         if (!celluleCourante || debut.disabled) return;
         if (debut.value && fin.value && fin.value < debut.value) {
@@ -200,14 +201,14 @@ function activerMatrice() {
         informer("");
         actualiserBilan();
     });
-    annulerDates.addEventListener("click", () => {
+    annulerDates?.addEventListener("click", () => {
         const {etat} = celluleCourante;
         enregistrerOperation(celluleCourante, etat.attribuee ? null : calculerOperation(etat, "attribuer"));
         dialogue.close();
         informer("");
         actualiserBilan();
     });
-    fermerDates.addEventListener("click", () => dialogue.close());
+    fermerDates?.addEventListener("click", () => dialogue.close());
 
     if (compteurAgents) {
         function changerSelection(coche) {
@@ -228,8 +229,8 @@ function activerMatrice() {
         evenement.preventDefault();
         const {competence, action, date_validation, date_expiration, effacer_dates_vides} = formulaire.elements;
         const choisis = agents.filter(agent => agent.checked);
-        const debutCollectif = date_validation.value;
-        const finCollective = date_expiration.value;
+        const debutCollectif = date_validation?.value ?? "";
+        const finCollective = date_expiration?.value ?? "";
         if (!choisis.length) {
             informer("Sélectionnez au moins un agent.");
             return;
@@ -288,6 +289,16 @@ function activerMatrice() {
         }
         window.removeEventListener("beforeunload", avertirAvantDepart);
     });
+    for (const lien of document.querySelectorAll("[data-changer-mode]")) {
+        lien.addEventListener("click", evenement => {
+            if (!lot.size || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
+            if (!window.confirm("Abandonner les modifications préparées et changer de mode ?")) {
+                evenement.preventDefault();
+                return;
+            }
+            window.removeEventListener("beforeunload", avertirAvantDepart);
+        });
+    }
     window.addEventListener("pageshow", synchroniserDepart);
 }
 

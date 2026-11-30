@@ -162,3 +162,30 @@ est souhaitee :
 
 Cette evolution est exclusivement ergonomique et ne bloque
 pas la mise en service de la version v0.2.0.
+
+## Mode Fonctions
+
+La page **Fonctions et qualifications** propose les deux modes selon les
+autorisations de l’utilisateur. Le mode Fonctions exige le rôle
+d’administrateur Dispo et `auth.change_user`. Une délégation de qualifications
+conserve le mode Qualifications. Les fonctions se gèrent également depuis la
+fiche de l’agent. [Autorisations](AUTORISATIONS.md)
+
+Le mode Fonctions réutilise la sélection de cellules, les filtres et tris,
+les actions sur les agents sélectionnés, l’aperçu et les confirmations.
+Une cellule peut préparer une attribution ou un retrait. Une fonction
+archivée attribuée reste visible et retirable. Chaque écriture concerne
+uniquement le couple de profil et de fonction visé. Les deux modes vérifient
+la révision de sécurité de l’auteur, la sélection, la version des références
+et l’état constaté pour chaque cellule. Le brouillon appartient à l’auteur,
+expire en 30 minutes, et sa consommation, les écritures et le journal
+partagent une transaction. La purge périodique traite aussi les brouillons
+de fonctions expirés.
+
+Le changement de mode avertit si un lot est préparé dans l’onglet.
+Pratiquer une recette avec une attribution et un retrait d’une fonction
+archivée, revenir à la matrice, confirmer puis comparer les fiches. Rejouer
+la confirmation et provoquer un conflit depuis un deuxième onglet.
+Vérifier le refus du lot entier. Sans JavaScript, l’action sur les agents
+cochés reste disponible. Sur écran tactile, vérifier le défilement dans la
+zone de matrice et la barre d’action sous le tableau.

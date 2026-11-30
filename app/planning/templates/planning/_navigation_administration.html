@@ -1,13 +1,16 @@
 {% with route=request.resolver_match.url_name %}
-{% if dispo_acces_gestion_agents or dispo_acces_qualifications or dispo_acces_csv %}
+{% if dispo_acces_gestion_agents or dispo_acces_qualifications or dispo_acces_csv or dispo_acces_demandes or dispo_acces_fonctions %}
     <div class="dispo-nav-label">Administration</div>
     {% if dispo_acces_gestion_agents or dispo_acces_qualifications %}
         <a href="{% url 'liste_agents' %}"{% if route == 'liste_agents' or route == 'ajouter_agent' or route == 'modifier_agent' or route == 'qualifications_agent' or route == 'droits_agent' or route == 'definir_mot_de_passe' %} class="active" aria-current="page"{% endif %}>
             {% if dispo_acces_gestion_agents %}Gestion des agents{% else %}Qualifications individuelles{% endif %}
         </a>
     {% endif %}
-    {% if dispo_acces_qualifications %}
-        <a href="{% url 'qualifications_collectives' %}"{% if 'qualifications_collectives' in route %} class="active" aria-current="page"{% endif %}>Qualifications collectives</a>
+    {% if dispo_acces_qualifications or dispo_acces_fonctions %}
+        <a href="{% if dispo_acces_qualifications %}{% url 'qualifications_collectives' %}{% else %}{% url 'fonctions_collectives' %}{% endif %}"{% if 'qualifications_collectives' in route or 'fonctions_collectives' in route %} class="active" aria-current="page"{% endif %}>Fonctions et qualifications</a>
+    {% endif %}
+    {% if dispo_acces_demandes %}
+        <a href="{% url 'demandes_a_traiter' %}"{% if route == 'demandes_a_traiter' or route == 'traiter_demande_profil' %} class="active" aria-current="page"{% endif %}>Demandes à traiter{% if dispo_compteur_demandes %} <span class="dispo-compteur">{{ dispo_compteur_demandes }}</span>{% endif %}</a>
     {% endif %}
     {% if dispo_acces_csv %}
         <a href="{% url 'import_agents' %}"{% if 'import_agents' in route %} class="active" aria-current="page"{% endif %}>Importer les agents</a>

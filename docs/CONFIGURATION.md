@@ -162,3 +162,19 @@ Pour une préproduction, il est recommandé d'utiliser :
 - Une clé secrète distincte.
 - Une protection supplémentaire du reverse proxy.
 - Le backend email console de Django.
+
+## Photos et vérification des adresses
+
+Monter le volume persistant existant sous `/data`. Les photos sont écrites
+par le compte de service dans `/data/photos-profils`. Le dossier est créé
+au premier téléversement avec des droits privés. Pillow est verrouillé
+pour le décodage, l’orientation et le réencodage. Le proxy doit accepter
+un téléversement de 10 Mio plus l’enveloppe multipart et transférer les
+lectures de photos authentifiées à Django. [Profil et photos](PROFIL_PERSONNEL.md)
+
+La vérification de la nouvelle adresse utilise les paramètres de
+messagerie, les quotas et l’origine de l’instance. En développement,
+quand le backend console est configuré, les courriels fictifs de cette
+vérification sont déposés dans `/data/courriels-verification-locaux`
+avec un répertoire privé. Nettoyer ces fichiers fictifs après la recette.
+Les essais automatisés utilisent la boîte en mémoire de Django.

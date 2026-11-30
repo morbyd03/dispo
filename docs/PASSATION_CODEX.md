@@ -962,3 +962,577 @@ et integralement conservees.
 
 Travaux realises avec la collaboration de ChatGPT
 (OpenAI) et Codex.
+
+### Complement mission 04 quater : gestion collective des fonctions
+
+Etendre la matrice collective existante afin de permettre
+l'attribution et le retrait des fonctions des agents.
+
+Conserver egalement la gestion individuelle des fonctions
+depuis la fiche de chaque agent.
+
+Proposition ergonomique :
+
+- Renommer la page Fonctions et qualifications.
+- Deux modes d'affichage : Fonctions et Qualifications.
+- Conserver les mecanismes de selection collective.
+- Reutiliser la previsualisation et la confirmation.
+- Alimenter les menus deroulants depuis les referentiels.
+- Prevoir des selections multiples avec recherche
+  pour les fonctions et les qualifications.
+- Conserver les filtres et tris existants.
+
+Les fonctions ne necessitent pas de dates de validite.
+
+Respecter les protections des fonctions archivees.
+
+Les permissions d'attribution des fonctions doivent
+rester distinctes de celles des qualifications.
+
+Une delegation de qualifications ne confere aucun
+droit supplementaire sur les fonctions.
+
+Ne pas confondre attribution de fonctions et attribution
+de permissions applicatives.
+
+Conserver les protections de concurrence, la journalisation
+et les transactions atomiques.
+
+Ne pas refondre inutilement la matrice existante.
+
+Les menus de selection doivent egalement etre disponibles
+aux endroits appropries dans les fiches individuelles
+et les demandes de modification du profil.
+
+## Mission Codex 04 quater — Profil personnel et fonctions collectives
+
+Le profil permet la modification immédiate du téléphone et de la photo,
+les demandes par information et le suivi des décisions. La preuve de
+possession de la nouvelle adresse e-mail précède la validation
+administrative. Une qualification demandée prend effet sur les
+attributions après acceptation. Les droits, les états du compte et les
+valeurs comparées sont relus dans la transaction de décision.
+[Profil personnel et demandes](PROFIL_PERSONNEL.md)
+
+La matrice **Fonctions et qualifications** reprend les contrôles de lot
+des qualifications dans un mode Fonctions distinct. Les attributions de
+fonctions restent dans la relation ManyToMany. Les brouillons ont un auteur,
+une échéance et une empreinte par sélection. Le retrait d’une fonction
+archivée attribuée reste possible.
+[Matrice](QUALIFICATIONS_COLLECTIVES.md)
+
+Le menu **Mon planning** dépend de la présence d’un profil opérationnel.
+Un compte technique sans profil conserve le planning de l’équipe. Le retour
+des qualifications individuelles mène à la liste autorisée de gestion des
+agents ou des qualifications.
+
+La migration 0027 ajoute la référence de photo et les tables de demandes et
+de brouillons de fonctions. Pillow 13.0.0 traite les JPEG, PNG et WebP.
+Les JPEG recomposés sont privés et persistants sous `/data/photos-profils`.
+[Modèle de données](MODELE_DONNEES.md) · [Sauvegardes](SAUVEGARDES.md)
+
+Validation isolée dans `dispo-local-web:mission-04-quater` avec Python
+3.13.18, Django 5.2.19 et Pillow 13.0.0.
+
+- Image `sha256:ddbb0bbb1f20c0fbf22673dba6093358afa54ba7cb8a3a01110fa839da44fff5`.
+- Tests ciblés Docker. 65 réussis sur 69, quatre courses rejouées sur disque.
+- Suite globale standard. 897 réussis sur 924, 27 ignorés.
+- Suite globale SQLite sur disque. 923 réussis sur 924, aucun échec ni
+  erreur. Le test historique des diagnostics SSUAP et INC reste suspendu.
+- Neuf tests JavaScript réussis avec Node.
+- Migration sur base neuve et depuis 0026 avec données fictives.
+  Les profils, comptes protégés, attributions archivées, l’index d’e-mail
+  et les neuf déclencheurs SQLite ont été vérifiés. La photo privée a
+  été relue après recréation du conteneur sur le même volume temporaire.
+- Collecte statique, contrôles Django, cohérence des migrations et
+  `git diff --check` vérifiés.
+- Firefox 160 a validé le profil avec et sans photo, le téléphone, les
+  formulaires, le suivi personnel, le compteur, la comparaison et les
+  deux modes de matrice à 1 440 × 900 et 390 × 844, en clair et en
+  sombre. Un toucher a été simulé à 390 × 844.
+
+Restent à valider par le chef de centre la manipulation sur smartphone
+physique, la recette du courriel réel derrière le proxy et la restauration
+couplée de la base et des photos. Les essais ont utilisé des données
+fictives et des environnements indépendants de la recette active.
+Les travaux de la mission 05 restent à réaliser.
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Validation finale de la recette humaine 04 quater
+
+Recette PC : 26 controles valides sur 26.
+
+Le compteur des demandes a ete teste une seconde fois.
+Il affiche correctement le nombre de demandes en attente.
+
+Aucun dysfonctionnement constate pendant cette recette.
+
+Evolution ergonomique validee pour la mission 04 quinquies :
+
+- Remplacer le compteur numerique du menu par un point
+  lumineux avec une pulsation douce.
+- Privilegier la couleur orange pour les demandes en attente.
+- Reserver le rouge aux alertes operationnelles importantes.
+- Maintenir le point tant qu'une demande est traitable.
+- Respecter les habilitations de l'utilisateur.
+- Respecter les preferences de reduction des animations.
+- Prevoir un composant reutilisable pour les futures
+  notifications internes.
+
+Cette evolution est une amelioration ergonomique
+et non la correction d'un dysfonctionnement.
+
+Restent a valider avant le deploiement reel :
+
+- Recette sur smartphone physique.
+- Courriels reels derriere le reverse proxy.
+- Restauration couplee SQLite et photos.
+- Automatisation des sauvegardes couplees.
+- Test historique de couverture suspendu.
+
+Etudier ulterieurement la mutualisation de l'envoi
+des courriels de verification avec la file existante.
+
+Aucune intervention sur Morbox.
+
+Mission realisee avec la collaboration de
+ChatGPT (OpenAI) et Codex.
+
+## Future mission 04 quinquies
+## Habilitations, administration et harmonisation ergonomique
+
+Decisions prises avec le chef de centre le 30 novembre 2026.
+
+Cette mission doit etre realisee avant la mission 05.
+Elle ne doit pas etre lancee pendant la session du 30 novembre.
+
+### 1. Philosophie des autorisations
+
+Distinguer quatre dimensions independantes :
+
+- Grade : rang dans le centre de secours.
+- Fonction : responsabilite exercee dans le centre.
+- Qualification : competence operationnelle.
+- Habilitation : droit applicatif dans diSPo.
+
+Le grade et la fonction ne doivent jamais accorder
+automatiquement des droits applicatifs.
+
+Un caporal peut etre administrateur diSPo.
+Un chef de centre ou son adjoint peut etre un utilisateur
+standard ou un gestionnaire selon ses besoins.
+
+Ne pas reproduire automatiquement la hierarchie
+du centre de secours dans les autorisations applicatives.
+
+### 2. Profils applicatifs fondamentaux
+
+Superutilisateur Django :
+- Maintenance technique exceptionnelle.
+- Administration technique de l'installation.
+- Distinct de l'administration fonctionnelle.
+- Non attribuable depuis les interfaces ordinaires de diSPo.
+
+Administrateur diSPo :
+- Tous les droits fonctionnels de l'application.
+- Administration des agents et des habilitations.
+- Configuration des modules.
+- Acces aux fonctionnalites des futurs modules.
+- Aucun besoin de passer par Django pour la gestion courante.
+- Aucun acces automatique aux privileges techniques Django.
+
+Referent diSPo :
+- Assistance de proximite aux utilisateurs.
+- Resolution des problemes courants.
+- Assistance aux comptes dans les limites autorisees.
+- Reinitialisation des mots de passe ordinaires.
+- Revocation des sessions ordinaires.
+- Diagnostic des problemes d'acces.
+- Aucune elevation automatique de privileges.
+
+Gestionnaire :
+- Gestion administrative ou metier selon ses habilitations.
+- Gestion du personnel, des fonctions et qualifications.
+- Validation des demandes selon les droits accordes.
+- Possibilite de gerer les futurs modules.
+
+Agent :
+- Utilisation standard de diSPo.
+- Declaration des disponibilites.
+- Consultation collective.
+- Gestion de son profil personnel.
+- Demandes de modifications.
+- Possibilite de recevoir des habilitations supplementaires.
+
+Les responsabilites applicatives sont cumulables.
+Les profils types ne doivent pas devenir des roles rigides.
+
+### 3. Profils d'habilitations personnalisables
+
+Permettre aux administrateurs diSPo de creer,
+modifier et attribuer des profils de droits.
+
+Un profil regroupe des habilitations metier.
+
+Les habilitations disponibles sont definies par les
+modules de l'application.
+
+Leur regroupement dans les profils est configurable.
+
+Prevoir :
+- Des profils types initiaux.
+- Des profils personnalises par installation.
+- L'attribution de plusieurs profils a un agent.
+- Des habilitations individuelles supplementaires.
+- Une presentation compréhensible des droits.
+- La consultation des droits effectifs.
+- L'identification de l'origine de chaque droit.
+
+Un droit accorde par plusieurs profils reste effectif
+tant qu'au moins une source autorisee le confere.
+
+La modification d'un profil doit presenter son impact
+sur l'ensemble des agents concernes avant confirmation.
+
+Les futurs modules enrichiront le catalogue
+des habilitations disponibles.
+
+Exemple futur :
+Un profil Referent pharmacie regroupe les droits
+de gestion des stocks et des commandes.
+Les agents ordinaires peuvent declarer les sorties
+de stock sans disposer des droits de gestion.
+
+Ne pas developper les futurs modules maintenant.
+Ne pas afficher de droits sans fonctionnalite existante.
+
+Privilegier les groupes et permissions Django
+comme fondation technique, avec une couche metier diSPo.
+
+### 4. Relations entre fonctions et profils de droits
+
+Conserver le referentiel des fonctions.
+Conserver la matrice collective des fonctions.
+Conserver les fonctions dans les fiches agents.
+
+Les profils d'habilitations restent independants.
+
+Une association facultative peut aider a proposer
+des fonctions lors de l'attribution d'un profil.
+
+Exemples :
+- Referent pharmacie.
+- Chef de centre.
+- Adjoint au chef de centre.
+
+Toute attribution simultanee doit etre explicite
+et confirmee.
+
+Le retrait d'un profil ne doit pas supprimer
+automatiquement une fonction.
+
+L'attribution d'une fonction ne doit jamais accorder
+automatiquement une habilitation.
+
+Cette association est une aide ergonomique,
+pas un mecanisme implicite d'autorisation.
+
+### 5. Revoir la protection des comptes
+
+Les protections actuelles sont trop restrictives
+pour les agents possedant des droits applicatifs.
+
+Un agent operationnel reste administrable
+meme lorsqu'il est administrateur ou referent.
+
+Distinguer strictement :
+- Gestion administrative du personnel.
+- Gestion operationnelle.
+- Gestion des habilitations.
+- Securite du compte.
+- Administration technique Django.
+
+Un responsable disposant des droits appropries doit
+pouvoir gerer ses propres qualifications et fonctions,
+ainsi que celles des autres agents operationnels,
+y compris les administrateurs et referents.
+
+Appliquer le meme principe aux informations
+administratives ordinaires et au grade.
+
+Ne pas imposer le passage par le compte technique admin.
+
+Un responsable autorise peut effectuer directement
+une modification relevant de ses habilitations.
+
+Conserver l'interdiction de valider formellement
+ses propres demandes dans le workflow.
+
+Conserver les parcours securises pour le matricule,
+l'adresse e-mail et le mot de passe.
+
+Ne pas affaiblir les protections contre :
+- L'elevation de privileges.
+- La prise de controle de comptes privilegies.
+- Les modifications non autorisees des droits.
+- Les modifications des comptes techniques.
+- Les confirmations obsoletes.
+- Le rejeu des operations.
+
+Ne pas supprimer globalement les controles existants.
+Les remplacer lorsque necessaire par des controles
+specifiques a la nature de chaque operation.
+
+Revoir les services, vues, formulaires, imports CSV,
+matrices et demandes de validation concernes.
+
+### 6. Centre de gestion des habilitations
+
+Creer une interface fonctionnelle accessible
+aux administrateurs diSPo.
+
+Permettre :
+- La consultation des profils de droits.
+- Leur creation et modification.
+- Leur attribution et retrait.
+- La gestion des habilitations individuelles.
+- La consultation des droits effectifs.
+- L'identification de leurs sources.
+
+Prevoir une matrice collective des habilitations.
+
+Reutiliser les principes des matrices existantes :
+- Selection individuelle et collective.
+- Previsualisation.
+- Confirmation explicite.
+- Journalisation.
+- Atomicite.
+- Protection contre les modifications concurrentes.
+- Protection contre les abandons involontaires.
+- Protection contre le rejeu.
+
+Afficher les consequences d'un changement
+avant sa confirmation.
+
+Les revocations doivent prendre effet sans attendre
+une nouvelle connexion de l'utilisateur.
+
+Empecher la perte accidentelle du dernier
+administrateur fonctionnel.
+
+Prevoir une procedure technique de recuperation.
+
+Les modalites precises de delegation, de revocation
+et de securisation des modifications sensibles
+seront arretees lors du cadrage technique.
+
+### 7. Harmonisation des matrices
+
+Harmoniser les trois matrices :
+- Fonctions.
+- Qualifications.
+- Habilitations.
+
+Utiliser des composants graphiques communs
+sans confondre les regles metier et les autorisations.
+
+Adopter une presentation plus compacte,
+lisible et coherente avec les maquettes discutees.
+
+Conserver les couleurs des themes diSPo.
+
+Prevoir notamment :
+- En-tetes fixes.
+- Colonnes d'identification fixes.
+- Alternance discrete des lignes.
+- Filtres et menus deroulants homogenes.
+- Recherche des agents.
+- Tris.
+- Selection collective.
+- Compteur des modifications preparees.
+- Utilisation au clavier et sur ecran tactile.
+- Themes clair et sombre.
+
+Convention graphique validee :
+
+- Tiret discret : aucune attribution.
+- Coche neutre : attribution existante.
+- Coche verte : attribution en attente.
+- Croix rouge : retrait en attente.
+- Coche orange : modification de dates en attente.
+
+Supprimer les fonds colores des cellules en attente.
+Supprimer les symboles supplementaires superflus.
+
+Une cellule doit presenter un symbole principal.
+
+Les etats doivent rester identifiables autrement
+que par la seule couleur.
+
+Conserver la distinction entre qualifications
+valides, expirees, futures et archivees.
+
+Conserver la presentation actuelle des pages
+de previsualisation, appreciee par le chef de centre.
+
+### 8. Reorganisation de la gestion des agents
+
+Conserver la page Gestion des agents.
+
+La transformer en liste administrative lisible
+permettant d'acceder aux dossiers individuels.
+
+Privilegier :
+- Photo ou silhouette.
+- Nom et prenom.
+- Matricule.
+- Grade et galon.
+- Fonctions.
+- Etat du compte.
+
+Supprimer la longue liste des qualifications
+dans chaque ligne.
+
+Supprimer les multiples boutons redondants
+en bout de ligne.
+
+Le clic sur le nom ouvre la fiche individuelle.
+
+Conserver les recherches, filtres et tris utiles.
+
+Distinguer clairement un compte inactif
+d'un compte dont l'activation reste a effectuer.
+
+### 9. Fiche agent unifiee
+
+Mon profil doit devenir la vue personnelle
+de la fiche agent commune.
+
+Ne pas maintenir deux interfaces graphiques
+independantes.
+
+Mutualiser la presentation, les composants
+et l'organisation des informations.
+
+Adapter les actions et informations accessibles
+au contexte et aux habilitations.
+
+Rubriques envisagees :
+- Profil.
+- Fonctions.
+- Qualifications.
+- Habilitations.
+- Demandes.
+- Compte et securite.
+
+Afficher uniquement les rubriques pertinentes
+et autorisees.
+
+Les agents consultent leurs propres habilitations.
+
+Les administrateurs peuvent consulter et modifier
+les habilitations depuis la fiche individuelle.
+
+Afficher les droits effectifs et leur provenance :
+- Profil attribue.
+- Habilitation individuelle.
+- Administration diSPo.
+
+Conserver les parcours individuels de modification.
+Les matrices ne remplacent pas les fiches agents.
+
+Les futurs modules pourront enrichir cette fiche
+avec les informations individuelles pertinentes.
+
+Ne pas developper les futurs modules maintenant.
+
+### 10. Navigation entre les matrices et les fiches
+
+Rendre les noms des agents cliquables
+dans les matrices de gestion.
+
+Ouvrir directement la rubrique pertinente :
+- Matrice des fonctions vers Fonctions.
+- Matrice des qualifications vers Qualifications.
+- Matrice des habilitations vers Habilitations.
+
+Le retour doit conserver les filtres et tris
+et si possible la position de defilement.
+
+Conserver les protections contre l'abandon
+d'une selection collective non enregistree.
+
+Un lien vers une fiche ne doit pas accorder
+de droit de consultation supplementaire.
+
+### 11. Indicateur des demandes en attente
+
+Le compteur actuel fonctionne correctement.
+
+Remplacer son affichage numerique dans le menu
+par un point orange avec une pulsation douce.
+
+Le point reste visible tant qu'au moins une demande
+est effectivement traitable par l'utilisateur.
+
+Respecter les habilitations et les preferences
+de reduction des animations.
+
+Privilegier le rouge pour les alertes
+operationnelles importantes.
+
+Prevoir un composant visuel reutilisable
+pour les futures notifications internes.
+
+### 12. Tracabilite et evolutions futures
+
+Etudier une interface de consultation du journal
+metier existant pour les responsables autorises.
+
+Un historique dans la fiche agent et un journal
+global pourraient etre pertinents.
+
+Le perimetre exact reste a definir.
+
+La delegation temporaire avec expiration
+reste une piste d'evolution, non une exigence
+immediate de la v0.2.0.
+
+Ne pas construire de moteur de workflow generique.
+
+Les workflows des futurs modules seront etudies
+lors de leur developpement.
+
+### 13. Priorites et methode
+
+La qualite et la coherence priment sur la precipitation.
+
+Le chef de centre souhaite continuer a recevoir
+des propositions d'amelioration, y compris lorsque
+celles-ci remettent en cause des choix precedents.
+
+Les evolutions pertinentes peuvent etre integrees
+avant le deploiement apres discussion et validation.
+
+L'objectif de deploiement debut janvier 2027
+reste une cible et non une obligation au detriment
+de la qualite.
+
+Conserver integralement les exigences des missions
+05 et suivantes.
+
+Ne pas commencer les disponibilites ni la refonte
+de la couverture dans la mission 04 quinquies.
+
+La presente section constitue une passation
+fonctionnelle et architecturale.
+
+Le cahier des charges technique definitif devra
+etre construit apres analyse du code issu
+de la mission 04 quater.
+
+Aucune modification de Morbox.
+
+Travaux realises avec la collaboration de
+ChatGPT (OpenAI) et Codex.

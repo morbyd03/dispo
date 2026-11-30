@@ -78,3 +78,10 @@ La version verrouillée est ainsi identifiée, sans vérification
 indépendante de la composition du bundle distribué.
 
 Ces composants restent soumis a leurs licences originales.
+
+### Pillow
+
+Pillow 13.0.0 est installé depuis PyPI avec les dépendances Python
+verrouillées. Il sert à décoder, orienter, redimensionner et recomposer les
+photos de profil. Le projet Pillow est distribué sous la licence MIT-CMU.
+[Publication PyPI](https://pypi.org/project/pillow/13.0.0/)

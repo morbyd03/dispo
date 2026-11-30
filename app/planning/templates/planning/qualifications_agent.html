@@ -2,7 +2,11 @@
 
 {% block title %}Qualifications de l'agent · {{ dispo_name }}{% endblock %}
 
+{% load static %}
+
 {% block extra_head %}
+<script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>
+<style>[hidden] { display: none !important; }</style>
 <style>
         * { box-sizing: border-box; }
 
@@ -255,7 +259,9 @@
                 <div class="erreur">{{ erreur }}</div>
             {% endfor %}
 
-            <div class="liste-competences">
+
+            <label hidden>Rechercher une qualification <input type="search" data-filtrer-choix="choix-qualifications"></label>
+            <div class="liste-competences" id="choix-qualifications" data-choix=".competence-item">
                 {% for ligne in formulaire.lignes_competences %}
                     <div class="competence-item">
 
@@ -316,8 +322,8 @@
         </form>
 
         <p>
-            <a href="{% url 'planning_hebdomadaire' %}">
-                Retour au planning
+            <a href="{% url 'liste_agents' %}">
+                {% if dispo_acces_gestion_agents %}Retour à la gestion des agents{% else %}Retour aux qualifications individuelles{% endif %}
             </a>
         </p>
     </div>

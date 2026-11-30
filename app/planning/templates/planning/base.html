@@ -71,6 +71,12 @@
             font-size: 14px;
         }
 
+        .dispo-compteur {
+            padding: .1rem .45rem;
+            border: 1px solid currentColor;
+            border-radius: 1rem;
+        }
+
         .dispo-nav a:hover,
         .dispo-nav a.active {
             background: var(--primary);
@@ -190,10 +196,12 @@
             <nav class="dispo-nav">
                 <div class="dispo-nav-label">Mon espace</div>
 
+                {% if dispo_profil_operationnel %}
                 <a href="{% url 'mes_disponibilites' %}"
                    class="{% if request.resolver_match.url_name == 'mes_disponibilites' %}active{% endif %}"{% if request.resolver_match.url_name == 'mes_disponibilites' %} aria-current="page"{% endif %}>
-                    Mes disponibilités
+                    Mon planning
                 </a>
+                {% endif %}
 
                 <a href="{% url 'planning_hebdomadaire' %}"
                    class="{% if request.resolver_match.url_name == 'planning_hebdomadaire' %}active{% endif %}"{% if request.resolver_match.url_name == 'planning_hebdomadaire' %} aria-current="page"{% endif %}>

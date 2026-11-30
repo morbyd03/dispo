@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Case, CharField, F, Func, Q, Value, When
 
-from .models import FonctionAgent, Grade
+from .models import Competence, FonctionAgent, Grade
 
 
 CRITERES_TRI = (
@@ -83,13 +83,22 @@ class FiltresAgentsForm(forms.Form):
 
 class FiltresMatriceForm(FiltresAgentsForm):
     categorie = forms.ChoiceField(label="Catégorie de compétences", required=False)
+    qualification = forms.ModelChoiceField(label="Qualification", queryset=Competence.objects.filter(active=True), required=False)
     desactives = forms.BooleanField(label="Inclure les agents désactivés", required=False)
 
-    def __init__(self, *args, categories, **kwargs):
+    def __init__(self, *args, categories, mode_fonctions=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if mode_fonctions:
+            del self.fields["categorie"], self.fields["qualification"]
+            return
         self.fields["categorie"].choices = [("", "Toutes")] + [
             (f"categorie:{nom}", nom or "Sans catégorie") for nom in categories
         ]
+        categorie = self.data.get("categorie", "")
+        if categorie.startswith("categorie:") and categorie.split(":", 1)[1] in categories:
+            self.fields["qualification"].queryset = self.fields["qualification"].queryset.filter(
+                categorie=categorie.split(":", 1)[1],
+            )
 
     def filtrer(self, profils):
         profils = super().filtrer(profils)

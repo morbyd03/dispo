@@ -15,8 +15,8 @@
             {% if peut_ajouter %}
             <a href="{% url 'ajouter_agent' %}" class="bouton-agents bouton-agents-principal">+ Ajouter un agent</a>
             {% endif %}
-            {% if acces_qualifications %}
-            <a href="{% url 'qualifications_collectives' %}" class="bouton-agents">Matrice des qualifications</a>
+            {% if dispo_acces_qualifications or dispo_acces_fonctions %}
+            <a href="{% if dispo_acces_qualifications %}{% url 'qualifications_collectives' %}{% else %}{% url 'fonctions_collectives' %}{% endif %}" class="bouton-agents">Fonctions et qualifications</a>
             {% endif %}
             {% if request.user.is_superuser and request.user.is_active %}
             <a href="{% url 'import_agents' %}" class="bouton-agents">Importer les agents</a>

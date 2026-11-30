@@ -257,3 +257,23 @@ sur appareil tactile complètent la validation automatisée. Le test historique
 `TestsAffichageDiagnostics` de couverture reste suspendu.
 
 Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Changement demandé de matricule ou d’adresse e-mail
+
+Les demandes réutilisent les validations de matricule et d’adresse au dépôt
+et à l’acceptation. Le matricule exact est conservé. Pour l’adresse e-mail,
+la preuve de possession précède la décision administrative. Le parcours
+emploie un code aléatoire dédié, dont seule l’empreinte à clé est en base.
+Il est lié à la demande, au titulaire et à l’adresse proposée. Les quotas
+de courriel par adresse et IP et un quota par compte limitent les envois.
+Les régénérations, l’expiration, les changements de contexte de sécurité
+et la fermeture d’une demande rendent les anciens codes inutilisables.
+Le lien utilise `DISPO_ORIGINE` et le code est saisi dans un POST protégé
+par CSRF.
+
+Un changement effectif de matricule ou d’e-mail révoque les sessions, les
+anciens liens de récupération et les confirmations liées à la version de
+sécurité ou aux anciennes valeurs du compte. L’adresse officielle précédente
+reste utilisable jusqu’au commit d’acceptation. Les demandes et journaux
+appliquent les protections décrites dans le guide du profil.
+[Profil et demandes](PROFIL_PERSONNEL.md)

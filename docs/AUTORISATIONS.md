@@ -187,3 +187,28 @@ Le planning mensuel reste à implémenter.
 
 Voir SECURITE_COMPTES.md pour la gestion des sessions,
 des mots de passe et des revocations.
+
+## Profil personnel et décisions
+
+Un compte authentifié avec profil opérationnel peut éditer son téléphone et
+sa photo. La photo est lisible par le titulaire et, depuis la fiche
+administrative, par un administrateur autorisé à modifier ce compte.
+L’identité, le grade et les fonctions se valident par un administrateur Dispo
+ayant `auth.change_user`. Cette permission, avec le rôle administratif,
+donne également accès à la matrice des fonctions. Les trois permissions de
+qualification restent appliquées par opération. Le renouvellement et la
+correction utilisent `planning.change_competenceagent`.
+
+Les restrictions sur les comptes techniques et les comptes privilégiés
+s’appliquent aux validations comme aux attributions existantes.
+L’auto-validation est interdite. Les comptes staff et superutilisateurs
+restent exclus de la gestion fonctionnelle des cibles. Un administrateur
+opérationnel hors de ces catégories dépose une demande personnelle comme
+les autres agents. Seul un autre superutilisateur peut traiter cette demande
+si le compte du demandeur est privilégié.
+
+Les droits dictent la liste, le détail, le compteur du menu et la décision.
+Le compteur porte sur les demandes en attente des comptes actifs dont le
+profil est toujours rattaché. Les demandes d’un compte désactivé restent
+consultables et clôturables par un responsable habilité.
+[Profil et demandes](PROFIL_PERSONNEL.md)

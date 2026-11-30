@@ -7,3 +7,4 @@ class PlanningConfig(AppConfig):
 
     def ready(self):
         from . import controle_import  # noqa: F401 — enregistre le contrôle Django
+        from .services import profil  # noqa: F401 — relie le nettoyage au profil

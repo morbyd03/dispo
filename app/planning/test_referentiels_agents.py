@@ -208,7 +208,7 @@ class ReferentielsAgentsTests(TestCase):
             with self.assertRaises(PermissionDenied):
                 enregistrer_element(auteur_id=personne.pk, catalogue="grades", donnees={})
         self.assertContains(reponse, "Qualifications individuelles")
-        self.assertContains(reponse, "Qualifications collectives")
+        self.assertContains(reponse, "Fonctions et qualifications")
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(route, secure=True), 'class="active" aria-current="page">Grades')
         groupe = self.admin.groups.get()

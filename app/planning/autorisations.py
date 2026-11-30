@@ -120,6 +120,10 @@ def peut_gerer_qualifications(utilisateur):
     )
 
 
+def peut_gerer_fonctions(utilisateur):
+    return est_administrateur_dispo(utilisateur) and utilisateur.has_perm("auth.change_user")
+
+
 def peut_consulter_gestion_agents(utilisateur):
     return (
         est_administrateur_dispo(utilisateur)

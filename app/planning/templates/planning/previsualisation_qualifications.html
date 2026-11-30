@@ -1,7 +1,7 @@
 {% extends "planning/base.html" %}
 {% load static %}
 
-{% block title %}Prévisualisation des qualifications · {{ dispo_name }}{% endblock %}
+{% block title %}Prévisualisation des {% if mode_fonctions %}fonctions{% else %}qualifications{% endif %} · {{ dispo_name }}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
@@ -12,7 +12,7 @@
 <main class="interface-agents qualifications-collectives">
     <header class="entete-interface-agents">
         <div>
-            <h1>Prévisualisation des qualifications</h1>
+            <h1>Prévisualisation des {% if mode_fonctions %}fonctions{% else %}qualifications{% endif %}</h1>
             <p><strong>{{ nombre_agents }} agent{{ nombre_agents|pluralize }} sélectionné{{ nombre_agents|pluralize }}</strong> ·
                 <strong>{{ nombre_modifications }} modification{{ nombre_modifications|pluralize }}</strong></p>
         </div>
@@ -23,15 +23,15 @@
         <div class="carte-interface-agents changement-attributions">
             <dt>Attributions</dt><dd>{{ bilan.attributions }}</dd>
         </div>
-        <div class="carte-interface-agents changement-modifications">
+        {% if not mode_fonctions %}<div class="carte-interface-agents changement-modifications">
             <dt>Modifications de dates</dt><dd>{{ bilan.modifications }}</dd>
         </div>
-        <div class="carte-interface-agents changement-retraits">
+        {% endif %}<div class="carte-interface-agents changement-retraits">
             <dt>Retraits</dt><dd>{{ bilan.retraits }}</dd>
         </div>
         {% if bilan.inchanges %}
         <div class="carte-interface-agents">
-            <dt>Qualifications inchangées</dt><dd>{{ bilan.inchanges }}</dd>
+            <dt>{% if mode_fonctions %}Fonctions inchangées{% else %}Qualifications inchangées{% endif %}</dt><dd>{{ bilan.inchanges }}</dd>
         </div>
         {% endif %}
     </dl>
@@ -41,7 +41,7 @@
             <thead>
                 <tr>
                     <th scope="col">Agent</th>
-                    <th scope="col">Compétence</th>
+                    <th scope="col">{% if mode_fonctions %}Fonction{% else %}Compétence{% endif %}</th>
                     <th scope="col">Changement</th>
                     <th scope="col">Avant</th>
                     <th scope="col">Après</th>
@@ -56,27 +56,27 @@
                         <b aria-hidden="true">{% if ligne.code_changement == "attributions" %}+{% elif ligne.code_changement == "modifications" %}↔{% elif ligne.code_changement == "retraits" %}−{% endif %}</b>
                         {{ ligne.changement }}
                     </span></td>
-                    <td>{% include "planning/dates_qualification.html" with dates=ligne.avant only %}</td>
-                    <td>{% include "planning/dates_qualification.html" with dates=ligne.apres only %}</td>
+                    <td>{% if mode_fonctions %}{{ ligne.avant|yesno:"Attribuée,Sans attribution" }}{% else %}{% include "planning/dates_qualification.html" with dates=ligne.avant only %}{% endif %}</td>
+                    <td>{% if mode_fonctions %}{{ ligne.apres|yesno:"Attribuée,Sans attribution" }}{% else %}{% include "planning/dates_qualification.html" with dates=ligne.apres only %}{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    <form method="post" id="reprendre-apercu-qualifications" action="{% url 'reprendre_qualifications_collectives' identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+    <form method="post" id="reprendre-apercu-qualifications" action="{% url route_reprendre identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
         {% csrf_token %}
     </form>
-    <form method="post" id="annuler-apercu-qualifications" action="{% url 'annuler_qualifications_collectives' identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+    <form method="post" id="annuler-apercu-qualifications" action="{% url route_annuler identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
         {% csrf_token %}
     </form>
-    <form method="post" id="confirmer-apercu-qualifications" class="carte-interface-agents confirmation-qualifications" action="{% url 'confirmer_qualifications_collectives' identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+    <form method="post" id="confirmer-apercu-qualifications" class="carte-interface-agents confirmation-qualifications" action="{% url route_confirmer identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
         {% csrf_token %}
         <fieldset>
             <legend>Confirmations obligatoires</legend>
             <label class="case-interface-agents"><input type="checkbox" name="confirmation" value="oui" required> Je confirme ce bilan.</label>
             {% if bilan.retraits %}
-            <label class="case-interface-agents confirmation-retraits"><input type="checkbox" name="confirmation_retraits" value="oui" required> Je confirme le retrait de {{ bilan.retraits }} qualification{{ bilan.retraits|pluralize }}.</label>
+            <label class="case-interface-agents confirmation-retraits"><input type="checkbox" name="confirmation_retraits" value="oui" required> Je confirme le retrait de {{ bilan.retraits }} {% if mode_fonctions %}fonction{% else %}qualification{% endif %}{{ bilan.retraits|pluralize }}.</label>
             {% endif %}
         </fieldset>
         <div class="actions-interface-agents">

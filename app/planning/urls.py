@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, demandes_profil
 from . import gestion_agents
 from . import import_export_agents
 from . import profil
@@ -10,6 +10,17 @@ from . import referentiels_agents
 from .securite_vues import deconnecter_toutes_sessions
 
 urlpatterns = [
+    path("profil/telephone/", profil.telephone_personnel, name="telephone_personnel"),
+    path("profil/photo/", profil.photo_personnelle, name="photo_personnelle"),
+    path("profil/photo/image/", profil.consulter_photo, name="consulter_photo_personnelle"),
+    path("agents/<int:pk>/photo/", profil.consulter_photo, name="consulter_photo_agent"),
+    path("profil/demander/<str:nature>/", demandes_profil.demander_modification, name="demander_profil"),
+    path("profil/demandes/<int:identifiant>/annuler/", demandes_profil.annuler, name="annuler_demande_profil"),
+    path("profil/demandes/<int:identifiant>/verifier/", demandes_profil.verifier_email, name="verifier_email_profil"),
+    path("profil/demandes/<int:identifiant>/renvoyer/", demandes_profil.renvoyer_verification, name="renvoyer_verification_profil"),
+    path("agents/demandes/", demandes_profil.demandes_a_traiter, name="demandes_a_traiter"),
+    path("agents/demandes/<int:identifiant>/", demandes_profil.traiter_demande, name="traiter_demande_profil"),
+
     path(
         "referentiels/", referentiels.liste_statuts_disponibilite,
         name="liste_statuts_disponibilite",
@@ -30,6 +41,10 @@ urlpatterns = [
     path("referentiels/<str:catalogue>/ajouter/", referentiels_agents.formulaire, name="ajouter_referentiel_agents"),
     path("referentiels/<str:catalogue>/<int:pk>/modifier/", referentiels_agents.formulaire, name="modifier_referentiel_agents"),
     path("referentiels/<str:catalogue>/<int:pk>/<str:operation>/", referentiels_agents.operation, name="operation_referentiel_agents"),
+    path("agents/fonctions/", qualifications_collectives.qualifications_collectives, name="fonctions_collectives"),
+    path("agents/fonctions/<uuid:identifiant>/confirmer/", qualifications_collectives.confirmer_qualifications_collectives, name="confirmer_fonctions_collectives"),
+    path("agents/fonctions/<uuid:identifiant>/reprendre/", qualifications_collectives.reprendre_qualifications_collectives, name="reprendre_fonctions_collectives"),
+    path("agents/fonctions/<uuid:identifiant>/annuler/", qualifications_collectives.annuler_qualifications_collectives, name="annuler_fonctions_collectives"),
     path(
         "agents/qualifications/",
         qualifications_collectives.qualifications_collectives,

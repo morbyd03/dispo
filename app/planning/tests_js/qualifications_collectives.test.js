@@ -57,7 +57,7 @@ function cellule(profil, competence, {attribuee = false, fin = "", droit = true}
     return {corps, basculer: elements["[data-basculer]"], dates: elements["[data-dates]"]};
 }
 
-function monterMatrice(lotInitial = []) {
+function monterMatrice(lotInitial = [], {modeFonctions = false} = {}) {
     const premiere = cellule("9007199254740993", "1");
     const seconde = cellule("2", "2", {attribuee: true, fin: "2029-01-02"});
     const troisieme = cellule("2", "1", {attribuee: true, fin: "2028-01-01"});
@@ -97,13 +97,23 @@ function monterMatrice(lotInitial = []) {
         "dates-cellule": dialogue, "formulaire-dates-cellule": formulaireDates,
         "lot-initial-qualifications": {textContent: JSON.stringify(lotInitial)},
     });
+    const changementMode = new Element();
+    if (modeFonctions) {
+        delete elements["dates-cellule"];
+        delete elements["formulaire-dates-cellule"];
+        delete elements["total-modifier"];
+        delete formulaire.elements.date_validation;
+        delete formulaire.elements.date_expiration;
+    }
     const document = {
-        getElementById: id => elements[id], querySelectorAll: () => [], querySelector: () => filtre,
+        getElementById: id => elements[id],
+        querySelectorAll: selecteur => selecteur === "[data-changer-mode]" ? [changementMode] : [],
+        querySelector: () => filtre,
     };
     const window = new Element({confirmer: false, confirm() { return this.confirmer; }});
     runInNewContext(script, {document, window});
     return {
-        elements, formulaire, formulaireLot, formulaireDates, filtre, window, dialogue,
+        elements, formulaire, formulaireLot, formulaireDates, filtre, window, dialogue, agents, changementMode,
         premiere, seconde, troisieme, lectureSeule,
     };
 }
@@ -241,4 +251,20 @@ test("la modification collective conserve les dates vides sauf demande explicite
     formulaire.elements.effacer_dates_vides.checked = true;
     formulaire.emettre("submit");
     assert.equal(lireLot(matrice)[0].date_expiration, "");
+});
+
+test("le mode fonctions prépare un lot sans dates et protège le changement de mode", () => {
+    const matrice = monterMatrice([], {modeFonctions: true});
+    const {agents, formulaire, elements, changementMode, window} = matrice;
+    agents[0].checked = true;
+    formulaire.emettre("submit");
+    assert.equal(elements["total-attribuer"].textContent, 1);
+    assert.equal(changementMode.emettre("click").defaultPrevented, true);
+    assert.equal(window.emettre("beforeunload").defaultPrevented, true);
+    window.confirmer = true;
+    assert.equal(changementMode.emettre("click").defaultPrevented, false);
+    assert.deepEqual(lireLot(matrice), [{
+        profil_id: "9007199254740993", competence_id: "1", action: "attribuer",
+        date_validation: "", date_expiration: "",
+    }]);
 });

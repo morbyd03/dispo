@@ -272,3 +272,13 @@ prévisualisation. Vérifier qu’un CSV de plus de 2 Mio reçoit `413` et qu’
 corps multipart de plus de 2 162 688 octets est rejeté par Traefik avant
 transmission à Django. Vérifier le `403` pour un petit CSV sans jeton CSRF
 et une connexion normale via `POST /connexion/`.
+
+## Après une modification d’identité approuvée
+
+Un changement de matricule ou d’adresse depuis le profil doit être validé
+par le parcours dédié. Après une décision effective, repartir d’un export
+récent pour préparer les CSV. Un ancien matricule ne désigne plus le compte
+modifié lors du rapprochement exact. Vérifier la prévisualisation, en
+particulier les créations proposées. Les protections contre les collisions
+et les modifications d’adresse par import restent applicables.
+[Profil et demandes](PROFIL_PERSONNEL.md)

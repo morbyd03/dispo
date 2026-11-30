@@ -2,7 +2,11 @@
 
 {% block title %}Ajouter un agent · {{ dispo_name }}{% endblock %}
 
+{% load static %}
+
 {% block extra_head %}
+<script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>
+<style>[hidden] { display: none !important; }</style>
 <style>
         * { box-sizing: border-box; }
 
@@ -143,6 +147,9 @@
                         {{ champ.label }}
                     </label>
 
+                    {% if champ.name == "fonctions" %}
+                        <label hidden>Rechercher une fonction <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
+                    {% endif %}
                     {{ champ }}
 
                     {% for erreur in champ.errors %}
@@ -156,7 +163,7 @@
 
                 <div class="actions">
                     <button type="submit">Enregistrer</button>
-                    <a class="annuler" href="{% url 'liste_agents' %}">
+                    <a class="annuler" href="{% if dispo_acces_gestion_agents or dispo_acces_qualifications %}{% url 'liste_agents' %}{% else %}{% url 'mon_profil' %}{% endif %}">
                         Annuler
                     </a>
                 </div>

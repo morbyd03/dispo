@@ -183,3 +183,22 @@ brièvement des demandes de récupération à échéance, avec une référence
 facultative au destinataire et une empreinte de l’état du compte. Les
 sessions Django portent la version du compte et leur échéance absolue.
 [Sécurité des comptes](SECURITE_COMPTES.md)
+
+## Profil et demandes de validation
+
+La migration 0027 ajoute `ProfilAgent.photo`, un nom de JPEG privé ou
+une chaîne vide. Elle introduit `DemandeProfil` et
+`PrevisualisationFonctions` à côté des brouillons de qualifications.
+Les demandes conservent l’auteur, la cible, la nature et l’opération,
+la valeur officielle au dépôt, la proposition, l’état et la décision
+datée, ainsi que les commentaires et le décideur. Un index partiel garantit
+l’unicité des demandes ouvertes pour un demandeur, une nature et une
+référence. L’identifiant du profil au dépôt permet de détecter un
+rattachement devenu obsolète. La vérification d’adresse enregistre une
+empreinte, une échéance et un contexte de sécurité.
+
+Les brouillons de fonctions conservent la sélection, l’empreinte,
+l’échéance et l’auteur, avec un identifiant à usage unique. L’attribution
+reste portée par la relation ManyToMany existante. Les deux nouveaux
+modèles coexistent avec les index et déclencheurs SQLite existants.
+[Profil et demandes](PROFIL_PERSONNEL.md)

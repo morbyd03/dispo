@@ -7,7 +7,11 @@ from .autorisations import (
     est_superutilisateur,
     peut_consulter_gestion_agents,
     peut_gerer_qualifications,
+    utilisateur_actif,
 )
+
+from .models import ProfilAgent
+from .services.demandes_profil import compter_demandes, droits_demandes
 
 
 LIENS_REFERENTIELS = (
@@ -40,7 +44,12 @@ def personnalisation(request):
                     else reverse("liste_referentiel_agents", args=[catalogue]),
                 })
 
+    droits = droits_demandes(utilisateur)
     return {
+        "dispo_acces_demandes": any(droits),
+        "dispo_compteur_demandes": compter_demandes(utilisateur, droits),
+        "dispo_acces_fonctions": droits[0],
+        "dispo_profil_operationnel": utilisateur_actif(utilisateur) and ProfilAgent.objects.filter(utilisateur=utilisateur).exists(),
         "dispo_acces_gestion_agents": (
             peut_consulter_gestion_agents(utilisateur)
         ),

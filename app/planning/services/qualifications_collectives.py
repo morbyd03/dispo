@@ -47,7 +47,7 @@ LIBELLES_LIGNES = {
 }
 
 
-def normaliser_operations(operations):
+def normaliser_operations(operations, *, fonctions=False):
     if not isinstance(operations, list) or not 0 < len(operations) <= LIMITE_OPERATIONS:
         raise ValidationError(f"Préparez entre 1 et {LIMITE_OPERATIONS} modifications.")
     couples = set()
@@ -60,7 +60,8 @@ def normaliser_operations(operations):
         ):
             raise ValidationError("Opération invalide.")
         action = operation["action"]
-        if not isinstance(action, str) or action not in PERMISSIONS:
+        if (not isinstance(action, str) or action not in PERMISSIONS
+                or fonctions and action == "modifier"):
             raise ValidationError("Action invalide.")
         profil_id = verifier_identifiant(operation["profil_id"])
         competence_id = verifier_identifiant(operation["competence_id"])
@@ -73,7 +74,7 @@ def normaliser_operations(operations):
         debut, fin = verifier_dates_validite(
             operation.get("date_validation"), operation.get("date_expiration"),
         )
-        if action == "retirer" and (debut or fin):
+        if (action == "retirer" or fonctions) and (debut or fin):
             raise ValidationError("Le retrait ne peut pas modifier les dates.")
         lot.append({
             "profil_id": profil_id, "competence_id": competence_id, "action": action,
@@ -181,11 +182,15 @@ def preparer_lot(*, auteur_id, operations):
     verifier_protection_confirmations()
     lot = normaliser_operations(operations)
     apercu = _analyser_selection(auteur=auteur, lot=lot)
+    return enregistrer_previsualisation(PrevisualisationQualifications, auteur, lot, apercu)
+
+
+def enregistrer_previsualisation(modele, auteur, lot, apercu):
     securite, _ = SecuriteCompte.objects.get_or_create(utilisateur=auteur)
     # La révision du compte couvre aussi une perte de droits suivie d'un rétablissement.
     selection = {"lot": lot, "version": securite.version, "generation": securite.generation_import.hex}
-    purger_previsualisations_qualifications()
-    brouillon, _ = PrevisualisationQualifications.objects.update_or_create(
+    modele.objects.filter(expire_le__lte=timezone.now()).delete()
+    brouillon, _ = modele.objects.update_or_create(
         auteur=auteur,
         defaults={
             "identifiant": uuid4(), "selection": selection,
@@ -195,10 +200,10 @@ def preparer_lot(*, auteur_id, operations):
     return brouillon.identifiant, apercu
 
 
-def _charger_previsualisation(auteur_id, identifiant):
+def charger_previsualisation(auteur_id, identifiant, modele=PrevisualisationQualifications):
     auteur = charger_auteur(auteur_id)
     verifier_protection_confirmations()
-    brouillon = PrevisualisationQualifications.objects.filter(
+    brouillon = modele.objects.filter(
         auteur=auteur, identifiant=identifiant, expire_le__gt=timezone.now(),
     ).first()
     if brouillon is None:
@@ -206,7 +211,7 @@ def _charger_previsualisation(auteur_id, identifiant):
     return auteur, brouillon
 
 
-def _verifier_previsualisation(auteur, brouillon):
+def verifier_previsualisation(auteur, brouillon, analyser_selection=_analyser_selection):
     selection = brouillon.selection
     securite = SecuriteCompte.objects.filter(utilisateur=auteur).first()
     if (securite is None or securite.version != selection["version"]
@@ -215,7 +220,7 @@ def _verifier_previsualisation(auteur, brouillon):
     if "lot" not in selection:
         raise ValidationError("Cette prévisualisation utilise un ancien format. Renouvelez-la.")
     try:
-        apercu = _analyser_selection(auteur=auteur, lot=selection["lot"])
+        apercu = analyser_selection(auteur=auteur, lot=selection["lot"])
     except ValidationError as erreur:
         raise ValidationError("La sélection a changé. Renouvelez la prévisualisation.") from erreur
     if apercu["empreinte"] != brouillon.empreinte:
@@ -223,8 +228,8 @@ def _verifier_previsualisation(auteur, brouillon):
     return apercu
 
 
-def _consommer_previsualisation(brouillon):
-    if not PrevisualisationQualifications.objects.filter(
+def consommer_previsualisation(brouillon):
+    if not type(brouillon).objects.filter(
         pk=brouillon.pk, identifiant=brouillon.identifiant, expire_le__gt=timezone.now(),
     ).delete()[0]:
         raise ValidationError("Cette prévisualisation n’est plus disponible.")
@@ -232,24 +237,24 @@ def _consommer_previsualisation(brouillon):
 
 @transaction.atomic
 def reprendre_previsualisation(*, auteur_id, identifiant):
-    auteur, brouillon = _charger_previsualisation(auteur_id, identifiant)
-    _verifier_previsualisation(auteur, brouillon)
-    _consommer_previsualisation(brouillon)
+    auteur, brouillon = charger_previsualisation(auteur_id, identifiant)
+    verifier_previsualisation(auteur, brouillon)
+    consommer_previsualisation(brouillon)
     return brouillon.selection["lot"]
 
 
 @transaction.atomic
 def confirmer_previsualisation(*, auteur_id, identifiant, confirmation, confirmation_retraits):
-    auteur, brouillon = _charger_previsualisation(auteur_id, identifiant)
+    auteur, brouillon = charger_previsualisation(auteur_id, identifiant)
     if not confirmation:
         raise ValidationError("Cochez la confirmation générale avant d’enregistrer.")
 
-    apercu = _verifier_previsualisation(auteur, brouillon)
+    apercu = verifier_previsualisation(auteur, brouillon)
     if apercu["bilan"]["retraits"] and not confirmation_retraits:
         raise ValidationError("Confirmez spécifiquement le retrait des qualifications.")
 
     # Le retrait du brouillon et les écritures métier partagent la même transaction.
-    _consommer_previsualisation(brouillon)
+    consommer_previsualisation(brouillon)
     bilan = appliquer_modifications_collectives(
         operations=apercu["operations"], validateur_id=auteur.pk,
     )

@@ -160,3 +160,38 @@ physique des anciennes pages, journaux SQLite, instantanés du système de
 fichiers, supports SSD ou copies déjà archivées. La reconstruction porte sur
 le contenu du nouveau fichier publié. Restreindre les accès aux supports et
 appliquer la politique de conservation de l’installation.
+
+## Sauvegarde couplée avec les photos de profil
+
+Une archive complète associe une copie SQLite et le répertoire
+`/data/photos-profils` du même instant. Le script de sauvegarde SQLite
+continue de produire un fichier de base vérifié. Il faut prendre une
+copie du répertoire des photos pour compléter ce fichier.
+
+1. Suspendre les écritures, tâches de maintenance incluses, et arrêter le
+   service du projet concerné. Dans un conteneur de maintenance du même
+   projet, monter le volume de données et utiliser
+   `scripts/_sqlite_maintenance.py` en mode `backup` comme dans
+   `scripts/_backup_common.sh`. Valider le fichier SQLite publié.
+2. Copier le répertoire `photos-profils` du même volume avant reprise des
+   écritures. Conserver les noms et rassembler les deux copies sous le même
+   identifiant de sauvegarde. Conserver un dossier vide si aucune photo
+   n’a encore été enregistrée.
+3. Pour restaurer, tester d’abord le couple de copies sur un volume isolé.
+   Garder un couple préventif de la base et des photos actuelles. Arrêter le
+   service et préparer les photos de l’archive dans le volume avec le compte
+   de service et des droits privés. Valider leur déploiement avant de lancer
+   `restore.sh` sur la base de la même archive, car ce script relance le
+   service.
+4. Contrôler plusieurs photos avec les comptes autorisés après redémarrage.
+   Si la restauration échoue après remplacement des photos, suspendre les
+   écritures avant de remettre en place le couple préventif correspondant.
+5. Conserver les deux copies privées et chiffrées. Exclure les courriels
+   fictifs de vérification des sauvegardes. La restauration renouvelle les
+   générations de confirmation et invalide ainsi les preuves d’adresse
+   sauvegardées. Une ancienne demande d’e-mail dont le contexte a changé
+   doit être clôturée ou annulée et déposée à nouveau.
+
+Une copie à froid du volume entier pendant que les écritures sont arrêtées
+est également possible. L’assainissement de SQLite effectué par le script
+reste préférable pour la copie de base utilisée en restauration.

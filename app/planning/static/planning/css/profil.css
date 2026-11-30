@@ -1,0 +1,52 @@
+.profil-container {
+    max-width: 68rem;
+    margin: auto;
+    padding: clamp(1rem, 3vw, 2rem);
+    overflow-wrap: anywhere;
+}
+.profil-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    margin-block: 1rem;
+}
+.profil-card h2 { margin-top: 0; }
+.profil-infos, .profil-comparaison {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+.profil-container dt { color: var(--text-muted); }
+.profil-container dd { margin: .25rem 0 0; }
+.profil-container summary { cursor: pointer; padding-block: .5rem; }
+.profil-container label:not([hidden]) { display: block; }
+.profil-container input:not([type=checkbox], [type=radio]), .profil-container select,
+.profil-container textarea {
+    max-width: 100%;
+    padding: .5rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: .4rem;
+}
+.profil-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.profil-container a { color: var(--primary-text); }
+.profil-container button { min-height: 2.5rem; }
+.profil-message { padding: .75rem; background: var(--surface-alt); border-inline-start: .25rem solid var(--primary); }
+.profil-table-wrapper { overflow-x: auto; }
+.profil-table { width: 100%; border-collapse: collapse; }
+.profil-table th, .profil-table td { text-align: left; padding: .75rem; border-bottom: 1px solid var(--border); }
+.profil-demande { border-top: 1px solid var(--border); padding-block: .5rem; }
+.avatar-profil { border-radius: 1rem; object-fit: cover; background: var(--surface-alt); }
+.profil-container fieldset { min-width: 0; border: 1px solid var(--border); }
+.profil-container fieldset [id^="id_valeur"] label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2rem;
+    padding-block: .2rem;
+}
+@media (pointer: coarse) {
+    .profil-container fieldset [id^="id_valeur"] label:not([hidden]) { min-height: 2.75rem; }
+}

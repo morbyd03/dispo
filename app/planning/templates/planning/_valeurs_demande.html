@@ -1,0 +1,7 @@
+<dl class="profil-comparaison">
+    <div><dt>Valeur officielle{% if not demande.officielle_comparee %} au dépôt{% endif %}</dt><dd>{{ demande.libelle_officielle }}</dd></div>
+    {% if demande.libelle_actuelle %}<div><dt>Valeur officielle actuelle</dt><dd>{{ demande.libelle_actuelle }}</dd></div>{% endif %}
+    <div><dt>Valeur proposée</dt><dd>{{ demande.libelle_proposee }}</dd></div>
+</dl>
+{% if demande.commentaire %}<p><strong>Commentaire de l’agent</strong><br>{{ demande.commentaire|linebreaksbr }}</p>{% endif %}
+{% if demande.commentaire_decision %}<p><strong>Commentaire de décision</strong><br>{{ demande.commentaire_decision|linebreaksbr }}</p>{% endif %}

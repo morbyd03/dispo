@@ -25,7 +25,9 @@ de couverture opérationnelle.
 - Gestion des agents et des compétences.
 - Référentiels fonctionnels des statuts, grades, fonctions et qualifications.
 - Dates de validité des qualifications.
-- Matrice des qualifications avec filtres, tri et prévisualisation des modifications.
+- Matrice des fonctions et qualifications avec filtres, tri et prévisualisation des modifications.
+- Profil personnel avec téléphone et photo privée, demandes de mise à jour
+  et suivi des décisions des responsables habilités.
 - Gestion des droits administrateurs.
 - Activation des comptes par e-mail.
 - Réinitialisation des mots de passe.
@@ -39,7 +41,7 @@ de couverture opérationnelle.
 - Thèmes clair et sombre.
 - Personnalisation du nom, du centre et du logo.
 - Bandeau configurable de préproduction.
-- Sauvegarde et restauration sécurisées des données.
+- Sauvegarde SQLite et procédure de sauvegarde couplée des photos.
 
 ## Technologies
 
@@ -48,6 +50,7 @@ de couverture opérationnelle.
 - SQLite
 - Gunicorn
 - WhiteNoise
+- Pillow pour le traitement des photos
 - FullCalendar
 - Docker et Docker Compose
 
@@ -74,6 +77,7 @@ Consulter le [guide d'installation](docs/INSTALLATION.md).
 - [Politique de sécurité](SECURITY.md)
 - [Sécurité des comptes et parcours de recette](docs/SECURITE_COMPTES.md)
 - [Statuts de disponibilité](docs/STATUTS_DISPONIBILITE.md)
+- [Profil personnel et demandes](docs/PROFIL_PERSONNEL.md)
 - [Référentiels des agents](docs/REFERENTIELS.md)
 - [Galons des grades](docs/GALONS.md)
 - [Historique des versions](CHANGELOG.md)

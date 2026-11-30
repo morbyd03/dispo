@@ -1,259 +1,139 @@
-{% extends "planning/base.html" %}
-
+{% extends "planning/profil_base.html" %}
+{% load static %}
 {% block title %}Mon profil · {{ dispo_name }}{% endblock %}
-
-{% block extra_head %}
-<style>
-    .profil-container {
-        max-width: 1100px;
-        margin: auto;
-        padding: 35px 30px;
-    }
-
-    .profil-container h1 {
-        margin: 0 0 8px;
-    }
-
-    .profil-subtitle {
-        color: var(--text-muted);
-        margin-bottom: 28px;
-    }
-
-    .profil-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 25px;
-        margin-bottom: 22px;
-    }
-
-    .profil-card h2 {
-        margin: 0 0 22px;
-        font-size: 20px;
-    }
-
-    .profil-infos {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-    }
-
-    .profil-label {
-        color: var(--text-muted);
-        font-size: 13px;
-        margin-bottom: 5px;
-    }
-
-    .profil-valeur {
-        font-size: 16px;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-    }
-
-    .profil-role {
-        display: inline-block;
-        background: var(--primary-soft);
-        color: var(--primary-text);
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 14px;
-    }
-
-    .profil-table-wrapper {
-        overflow-x: auto;
-    }
-
-    .profil-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-    }
-
-    .profil-table th,
-    .profil-table td {
-        text-align: left;
-        padding: 14px 10px;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .profil-table th {
-        color: var(--text-muted);
-        background: var(--surface-alt);
-    }
-
-    .profil-muted {
-        color: var(--text-muted);
-    }
-
-    @media (max-width: 600px) {
-        .profil-container {
-            padding: 20px 15px;
-        }
-
-        .profil-infos {
-            grid-template-columns: 1fr;
-        }
-
-        .profil-card {
-            padding: 18px;
-        }
-    }
-</style>
-{% endblock %}
-
 {% block content %}
 <main class="profil-container">
-
     <h1>Mon profil</h1>
-
-    {% for message in messages %}
-        <div role="status"
-             style="background: var(--success-bg);
-                    color: var(--success);
-                    padding: 15px;
-                    border-radius: 9px;
-                    margin: 20px 0;">
-            {{ message }}
-        </div>
-    {% endfor %}
-
-    <p class="profil-subtitle">
-        Consultez vos informations personnelles et vos compétences.
-    </p>
-
+    {% include "planning/_messages_profil.html" %}
     <section class="profil-card">
-        <h2>Mes informations</h2>
-
-        <div class="profil-infos">
-
-            <div>
-                <div class="profil-label">Nom</div>
-                <div class="profil-valeur">
-                    {{ agent.last_name|default:"Non renseigné" }}
-                </div>
-            </div>
-
-            <div>
-                <div class="profil-label">Prénom</div>
-                <div class="profil-valeur">
-                    {{ agent.first_name|default:"Non renseigné" }}
-                </div>
-            </div>
-
-            <div>
-                <div class="profil-label">Matricule / Identifiant</div>
-                <div class="profil-valeur">{{ agent.username }}</div>
-            </div>
-
-            <div>
-                <div class="profil-label">Adresse e-mail</div>
-                <div class="profil-valeur">
-                    {{ agent.email|default:"Non renseignée" }}
-                </div>
-            </div>
-
-            {% if profil %}
-            <div>
-                <div class="profil-label">Grade</div>
-                <div class="profil-valeur">
-                    {% include "planning/_grade.html" with grade=profil.grade grade_absent="Non renseigné" only %}
-                </div>
-            </div>
-
-            <div>
-                <div class="profil-label">Téléphone</div>
-                <div class="profil-valeur">
-                    {{ profil.telephone|default:"Non renseigné" }}
-                </div>
-            </div>
-
-            <div>
-                <div class="profil-label">Fonctions</div>
-                <div class="profil-valeur">
-                    {% for fonction in profil.fonctions.all %}
-                        {{ fonction.nom }}{% if not fonction.active %} (archivée){% endif %}{% if not forloop.last %}, {% endif %}
-                    {% empty %}
-                        Aucune fonction attribuée
-                    {% endfor %}
-                </div>
-            </div>
+        <h2>Identité et photo de profil</h2>
+        {% if profil %}
+            {% if profil.photo %}
+                <img class="avatar-profil" src="{% url 'consulter_photo_personnelle' %}" width="96" height="96" alt="">
+            {% else %}
+                <img class="avatar-profil" src="{% static 'planning/avatar.svg' %}" width="96" height="96" alt="">
             {% endif %}
+            <details{% if photo_form.errors %} open{% endif %}>
+                <summary>Gérer ma photo</summary>
+                <form method="post" enctype="multipart/form-data" action="{% url 'photo_personnelle' %}">
+                    {% csrf_token %}
+                    {{ photo_form.as_p }}
+                    <p>Formats JPEG, PNG ou WebP. Taille maximale de 10 Mo.</p>
+                    <button class="bouton-agents bouton-agents-principal" type="submit">Enregistrer la photo</button>
+                </form>
+                {% if profil.photo %}
+                    <form method="post" action="{% url 'photo_personnelle' %}">
+                        {% csrf_token %}
+                        <button class="bouton-agents" name="action" value="supprimer">Supprimer la photo</button>
+                    </form>
+                {% endif %}
+            </details>
+        {% else %}
+            <p>Ce compte ne possède pas de profil opérationnel.</p>
+        {% endif %}
 
-            <div>
-                <div class="profil-label">Rôle</div>
-                <span class="profil-role">{{ role }}</span>
-            </div>
-
-        </div>
+        <dl class="profil-infos">
+            <div><dt>Nom</dt><dd>{{ agent.last_name|default:"Non renseigné" }}</dd></div>
+            <div><dt>Prénom</dt><dd>{{ agent.first_name|default:"Non renseigné" }}</dd></div>
+            <div><dt>Matricule / Identifiant</dt><dd>{{ agent.username }}</dd></div>
+            <div><dt>Rôle</dt><dd>{{ role }}</dd></div>
+            {% if profil %}<div><dt>Grade</dt><dd>{% include "planning/_grade.html" with grade=profil.grade grade_absent="Non renseigné" only %}</dd></div>{% endif %}
+        </dl>
+        {% if edition_demandes %}
+            <details><summary>Demander une modification d’identité</summary>
+                <ul>
+                    <li><a href="{% url 'demander_profil' 'nom' %}">Nom</a></li>
+                    <li><a href="{% url 'demander_profil' 'prenom' %}">Prénom</a></li>
+                    <li><a href="{% url 'demander_profil' 'matricule' %}">Matricule</a></li>
+                    <li><a href="{% url 'demander_profil' 'grade' %}">Grade</a></li>
+                </ul>
+            </details>
+        {% endif %}
+    </section>
+    <section class="profil-card">
+        <h2>Informations personnelles</h2>
+        <dl class="profil-infos">
+            <div><dt>Adresse e-mail</dt><dd>{{ agent.email|default:"Non renseignée" }}</dd></div>
+            {% if profil %}<div><dt>Téléphone</dt><dd>{{ profil.telephone|default:"Non renseigné" }}</dd></div>{% endif %}
+        </dl>
+        {% if profil %}
+            <details{% if telephone_form.errors %} open{% endif %}>
+                <summary>Modifier mon téléphone</summary>
+                <form method="post" action="{% url 'telephone_personnel' %}">
+                    {% csrf_token %}
+                    {{ telephone_form.as_p }}
+                    <p>Pour supprimer le numéro, laissez le champ vide.</p>
+                    <button class="bouton-agents bouton-agents-principal" type="submit">Enregistrer le téléphone</button>
+                </form>
+            </details>
+        {% endif %}
+        {% if edition_demandes %}<a href="{% url 'demander_profil' 'email' %}">Demander un changement d’adresse e-mail</a>{% endif %}
     </section>
 
+    {% if profil %}
+    <section class="profil-card">
+        <h2>Fonctions</h2>
+        <ul>
+            {% for fonction in profil.fonctions.all %}
+                <li>{{ fonction.nom }}{% if not fonction.active %} (archivée){% endif %}</li>
+            {% empty %}
+                <li>Aucune fonction attribuée</li>
+            {% endfor %}
+        </ul>
+        {% if edition_demandes %}<a href="{% url 'demander_profil' 'fonction' %}">Demander une attribution ou un retrait</a>{% endif %}
+    </section>
     <section class="profil-card">
         <h2>Mes qualifications</h2>
-
-        {% if not profil %}
-            <p class="profil-muted">
-                Ce compte ne possède pas de profil opérationnel.
-            </p>
-        {% elif competences %}
+        {% if competences %}
             <div class="profil-table-wrapper">
                 <table class="profil-table">
-                    <thead>
-                        <tr>
-                            <th>Compétence</th>
-                            <th>Validation</th>
-                            <th>Expiration</th>
-                            <th>État</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>Compétence</th><th>Validation</th><th>Expiration</th><th>État</th></tr></thead>
                     <tbody>
                         {% for attribution in competences %}
                             <tr>
                                 <td>{{ attribution.competence.nom }}</td>
-                                <td>
-                                    {{ attribution.date_validation|date:"d/m/Y"|default:"—" }}
-                                </td>
-                                <td>
-                                    {{ attribution.date_expiration|date:"d/m/Y"|default:"—" }}
-                                </td>
-                                <td>
-                                    {{ attribution.etat_validite }}
-                                </td>
+                                <td>{{ attribution.date_validation|date:"d/m/Y"|default:"—" }}</td>
+                                <td>{{ attribution.date_expiration|date:"d/m/Y"|default:"—" }}</td>
+                                <td>{{ attribution.etat_validite }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         {% else %}
-            <p class="profil-muted">
-                Aucune compétence ne vous a encore été attribuée.
-            </p>
+            <p>Aucune compétence ne vous a encore été attribuée.</p>
         {% endif %}
+        {% if edition_demandes %}<a href="{% url 'demander_profil' 'qualification' %}">Demander une modification de qualification</a>{% endif %}
     </section>
+
+    {% endif %}
+    {% if profil or demandes %}
+    <section class="profil-card" id="mes-demandes">
+        <h2>Mes demandes</h2>
+        {% for demande in demandes %}
+            <details class="profil-demande">
+                <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {{ demande.get_etat_display }} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
+                {% include "planning/_valeurs_demande.html" %}
+                {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}
+                {% if demande.etat == "verification" %}<p><a href="{% url 'verifier_email_profil' demande.pk %}">Vérifier la nouvelle adresse</a></p>{% endif %}
+                {% if demande.annulable %}
+                    <form method="post" action="{% url 'annuler_demande_profil' demande.pk %}">
+                        {% csrf_token %}<button class="bouton-agents" type="submit">Annuler cette demande</button>
+                    </form>
+                {% endif %}
+            </details>
+        {% empty %}<p>Aucune demande enregistrée.</p>{% endfor %}
+    </section>
+    {% endif %}
 
     <section class="profil-card">
         <h2>Sécurité du compte</h2>
-
-        <p class="profil-muted">
-            Gérez la sécurité de votre compte et votre mot de passe.
-        </p>
-
-        <a href="{% url 'changer_mot_de_passe' %}"
-           style="display: inline-block;
-                  background: var(--primary);
-                  color: white;
-                  padding: 12px 20px;
-                  border-radius: 9px;
-                  text-decoration: none;
-                  font-weight: 600;">
-            Changer mon mot de passe
-        </a>
-
+        <a href="{% url 'changer_mot_de_passe' %}">Changer mon mot de passe</a>
         <form method="post" action="{% url 'deconnecter_toutes_sessions' %}">
             {% csrf_token %}
             <p>Cette action vous déconnecte de tous les appareils, y compris celui-ci.</p>
             <button type="submit">Déconnecter toutes mes sessions</button>
         </form>
     </section>
-
 </main>
 {% endblock %}

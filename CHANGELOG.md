@@ -2,6 +2,17 @@
 
 ## En développement — Unreleased
 
+- Téléphone et photo privée modifiables depuis Mon profil. Demandes ciblées
+  pour les informations officielles, décision par les responsables habilités
+  et vérification de la nouvelle adresse e-mail.
+- Matrice **Fonctions et qualifications** avec attribution et retrait au
+  mode Fonctions, aperçu transactionnel et protection des références archivées.
+- Retour contextuel depuis les qualifications individuelles. Le menu Mon
+  planning dépend d’un profil opérationnel.
+- Migration 0027 pour les demandes, les brouillons de fonctions et les
+  références de photos. Pillow 13.0.0 traite les images. Les sauvegardes
+  complètes associent la base et le répertoire privé des photos.
+
 - Gestion fonctionnelle des grades, fonctions et qualifications. Archivage
   conservant les associations, protection des suppressions et confirmations
   sensibles. Les versions du catalogue protègent les brouillons concernés.

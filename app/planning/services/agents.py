@@ -61,7 +61,7 @@ def charger_auteur(auteur_id):
     return auteur
 
 
-def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
+def normaliser_telephone(telephone):
     telephone = str(telephone or "").strip()
 
     if len(telephone) > 30:
@@ -69,6 +69,11 @@ def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
             "Le numero de telephone est trop long."
         )
 
+    return telephone
+
+
+def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
+    telephone = normaliser_telephone(telephone)
     grade_id = verifier_identifiant(grade_id)
 
     grade = Grade.objects.filter(pk=grade_id).first()
@@ -397,3 +402,30 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif):
     )
 
     return True
+
+
+def appliquer_identite_demandee(*, auteur, profil, nature, valeur):
+    """Applique un seul champ officiel dans la transaction de décision."""
+    from .securite import revoquer_acces_compte
+
+    utilisateur = profil.utilisateur
+    exiger_gestion_compte(auteur, utilisateur)
+    exiger_permission(auteur, "auth.change_user")
+    if nature == "grade":
+        grade = Grade.objects.filter(pk=valeur, active=True).first()
+        if grade is None:
+            raise ValidationError("Ce grade est archivé ou introuvable.")
+        profil.grade = grade
+        profil.save(update_fields=["grade"])
+    else:
+        champ, valider = {
+            "nom": ("last_name", normaliser_nom),
+            "prenom": ("first_name", normaliser_prenom),
+            "matricule": ("username", lambda v: verifier_matricule_unique(v, utilisateur.pk)),
+            "email": ("email", lambda v: verifier_email_unique(v, utilisateur.pk)),
+        }[nature]
+        setattr(utilisateur, champ, valider(valeur))
+        utilisateur.save(update_fields=[champ])
+        if nature in {"matricule", "email"}:
+            revoquer_acces_compte(utilisateur.pk)
+    journaliser(auteur=auteur, action="agent.identite_validee", objet=profil, details={"champ": nature})

@@ -1,0 +1,19 @@
+{% extends "planning/profil_base.html" %}
+{% block title %}Vérification de la nouvelle adresse · {{ dispo_name }}{% endblock %}
+{% block content %}
+<main class="profil-container">
+    <a href="{% url 'mon_profil' %}#mes-demandes">Retour à mes demandes</a>
+    <section class="profil-card">
+        <h1>Vérifier la nouvelle adresse e-mail</h1>
+        {% include "planning/_messages_profil.html" %}
+        <form method="post">
+            {% csrf_token %}{{ formulaire.as_p }}
+            <button class="bouton-agents bouton-agents-principal" type="submit">Vérifier l’adresse</button>
+        </form>
+        <form method="post" action="{% url 'renvoyer_verification_profil' identifiant %}">
+            {% csrf_token %}
+            <button class="bouton-agents" type="submit">Renvoyer un code</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

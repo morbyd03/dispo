@@ -1,0 +1,31 @@
+{% extends "planning/profil_base.html" %}
+{% block title %}Demande de modification · {{ dispo_name }}{% endblock %}
+{% block content %}
+<main class="profil-container">
+    <a href="{% url 'mon_profil' %}">Retour à mon profil</a>
+    <section class="profil-card">
+        <h1>Demande de modification · {{ nature.label }}</h1>
+        {% if nature.value == "email" %}
+            <p>Vous devrez vérifier la nouvelle adresse. Votre adresse officielle reste utilisable jusqu’à la décision.</p>
+        {% elif nature.value == "qualification" %}
+            <p>Les dates indiquées s’appliquent à chaque qualification sélectionnée. Laissez-les vides si elles sont inconnues ou pour un retrait.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ formulaire.non_field_errors }}
+            {% for champ in formulaire %}
+                {% if champ.widget_type == "checkboxselectmultiple" %}
+                    <fieldset>
+                        <legend>{{ champ.label }}</legend>
+                        <label hidden>Rechercher <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
+                        {{ champ.errors }}{{ champ }}
+                    </fieldset>
+                {% else %}
+                    <p>{{ champ.label_tag }} {{ champ }}</p>{{ champ.errors }}
+                {% endif %}
+            {% endfor %}
+            <button class="bouton-agents bouton-agents-principal" type="submit">Envoyer la demande</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

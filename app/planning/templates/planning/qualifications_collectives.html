@@ -1,7 +1,7 @@
 {% extends "planning/base.html" %}
 {% load static l10n %}
 
-{% block title %}Matrice des qualifications · {{ dispo_name }}{% endblock %}
+{% block title %}Fonctions et qualifications · {{ dispo_name }}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
@@ -11,22 +11,32 @@
 {% block content %}
 <main class="interface-agents qualifications-collectives">
     <header class="entete-interface-agents">
-        <h1>Matrice des qualifications</h1>
-        <a href="{% url 'liste_agents' %}" class="bouton-agents">Retour à la liste des agents</a>
+        <h1>Fonctions et qualifications</h1>
+        {% if retour_agents %}<a href="{% url 'liste_agents' %}" class="bouton-agents">Retour à la liste des agents</a>{% endif %}
     </header>
     {% if erreur %}<p class="carte-interface-agents erreur-qualifications" role="alert">{{ erreur }}</p>{% endif %}
     {% for message in messages %}<p class="carte-interface-agents" role="status">{{ message }}</p>{% endfor %}
-    {% url "qualifications_collectives" as url_filtres %}
+    <nav class="actions-interface-agents" aria-label="Mode de la matrice">
+        {% if dispo_acces_fonctions %}<a data-changer-mode class="bouton-agents" href="{% url 'fonctions_collectives' %}"{% if mode_fonctions %} aria-current="page"{% endif %}>Fonctions</a>{% endif %}
+        {% if dispo_acces_qualifications %}<a data-changer-mode class="bouton-agents" href="{% url 'qualifications_collectives' %}"{% if not mode_fonctions %} aria-current="page"{% endif %}>Qualifications</a>{% endif %}
+    </nav>
+    {% url route_matrice as url_filtres %}
     {% include "planning/filtres_agents.html" with url_filtres=url_filtres %}
     <ul class="legende-qualifications carte-interface-agents" aria-label="États des qualifications et modifications prévues">
+        {% if mode_fonctions %}
+        <li><b class="etat-valide" aria-hidden="true">✓</b> Attribuée</li>
+        <li><b class="etat-non_attribuee" aria-hidden="true">–</b> Non attribuée</li>
+        <li><b class="etat-archivee" aria-hidden="true">🔒</b> Attribuée (archivée)</li>
+        {% else %}
         {% for code, symbole, libelle in legende %}
         <li><b class="etat-{{ code }}" aria-hidden="true">{{ symbole }}</b> {{ libelle }}</li>
         {% endfor %}
+        {% endif %}
         <li data-interactif hidden><b class="prevu-attribuer" aria-hidden="true">+</b> Attribution prévue</li>
-        <li data-interactif hidden><b class="prevu-modifier" aria-hidden="true">↔</b> Dates à modifier</li>
+        {% if not mode_fonctions %}<li data-interactif hidden><b class="prevu-modifier" aria-hidden="true">↔</b> Dates à modifier</li>{% endif %}
         <li data-interactif hidden><b class="prevu-retirer" aria-hidden="true">−</b> Retrait prévu</li>
     </ul>
-    <p class="aide-qualifications" data-interactif hidden>Cliquez sur une cellule modifiable pour préparer ou annuler une attribution ou un retrait. Le calendrier ouvre les dates de validité.</p>
+    <p class="aide-qualifications" data-interactif hidden>Cliquez sur une cellule modifiable pour préparer ou annuler une attribution ou un retrait.{% if not mode_fonctions %} Le calendrier ouvre les dates de validité.{% endif %}</p>
 
     <form method="post" action="{{ url_matrice }}" id="operation-qualifications">
         {% csrf_token %}
@@ -35,11 +45,11 @@
         <details class="carte-interface-agents actions-qualifications"{% if operation.errors %} open{% endif %}>
             <summary>Action sur la sélection</summary>
             <p>Sélectionnez un ou plusieurs agents dans la matrice.</p>
-            <noscript><p>Pour modifier les dates, laissez un champ vide pour effacer la date correspondante.</p></noscript>
+            {% if not mode_fonctions %}<noscript><p>Pour modifier les dates, laissez un champ vide pour effacer la date correspondante.</p></noscript>{% endif %}
             <div class="champs-interface-agents">{{ operation.as_p }}</div>
-            <p data-interactif hidden><label class="case-interface-agents"><input type="checkbox" name="effacer_dates_vides">
+            {% if not mode_fonctions %}<p data-interactif hidden><label class="case-interface-agents"><input type="checkbox" name="effacer_dates_vides">
                 Effacer les dates laissées vides lors d’une modification de dates
-            </label></p>
+            </label></p>{% endif %}
             <div class="actions-interface-agents">
                 <output id="nombre-agents" hidden aria-live="polite"></output>
                 <button type="button" id="selectionner-agents" class="bouton-agents" hidden>Sélectionner tous les agents modifiables</button>
@@ -52,23 +62,23 @@
         {% endif %}
 
         <div class="zone-matrice">
-            <div class="conteneur-tableau-agents conteneur-matrice" tabindex="0" role="region" aria-label="Tableau des qualifications">
+            <div class="conteneur-tableau-agents conteneur-matrice" tabindex="0" role="region" aria-label="Tableau des {% if mode_fonctions %}fonctions{% else %}qualifications{% endif %}">
                 <table class="tableau-agents matrice-qualifications">
                     <colgroup span="1"></colgroup>
                     {% for categorie, competences in groupes %}<colgroup span="{{ competences|length }}"></colgroup>{% endfor %}
-                    <colgroup span="1"></colgroup>
+                    {% if not mode_fonctions %}<colgroup span="1"></colgroup>{% endif %}
                     <thead>
                         <tr>
                             <th rowspan="2" scope="col" class="agent-matrice">Agent</th>
                             {% for categorie, competences in groupes %}
                             <th colspan="{{ competences|length }}" scope="colgroup" class="categorie-matrice">{{ categorie|default:"Sans catégorie" }}</th>
                             {% endfor %}
-                            <th rowspan="2" scope="col" class="archives-matrice">Qualifications archivées</th>
+                            {% if not mode_fonctions %}<th rowspan="2" scope="col" class="archives-matrice">Qualifications archivées</th>{% endif %}
                         </tr>
                         <tr>
                             {% for categorie, competences in groupes %}
                             {% for competence in competences %}
-                            <th scope="col">{{ competence.nom }}</th>
+                            <th scope="col">{{ competence.nom }}{% if mode_fonctions and not competence.active %}<small>Archivée</small>{% endif %}</th>
                             {% endfor %}
                             {% endfor %}
                         </tr>
@@ -89,16 +99,16 @@
                                 <small>{% include "planning/statut_agent.html" with utilisateur=ligne.profil.utilisateur only %}</small>
                             </th>
                             {% for cellule in ligne.cellules %}
-                            {% include "planning/cellule_qualification.html" with cellule=cellule profil=ligne.profil only %}
+                            {% include "planning/cellule_qualification.html" with cellule=cellule profil=ligne.profil mode_fonctions=mode_fonctions only %}
                             {% endfor %}
-                            <td>
+                            {% if not mode_fonctions %}<td>
                                 {% for archive in ligne.archives %}
                                 <div><span aria-hidden="true">🔒</span> {{ archive.competence.nom }} · Archivée
                                     {% if archive.date_validation %}<small>Début {{ archive.date_validation|date:"d/m/Y" }}</small>{% endif %}
                                     {% if archive.date_expiration %}<small>Fin {{ archive.date_expiration|date:"d/m/Y" }}</small>{% endif %}
                                 </div>
                                 {% empty %}—{% endfor %}
-                            </td>
+                            </td>{% endif %}
                         </tr>
                         {% empty %}
                         <tr><td colspan="{{ nombre_colonnes }}">Aucun agent ne correspond aux filtres.</td></tr>
@@ -109,7 +119,7 @@
             <div id="barre-lot" class="barre-lot-qualifications carte-interface-agents" hidden>
                 <output id="bilan-lot" class="bilan-lot-qualifications" aria-live="polite">
                     <span>Attributions <b id="total-attribuer">0</b></span>
-                    <span>Modifications de dates <b id="total-modifier">0</b></span>
+                    {% if not mode_fonctions %}<span>Modifications de dates <b id="total-modifier">0</b></span>{% endif %}
                     <span>Retraits <b id="total-retirer">0</b></span>
                     <span>Total <b id="total-lot">0</b></span>
                 </output>
@@ -126,7 +136,7 @@
         <input type="hidden" name="lot">
     </form>
 
-    <dialog id="dates-cellule" class="dialogue-qualification" aria-labelledby="titre-dates-cellule">
+    {% if not mode_fonctions %}<dialog id="dates-cellule" class="dialogue-qualification" aria-labelledby="titre-dates-cellule">
         <form id="formulaire-dates-cellule" method="dialog">
             <h2 id="titre-dates-cellule">Dates de validité</h2>
             <p id="cible-dates-cellule"></p>
@@ -139,7 +149,7 @@
                 <button type="button" id="fermer-dates-cellule" class="bouton-agents">Fermer</button>
             </div>
         </form>
-    </dialog>
+    </dialog>{% endif %}
     {{ lot_initial|json_script:"lot-initial-qualifications" }}
 </main>
 {% endblock %}

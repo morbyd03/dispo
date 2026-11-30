@@ -1,0 +1,31 @@
+{% extends "planning/profil_base.html" %}
+{% block title %}Demandes à traiter · {{ dispo_name }}{% endblock %}
+{% block content %}
+<main class="profil-container">
+    <h1>Demandes à traiter</h1>
+    <form class="profil-actions" method="get">
+        <label>Agent <input type="search" name="agent" value="{{ agent_filtre }}" maxlength="150"></label>
+        <label>Nature <select name="nature"><option value="">Toutes</option>
+            {% for code, libelle in natures %}<option value="{{ code }}"{% if nature_filtre == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select></label>
+        <label>État <select name="etat"><option value="">Tous</option>
+            {% for code, libelle in etats %}<option value="{{ code }}"{% if etat_filtre == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select></label>
+        <button class="bouton-agents" type="submit">Filtrer</button>
+    </form>
+    {% for demande in demandes %}
+        <article class="profil-card">
+            <h2><a href="{% url 'traiter_demande_profil' demande.pk %}">{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · {{ demande.get_nature_display }}</a></h2>
+            <p>{{ demande.cree_le|date:"d/m/Y à H:i" }} · {{ demande.get_etat_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %}</p>
+            {% include "planning/_valeurs_demande.html" %}
+        </article>
+    {% empty %}<p>Aucune demande pour ces filtres.</p>{% endfor %}
+    {% if page.has_other_pages %}
+        <nav class="profil-actions" aria-label="Pagination">
+            {% if page.has_previous %}<a href="?{{ filtres }}&amp;page={{ page.previous_page_number }}">Précédente</a>{% endif %}
+            <span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a href="?{{ filtres }}&amp;page={{ page.next_page_number }}">Suivante</a>{% endif %}
+        </nav>
+    {% endif %}
+</main>
+{% endblock %}

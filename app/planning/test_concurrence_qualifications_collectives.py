@@ -13,25 +13,7 @@ from .services.qualifications_collectives import (
 )
 
 
-@skipUnless(connection.settings_dict["TEST"]["NAME"] == "/data/test_concurrence.sqlite3",
-            "Nécessite deux connexions à la base SQLite fictive sur disque.")
-class ConcurrenceQualificationsCollectivesTests(TransactionTestCase):
-    def setUp(self):
-        utilisateurs = get_user_model().objects
-        self.auteur = utilisateurs.create(username="validateur", is_superuser=True)
-        self.profil = ProfilAgent.objects.create(utilisateur=utilisateurs.create(username="0001"))
-        self.competence = Competence.objects.create(code="concurrence", nom="Compétence de test")
-        self.identifiant, _ = preparer_previsualisation(
-            auteur_id=self.auteur.pk, profils=[self.profil.pk], competence_id=self.competence.pk,
-            action="attribuer",
-        )
-
-    def confirmer(self):
-        return confirmer_previsualisation(
-            auteur_id=self.auteur.pk, identifiant=self.identifiant,
-            confirmation=True, confirmation_retraits=False,
-        )
-
+class CoursesSQLite:
     def courses(self, premiere):
         verrou = Event()
         seconde_prete = Event()
@@ -64,6 +46,25 @@ class ConcurrenceQualificationsCollectivesTests(TransactionTestCase):
             resultat = tache_1.result(timeout=30)
             tache_2.result(timeout=30)
         return resultat
+
+@skipUnless(connection.settings_dict["TEST"]["NAME"] == "/data/test_concurrence.sqlite3",
+            "Nécessite deux connexions à la base SQLite fictive sur disque.")
+class ConcurrenceQualificationsCollectivesTests(CoursesSQLite, TransactionTestCase):
+    def setUp(self):
+        utilisateurs = get_user_model().objects
+        self.auteur = utilisateurs.create(username="validateur", is_superuser=True)
+        self.profil = ProfilAgent.objects.create(utilisateur=utilisateurs.create(username="0001"))
+        self.competence = Competence.objects.create(code="concurrence", nom="Compétence de test")
+        self.identifiant, _ = preparer_previsualisation(
+            auteur_id=self.auteur.pk, profils=[self.profil.pk], competence_id=self.competence.pk,
+            action="attribuer",
+        )
+
+    def confirmer(self):
+        return confirmer_previsualisation(
+            auteur_id=self.auteur.pk, identifiant=self.identifiant,
+            confirmation=True, confirmation_retraits=False,
+        )
 
     def test_double_confirmation(self):
         bilan = self.courses(self.confirmer)

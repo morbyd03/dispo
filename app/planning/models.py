@@ -95,6 +95,7 @@ class ProfilAgent(models.Model):
         blank=True,
         verbose_name="Téléphone",
     )
+    photo = models.CharField(max_length=36, blank=True, editable=False)
     fonctions = models.ManyToManyField(
         FonctionAgent,
         blank=True,
@@ -454,6 +455,77 @@ class ImportAgentTemporaire(models.Model):
 
 
 class PrevisualisationQualifications(models.Model):
+    auteur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    identifiant = models.UUIDField(default=uuid4, unique=True, editable=False)
+    selection = models.JSONField(editable=False)
+    empreinte = models.CharField(max_length=64, editable=False)
+    expire_le = models.DateTimeField()
+
+
+class DemandeProfil(models.Model):
+    class Nature(models.TextChoices):
+        NOM = "nom", "Nom"
+        PRENOM = "prenom", "Prénom"
+        MATRICULE = "matricule", "Matricule"
+        EMAIL = "email", "Adresse e-mail"
+        GRADE = "grade", "Grade"
+        FONCTION = "fonction", "Fonction"
+        QUALIFICATION = "qualification", "Qualification"
+
+    class Etat(models.TextChoices):
+        VERIFICATION = "verification", "Nouvelle adresse à vérifier"
+        ATTENTE = "attente", "En attente"
+        ACCEPTEE = "acceptee", "Acceptée"
+        REFUSEE = "refusee", "Refusée"
+        ANNULEE = "annulee", "Annulée"
+        OBSOLETE = "obsolete", "Obsolète"
+        SATISFAITE = "satisfaite", "Déjà satisfaite"
+
+    class Operation(models.TextChoices):
+        MODIFIER = "modifier", "Correction"
+        ATTRIBUER = "attribuer", "Attribution"
+        RENOUVELER = "renouveler", "Renouvellement"
+        RETIRER = "retirer", "Retrait"
+
+    EN_COURS = (Etat.VERIFICATION, Etat.ATTENTE)
+    demandeur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    validateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="decisions_profil",
+    )
+    nature = models.CharField(max_length=16, choices=Nature.choices)
+    operation = models.CharField(max_length=16, choices=Operation.choices)
+    reference = models.PositiveBigIntegerField(default=0)
+    libelle_reference = models.CharField(max_length=200, blank=True)
+    libelle_officielle_origine = models.CharField(max_length=200, blank=True)
+    profil_origine = models.PositiveBigIntegerField()
+    officielle = models.JSONField(null=True)
+    proposee = models.JSONField(null=True)
+    commentaire = models.CharField(max_length=1000, blank=True)
+    etat = models.CharField(max_length=16, choices=Etat.choices, db_index=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    traite_le = models.DateTimeField(null=True)
+    commentaire_decision = models.CharField(max_length=1000, blank=True)
+    preuve_email = models.CharField(max_length=64, blank=True, editable=False)
+    preuve_expire_le = models.DateTimeField(null=True, editable=False)
+    contexte_email = models.CharField(max_length=64, blank=True, editable=False)
+
+    @property
+    def annulable(self):
+        return self.etat in self.EN_COURS
+
+    class Meta:
+        ordering = ["-cree_le", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["demandeur", "nature", "reference"],
+                condition=models.Q(etat__in=("verification", "attente")),
+                name="dispo_demande_profil_ouverte_unique",
+            ),
+        ]
+
+
+class PrevisualisationFonctions(models.Model):
     auteur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     identifiant = models.UUIDField(default=uuid4, unique=True, editable=False)
     selection = models.JSONField(editable=False)

@@ -8,6 +8,7 @@ from ...services.imports_temporaires import (
 
 from ...services.qualifications_collectives import purger_previsualisations_qualifications
 from ...limitations_securite import purger_compteurs_securite
+from ...services.fonctions_collectives import purger_previsualisations_fonctions
 
 
 class Command(BaseCommand):
@@ -21,6 +22,7 @@ class Command(BaseCommand):
         try:
             nombre = purger_imports_temporaires()
             qualifications = purger_previsualisations_qualifications()
+            fonctions = purger_previsualisations_fonctions()
             compteurs = purger_compteurs_securite()
 
         except OperationalError as erreur:
@@ -36,4 +38,5 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(f"Previsualisations de qualifications supprimees : {qualifications}")
         )
+        self.stdout.write(self.style.SUCCESS(f"Prévisualisations de fonctions supprimées : {fonctions}"))
         self.stdout.write(self.style.SUCCESS(f"Compteurs de sécurité supprimés : {compteurs}"))

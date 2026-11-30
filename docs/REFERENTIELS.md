@@ -80,3 +80,13 @@ Un brouillon devenu obsolète doit être préparé à nouveau.
    [Galons](GALONS.md)
 
 Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Sélections dans le profil et les fiches
+
+Les listes reprennent les référentiels configurés. Le grade se choisit seul,
+tandis que les fonctions et qualifications peuvent être sélectionnées ensemble
+pour déposer plusieurs demandes. Les filtres de recherche conservent les
+choix cochés. Les références archivées apparaissent dans le profil lorsqu’elles
+sont attribuées. Une fonction archivée déjà attribuée est retirable depuis la
+fiche et depuis la matrice des fonctions. Une nouvelle attribution exige une
+référence active. [Profil](PROFIL_PERSONNEL.md) · [Matrice](QUALIFICATIONS_COLLECTIVES.md)
