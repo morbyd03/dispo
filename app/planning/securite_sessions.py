@@ -8,8 +8,9 @@ from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 
-from .autorisations import compte_privilegie
-from .services.securite import changement_mot_de_passe_requis, version_securite_compte
+from .autorisations import compte_privilegie, habilitations_requete
+from .models import SecuriteCompte
+from .services.securite import version_securite_compte
 
 
 CLE_VERSION_SESSION = "dispo_version_securite"
@@ -45,7 +46,13 @@ def enregistrer_version_securite(sender, request, user, **kwargs):
         configurer_duree_session(request, user)
 
 
-def session_securite_valide(request):
+def lire_etat_session(utilisateur):
+    return SecuriteCompte.objects.filter(utilisateur=utilisateur).values_list(
+        "version", "changement_mot_de_passe_requis",
+    ).first() or (0, False)
+
+
+def session_securite_valide(request, *, etat=None, lecture_http=False):
     utilisateur = request.user
 
     if not utilisateur.is_authenticated:
@@ -56,16 +63,21 @@ def session_securite_valide(request):
     )
     expiration = request.session.get(CLE_EXPIRATION_SESSION)
 
-    return (
+    if etat is None:
+        etat = lire_etat_session(utilisateur)
+    if not (
         utilisateur.is_active
         and type(expiration) is int
         and expiration > timezone.now().timestamp()
         and type(version_session) is int
-        and version_session == version_securite_compte(
-            utilisateur.pk
-        )
-        and not (request.session.get(CLE_PERSISTANCE_SESSION) and compte_privilegie(utilisateur))
-    )
+        and version_session == etat[0]
+    ):
+        return False
+
+    if not request.session.get(CLE_PERSISTANCE_SESSION):
+        return True
+    droits = habilitations_requete(request) if lecture_http else None
+    return not compte_privilegie(utilisateur, droits=droits)
 
 
 def actualiser_utilisateur_session(request):
@@ -116,7 +128,14 @@ class VerificationSecuriteSessionMiddleware:
         utilisateur = request.user
 
         if utilisateur.is_authenticated:
-            if not session_securite_valide(request):
+            # La version est contrôlée après la lecture des droits affichés.
+            # Un gain concurrent ne peut pas ouvrir un GET avec l’ancienne session.
+            if request.method in {"GET", "HEAD"}:
+                habilitations_requete(request)
+            etat = lire_etat_session(utilisateur)
+            if session_securite_valide(request, etat=etat, lecture_http=True):
+                request._dispo_changement_requis = etat[1]
+            else:
                 logout(request)
 
         elif "_auth_user_id" in request.session:
@@ -132,7 +151,7 @@ class VerificationSecuriteSessionMiddleware:
         if (
             request.user.is_authenticated
             and request.resolver_match.view_name not in exceptions
-            and changement_mot_de_passe_requis(request.user.pk)
+            and getattr(request, "_dispo_changement_requis", False)
         ):
             reponse = redirect("changer_mot_de_passe")
             add_never_cache_headers(reponse)

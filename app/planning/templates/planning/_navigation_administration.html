@@ -1,7 +1,7 @@
 {% with route=request.resolver_match.url_name %}
-{% if dispo_acces_gestion_agents or dispo_acces_qualifications or dispo_acces_csv or dispo_acces_demandes or dispo_acces_fonctions %}
+{% if dispo_acces_gestion_agents or dispo_acces_liste_qualifications or dispo_acces_import or dispo_acces_export or dispo_acces_demandes or dispo_acces_fonctions or dispo_acces_habilitations %}
     <div class="dispo-nav-label">Administration</div>
-    {% if dispo_acces_gestion_agents or dispo_acces_qualifications %}
+    {% if dispo_acces_gestion_agents or dispo_acces_liste_qualifications %}
         <a href="{% url 'liste_agents' %}"{% if route == 'liste_agents' or route == 'ajouter_agent' or route == 'modifier_agent' or route == 'qualifications_agent' or route == 'droits_agent' or route == 'definir_mot_de_passe' %} class="active" aria-current="page"{% endif %}>
             {% if dispo_acces_gestion_agents %}Gestion des agents{% else %}Qualifications individuelles{% endif %}
         </a>
@@ -12,9 +12,14 @@
     {% if dispo_acces_demandes %}
         <a href="{% url 'demandes_a_traiter' %}"{% if route == 'demandes_a_traiter' or route == 'traiter_demande_profil' %} class="active" aria-current="page"{% endif %}>Demandes à traiter{% if dispo_compteur_demandes %} <span class="dispo-compteur">{{ dispo_compteur_demandes }}</span>{% endif %}</a>
     {% endif %}
-    {% if dispo_acces_csv %}
+    {% if dispo_acces_import %}
         <a href="{% url 'import_agents' %}"{% if 'import_agents' in route %} class="active" aria-current="page"{% endif %}>Importer les agents</a>
+    {% endif %}
+    {% if dispo_acces_export %}
         <a href="{% url 'export_agents' %}"{% if 'export_agents' in route %} class="active" aria-current="page"{% endif %}>Exporter les agents</a>
+    {% endif %}
+    {% if dispo_acces_habilitations %}
+        <a href="{% url 'liste_habilitations' %}"{% if 'habilitation' in route or route == 'droits_agent' %} class="active" aria-current="page"{% endif %}>Habilitations</a>
     {% endif %}
 {% endif %}
 {% if dispo_referentiels %}

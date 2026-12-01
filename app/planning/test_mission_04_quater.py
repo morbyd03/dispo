@@ -53,6 +53,10 @@ class BaseMissionQuater:
 
     def accorder(self, utilisateur, permission):
         utilisateur.user_permissions.add(Permission.objects.get(codename=permission))
+        if permission.endswith("_competenceagent"):
+            utilisateur.user_permissions.add(*Permission.objects.filter(
+                codename__in=("consulter_qualifications_agents", "traiter_demande_qualification"),
+            ))
 
 
 class AutoEditionTests(BaseMissionQuater, TestCase):
@@ -205,11 +209,20 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
             auteur_id=(auteur or self.admin).pk, identifiant=demande.pk, decision=decision, commentaire=commentaire,
         )
 
+    def definir_mot_de_passe_email(self):
+        mot_de_passe = "Fictif-test-confirmation-Iris!372"
+        self.agent.set_password(mot_de_passe)
+        self.agent.save(update_fields=["password"])
+        self.client.force_login(self.agent)
+        return mot_de_passe
+
     def email(self, valeur="nouvelle@example.test"):
-        reponse = self.poster("demander_profil", "email", donnees={"valeur": valeur}, HTTP_HOST="testserver")
+        reponse = self.poster("demander_profil", "email", donnees={
+            "valeur": valeur, "mot_de_passe": self.definir_mot_de_passe_email(),
+        }, HTTP_HOST="testserver")
         self.assertEqual(reponse.status_code, 302)
         demande = DemandeProfil.objects.get(nature="email")
-        code = re.search(r"minutes : (\S+)", mail.outbox[-1].body)[1]
+        code = re.search(r": ([A-Za-z0-9_-]{43})", mail.outbox[-1].body)[1]
         lien = "https://recette.example.test:8443" + reverse("verifier_email_profil", args=[demande.pk])
         self.assertIn(lien, mail.outbox[-1].body)
         self.assertNotIn(code, lien)
@@ -322,7 +335,8 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
             self.decider(demande_qual, auteur=self.agent)
         self.client.force_login(self.autre)
         self.assertEqual(self.ouvrir("traiter_demande_profil", demande.pk).status_code, 404)
-        self.assertEqual(self.ouvrir("demandes_a_traiter").context["dispo_compteur_demandes"], 0)
+        self.assertEqual(self.ouvrir("demandes_a_traiter").context["dispo_compteur_demandes"], 1)
+        self.decider(demande_qual, auteur=self.autre)
         self.decider(demande)
         self.assertTrue(self.profil.fonctions.filter(pk=fonction.pk).exists())
 
@@ -340,20 +354,26 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         self.assertGreater(version_securite_compte(self.agent.pk), ancienne_version)
         self.assertEqual(self.ouvrir("mon_profil").status_code, 302)
 
-    def test_email_deux_conditions_rejeu_et_revocation(self):
+    def test_email_changement_autonome_rejeu_et_revocation(self):
         demande, code = self.email()
         self.assertNotEqual(demande.preuve_email, code)
         self.assertFalse(JournalAction.objects.filter(details__icontains=code).exists())
-        with self.assertRaises(ValidationError):
-            self.decider(demande)
-        self.assertEqual(self.verifier_email(demande, code).status_code, 302)
-        self.assertEqual(self.verifier_email(demande, code).status_code, 404)
         self.agent.refresh_from_db()
         self.assertEqual(self.agent.email, "iris@example.test")
-        self.decider(demande)
-        self.agent.refresh_from_db()
-        self.assertEqual(self.agent.email, "nouvelle@example.test")
+        with self.assertRaises(PermissionDenied):
+            self.decider(demande)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertContains(self.verifier_email(demande, code), "Adresse e-mail modifiée")
+        self.assertEqual(mail.outbox[-1].to, ["iris@example.test"])
         self.assertEqual(self.ouvrir("mon_profil").status_code, 302)
+        self.agent.refresh_from_db()
+        demande.refresh_from_db()
+        self.assertEqual(self.agent.email, "nouvelle@example.test")
+        self.assertEqual(demande.etat, "acceptee")
+        self.assertIsNone(demande.validateur_id)
+        self.assertFalse(demande.preuve_email or demande.contexte_email)
+        self.client.force_login(self.agent)
+        self.assertEqual(self.verifier_email(demande, code).status_code, 404)
 
     def test_email_expiration_renvoi_quota_et_reservation_tardive(self):
         demande, code = self.email()
@@ -362,17 +382,20 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         for _ in range(3):
             self.assertEqual(self.poster("renvoyer_verification_profil", demande.pk).status_code, 302)
         self.assertEqual(len(mail.outbox), 3)
-        nouveau_code = re.search(r"minutes : (\S+)", mail.outbox[-1].body)[1]
+        nouveau_code = re.search(r": ([A-Za-z0-9_-]{43})", mail.outbox[-1].body)[1]
         self.assertContains(self.verifier_email(demande, code), "invalide ou expiré")
-        self.assertEqual(self.verifier_email(demande, nouveau_code).status_code, 302)
         get_user_model().objects.create_user(username="999", email="nouvelle@example.test")
-        self.assertEqual(self.decider(demande, "obsolete").etat, "obsolete")
+        self.assertContains(self.verifier_email(demande, nouveau_code), "déjà utilisée")
+        self.agent.refresh_from_db()
+        self.assertEqual(self.agent.email, "iris@example.test")
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend")
     def test_email_simule_sans_code_dans_la_console(self):
         with TemporaryDirectory() as dossier, redirect_stdout(StringIO()) as sortie:
             with override_settings(DISPO_PHOTOS_DIR=Path(dossier) / "photos"):
-                reponse = self.poster("demander_profil", "email", donnees={"valeur": "nouvelle@example.test"})
+                reponse = self.poster("demander_profil", "email", donnees={
+                    "valeur": "nouvelle@example.test", "mot_de_passe": self.definir_mot_de_passe_email(),
+                })
                 self.assertEqual(reponse.status_code, 302)
             self.assertEqual(sortie.getvalue(), "")
             messages = list((Path(dossier) / "courriels-verification-locaux").glob("*.log"))

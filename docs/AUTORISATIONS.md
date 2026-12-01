@@ -1,214 +1,166 @@
 # Autorisations de Dispo
 
-## Principes
+## Sources et comptes
 
-Les autorisations sont independantes des grades,
-des fonctions et des qualifications operationnelles.
+Les grades, fonctions du centre et qualifications opérationnelles décrivent
+l’agent. Les habilitations sont attribuées indépendamment. Un compte actif
+avec profil opérationnel accède à ses disponibilités, au planning collectif,
+à son profil, à ses demandes et à sa sécurité personnelle. Ces droits
+communs découlent du profil opérationnel. Un compte ordinaire sans
+profil conserve sa sécurité personnelle. Le statut administrateur maintient
+l’accès technique ou administratif au planning collectif.
 
-Les services metier controlent les droits de leur auteur.
-Les interfaces transmettent l'identifiant issu de la
-session authentifiee, jamais celui fourni par un formulaire.
+Le groupe réservé **Administrateurs Dispo** porte le statut fonctionnel.
+Ses membres actifs disposent de tout le catalogue et administrent les
+habilitations. Ce statut ne change ni `is_staff`, ni `is_superuser`.
+L’administration technique exige un compte actif cumulant ses deux
+indicateurs Django. Le superutilisateur peut aussi intervenir sur les
+parcours fonctionnels dans les limites de protection des cibles.
 
-Les controles des services ne reposent pas uniquement
-sur la visibilite des boutons dans les interfaces.
+Les profils configurables utilisent les relations entre groupes et permissions
+Django. Les attributions individuelles utilisent les permissions de
+l’utilisateur. Dispo contrôle l’identité exacte de chaque permission
+fonctionnelle par son type de contenu et son code. Seuls les groupes
+gérés comme profils actifs contribuent aux habilitations. Un groupe peut
+être attribué à plusieurs agents et un agent peut cumuler plusieurs profils.
 
-## Agent
+Les droits sont l’union des sources actives. Un droit dont un prérequis
+manque reste attribué mais sans effet. Un prérequis peut provenir d’un autre
+profil ou d’une attribution individuelle. Le retrait d’une source conserve
+les droits couverts par les autres sources. **Mon profil** et la fiche
+d’habilitations présentent leur provenance.
 
-- Gestion de ses propres disponibilites.
-- Consultation du planning collectif.
-- Consultation de ses informations personnelles.
-- Changement de son mot de passe.
-- Déconnexion de toutes ses sessions depuis son profil.
-- Aucune administration des autres comptes.
+## Catalogue du lot A
 
-Un profil operationnel est necessaire pour declarer
-des disponibilites.
+Les identifiants ci-dessous sont préfixés par `planning.`. Les deux droits
+de consultation sont classés en lecture. Les autres droits sont classés
+sensibles pour la politique de session. Les prérequis de consultation
+sont des droits à attribuer explicitement.
 
-## Administrateur Dispo
+| Domaine | Identifiant | Opération | Prérequis |
+| --- | --- | --- | --- |
+| Personnel | `consulter_agents` | Consulter la fiche administrative | — |
+| Personnel | `creer_agent` | Créer un agent | Consulter les fiches |
+| Personnel | `modifier_agent` | Modifier les informations administratives | Consulter les fiches |
+| Personnel | `modifier_statut_agent` | Activer ou désactiver | Consulter les fiches |
+| Fonctions | `attribuer_fonction` | Attribuer une fonction | Consulter les fiches |
+| Fonctions | `retirer_fonction` | Retirer une fonction | Consulter les fiches |
+| Qualifications | `consulter_qualifications_agents` | Consulter le contexte opérationnel des qualifications | — |
+| Qualifications | `add_competenceagent` | Attribuer une qualification | Consulter les qualifications |
+| Qualifications | `change_competenceagent` | Modifier les dates | Consulter les qualifications |
+| Qualifications | `delete_competenceagent` | Retirer une qualification | Consulter les qualifications |
+| Demandes | `traiter_demande_identite` | Traiter les demandes d’identité | Modifier les informations |
+| Demandes | `traiter_demande_grade` | Traiter les demandes de changement de grade | Modifier les informations |
+| Demandes | `traiter_demande_fonction` | Traiter les demandes de fonctions | Consulter les fiches et droit d’attribution ou de retrait concerné |
+| Demandes | `traiter_demande_qualification` | Traiter les demandes de qualifications | Consulter les qualifications et droit correspondant à l’opération |
+| Assistance | `envoyer_activation` | Envoyer un lien d’activation | Consulter les fiches |
+| Assistance | `envoyer_recuperation` | Envoyer un lien de récupération | Consulter les fiches |
+| Assistance | `definir_mot_de_passe` | Définir un mot de passe | Consulter les fiches |
+| Assistance | `revoquer_sessions` | Révoquer les sessions | Consulter les fiches |
+| CSV | `importer_agents` | Préparer et confirmer l’import | Consulter les fiches et droits liés aux opérations demandées |
+| CSV | `exporter_agents` | Télécharger le CSV | Consulter les fiches |
+| Référentiels | `administrer_grades` | Administrer les grades | — |
+| Référentiels | `administrer_fonctions` | Administrer les fonctions | — |
+| Référentiels | `administrer_qualifications` | Administrer les qualifications | — |
+| Référentiels | `administrer_statuts` | Administrer les statuts de disponibilité | — |
 
-L'administration fonctionnelle repose sur le groupe
-Administrateurs Dispo et les permissions correspondantes.
+La liste, le compteur, le détail, l’historique administratif et la décision
+utilisent les mêmes critères. Les responsables traitent les demandes
+d’autres agents opérationnels, y compris les administrateurs. Les demandes
+personnelles peuvent être suivies par leur auteur. Une modification directe
+autorise la gestion de ses propres fonctions, informations administratives
+et qualifications. Toute modification de ses qualifications demande une
+confirmation supplémentaire et laisse une mention dans le journal.
 
-Ce groupe dispose des permissions suivantes :
+Le changement d’adresse e-mail appartient aux parcours personnels.
+L’agent, y compris un administrateur opérationnel, confirme son mot de
+passe puis vérifie la nouvelle adresse. Le traitement des demandes
+d’identité concerne le nom, le prénom et le matricule.
 
-- auth.view_user
-- auth.add_user
-- auth.change_user
-- planning.view_competenceagent
-- planning.add_competenceagent
-- planning.change_competenceagent
-- planning.delete_competenceagent
-- planning.view_statutdisponibilite
-- planning.add_statutdisponibilite
-- planning.change_statutdisponibilite
-- planning.delete_statutdisponibilite
-- planning.view_grade, planning.add_grade, planning.change_grade, planning.delete_grade
-- planning.view_fonctionagent, planning.add_fonctionagent, planning.change_fonctionagent, planning.delete_fonctionagent
-- planning.view_competence, planning.add_competence, planning.change_competence, planning.delete_competence
+### Profils initiaux
 
-Les administrateurs peuvent consulter, creer et modifier
-les agents ordinaires, gerer leur statut et transmettre
-des liens d'activation ou de reinitialisation.
-Ils peuvent définir le mot de passe d’un agent ordinaire et exiger
-son changement à la prochaine connexion. L’opération est journalisée
-et révoque les sessions et anciens liens du compte cible.
+- **Référent diSPo**. Consultation des fiches et quatre habilitations
+  d’assistance. Les cibles d’authentification restent soumises aux protections.
+- **Gestionnaire personnel**. Consultations administrative et opérationnelle,
+  création, modification administrative, fonctions, qualifications et
+  traitement des quatre familles de demandes.
+- **Gestionnaire qualifications**. Consultation du contexte opérationnel,
+  gestion des qualifications et demandes correspondantes.
 
-Ils peuvent gerer les qualifications selon leurs droits.
+La migration crée les profils types sans les attribuer. Les installations
+les personnalisent ensuite. `initialiser_dispo` initialise uniquement le
+groupe réservé et ne recrée pas les modèles supprimés.
 
-Ils ne peuvent pas modifier leurs propres droits,
-administrer les comptes techniques ou administrer
-les comptes privilegies.
+## Gestion et confirmations
 
-La commande initialiser_dispo maintient la composition
-exacte des permissions du groupe reserve.
+Dans **Habilitations**, un administrateur crée et compose les profils,
+modifie les attributions et visualise leurs conséquences. L’archivage
+suspend la source tout en conservant ses titulaires. La suppression
+exige un profil archivé et sans titulaire. Le statut administrateur reste
+distinct des profils. Les groupes réservés sont en lecture seule dans
+Django Admin, y compris pour le superutilisateur.
 
-Pour chaque référentiel, la consultation exige la permission `view`. La création,
-les modifications (dont archivage et réactivation) et la suppression
-exigent en plus leur permission respective. Les services contrôlent
-l’appartenance au groupe ou la qualité de superutilisateur actif.
-La délégation individuelle des qualifications n’ouvre aucun accès au
-catalogue. Django Admin affiche les référentiels en lecture seule. Une
-fonction opérationnelle attribuée à un agent ne lui donne aucun droit dans diSPo.
+Une confirmation valable 30 minutes contient côté serveur l’opération exacte,
+l’auteur et une empreinte de l’état initial. Une nouvelle préparation remplace
+le brouillon précédent du même auteur. La confirmation relit la session,
+les droits, les titulaires et les empreintes, puis consomme le brouillon
+dans la transaction d’écriture. L’aperçu affiche les droits gagnés, perdus
+et conservés. Une opération échouée annule également les écritures et le
+journal. La version de sécurité change uniquement chez les titulaires dont
+les droits effectifs changent. Les générations SQLite existantes peuvent
+invalider les anciens brouillons lors d’un changement de composition,
+même si le droit reste acquis par une autre source.
 
-## Superutilisateur
+L’interface lit les droits de l’auteur une fois par requête GET. Les
+opérations sensibles interrogent l’état courant dans leur transaction.
+Les aperçus collectifs chargent les attributions et les états de sécurité
+des titulaires en bloc. Les droits sont recalculés après l’écriture
+provisoire avant l’annulation de la prévisualisation.
 
-- Administration generale de Dispo.
-- Gestion des agents disposant de droits administratifs.
-- Attribution et retrait des droits administratifs.
-- Attribution et retrait des delegations.
-- Import et export des agents par les services metier.
-- Rattachement des profils aux comptes existants.
-- Administration technique Django si le compte est
-  egalement actif et staff.
+La protection d’un compte dépend de ses droits sensibles actuels et de son
+statut technique ou administrateur. Un compte dont le mot de passe a été
+défini par un tiers peut recevoir de nouveaux droits. Un gain sensible
+exige un changement personnel avant leur utilisation.
+[Sécurité des comptes](SECURITE_COMPTES.md)
 
-Les restrictions relatives a l'auto-administration
-et aux comptes techniques restent applicables dans
-les services fonctionnels.
 
-## Delegation des qualifications
+## Installation et mise à niveau
 
-Les permissions suivantes peuvent etre accordees
-individuellement, sans appartenance au groupe
-Administrateurs Dispo :
+Sur une installation neuve, le superutilisateur crée un agent puis lui
+attribue le statut Dispo depuis **Habilitations**. Avec un administrateur
+fonctionnel actif, les parcours gérés vérifient que l’état final en conserve
+au moins un. Un ancien administrateur Dispo sans profil continue à compter
+s’il est actif et sans indicateur technique. L’interface exige un profil
+pour les nouvelles attributions.
 
-- planning.add_competenceagent
-- planning.change_competenceagent
-- planning.delete_competenceagent
+La migration 0028 conserve le statut réservé et les délégations métier
+de qualifications. Elle reprend la consultation opérationnelle limitée
+et le traitement des demandes de qualifications avec leurs prérequis.
+Si un groupe historique combine qualifications et droits hors catalogue,
+sa partie fonctionnelle reçoit un profil séparé. Les droits hors catalogue
+des autres groupes et des utilisateurs restent des données techniques.
+La migration journalise la composition historique du groupe réservé avant
+de retirer ses permissions. La commande `inventorier_habilitations_dispo`
+recense les groupes hors catalogue et les permissions individuelles
+non reprises sans afficher les identifiants des titulaires.
 
-Une delegation permet d'acceder a la gestion des
-qualifications sans autoriser la modification generale
-des informations administratives des agents.
+## Ajouter une habilitation
 
-Un validateur ne peut pas modifier ses propres
-qualifications.
+Déclarer un identifiant stable, son libellé, son domaine, ses prérequis et
+sa classification dans `catalogue_habilitations.py`. Créer la permission
+Django par une migration versionnée, avec le type de contenu
+`planning.profilhabilitation` pour les nouveaux identifiants du module
+Planning. Les trois permissions historiques de qualifications conservent
+leur type `planning.competenceagent`. Enregistrer les prérequis avant les
+droits qui en dépendent dans le catalogue. Pour un module doté d’un autre
+type de contenu, étendre explicitement la sélection de ces permissions.
 
-Les comptes techniques sont proteges.
-La gestion des qualifications des comptes privilegies
-necessite un superutilisateur.
+Contrôler les droits dans la transaction du service métier, partager ce
+contrôle avec la sélection et la présentation HTTP, et tester les requêtes
+directes, la portée des cibles et les révocations. Le statut administrateur
+couvre automatiquement les droits enregistrés dans le catalogue actif.
+L’enrichissement des profils ordinaires demeure une attribution explicite.
 
-## Protection des comptes
-
-Un compte est considere comme privilegie s'il dispose :
-
-- Du statut superutilisateur.
-- Du statut staff.
-- D'une appartenance a un groupe.
-- De permissions individuelles.
-
-Les services agents exigent un auteur actif et identifie.
-
-Les comptes staff et superutilisateurs sont exclus
-des operations fonctionnelles de gestion des agents.
-
-Un changement de mot de passe obligatoire limite le compte aux parcours
-de changement, de récupération et de déconnexion. Les autorisations
-ordinaires s’appliquent de nouveau après un changement valide.
-
-## Modification des droits
-
-L'interface de modification des droits est reservee
-aux superutilisateurs.
-
-Elle permet de modifier :
-
-- L'appartenance au groupe Administrateurs Dispo.
-- Les trois permissions individuelles delegables.
-
-Les autres groupes et permissions sont conserves.
-
-Une confirmation signee, valable 30 minutes, associe
-l'auteur, le profil concerne et l'etat initial des droits.
-
-Le service refuse une confirmation invalide, expiree
-ou correspondant a un etat devenu obsolete.
-
-Cette confirmation n'est pas un jeton a usage unique.
-Les droits obtenus par d'autres groupes ne sont pas
-automatiquement retires.
-
-## Journalisation
-
-Les operations suivantes sont journalisees :
-
-- Creation d'un agent.
-- Modification de son profil.
-- Rattachement d'un profil.
-- Activation et desactivation.
-- Modification des droits.
-- Attribution, modification et retrait des qualifications.
-- Import des agents.
-
-Les modifications sans changement effectif ne generent
-pas de journal de modification correspondant.
-
-Les operations transactionnelles et leurs journaux
-sont annules ensemble en cas d'echec.
-
-## Etat implementation
-
-Les services metier et les interfaces individuelles
-de gestion des agents, qualifications et droits sont
-implementes et testes.
-
-Le profil personnel et la gestion des disponibilites
-utilisent le nouveau modele ProfilAgent.
-
-Les services d'import et d'export sont implementes.
-Leurs interfaces web exigent un superutilisateur actif. Le même contrôle
-est effectué par les services au moment de l’opération.
-
-La [matrice des qualifications](QUALIFICATIONS_COLLECTIVES.md) réutilise
-les mêmes permissions pour chaque opération et chaque agent du lot.
-À la confirmation, le service relit les droits, compare l’état des cellules
-et vérifie la version de sécurité et la révision du compte suivie par
-les déclencheurs SQLite. Une opération interdite bloque le lot entier.
-
-Le planning mensuel reste à implémenter.
-
-Voir SECURITE_COMPTES.md pour la gestion des sessions,
-des mots de passe et des revocations.
-
-## Profil personnel et décisions
-
-Un compte authentifié avec profil opérationnel peut éditer son téléphone et
-sa photo. La photo est lisible par le titulaire et, depuis la fiche
-administrative, par un administrateur autorisé à modifier ce compte.
-L’identité, le grade et les fonctions se valident par un administrateur Dispo
-ayant `auth.change_user`. Cette permission, avec le rôle administratif,
-donne également accès à la matrice des fonctions. Les trois permissions de
-qualification restent appliquées par opération. Le renouvellement et la
-correction utilisent `planning.change_competenceagent`.
-
-Les restrictions sur les comptes techniques et les comptes privilégiés
-s’appliquent aux validations comme aux attributions existantes.
-L’auto-validation est interdite. Les comptes staff et superutilisateurs
-restent exclus de la gestion fonctionnelle des cibles. Un administrateur
-opérationnel hors de ces catégories dépose une demande personnelle comme
-les autres agents. Seul un autre superutilisateur peut traiter cette demande
-si le compte du demandeur est privilégié.
-
-Les droits dictent la liste, le détail, le compteur du menu et la décision.
-Le compteur porte sur les demandes en attente des comptes actifs dont le
-profil est toujours rattaché. Les demandes d’un compte désactivé restent
-consultables et clôturables par un responsable habilité.
-[Profil et demandes](PROFIL_PERSONNEL.md)
+[Protection des comptes et récupération](SECURITE_COMPTES.md)
+[Import et export CSV](IMPORT_EXPORT_AGENTS.md)
+[Rapport de livraison du lot A](LIVRAISON_MISSION_04_QUINQUIES_A.md)

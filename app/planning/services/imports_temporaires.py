@@ -72,6 +72,7 @@ def preparer_import_temporaire(
         "identifiant": None,
         "confirmable": False,
         "changements_email": changements_email,
+        "confirmation_personnelle": preparation["confirmation_personnelle"],
     }
 
     if (
@@ -149,6 +150,7 @@ def confirmer_import_temporaire(
     utilisateur_id,
     identifiant,
     confirmer_retraits=False,
+    confirmation_personnelle=False,
 ):
     from .import_agents import executer_import_agents
 
@@ -167,6 +169,7 @@ def confirmer_import_temporaire(
         utilisateur_id=utilisateur_id,
         jeton=temporaire.jeton,
         confirmer_retraits=confirmer_retraits,
+        confirmation_personnelle=confirmation_personnelle,
     )
 
     temporaire.delete()
@@ -199,7 +202,6 @@ def purger_imports_temporaires():
     nombre, _ = ImportAgentTemporaire.objects.filter(
         Q(expire_le__lte=maintenant)
         | Q(utilisateur__is_active=False)
-        | Q(utilisateur__is_superuser=False)
         | Q(utilisateur__securite_compte__isnull=True)
         | ~Q(version_securite=F("utilisateur__securite_compte__version"))
     ).delete()

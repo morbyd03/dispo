@@ -2,8 +2,10 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import IntegrityError, transaction
 
+from .. import catalogue_habilitations as cat
 from ..autorisations import (
-    exiger_administrateur_dispo,
+    administrateurs_actifs, compte_privilegie, est_administrateur_dispo,
+    exiger_cible_operationnelle, verifier_dernier_administrateur,
     exiger_superutilisateur,
     exiger_permission,
     exiger_gestion_compte,
@@ -14,7 +16,7 @@ from ..identites import (
     normaliser_nom,
     normaliser_prenom,
 )
-from ..models import Grade, ProfilAgent, FonctionAgent
+from ..models import Grade, ProfilAgent, FonctionAgent, SecuriteCompte
 from .journal import (
     journaliser,
     etat_profil_agent,
@@ -53,7 +55,7 @@ def charger_auteur(auteur_id):
     auteur = get_user_model().objects.filter(
         pk=auteur_id,
         is_active=True,
-    ).first()
+    ).exclude(securite_compte__changement_mot_de_passe_requis=True).first()
 
     if auteur is None:
         raise PermissionDenied("Auteur non autorise.")
@@ -119,6 +121,24 @@ def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
     return grade, telephone, fonctions
 
 
+def verifier_changements_fonctions(auteur, anciennes, fonctions):
+    anciennes = set(anciennes)
+    proposees = {fonction.pk for fonction in fonctions}
+    if proposees - anciennes:
+        exiger_permission(auteur, cat.FONCTION_AJOUT)
+    if anciennes - proposees:
+        exiger_permission(auteur, cat.FONCTION_RETRAIT)
+
+
+def verifier_gestion_statut(auteur, cible, *, droits=None, cible_protegee=None):
+    exiger_permission(auteur, cat.STATUT, droits=droits)
+    exiger_cible_operationnelle(cible)
+    if cible_protegee is None:
+        cible_protegee = compte_privilegie(cible)
+    if cible_protegee and not est_administrateur_dispo(auteur, droits=droits):
+        raise PermissionDenied("Le statut de ce compte protégé nécessite un administrateur Dispo.")
+
+
 def creer_agent(
     *,
     auteur_id,
@@ -135,11 +155,12 @@ def creer_agent(
         with transaction.atomic():
             auteur = charger_auteur(auteur_id)
 
-            exiger_administrateur_dispo(auteur)
-            exiger_permission(auteur, "auth.add_user")
+            exiger_permission(auteur, cat.CREER)
 
             if not isinstance(actif, bool):
                 raise ValidationError("Statut du compte invalide.")
+            if not actif:
+                exiger_permission(auteur, cat.STATUT)
 
             matricule = verifier_matricule_unique(matricule)
             email = verifier_email_unique(email)
@@ -149,6 +170,8 @@ def creer_agent(
             grade, telephone, fonctions = verifier_profil(
                 grade_id, telephone, fonctions_ids
             )
+
+            verifier_changements_fonctions(auteur, (), fonctions)
 
             utilisateur = get_user_model().objects.create_user(
                 username=matricule,
@@ -203,9 +226,6 @@ def modifier_agent(
         with transaction.atomic():
             auteur = charger_auteur(auteur_id)
 
-            exiger_administrateur_dispo(auteur)
-            exiger_permission(auteur, "auth.change_user")
-
             profil_id = verifier_identifiant(profil_id)
 
             profil = ProfilAgent.objects.select_related(
@@ -217,9 +237,8 @@ def modifier_agent(
                     "Ce profil agent n'existe pas."
                 )
 
-            exiger_gestion_compte(
-                auteur, profil.utilisateur
-            )
+            exiger_cible_operationnelle(profil.utilisateur)
+            exiger_permission(auteur, cat.CONSULTER)
 
             nom = normaliser_nom(nom)
             prenom = normaliser_prenom(prenom)
@@ -234,6 +253,11 @@ def modifier_agent(
             avant = etat_profil_agent(profil)
 
             utilisateur = profil.utilisateur
+            if (nom, prenom, grade.pk, telephone) != (
+                utilisateur.last_name, utilisateur.first_name, profil.grade_id, profil.telephone,
+            ):
+                exiger_permission(auteur, cat.MODIFIER)
+            verifier_changements_fonctions(auteur, avant["fonctions_ids"], fonctions)
             utilisateur.last_name = nom
             utilisateur.first_name = prenom
 
@@ -360,9 +384,6 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif):
 
     auteur = charger_auteur(auteur_id)
 
-    exiger_administrateur_dispo(auteur)
-    exiger_permission(auteur, "auth.change_user")
-
     if not isinstance(actif, bool):
         raise ValidationError("Statut du compte invalide.")
 
@@ -377,19 +398,24 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif):
 
     utilisateur = profil.utilisateur
 
-    exiger_gestion_compte(auteur, utilisateur)
+    verifier_gestion_statut(auteur, utilisateur)
 
     ancien_statut = utilisateur.is_active
 
     if ancien_statut == actif:
         return False
 
+    changement_requis = actif and compte_privilegie(utilisateur) and SecuriteCompte.objects.filter(
+        utilisateur=utilisateur, mot_de_passe_administre=True,
+    ).exists()
+    configure = administrateurs_actifs().exists()
     utilisateur.is_active = actif
     utilisateur.save(update_fields=["is_active"])
+    verifier_dernier_administrateur(configure)
 
     from .securite import revoquer_acces_compte
 
-    revoquer_acces_compte(utilisateur.pk)
+    revoquer_acces_compte(utilisateur.pk, changement_requis=True if changement_requis else None)
 
     journaliser(
         auteur=auteur,
@@ -409,8 +435,10 @@ def appliquer_identite_demandee(*, auteur, profil, nature, valeur):
     from .securite import revoquer_acces_compte
 
     utilisateur = profil.utilisateur
-    exiger_gestion_compte(auteur, utilisateur)
-    exiger_permission(auteur, "auth.change_user")
+    exiger_cible_operationnelle(utilisateur)
+    exiger_permission(auteur, cat.MODIFIER)
+    if nature == "email":
+        raise PermissionDenied("L’adresse e-mail se modifie depuis le parcours personnel dédié.")
     if nature == "grade":
         grade = Grade.objects.filter(pk=valeur, active=True).first()
         if grade is None:
@@ -422,10 +450,9 @@ def appliquer_identite_demandee(*, auteur, profil, nature, valeur):
             "nom": ("last_name", normaliser_nom),
             "prenom": ("first_name", normaliser_prenom),
             "matricule": ("username", lambda v: verifier_matricule_unique(v, utilisateur.pk)),
-            "email": ("email", lambda v: verifier_email_unique(v, utilisateur.pk)),
         }[nature]
         setattr(utilisateur, champ, valider(valeur))
         utilisateur.save(update_fields=[champ])
-        if nature in {"matricule", "email"}:
+        if nature == "matricule":
             revoquer_acces_compte(utilisateur.pk)
     journaliser(auteur=auteur, action="agent.identite_validee", objet=profil, details={"champ": nature})

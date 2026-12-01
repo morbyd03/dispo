@@ -3,17 +3,18 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from ..autorisations import exiger_gestion_compte, exiger_permission, peut_gerer_fonctions
+from .. import catalogue_habilitations as cat
+from ..autorisations import provenance_habilitations
 from ..identites import (
-    normaliser_nom, normaliser_prenom, verifier_email_unique, verifier_matricule_unique,
+    normaliser_nom, normaliser_prenom, verifier_matricule_unique,
 )
-from ..models import Competence, CompetenceAgent, DemandeProfil, FonctionAgent, Grade, ProfilAgent, SecuriteCompte
+from ..models import Competence, CompetenceAgent, DemandeProfil, FonctionAgent, Grade, ProfilAgent
 from .agents import appliquer_identite_demandee, charger_auteur, verifier_identifiant
 from .competences import (
     attribuer_competence, modifier_competence, retirer_competence,
-    verifier_cible_qualification, verifier_dates_validite,
+    verifier_dates_validite,
 )
-from .fonctions import appliquer_fonction, verifier_attribution_fonctions
+from .fonctions import appliquer_fonction
 from .journal import journaliser
 from .profil import charger_profil_personnel
 
@@ -29,41 +30,44 @@ PERMISSIONS_QUALIFICATION = {
 }
 CHAMPS_COMPTE = {
     Nature.NOM: "last_name", Nature.PRENOM: "first_name",
-    Nature.MATRICULE: "username", Nature.EMAIL: "email",
+    Nature.MATRICULE: "username",
 }
 
 
-def droits_demandes(auteur):
-    if not auteur.is_authenticated or not auteur.is_active:
-        return False, []
-    administration = peut_gerer_fonctions(auteur)
-    qualifications = [
-        operation for operation, droit in PERMISSIONS_QUALIFICATION.items()
-        if auteur.has_perm(droit)
-    ]
-    return administration, qualifications
+def droits_demandes(auteur, *, droits=None):
+    if droits is None:
+        droits = provenance_habilitations(auteur)
+    types = {}
+    if cat.DEMANDE_IDENTITE in droits:
+        for nature in CHAMPS_COMPTE:
+            types[nature] = (Operation.MODIFIER,)
+    if cat.DEMANDE_GRADE in droits:
+        types[Nature.GRADE] = (Operation.MODIFIER,)
+    if cat.DEMANDE_FONCTION in droits:
+        types[Nature.FONCTION] = tuple(
+            operation for operation, droit in (
+                (Operation.ATTRIBUER, cat.FONCTION_AJOUT), (Operation.RETIRER, cat.FONCTION_RETRAIT),
+            ) if droit in droits
+        )
+    if cat.DEMANDE_QUALIFICATION in droits:
+        types[Nature.QUALIFICATION] = tuple(
+            operation for operation, droit in PERMISSIONS_QUALIFICATION.items() if droit in droits
+        )
+    return {nature: operations for nature, operations in types.items() if operations}
 
 
 def demandes_visibles(auteur, droits):
-    administration, qualifications = droits
-    types = Q(nature=Nature.QUALIFICATION, operation__in=qualifications)
-    if administration:
-        types |= ~Q(nature=Nature.QUALIFICATION)
-
+    types = Q(pk__in=[])
+    for nature, operations in droits.items():
+        types |= Q(nature=nature, operation__in=operations)
     demandes = DemandeProfil.objects.filter(
         types, demandeur__is_staff=False, demandeur__is_superuser=False,
-    ).exclude(demandeur=auteur).exclude(etat=Etat.VERIFICATION)
-    if not auteur.is_superuser:
-        utilisateur = auteur.__class__
-        demandes = demandes.filter(
-            ~Exists(utilisateur.groups.through.objects.filter(user_id=OuterRef("demandeur_id"))),
-            ~Exists(utilisateur.user_permissions.through.objects.filter(user_id=OuterRef("demandeur_id"))),
-        )
+    ).exclude(demandeur_id=auteur.pk).exclude(etat=Etat.VERIFICATION)
     return demandes
 
 
 def compter_demandes(auteur, droits):
-    if not any(droits):
+    if not droits:
         return 0
     return demandes_visibles(auteur, droits).filter(
         etat=Etat.ATTENTE, demandeur__is_active=True,
@@ -72,15 +76,9 @@ def compter_demandes(auteur, droits):
     ))).count()
 
 
-def verifier_validateur(auteur, demande, profil):
-    if demande.nature == Nature.QUALIFICATION:
-        exiger_permission(auteur, PERMISSIONS_QUALIFICATION[demande.operation])
-        verifier_cible_qualification(auteur, profil)
-    elif demande.nature == Nature.FONCTION:
-        verifier_attribution_fonctions(auteur, profil)
-    else:
-        exiger_gestion_compte(auteur, profil.utilisateur)
-        exiger_permission(auteur, "auth.change_user")
+def verifier_validateur(auteur, demande):
+    if not demandes_visibles(auteur, droits_demandes(auteur)).filter(pk=demande.pk).exists():
+        raise PermissionDenied("Vous ne pouvez pas traiter cette demande.")
 
 
 def lire_attribution(profil, reference):
@@ -127,8 +125,6 @@ def normaliser_proposition(profil, nature, operation, valeur, debut, fin):
         proposee, libelle = grade.pk, grade.nom
     elif nature == Nature.MATRICULE:
         proposee = verifier_matricule_unique(valeur, profil.utilisateur_id)
-    elif nature == Nature.EMAIL:
-        proposee = verifier_email_unique(valeur, profil.utilisateur_id)
     else:
         proposee = (normaliser_nom if nature == Nature.NOM else normaliser_prenom)(valeur)
     return reference, libelle, proposee
@@ -147,6 +143,8 @@ def verifier_operation(nature, operation):
 
 @transaction.atomic
 def creer_demande(*, auteur_id, nature, operation, valeur, debut=None, fin=None, commentaire=""):
+    if nature == Nature.EMAIL:
+        raise ValidationError("L’adresse e-mail se modifie depuis le parcours personnel dédié.")
     verifier_operation(nature, operation)
     auteur, profil = charger_profil_personnel(auteur_id)
     if auteur.is_staff or auteur.is_superuser:
@@ -166,13 +164,8 @@ def creer_demande(*, auteur_id, nature, operation, valeur, debut=None, fin=None,
         reference=reference, libelle_reference=libelle, officielle=officielle, proposee=proposee,
         libelle_officielle_origine=profil.grade.nom if nature == Nature.GRADE and profil.grade_id else "",
         commentaire=valider_commentaire(commentaire),
-        etat=Etat.VERIFICATION if nature == Nature.EMAIL else Etat.ATTENTE,
+        etat=Etat.ATTENTE,
     )
-    if nature == Nature.EMAIL:
-        from .verification_email import contexte_email
-
-        SecuriteCompte.objects.get_or_create(utilisateur=auteur)
-        demande.contexte_email = contexte_email(auteur)
     demande.save()
     journaliser(auteur=auteur, action="demande_profil.creer", objet=demande)
     return demande
@@ -188,7 +181,7 @@ def valider_commentaire(commentaire):
 def terminer(demande, etat, *, auteur, commentaire=""):
     demande.etat = etat
     demande.traite_le = timezone.now()
-    demande.validateur = auteur if etat != Etat.ANNULEE else None
+    demande.validateur = auteur if etat != Etat.ANNULEE and demande.nature != Nature.EMAIL else None
     demande.commentaire_decision = commentaire
     demande.preuve_email = demande.contexte_email = ""
     demande.preuve_expire_le = None
@@ -221,12 +214,6 @@ def situation_demande(demande, profil, actuelle):
     try:
         if demande.nature == Nature.MATRICULE:
             verifier_matricule_unique(demande.proposee, profil.utilisateur_id)
-        elif demande.nature == Nature.EMAIL:
-            from .verification_email import contexte_email
-
-            if demande.contexte_email != contexte_email(profil.utilisateur):
-                raise ValidationError("Le contexte de sécurité du compte a changé.")
-            verifier_email_unique(demande.proposee, profil.utilisateur_id)
         elif demande.nature == Nature.GRADE:
             obtenir_reference(Grade, demande.proposee, active=True)
         elif demande.nature == Nature.FONCTION:
@@ -266,8 +253,7 @@ def decider_demande(*, auteur_id, identifiant, decision, commentaire=""):
         raise ValidationError("Demande introuvable.")
     profil = ProfilAgent.objects.filter(utilisateur=demande.demandeur).first()
     # Les protections s’appliquent aussi à la clôture si le profil a disparu.
-    cible = profil if profil is not None else ProfilAgent(utilisateur=demande.demandeur)
-    verifier_validateur(auteur, demande, cible)
+    verifier_validateur(auteur, demande)
     if demande.etat != Etat.ATTENTE:
         raise ValidationError("Cette demande n’est plus en attente.")
 

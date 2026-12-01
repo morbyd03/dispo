@@ -574,9 +574,8 @@ class SecuriteServicesAgentsTests(TestCase):
         with self.assertRaises(PermissionDenied):
             creer_agent(**self.donnees)
 
-    def test_administrateur_sans_permission_refuse(self):
+    def test_administrateur_sans_permission_django_autorise(self):
         from django.contrib.auth.models import Group
-        from django.core.exceptions import PermissionDenied
 
         groupe, _ = Group.objects.get_or_create(
             name="Administrateurs Dispo"
@@ -585,8 +584,7 @@ class SecuriteServicesAgentsTests(TestCase):
         self.agent.groups.add(groupe)
         self.donnees["auteur_id"] = self.agent.pk
 
-        with self.assertRaises(PermissionDenied):
-            creer_agent(**self.donnees)
+        self.assertIsNotNone(creer_agent(**self.donnees).pk)
 
     def test_administrateur_autorise(self):
         from django.contrib.auth.models import Group, Permission

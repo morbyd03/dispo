@@ -332,6 +332,9 @@
                     </label>
                 </p>
 
+                {% if confirmation_personnelle %}
+                    <p>{{ formulaire_confirmation.confirmation_personnelle }} {{ formulaire_confirmation.confirmation_personnelle.label_tag }}</p>
+                {% endif %}
                 {% if retraits_necessaires %}
                     <p>
                         <label>

@@ -195,6 +195,7 @@ class ProfilPersonnelTests(TestCase):
             "planning", "add_competenceagent"
         )
 
+        self.autoriser("planning", "consulter_qualifications_agents")
         reponse = self.consulter()
 
         self.assertContains(

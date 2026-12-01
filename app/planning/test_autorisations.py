@@ -779,23 +779,18 @@ class AutorisationsMetierTests(TestCase):
                 self.autre_agent,
             )
 
-    def test_permission_directe_protegee(self):
+    def test_permission_directe_sensible_protegee(self):
         from django.contrib.auth.models import Permission
         from django.core.exceptions import PermissionDenied
         from .autorisations import exiger_gestion_compte
 
-        permission = Permission.objects.get(
-            content_type__app_label="auth",
-            codename="change_user",
-        )
-
-        self.autre_agent.user_permissions.add(permission)
-
+        lecture = Permission.objects.get(codename="consulter_agents")
+        modification = Permission.objects.get(codename="modifier_agent")
+        self.autre_agent.user_permissions.add(lecture)
+        exiger_gestion_compte(self.gestionnaire, self.autre_agent)
+        self.autre_agent.user_permissions.add(modification)
         with self.assertRaises(PermissionDenied):
-            exiger_gestion_compte(
-                self.gestionnaire,
-                self.autre_agent,
-            )
+            exiger_gestion_compte(self.gestionnaire, self.autre_agent)
 
     def test_superutilisateur_gere_administrateur(self):
         from .autorisations import exiger_gestion_compte

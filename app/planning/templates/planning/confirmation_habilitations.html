@@ -1,0 +1,31 @@
+{% extends "planning/base.html" %}
+{% block title %}Confirmer la modification{% endblock %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">{% endblock %}
+{% block content %}
+<main class="interface-agents">
+    <h1>Confirmer la modification</h1>
+    {% if avant %}<h2>État actuel</h2><dl>{% for champ, valeur in avant %}<dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd>{% endfor %}</dl>{% endif %}
+    {% if apres %}<h2>État proposé</h2><dl>{% for champ, valeur in apres %}<dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd>{% endfor %}</dl>
+    {% else %}<p>Le profil sera supprimé.</p>{% endif %}
+    {% if consequences %}
+    <h2>Conséquences pour les titulaires</h2>
+    <ul>{% for cible in consequences %}
+        <li>
+            <strong>{{ cible.utilisateur.get_full_name }} · {{ cible.utilisateur.username }}</strong>
+            <dl>
+                <dt>Habilitations gagnées</dt><dd>{{ cible.gagnes|join:", "|default:"Aucune" }}</dd>
+                <dt>Habilitations perdues</dt><dd>{{ cible.perdus|join:", "|default:"Aucune" }}</dd>
+                <dt>Habilitations conservées</dt><dd>{{ cible.conserves|join:", "|default:"Aucune" }}</dd>
+            </dl>
+            {% if cible.gagnes or cible.perdus %}<p>Les sessions du compte seront révoquées.</p>{% endif %}
+            {% if cible.changement_mot_de_passe_requis %}<p>Le titulaire devra changer son mot de passe à la connexion.</p>{% endif %}
+        </li>
+    {% endfor %}</ul>
+    {% endif %}
+    <form method="post" action="{% url 'confirmer_habilitations' identifiant %}">
+        {% csrf_token %}<button type="submit">Confirmer</button>
+    </form>
+    <p><a href="{{ retour }}">Retour</a></p>
+</main>
+{% endblock %}

@@ -2,10 +2,24 @@
 {% block title %}Vérification de la nouvelle adresse · {{ dispo_name }}{% endblock %}
 {% block content %}
 <main class="profil-container">
+    {% if termine %}
+    <section class="profil-card">
+        <h1>Adresse e-mail modifiée</h1>
+        <p>Votre adresse est vérifiée. Reconnectez-vous avec votre nouvelle adresse ou votre matricule.</p>
+        <a href="{% url 'login' %}">Se reconnecter</a>
+    </section>
+    {% elif obsolete %}
+    <section class="profil-card">
+        <h1>Vérification d’adresse obsolète</h1>
+        <p>{{ obsolete }}</p>
+        <a href="{% url 'demander_profil' 'email' %}">Recommencer la vérification</a>
+    </section>
+    {% else %}
     <a href="{% url 'mon_profil' %}#mes-demandes">Retour à mes demandes</a>
     <section class="profil-card">
         <h1>Vérifier la nouvelle adresse e-mail</h1>
         {% include "planning/_messages_profil.html" %}
+        <p>La vérification prend fin 30 minutes après la saisie de votre mot de passe.</p>
         <form method="post">
             {% csrf_token %}{{ formulaire.as_p }}
             <button class="bouton-agents bouton-agents-principal" type="submit">Vérifier l’adresse</button>
@@ -15,5 +29,6 @@
             <button class="bouton-agents" type="submit">Renvoyer un code</button>
         </form>
     </section>
+    {% endif %}
 </main>
 {% endblock %}

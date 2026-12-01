@@ -1,14 +1,17 @@
 {% extends "planning/profil_base.html" %}
-{% block title %}Demande de modification · {{ dispo_name }}{% endblock %}
+{% block title %}{% if changement_email %}Modifier mon adresse e-mail{% else %}Demande de modification{% endif %} · {{ dispo_name }}{% endblock %}
 {% block content %}
 <main class="profil-container">
     <a href="{% url 'mon_profil' %}">Retour à mon profil</a>
     <section class="profil-card">
-        <h1>Demande de modification · {{ nature.label }}</h1>
-        {% if nature.value == "email" %}
-            <p>Vous devrez vérifier la nouvelle adresse. Votre adresse officielle reste utilisable jusqu’à la décision.</p>
-        {% elif nature.value == "qualification" %}
+        {% if changement_email %}
+            <h1>Modifier mon adresse e-mail</h1>
+            <p>Un code sera envoyé à la nouvelle adresse. Votre adresse actuelle reste officielle jusqu’à cette vérification.</p>
+        {% else %}
+            <h1>Demande de modification · {{ nature.label }}</h1>
+            {% if nature.value == "qualification" %}
             <p>Les dates indiquées s’appliquent à chaque qualification sélectionnée. Laissez-les vides si elles sont inconnues ou pour un retrait.</p>
+            {% endif %}
         {% endif %}
         <form method="post">
             {% csrf_token %}
@@ -24,7 +27,7 @@
                     <p>{{ champ.label_tag }} {{ champ }}</p>{{ champ.errors }}
                 {% endif %}
             {% endfor %}
-            <button class="bouton-agents bouton-agents-principal" type="submit">Envoyer la demande</button>
+            <button class="bouton-agents bouton-agents-principal" type="submit">{% if changement_email %}Envoyer le code{% else %}Envoyer la demande{% endif %}</button>
         </form>
     </section>
 </main>

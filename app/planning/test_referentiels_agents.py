@@ -43,7 +43,9 @@ class ReferentielsAgentsTests(TestCase):
         cls.profil = ProfilAgent.objects.create(utilisateur=cls.agent, grade=cls.grade)
         call_command("initialiser_dispo", stdout=StringIO())
         cls.admin.groups.add(Group.objects.get(name=GROUPE_ADMINISTRATEURS))
-        cls.delegue.user_permissions.add(Permission.objects.get(codename="add_competenceagent"))
+        cls.delegue.user_permissions.add(*Permission.objects.filter(
+            codename__in=["consulter_qualifications_agents", "add_competenceagent"],
+        ))
 
     def setUp(self):
         self.client.force_login(self.admin)
@@ -197,7 +199,7 @@ class ReferentielsAgentsTests(TestCase):
         self.assertFalse(CompetenceAgent.objects.filter(profil=self.profil).exists())
 
     def test_navigation_permissions_distinctes_et_csrf(self):
-        accueil = reverse("planning_hebdomadaire")
+        accueil = reverse("mon_profil")
         route = reverse("liste_referentiel_agents", args=["grades"])
         for personne in (self.agent, self.delegue):
             self.client.force_login(personne)
@@ -211,8 +213,8 @@ class ReferentielsAgentsTests(TestCase):
         self.assertContains(reponse, "Fonctions et qualifications")
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(route, secure=True), 'class="active" aria-current="page">Grades')
-        groupe = self.admin.groups.get()
-        groupe.permissions.remove(Permission.objects.get(codename="add_grade"))
+        self.delegue.user_permissions.add(Permission.objects.get(codename="administrer_fonctions"))
+        self.client.force_login(self.delegue)
         self.assertEqual(self.client.get(reverse("ajouter_referentiel_agents", args=["grades"]), secure=True).status_code, 403)
         self.assertEqual(self.client.get(reverse("ajouter_referentiel_agents", args=["fonctions"]), secure=True).status_code, 200)
         client = Client(enforce_csrf_checks=True)

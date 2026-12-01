@@ -10,6 +10,7 @@ from datetime import date, datetime, time, timedelta
 from django.utils import timezone
 from django.contrib import messages
 from .copie import StatutArchiveCopie, copier_journee
+from .autorisations import peut_consulter_planning
 
 def profil_operationnel(utilisateur):
     if not utilisateur.is_active:
@@ -42,7 +43,9 @@ def mes_disponibilites(request):
     if not ProfilAgent.objects.filter(
         utilisateur=request.user
     ).exists():
-        return redirect("planning_hebdomadaire")
+        return redirect("planning_hebdomadaire" if peut_consulter_planning(
+            request.user, profil_present=False,
+        ) else "mon_profil")
 
     profil = profil_operationnel(request.user)
 
@@ -203,6 +206,8 @@ def supprimer_disponibilite(request, pk):
 
 @login_required
 def planning_hebdomadaire(request):
+    if not peut_consulter_planning(request.user):
+        raise PermissionDenied("Le planning collectif nécessite un profil opérationnel.")
     aujourd_hui = timezone.localdate()
 
     date_demandee = request.GET.get("semaine")
@@ -361,6 +366,8 @@ def copier_journee_disponibilites(request):
 @login_required
 def couverture_ssuap_calendrier(request):
     """État SSUAP de chaque date pour le calendrier."""
+    if not peut_consulter_planning(request.user):
+        raise PermissionDenied("Le planning collectif nécessite un profil opérationnel.")
     try:
         debut_jour = date.fromisoformat(request.GET["debut"])
         fin_jour = date.fromisoformat(request.GET["fin"])

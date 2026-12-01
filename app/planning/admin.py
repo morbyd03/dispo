@@ -1,8 +1,11 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.admin import GroupAdmin, UserAdmin
+from django.contrib.auth.models import Group
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import models
+from .autorisations import GROUPE_ADMINISTRATEURS, permissions_catalogue
 from .identites import comptes_par_email, identifiants_par_email, verifier_identifiant_numerique_unique
 
 from .models import (
@@ -164,6 +167,33 @@ class IdentiteTechniqueMixin:
         return donnees
 
 
+def groupes_reserves():
+    return Group.objects.filter(
+        models.Q(name=GROUPE_ADMINISTRATEURS) | models.Q(profil_habilitation__isnull=False)
+    )
+
+
+class GroupeTechniqueAdmin(GroupAdmin):
+    actions = None
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (
+            obj is None or not groupes_reserves().filter(pk=obj.pk).exists()
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return self.has_change_permission(request, obj)
+
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == "permissions":
+            kwargs["queryset"] = db_field.remote_field.model.objects.exclude(pk__in=permissions_catalogue())
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+
+
+admin.site.unregister(Group)
+admin.site.register(Group, GroupeTechniqueAdmin)
+
+
 class CreationUtilisateurTechniqueForm(IdentiteTechniqueMixin, AdminUserCreationForm):
     pass
 
@@ -193,8 +223,17 @@ class UtilisateurTechniqueAdmin(UserAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == "groups":
+            kwargs["queryset"] = Group.objects.exclude(pk__in=groupes_reserves())
+        elif db_field.name == "user_permissions":
+            kwargs["queryset"] = db_field.remote_field.model.objects.exclude(pk__in=permissions_catalogue())
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+
     def has_change_permission(self, request, obj=None):
         if obj is not None:
+            if obj.groups.filter(pk__in=groupes_reserves()).exists():
+                return False
             if ProfilAgent.objects.filter(
                 utilisateur_id=obj.pk
             ).exists():

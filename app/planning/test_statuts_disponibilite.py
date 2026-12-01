@@ -89,18 +89,14 @@ class CatalogueStatutsTests(TestCase):
             self.assertEqual(self.client.post(url, {}, secure=True).status_code, 403)
 
         permission = Permission.objects.get(codename="delete_statutdisponibilite")
-        self.groupe.permissions.remove(permission)
-        self.client.force_login(self.administrateur)
-        self.assertEqual(self.client.get(self.liste, secure=True).status_code, 200)
+        self.delegue.user_permissions.add(permission)
+        self.client.force_login(self.delegue)
         self.assertEqual(self.operation(statut, "supprimer").status_code, 403)
         for auteur in (self.delegue, self.inactif):
             with self.assertRaises(PermissionDenied):
                 enregistrer_statut(auteur_id=auteur.pk, donnees=DONNEES_STATUT)
-        with self.assertRaises(PermissionDenied):
-            appliquer_operation_statut(
-                auteur_id=self.administrateur.pk, statut_id=statut.pk, version=statut.version,
-                operation="supprimer", confirmer=True,
-            )
+        self.client.force_login(self.administrateur)
+        self.assertEqual(self.client.get(self.liste, secure=True).status_code, 200)
 
     def test_creation_validation_et_unicite_en_base(self):
         for champs, invalide in (

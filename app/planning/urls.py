@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import views, demandes_profil
-from . import gestion_agents
+from . import gestion_agents, habilitations
 from . import import_export_agents
 from . import profil
 from . import qualifications_collectives
@@ -90,9 +90,16 @@ urlpatterns = [
         import_export_agents.telecharger_export_agents,
         name="telecharger_export_agents",
     ),
+    path("agents/<int:pk>/securite/<str:action>/", gestion_agents.securite_agent, name="securite_agent"),
+    path("habilitation/", habilitations.liste_habilitations, name="liste_habilitations"),
+    path("habilitation/ajouter/", habilitations.profil_habilitation, name="ajouter_profil_habilitation"),
+    path("habilitation/<int:pk>/titulaires/", habilitations.titulaires_profil, name="titulaires_profil"),
+    path("habilitation/<int:pk>/", habilitations.profil_habilitation, name="profil_habilitation"),
+    path("habilitation/confirmer/<uuid:identifiant>/", habilitations.confirmer_habilitations,
+         name="confirmer_habilitations"),
     path(
         "agents/<int:pk>/droits/",
-        gestion_agents.droits_agent,
+        habilitations.droits_agent,
         name="droits_agent",
     ),
     path(

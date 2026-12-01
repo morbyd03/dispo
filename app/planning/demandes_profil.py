@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -11,14 +12,16 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .formulaires_profil import DecisionProfilForm, DemandeProfilForm, VerificationEmailForm
+from .formulaires_profil import ChangementEmailForm, DecisionProfilForm, DemandeProfilForm, VerificationEmailForm
+from .autorisations import exiger_cible_operationnelle, habilitations_requete
+from .securite_sessions import actualiser_utilisateur_session
 from .models import DemandeProfil, Grade, ProfilAgent
 from .services.demandes_profil import (
     Etat, Nature, Operation, annuler_demande, creer_demande, decider_demande,
     demandes_visibles, droits_demandes, etat_officiel, situation_demande,
 )
 from .services.profil import charger_profil_personnel
-from .services.verification_email import envoyer_verification, verifier_preuve
+from .services.verification_email import envoyer_verification, preparer_changement_email, verifier_preuve
 
 
 CONFLIT = "La base est occupée ou les données ont changé. Rechargez la page et réessayez."
@@ -65,6 +68,8 @@ def presenter_demandes(demandes, *, actuelle=None, avec_actuelle=False):
 def demander_modification(request, nature):
     if nature not in Nature.values:
         raise Http404
+    if nature == Nature.EMAIL:
+        return changer_email(request)
     auteur, profil = charger_profil_personnel(request.user.pk)
     if auteur.is_staff or auteur.is_superuser:
         raise PermissionDenied("Les comptes techniques sont protégés.")
@@ -89,12 +94,33 @@ def demander_modification(request, nature):
             formulaire.add_error(None, CONFLIT)
         else:
             messages.success(request, "Demande enregistrée." if len(demandes) == 1 else "Demandes enregistrées.")
-            if nature == Nature.EMAIL:
-                notifier_verification(request, demandes[0].pk)
-                return redirect("verifier_email_profil", identifiant=demandes[0].pk)
             return redirect(reverse_profil_demandes())
     return render(request, "planning/demander_profil.html", {
         "formulaire": formulaire, "nature": Nature(nature),
+    })
+
+
+def changer_email(request):
+    auteur, _ = charger_profil_personnel(request.user.pk)
+    exiger_cible_operationnelle(auteur)
+    formulaire = ChangementEmailForm(request.POST if request.method == "POST" else None)
+    if formulaire.is_valid():
+        try:
+            with transaction.atomic():
+                if not actualiser_utilisateur_session(request):
+                    return redirect("login")
+                demande = preparer_changement_email(auteur_id=auteur.pk, **formulaire.cleaned_data)
+        except ValidationError as erreur:
+            formulaire.add_error("valeur", erreur)
+        except (OperationalError, IntegrityError):
+            formulaire.add_error(None, CONFLIT)
+        else:
+            if demande is not None:
+                notifier_verification(request, demande.pk)
+                return redirect("verifier_email_profil", identifiant=demande.pk)
+            formulaire.add_error("mot_de_passe", "Mot de passe actuel incorrect ou limite de tentatives atteinte.")
+    return render(request, "planning/demander_profil.html", {
+        "formulaire": formulaire, "changement_email": True,
     })
 
 
@@ -126,20 +152,29 @@ def renvoyer_verification(request, identifiant):
 @sensitive_post_parameters("code")
 @require_http_methods(["GET", "POST"])
 def verifier_email(request, identifiant):
-    get_object_or_404(
-        DemandeProfil, pk=identifiant, demandeur=request.user, nature=Nature.EMAIL, etat=Etat.VERIFICATION,
-    )
+    demande = get_object_or_404(DemandeProfil, pk=identifiant, demandeur=request.user, nature=Nature.EMAIL)
+    if demande.etat == Etat.OBSOLETE:
+        return render(request, "planning/verifier_email_profil.html", {"obsolete": demande.commentaire_decision})
+    if demande.etat != Etat.VERIFICATION:
+        raise Http404
     formulaire = VerificationEmailForm(request.POST if request.method == "POST" else None)
     if formulaire.is_valid():
         try:
-            verifier_preuve(auteur_id=request.user.pk, identifiant=identifiant, code=formulaire.cleaned_data["code"])
+            with transaction.atomic():
+                if not actualiser_utilisateur_session(request):
+                    return redirect("login")
+                verifie = verifier_preuve(
+                    auteur_id=request.user.pk, identifiant=identifiant, code=formulaire.cleaned_data["code"],
+                )
         except ValidationError as erreur:
             formulaire.add_error(None, erreur)
-        except OperationalError:
+        except (OperationalError, IntegrityError):
             formulaire.add_error(None, CONFLIT)
         else:
-            messages.success(request, "Adresse vérifiée. La demande attend une décision administrative.")
-            return redirect(reverse_profil_demandes())
+            if verifie:
+                logout(request)
+                return render(request, "planning/verifier_email_profil.html", {"termine": True})
+            formulaire.add_error("code", "Le code est invalide ou expiré. Réessayez plus tard si la limite est atteinte.")
     return render(request, "planning/verifier_email_profil.html", {"formulaire": formulaire, "identifiant": identifiant})
 
 
@@ -159,8 +194,9 @@ def annuler(request, identifiant):
     return redirect(reverse_profil_demandes())
 
 
-def liste_autorisee(auteur):
-    droits = droits_demandes(auteur)
+def liste_autorisee(request):
+    auteur = request.user
+    droits = droits_demandes(auteur, droits=habilitations_requete(request))
     if not any(droits):
         raise PermissionDenied("Accès interdit.")
     return demandes_visibles(auteur, droits).select_related("demandeur")
@@ -170,7 +206,7 @@ def liste_autorisee(auteur):
 @never_cache
 @require_http_methods(["GET"])
 def demandes_a_traiter(request):
-    demandes = liste_autorisee(request.user)
+    demandes = liste_autorisee(request)
     agent = request.GET.get("agent", "").strip()[:150]
     nature = request.GET.get("nature", "")
     etat = request.GET.get("etat", "")
@@ -188,7 +224,7 @@ def demandes_a_traiter(request):
     query.pop("page", None)
     return render(request, "planning/demandes_a_traiter.html", {
         "page": page, "demandes": presenter_demandes(page.object_list), "filtres": query.urlencode(),
-        "natures": Nature.choices, "etats": [(code, nom) for code, nom in Etat.choices if code != Etat.VERIFICATION],
+        "natures": [(code, nom) for code, nom in Nature.choices if code != Nature.EMAIL], "etats": [(code, nom) for code, nom in Etat.choices if code != Etat.VERIFICATION],
         "agent_filtre": agent, "nature_filtre": nature, "etat_filtre": etat,
     })
 
@@ -198,7 +234,7 @@ def demandes_a_traiter(request):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def traiter_demande(request, identifiant):
-    demande = get_object_or_404(liste_autorisee(request.user), pk=identifiant)
+    demande = get_object_or_404(liste_autorisee(request), pk=identifiant)
     profil = ProfilAgent.objects.filter(utilisateur=demande.demandeur).first()
     if profil:
         profil.utilisateur = demande.demandeur
@@ -211,9 +247,12 @@ def traiter_demande(request, identifiant):
         )
         if formulaire.is_valid():
             try:
-                resultat = decider_demande(
-                    auteur_id=request.user.pk, identifiant=demande.pk, **formulaire.cleaned_data,
-                )
+                with transaction.atomic():
+                    if not actualiser_utilisateur_session(request):
+                        return redirect("login")
+                    resultat = decider_demande(
+                        auteur_id=request.user.pk, identifiant=demande.pk, **formulaire.cleaned_data,
+                    )
             except ValidationError as erreur:
                 formulaire.add_error(None, erreur)
             except (OperationalError, IntegrityError):

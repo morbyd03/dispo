@@ -2,6 +2,8 @@ from django import forms
 from django.db.models import Q
 
 from .models import Grade, FonctionAgent
+from . import catalogue_habilitations as cat
+from .autorisations import provenance_habilitations
 from .identites import (
     normaliser_matricule,
     normaliser_email,
@@ -50,7 +52,7 @@ class ProfilAgentForm(forms.Form):
         initial=True,
     )
 
-    def __init__(self, *args, profil=None, **kwargs):
+    def __init__(self, *args, profil=None, auteur=None, droits=None, **kwargs):
         self.profil = profil
 
         super().__init__(*args, **kwargs)
@@ -76,6 +78,17 @@ class ProfilAgentForm(forms.Form):
             FonctionAgent.objects.filter(fonctions)
             .order_by("nom")
         )
+
+        if auteur is not None:
+            if droits is None:
+                droits = provenance_habilitations(auteur)
+            if profil is None:
+                self.fields["actif"].disabled = cat.STATUT not in droits
+            else:
+                del self.fields["actif"]
+                for champ in ("nom", "prenom", "grade", "telephone"):
+                    self.fields[champ].disabled = cat.MODIFIER not in droits
+            self.fields["fonctions"].disabled = not {cat.FONCTION_AJOUT, cat.FONCTION_RETRAIT}.intersection(droits)
 
     def clean_nom(self):
         return normaliser_nom(
@@ -205,7 +218,7 @@ class AgentModificationForm(ProfilAgentForm):
 
 class QualificationsAgentForm(forms.Form):
 
-    def __init__(self, *args, profil, validateur, **kwargs):
+    def __init__(self, *args, profil, validateur, droits=None, **kwargs):
         from .models import Competence
 
         super().__init__(*args, **kwargs)
@@ -222,17 +235,11 @@ class QualificationsAgentForm(forms.Form):
             .order_by("categorie", "nom")
         )
 
-        peut_attribuer = validateur.has_perm(
-            "planning.add_competenceagent"
-        )
-
-        peut_modifier = validateur.has_perm(
-            "planning.change_competenceagent"
-        )
-
-        peut_retirer = validateur.has_perm(
-            "planning.delete_competenceagent"
-        )
+        if droits is None:
+            droits = provenance_habilitations(validateur)
+        peut_attribuer = cat.QUALIFICATION_AJOUT in droits
+        peut_modifier = cat.QUALIFICATION_DATES in droits
+        peut_retirer = cat.QUALIFICATION_RETRAIT in droits
 
         for competence in self.competences:
             pk = competence.pk
@@ -351,69 +358,3 @@ class QualificationsAgentForm(forms.Form):
                     })
 
         return operations
-
-
-class DroitsAgentForm(forms.Form):
-
-    administrateur_dispo = forms.BooleanField(
-        label="Administrateur Dispo",
-        required=False,
-        help_text=(
-            "Autorise la gestion des agents et des qualifications, "
-            "sans accès à l'administration technique Django."
-        ),
-    )
-
-    delegations = forms.MultipleChoiceField(
-        label="Délégations individuelles",
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-        choices=(
-            (
-                "planning.add_competenceagent",
-                "Attribuer des qualifications",
-            ),
-            (
-                "planning.change_competenceagent",
-                "Modifier les dates de validité",
-            ),
-            (
-                "planning.delete_competenceagent",
-                "Retirer des qualifications",
-            ),
-        ),
-        help_text=(
-            "Ces autorisations restent indépendantes "
-            "du rôle d'administrateur Dispo."
-        ),
-    )
-
-    def __init__(self, *args, profil, **kwargs):
-        from .services.droits import etat_droits_agent
-        from .autorisations import (
-            PERMISSIONS_DELEGATION_QUALIFICATIONS,
-        )
-
-        kwargs["initial"] = etat_droits_agent(
-            profil.utilisateur
-        )
-
-        super().__init__(*args, **kwargs)
-
-        self.fields["delegations"].choices = [
-            (permission, libelle)
-            for permission, libelle in
-            self.fields["delegations"].choices
-            if permission in PERMISSIONS_DELEGATION_QUALIFICATIONS
-        ]
-
-    def donnees_droits(self):
-        if not self.is_valid():
-            raise ValueError("Formulaire invalide.")
-
-        return {
-            "administrateur_dispo": (
-                self.cleaned_data["administrateur_dispo"]
-            ),
-            "delegations": self.cleaned_data["delegations"],
-        }

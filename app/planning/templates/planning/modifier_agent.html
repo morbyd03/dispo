@@ -250,7 +250,7 @@
                 {% endfor %}
             {% endif %}
 
-    <h1>Modifier l'agent {{ agent.username }}</h1>
+    <h1>Fiche de l’agent {{ agent.username }}</h1>
             <p>{% include "planning/_grade.html" with grade=profil.grade only %}</p>
 
             <form method="post">
@@ -276,7 +276,7 @@
                 {% endfor %}
 
                 <div class="actions">
-                    <button type="submit">Enregistrer les modifications</button>
+                    {% if peut_modifier %}<button type="submit">Enregistrer les modifications</button>{% endif %}
                     <a class="annuler" href="{% if dispo_acces_gestion_agents or dispo_acces_qualifications %}{% url 'liste_agents' %}{% else %}{% url 'mon_profil' %}{% endif %}">
                         Annuler
                     </a>
@@ -286,7 +286,7 @@
             <hr style="margin: 30px 0; border: 0;
                        border-top: 1px solid var(--border);">
 
-            {% if perms.planning.add_competenceagent or perms.planning.change_competenceagent or perms.planning.delete_competenceagent %}
+            {% if dispo_acces_qualifications %}
                 <h2>Qualifications opérationnelles</h2>
 
                 <p>
@@ -299,7 +299,7 @@
                            border-top: 1px solid var(--border);">
             {% endif %}
 
-            {% if request.user.is_superuser %}
+            {% if dispo_acces_habilitations %}
                 <h2>Droits et autorisations</h2>
 
                 <p>
@@ -313,37 +313,24 @@
             {% endif %}
 
             <h2>Sécurité du compte</h2>
-
-            <p><a href="{% url 'definir_mot_de_passe' profil.pk %}">Définir un mot de passe</a></p>
-
-            <p>
-                Envoyer un lien par e-mail pour permettre
-                à cet agent de définir un nouveau mot de passe.
-            </p>
-
-            {% if agent.is_active and agent.email %}
-
-                <form method="post"
-                      action="{% url 'reinitialiser_agent' profil.pk %}"
-                      onsubmit="return confirm('Confirmer l’envoi de l’e-mail de réinitialisation ?');">
-
+            <p>Compte {% if agent.is_active %}actif{% else %}désactivé{% endif %}</p>
+            {% if peut_changer_statut %}
+                <form method="post" action="{% url 'securite_agent' profil.pk 'statut' %}">
                     {% csrf_token %}
-
-                    <button type="submit"
-                            style="background: var(--primary);">
-                        {% if agent.has_usable_password %}
-                            Envoyer un e-mail de réinitialisation
-                        {% else %}
-                            Envoyer un e-mail d'activation
-                        {% endif %}
-                    </button>
+                    <button type="submit">{% if agent.is_active %}Prévisualiser la désactivation{% else %}Prévisualiser l’activation{% endif %}</button>
                 </form>
-
-            {% else %}
-                <p style="color: var(--danger);">
-                    Le compte doit être actif et posséder
-                    une adresse e-mail.
-                </p>
+            {% endif %}
+            {% if peut_definir_mot_de_passe %}<p><a href="{% url 'definir_mot_de_passe' profil.pk %}">Définir un mot de passe</a></p>{% endif %}
+            {% if peut_revoquer %}
+                <form method="post" action="{% url 'securite_agent' profil.pk 'sessions' %}">
+                    {% csrf_token %}<button type="submit">Prévisualiser la révocation des sessions</button>
+                </form>
+            {% endif %}
+            {% if peut_envoyer_lien and agent.is_active and agent.email %}
+                <form method="post" action="{% url 'reinitialiser_agent' profil.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">{% if agent.has_usable_password %}Prévisualiser l’envoi d’un lien de récupération{% else %}Prévisualiser l’envoi d’un lien d’activation{% endif %}</button>
+                </form>
             {% endif %}
 
         </div>

@@ -5,9 +5,11 @@ import re
 from django.core.exceptions import ValidationError
 from django.db import connection
 
+from .. import catalogue_habilitations as cat
+from ..autorisations import exiger_permission
 from ..models import ProfilAgent, Competence
+from .agents import charger_auteur
 from .import_agents import (
-    verifier_autorisation_import,
     analyser_colonnes_import,
 )
 
@@ -54,7 +56,7 @@ def exporter_agents_csv(
 def _generer_export(utilisateur_id, mode):
     if mode not in ("consultation", "reimport"):
         raise ValidationError("Mode d'export invalide.")
-    verifier_autorisation_import(utilisateur_id)
+    exiger_permission(charger_auteur(utilisateur_id), cat.EXPORT)
 
     competences = list(
         Competence.objects.filter(
@@ -71,6 +73,7 @@ def _generer_export(utilisateur_id, mode):
 
     profils = (
         ProfilAgent.objects
+        .filter(utilisateur__is_staff=False, utilisateur__is_superuser=False)
         .select_related("utilisateur", "grade")
         .prefetch_related(
             "fonctions",

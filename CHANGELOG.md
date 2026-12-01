@@ -2,6 +2,30 @@
 
 ## En développement — Unreleased
 
+- Dernier complément 04 quinquies A. Modification autonome de l’adresse
+  e-mail après confirmation du mot de passe et vérification de la nouvelle
+  adresse. Notification après validation en base et nouvelles sessions
+  requises. La migration 0028 clôt les anciennes demandes ouvertes.
+- Mode de récupération technique par mot de passe provisoire, sans SMTP.
+  Les protections de comptes et le changement obligatoire sont conservés.
+
+- Correctif 04 quinquies A. Protection des comptes fondée sur les droits
+  sensibles actuels et changement personnel exigé après un gain sensible
+  lorsque le mot de passe a été défini par un tiers. Le parcours de
+  modification d’adresse utilise sa validation habituelle.
+- Requêtes d’habilitations mutualisées sur les pages de lecture. Chargement
+  groupé des titulaires, de la sécurité et des conséquences des aperçus
+  collectifs, avec tests de budget SQL.
+
+- Mission 04 quinquies A. Catalogue fonctionnel et profils Django cumulables,
+  attributions individuelles, provenance et aperçus à usage unique.
+- Habilitations distinctes pour le personnel, les fonctions, les qualifications,
+  les demandes, l’assistance, le CSV et les référentiels. Protection du dernier
+  administrateur, révocations selon les droits effectifs et récupération
+  exceptionnelle des comptes protégés.
+- Migration 0028. Reprise des délégations de qualifications et du statut
+  Administrateurs Dispo. Profils types initiaux personnalisables.
+
 - Téléphone et photo privée modifiables depuis Mon profil. Demandes ciblées
   pour les informations officielles, décision par les responsables habilités
   et vérification de la nouvelle adresse e-mail.

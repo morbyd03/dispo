@@ -254,7 +254,12 @@ class MotsDePasseAgentsTests(TestCase):
         }
         if obliger:
             donnees["exiger_changement"] = "on"
-        return (client or self.client).post(self.route, donnees, secure=True)
+        navigateur = client or self.client
+        reponse = navigateur.post(self.route, donnees, secure=True)
+        if reponse.context and reponse.context.get("identifiant"):
+            url = reverse("confirmer_habilitations", args=[reponse.context["identifiant"]])
+            return navigateur.post(url, secure=True)
+        return reponse
 
     def test_premiere_connexion_et_changement_obligatoire(self):
         jeton = generateur_jetons_compte.make_token(self.agent)
@@ -374,6 +379,9 @@ class MotsDePasseAgentsTests(TestCase):
         self.client.force_login(administrateur)
         confirmation = self.formulaire()
         permission = Permission.objects.get(codename="change_competenceagent")
+        consultation = Permission.objects.get(codename="consulter_qualifications_agents")
+        self.agent.user_permissions.add(consultation)
+        self.assertEqual(self.client.get(self.route, secure=True).status_code, 200)
         self.agent.user_permissions.add(permission)
         self.assertEqual(self.definir(confirmation).status_code, 403)
         self.agent.user_permissions.remove(permission)
@@ -393,6 +401,12 @@ class MotsDePasseAgentsTests(TestCase):
 
 
 class CourrielsComptesTests(TestCase):
+    def envoyer_lien(self, route, **entetes):
+        apercu = self.client.post(route, secure=True, **entetes)
+        self.assertEqual(apercu.status_code, 200)
+        confirmation = reverse("confirmer_habilitations", args=[apercu.context["identifiant"]])
+        return self.client.post(confirmation, secure=True, **entetes)
+
     @classmethod
     def setUpTestData(cls):
         utilisateur = get_user_model()
@@ -447,10 +461,10 @@ class CourrielsComptesTests(TestCase):
 
         self.client.force_login(self.admin)
         route = reverse("reinitialiser_agent", args=[self.profil.pk])
-        self.assertEqual(self.client.post(route, secure=True, **entetes).status_code, 302)
+        self.assertEqual(self.envoyer_lien(route, **entetes).status_code, 302)
         self.agent.set_unusable_password()
         self.agent.save(update_fields=["password"])
-        self.assertEqual(self.client.post(route, secure=True, **entetes).status_code, 302)
+        self.assertEqual(self.envoyer_lien(route, **entetes).status_code, 302)
         self.assertEqual(len(mail.outbox), 3)
         for message in mail.outbox:
             self.assertIn("https://auth.example.test:8443/reinitialisation/", message.body)
@@ -530,7 +544,7 @@ class CourrielsComptesTests(TestCase):
         self.client.force_login(self.admin)
         route = reverse("reinitialiser_agent", args=[self.profil.pk])
         with patch("planning.activation_agents.send_mail", side_effect=envoyer) as envoi:
-            self.assertEqual(self.client.post(route, secure=True).status_code, 302)
+            self.assertEqual(self.envoyer_lien(route).status_code, 302)
             envoi.assert_called_once()
         self.assertEqual(niveaux, [niveau_initial, niveau_initial])
 
@@ -541,7 +555,7 @@ class CourrielsComptesTests(TestCase):
         with patch("planning.activation_agents.send_mail", side_effect=RuntimeError("contenu-confidentiel")) as envoi:
             with self.assertLogs("planning.gestion_agents", level="ERROR") as journal:
                 for _ in range(2):
-                    self.assertEqual(self.client.post(route, secure=True).status_code, 302)
+                    self.assertEqual(self.envoyer_lien(route).status_code, 302)
             envoi.assert_called_once()
         self.assertNotIn("contenu-confidentiel", str(journal.output))
 

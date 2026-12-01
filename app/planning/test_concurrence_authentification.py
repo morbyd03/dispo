@@ -73,6 +73,12 @@ class ConcurrenceAuthentificationTests(TransactionTestCase):
         })
         destination = client_agent.get(lien, secure=True)["Location"]
 
+        apercu = client_admin.post(route, {
+            "confirmation": confirmation, "new_password1": TEMPORAIRE,
+            "new_password2": TEMPORAIRE, "exiger_changement": "on",
+        }, secure=True)
+        url_confirmation = reverse("confirmer_habilitations", args=[apercu.context["identifiant"]])
+
         verrou = Event()
         en_attente = Event()
 
@@ -80,10 +86,7 @@ class ConcurrenceAuthentificationTests(TransactionTestCase):
             with transaction.atomic():
                 verrou.set()
                 self.assertTrue(en_attente.wait(10))
-                return client_admin.post(route, {
-                    "confirmation": confirmation, "new_password1": TEMPORAIRE,
-                    "new_password2": TEMPORAIRE, "exiger_changement": "on",
-                }, secure=True)
+                return client_admin.post(url_confirmation, secure=True)
 
         def observer_debut(execute, sql, params, many, context):
             if sql.startswith("BEGIN"):

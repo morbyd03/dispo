@@ -184,17 +184,12 @@ class InterfacesAgentsTests(TestCase):
 
     def test_desactivation_agent(self):
         profil = self.creer_profil()
-
-        self.donnees.pop("actif")
-
-        reponse = self.client.post(
-            reverse("modifier_agent", args=[profil.pk]),
-            self.donnees,
-            secure=True,
-        )
-
-        self.assertEqual(reponse.status_code, 302)
-
+        reponse = self.client.post(reverse("securite_agent", args=[profil.pk, "statut"]), secure=True)
+        self.assertContains(reponse, "Désactivé")
+        profil.utilisateur.refresh_from_db()
+        self.assertTrue(profil.utilisateur.is_active)
+        confirmation = reverse("confirmer_habilitations", args=[reponse.context["identifiant"]])
+        self.assertEqual(self.client.post(confirmation, secure=True).status_code, 302)
         profil.utilisateur.refresh_from_db()
         self.assertFalse(profil.utilisateur.is_active)
 
@@ -337,8 +332,11 @@ class InterfacesAgentsTests(TestCase):
                 secure=True,
             )
 
-        self.assertEqual(reponse.status_code, 302)
-        envoi.assert_called_once()
+            self.assertContains(reponse, "Lien d’activation")
+            envoi.assert_not_called()
+            confirmation = reverse("confirmer_habilitations", args=[reponse.context["identifiant"]])
+            self.assertEqual(self.client.post(confirmation, secure=True).status_code, 302)
+            envoi.assert_called_once()
 
     def test_activation_agent_desactive_refusee(self):
         profil = self.creer_profil()

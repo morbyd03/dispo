@@ -1,14 +1,18 @@
 from ..models import JournalAction
 
 
+def valeurs_action(*, auteur, action, objet, details=None):
+    return {
+        "auteur": auteur,
+        "action": action,
+        "type_objet": objet._meta.label_lower,
+        "objet_id": objet.pk,
+        "details": details if details is not None else {},
+    }
+
+
 def journaliser(*, auteur, action, objet, details=None):
-    return JournalAction.objects.create(
-        auteur=auteur,
-        action=action,
-        type_objet=objet._meta.label_lower,
-        objet_id=objet.pk,
-        details=details if details is not None else {},
-    )
+    return JournalAction.objects.create(**valeurs_action(auteur=auteur, action=action, objet=objet, details=details))
 
 
 def etat_profil_agent(profil):

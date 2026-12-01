@@ -11,11 +11,12 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from . import catalogue_habilitations as cat
 from .autorisations import (
     est_superutilisateur,
-    est_administrateur_dispo,
+    ADMINISTRATION, habilitations_requete,
     peut_gerer_qualifications,
-    exiger_gestion_compte,
+    exiger_cible_operationnelle,
     exiger_permission,
 )
 from .demandes_profil import CONFLIT, Nature, presenter_demandes
@@ -34,6 +35,7 @@ def mon_profil(request):
 
 def afficher_profil(request, *, telephone=None, photo=None):
     agent = request.user
+    droits = habilitations_requete(request)
 
     profil = (
         ProfilAgent.objects
@@ -45,14 +47,16 @@ def afficher_profil(request, *, telephone=None, photo=None):
 
     if est_superutilisateur(agent):
         role = "Superutilisateur"
-    elif est_administrateur_dispo(agent):
+    elif ADMINISTRATION in droits:
         role = "Administrateur Dispo"
-    elif peut_gerer_qualifications(agent):
+    elif peut_gerer_qualifications(agent, droits=droits):
         role = "Gestionnaire des qualifications"
     elif profil is not None:
         role = "Agent"
     else:
         role = "Compte sans profil opérationnel"
+
+    from .habilitations import lignes_provenance
 
     competences = []
 
@@ -86,7 +90,8 @@ def afficher_profil(request, *, telephone=None, photo=None):
         {
             "agent": agent,
             "profil": profil,
-            "role": role,
+            "role": role, "habilitations": lignes_provenance(agent, droits=droits),
+            "droits_communs": cat.DROITS_COMMUNS if profil else (),
             "competences": competences,
             "telephone_form": telephone if telephone is not None else TelephonePersonnelForm(
                 initial={"telephone": profil.telephone} if profil else None,
@@ -146,8 +151,8 @@ def consulter_photo(request, pk=None):
         _, profil = charger_profil_personnel(request.user.pk)
     else:
         profil = get_object_or_404(ProfilAgent.objects.select_related("utilisateur"), pk=pk)
-        exiger_gestion_compte(request.user, profil.utilisateur)
-        exiger_permission(request.user, "auth.change_user")
+        exiger_cible_operationnelle(profil.utilisateur)
+        exiger_permission(request.user, cat.CONSULTER)
 
     chemin = chemin_photo(profil.photo)
     if chemin is not None:

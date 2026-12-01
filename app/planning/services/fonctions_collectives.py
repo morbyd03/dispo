@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from ..autorisations import provenance_habilitations
 from ..models import FonctionAgent, PrevisualisationFonctions, ProfilAgent
 from .agents import charger_auteur
 from .fonctions import appliquer_fonction, verifier_attribution_fonctions
@@ -22,13 +23,9 @@ def analyser_selection(*, auteur, lot):
     profil_ids = {operation["profil_id"] for operation in lot}
     fonction_ids = {operation["competence_id"] for operation in lot}
     fonctions = FonctionAgent.objects.in_bulk(fonction_ids)
-    profils = ProfilAgent.objects.select_related("utilisateur", "grade").prefetch_related(
-        "utilisateur__groups", "utilisateur__user_permissions",
-    ).in_bulk(profil_ids)
+    profils = ProfilAgent.objects.select_related("utilisateur", "grade").in_bulk(profil_ids)
     if len(fonctions) != len(fonction_ids) or len(profils) != len(profil_ids):
         raise ValidationError("Un agent ou une fonction n’existe plus.")
-    for profil in profils.values():
-        verifier_attribution_fonctions(auteur, profil)
 
     liaison = ProfilAgent.fonctions.through
     associations = set(liaison.objects.filter(
@@ -36,11 +33,13 @@ def analyser_selection(*, auteur, lot):
     ).values_list("profilagent_id", "fonctionagent_id"))
     etats, lignes, operations = [], [], []
     bilan = dict.fromkeys(LIBELLES, 0)
+    droits = provenance_habilitations(auteur)
     for operation in lot:
         profil = profils[operation["profil_id"]]
         fonction = fonctions[operation["competence_id"]]
         avant = (profil.pk, fonction.pk) in associations
         apres = operation["action"] == "attribuer"
+        verifier_attribution_fonctions(auteur, profil, apres, droits=droits)
         if apres and not fonction.active and not avant:
             raise ValidationError("Une fonction archivée ne peut pas être attribuée.")
         cible = profil.utilisateur

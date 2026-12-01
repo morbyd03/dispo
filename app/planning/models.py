@@ -371,6 +371,7 @@ class ConfirmationImport(models.Model):
 class SecuriteCompte(models.Model):
     generation_import = models.UUIDField(default=uuid4, editable=False)
     changement_mot_de_passe_requis = models.BooleanField(default=False, editable=False)
+    mot_de_passe_administre = models.BooleanField(default=False, editable=False)
     utilisateur = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -531,3 +532,28 @@ class PrevisualisationFonctions(models.Model):
     selection = models.JSONField(editable=False)
     empreinte = models.CharField(max_length=64, editable=False)
     expire_le = models.DateTimeField()
+
+
+class ProfilHabilitation(models.Model):
+    groupe = models.OneToOneField(
+        "auth.Group", on_delete=models.PROTECT, related_name="profil_habilitation",
+    )
+    nom = models.CharField(max_length=150, unique=True)
+    description = models.TextField(blank=True, max_length=1000)
+    archive = models.BooleanField(default=False)
+    revision = models.UUIDField(default=uuid4, editable=False)
+
+    class Meta:
+        ordering = ["nom"]
+        default_permissions = ()
+
+    def __str__(self):
+        return self.nom
+
+
+class ConfirmationHabilitations(models.Model):
+    identifiant = models.UUIDField(default=uuid4, unique=True, editable=False)
+    auteur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    operation = models.JSONField()
+    empreinte = models.CharField(max_length=64)
+    expire_le = models.DateTimeField(db_index=True)

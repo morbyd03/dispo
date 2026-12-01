@@ -75,6 +75,9 @@
         <fieldset>
             <legend>Confirmations obligatoires</legend>
             <label class="case-interface-agents"><input type="checkbox" name="confirmation" value="oui" required> Je confirme ce bilan.</label>
+            {% if confirmation_personnelle %}
+            <label class="case-interface-agents"><input type="checkbox" name="confirmation_personnelle" value="oui" required> Je confirme les modifications de mes propres qualifications.</label>
+            {% endif %}
             {% if bilan.retraits %}
             <label class="case-interface-agents confirmation-retraits"><input type="checkbox" name="confirmation_retraits" value="oui" required> Je confirme le retrait de {{ bilan.retraits }} {% if mode_fonctions %}fonction{% else %}qualification{% endif %}{{ bilan.retraits|pluralize }}.</label>
             {% endif %}

@@ -43,8 +43,10 @@ class SauvegardeImportTests(unittest.TestCase):
                     CREATE TABLE planning_importagenttemporaire (contenu BLOB);
                     CREATE TABLE planning_demanderecuperation (empreinte TEXT);
                     INSERT INTO planning_demanderecuperation VALUES ('DEMANDE-RECUPERATION-TEST');
-                    CREATE TABLE planning_securitecompte (generation_import TEXT);
-                    INSERT INTO planning_securitecompte VALUES ('generation-historique');
+                    CREATE TABLE planning_confirmationhabilitations (operation TEXT);
+                    INSERT INTO planning_confirmationhabilitations VALUES ('EMPREINTE-BROUILLON-FICTIVE');
+                    CREATE TABLE planning_securitecompte (generation_import TEXT, mot_de_passe_administre INTEGER);
+                    INSERT INTO planning_securitecompte VALUES ('generation-historique', 1);
                 """)
                 connexion.executemany("INSERT INTO planning_importagenttemporaire VALUES (?)",
                                       [(marqueur,), (marqueur,)])
@@ -61,6 +63,7 @@ class SauvegardeImportTests(unittest.TestCase):
             self.assertEqual(base.read_bytes(), historique)
             self.assertNotIn(marqueur[:30], archive.read_bytes())
             self.assertNotIn(b"DEMANDE-RECUPERATION-TEST", archive.read_bytes())
+            self.assertNotIn(b"EMPREINTE-BROUILLON-FICTIVE", archive.read_bytes())
             with contextlib.closing(sqlite3.connect(archive)) as connexion:
                 self.assertEqual(connexion.execute("PRAGMA freelist_count").fetchone(), (0,))
             with patch.object(maintenance, "BASE", base), patch.object(maintenance.sys, "stdin") as stdin:
@@ -70,9 +73,12 @@ class SauvegardeImportTests(unittest.TestCase):
                 self.assertEqual(connexion.execute("SELECT * FROM planning_disponibilite").fetchone(), (42,))
                 self.assertIsNone(connexion.execute("SELECT * FROM planning_importagenttemporaire").fetchone())
                 self.assertIsNone(connexion.execute("SELECT * FROM planning_demanderecuperation").fetchone())
-                self.assertNotEqual(connexion.execute("SELECT * FROM planning_securitecompte").fetchone(),
+                self.assertIsNone(connexion.execute("SELECT * FROM planning_confirmationhabilitations").fetchone())
+                self.assertEqual(connexion.execute("SELECT mot_de_passe_administre FROM planning_securitecompte").fetchone(), (1,))
+                self.assertNotEqual(connexion.execute("SELECT generation_import FROM planning_securitecompte").fetchone(),
                                     ("generation-historique",))
             self.assertNotIn(marqueur[:30], base.read_bytes())
+            self.assertNotIn(b"EMPREINTE-BROUILLON-FICTIVE", base.read_bytes())
 
 
 if __name__ == "__main__":

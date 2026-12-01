@@ -1,17 +1,18 @@
 from django.core.exceptions import ValidationError
 
-from ..autorisations import exiger_gestion_compte, exiger_permission
+from .. import catalogue_habilitations as cat
+from ..autorisations import exiger_cible_operationnelle, exiger_permission
 from .journal import journaliser
 
 
-def verifier_attribution_fonctions(auteur, profil):
-    exiger_gestion_compte(auteur, profil.utilisateur)
-    exiger_permission(auteur, "auth.change_user")
+def verifier_attribution_fonctions(auteur, profil, attribuer, *, droits=None):
+    exiger_cible_operationnelle(profil.utilisateur)
+    exiger_permission(auteur, cat.FONCTION_AJOUT if attribuer else cat.FONCTION_RETRAIT, droits=droits)
 
 
 def appliquer_fonction(*, auteur, profil, fonction, attribuer):
     """Applique une opération ciblée dans la transaction du parcours appelant."""
-    verifier_attribution_fonctions(auteur, profil)
+    verifier_attribution_fonctions(auteur, profil, attribuer)
     if attribuer and not fonction.active:
         raise ValidationError("Cette fonction est archivée.")
     presente = profil.fonctions.filter(pk=fonction.pk).exists()

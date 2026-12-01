@@ -102,7 +102,7 @@ class InterfaceExportAgentsTests(TestCase):
 
                 self.assertEqual(reponse.status_code, 403)
 
-    def test_administrateur_dispo_interdit(self):
+    def test_administrateur_dispo_autorise(self):
         self.connecter(self.administrateur)
 
         for url in (self.url, self.url_telechargement):
@@ -112,7 +112,7 @@ class InterfaceExportAgentsTests(TestCase):
                     secure=True,
                 )
 
-                self.assertEqual(reponse.status_code, 403)
+                self.assertEqual(reponse.status_code, 200)
 
     def test_compte_desactive(self):
         self.connecter()
@@ -293,7 +293,7 @@ class InterfaceExportAgentsTests(TestCase):
         self.assertContains(reponse, "Exporter les agents")
 
 
-    def test_bouton_export_absent_administrateur(self):
+    def test_bouton_export_visible_administrateur(self):
         from django.contrib.auth.models import Permission
 
         permission = Permission.objects.get(
@@ -311,5 +311,5 @@ class InterfaceExportAgentsTests(TestCase):
         )
 
         self.assertEqual(reponse.status_code, 200)
-        self.assertNotContains(reponse, self.url)
-        self.assertNotContains(reponse, "Exporter les agents")
+        self.assertContains(reponse, self.url)
+        self.assertContains(reponse, "Exporter les agents")

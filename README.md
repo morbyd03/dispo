@@ -28,13 +28,15 @@ de couverture opérationnelle.
 - Matrice des fonctions et qualifications avec filtres, tri et prévisualisation des modifications.
 - Profil personnel avec téléphone et photo privée, demandes de mise à jour
   et suivi des décisions des responsables habilités.
-- Gestion des droits administrateurs.
+- Habilitations granulaires, profils cumulables, droits individuels et provenance.
+- Administration fonctionnelle séparée de Django Admin et confirmations des opérations sensibles.
 - Activation des comptes par e-mail.
 - Réinitialisation des mots de passe.
 - Rappel de l'identifiant de connexion dans les e-mails.
 - Connexion par matricule numérique avec ou sans ses zéros initiaux,
   identifiant historique ou adresse e-mail.
 - Limitation des tentatives de connexion et des demandes de courriels.
+- Changement autonome d’adresse e-mail et récupération technique hors SMTP.
 - Définition administrative du mot de passe avec changement obligatoire en option.
 - Connexion persistante facultative et déconnexion de toutes ses sessions.
 - Interface adaptée aux ordinateurs et smartphones.
@@ -75,6 +77,8 @@ Consulter le [guide d'installation](docs/INSTALLATION.md).
 - [Reverse proxies et HTTPS](docs/REVERSE_PROXY.md)
 - [Sauvegarde et restauration](docs/SAUVEGARDES.md)
 - [Politique de sécurité](SECURITY.md)
+- [Habilitations et catalogue](docs/AUTORISATIONS.md)
+- [Import et export des agents](docs/IMPORT_EXPORT_AGENTS.md)
 - [Sécurité des comptes et parcours de recette](docs/SECURITE_COMPTES.md)
 - [Statuts de disponibilité](docs/STATUTS_DISPONIBILITE.md)
 - [Profil personnel et demandes](docs/PROFIL_PERSONNEL.md)
@@ -115,7 +119,7 @@ Dispo est un projet né d'un besoin concret de gestion des
 disponibilités au sein d'un centre de secours.
 
 L'application est développée en collaboration avec
-ChatGPT (OpenAI), dans une démarche de développement
+ChatGPT (OpenAI) et Codex, dans une démarche de développement
 assisté par intelligence artificielle.
 
 Le porteur du projet apporte son expérience opérationnelle,

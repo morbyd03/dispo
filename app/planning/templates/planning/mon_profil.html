@@ -67,7 +67,7 @@
                 </form>
             </details>
         {% endif %}
-        {% if edition_demandes %}<a href="{% url 'demander_profil' 'email' %}">Demander un changement d’adresse e-mail</a>{% endif %}
+        {% if edition_demandes %}<a href="{% url 'demander_profil' 'email' %}">Modifier mon adresse e-mail</a>{% endif %}
     </section>
 
     {% if profil %}
@@ -107,11 +107,22 @@
     </section>
 
     {% endif %}
+    {% if droits_communs or habilitations %}
+    <section class="profil-card">
+        <details>
+            <summary>Mes habilitations</summary>
+            {% if droits_communs %}<p>Droits communs du profil opérationnel · {{ droits_communs|join:", " }}</p>{% endif %}
+            {% if habilitations %}
+            <dl>{% for libelle, origines in habilitations %}<dt>{{ libelle }}</dt><dd>{{ origines|join:", " }}</dd>{% endfor %}</dl>
+            {% endif %}
+        </details>
+    </section>
+    {% endif %}
     {% if profil or demandes %}
     <section class="profil-card" id="mes-demandes">
         <h2>Mes demandes</h2>
         {% for demande in demandes %}
-            <details class="profil-demande">
+            <details class="profil-demande"{% if demande.nature == "email" and demande.etat == "obsolete" %} open{% endif %}>
                 <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {{ demande.get_etat_display }} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
                 {% include "planning/_valeurs_demande.html" %}
                 {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}

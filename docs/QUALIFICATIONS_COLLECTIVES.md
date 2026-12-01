@@ -166,10 +166,12 @@ pas la mise en service de la version v0.2.0.
 ## Mode Fonctions
 
 La page **Fonctions et qualifications** propose les deux modes selon les
-autorisations de l’utilisateur. Le mode Fonctions exige le rôle
-d’administrateur Dispo et `auth.change_user`. Une délégation de qualifications
-conserve le mode Qualifications. Les fonctions se gèrent également depuis la
-fiche de l’agent. [Autorisations](AUTORISATIONS.md)
+autorisations de l’utilisateur. L’attribution et le retrait des fonctions
+exigent chacun leur habilitation. Une délégation de qualifications conserve
+le mode Qualifications. Les fonctions se gèrent également depuis la fiche
+de l’agent. Une opération sur ses propres qualifications demande un accord
+supplémentaire et laisse une mention dans le journal.
+[Autorisations](AUTORISATIONS.md)
 
 Le mode Fonctions réutilise la sélection de cellules, les filtres et tris,
 les actions sur les agents sélectionnés, l’aperçu et les confirmations.

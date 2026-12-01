@@ -58,7 +58,7 @@ class QualificationsCollectivesTests(TestCase):
     def donner_droits(self, utilisateur, *actions):
         utilisateur.user_permissions.add(*Permission.objects.filter(
             content_type__app_label="planning",
-            codename__in=[f"{action}_competenceagent" for action in actions],
+            codename__in=["consulter_qualifications_agents", *(f"{action}_competenceagent" for action in actions)],
         ))
 
     def attribuer(self, profil=None, competence=None, **dates):
@@ -340,40 +340,30 @@ class QualificationsCollectivesTests(TestCase):
         self.assertEqual(self.get(self.url).status_code, 302)
         self.client.force_login(self.iris.utilisateur)
         self.assertEqual(self.get(self.url).status_code, 403)
-        groupe, _ = Group.objects.get_or_create(name=GROUPE_ADMINISTRATEURS)
-        groupe.permissions.set(Permission.objects.filter(content_type__app_label="auth", codename="view_user"))
-        self.iris.utilisateur.groups.add(groupe)
+        self.iris.utilisateur.user_permissions.add(Permission.objects.get(codename="consulter_qualifications_agents"))
         self.assertEqual(self.get(self.url).status_code, 403)
         self.assertNotContains(self.get(reverse("liste_agents")), self.url)
 
     def test_administrateur_dispo_et_delegations_distinctes(self):
         validateur = get_user_model().objects.create(username="validateur")
         groupe, _ = Group.objects.get_or_create(name=GROUPE_ADMINISTRATEURS)
-        groupe.permissions.set(Permission.objects.filter(
-            content_type__app_label="planning", codename="add_competenceagent",
-        ))
-        validateur.groups.add(groupe)
         self.client.force_login(validateur)
-        for permission in ("add", "change", "delete"):
+        correspondance = {"add": "attribuer", "change": "modifier", "delete": "retirer"}
+        for permission in correspondance:
             with self.subTest(permission=permission):
-                groupe.permissions.clear()
                 validateur.user_permissions.clear()
                 self.donner_droits(validateur, permission)
                 page = self.get(self.url)
                 self.assertEqual(page.status_code, 200)
-                correspondance = {"add": "attribuer", "change": "modifier", "delete": "retirer"}
                 self.assertEqual([cle for cle, _ in page.context["operation"].fields["action"].choices],
                                  [correspondance[permission]])
                 for action in set(correspondance.values()) - {correspondance[permission]}:
                     reponse = self.previsualiser(action=action)
                     self.assertIn("action", reponse.context["operation"].errors)
         validateur.user_permissions.clear()
-        groupe.permissions.add(Permission.objects.get(
-            content_type__app_label="planning", codename="add_competenceagent",
-        ))
+        validateur.groups.add(groupe)
         apercu = self.previsualiser()
         self.assertEqual(self.confirmer(apercu).status_code, 302)
-
     def test_compte_propre_technique_et_privilegie_dans_un_lot(self):
         technique = self.creer_agent("technique", is_staff=True)
         privilegie = self.creer_agent("privilegie")
@@ -381,14 +371,16 @@ class QualificationsCollectivesTests(TestCase):
         validateur = self.creer_agent("validateur")
         self.donner_droits(validateur.utilisateur, "add")
         self.client.force_login(validateur.utilisateur)
-        for interdit in (technique, privilegie, validateur):
-            with self.subTest(interdit=interdit):
-                self.assertEqual(self.previsualiser([self.iris.pk, interdit.pk]).status_code, 403)
+        self.assertEqual(self.previsualiser([self.iris.pk, technique.pk]).status_code, 403)
         self.assertFalse(PrevisualisationQualifications.objects.exists())
-        self.client.force_login(self.auteur)
-        self.assertEqual(self.previsualiser([technique.pk]).status_code, 403)
-        apercu = self.previsualiser([privilegie.pk])
-        self.assertEqual(self.confirmer(apercu).status_code, 302)
+        apercu = self.previsualiser([privilegie.pk, validateur.pk])
+        self.assertContains(apercu, "Je confirme les modifications de mes propres qualifications")
+        self.assertEqual(self.confirmer(apercu).status_code, 400)
+        self.assertFalse(CompetenceAgent.objects.exists())
+        self.assertEqual(self.confirmer(apercu, confirmation_personnelle="oui").status_code, 302)
+        self.assertTrue(JournalAction.objects.filter(
+            action="competence.attribuer", auteur=validateur.utilisateur, details__qualification_personnelle=True,
+        ).exists())
 
     def test_csrf_et_methodes_autorisees(self):
         apercu = self.previsualiser()
@@ -425,7 +417,7 @@ class QualificationsCollectivesTests(TestCase):
         self.donner_droits(validateur, "add")
         self.assertContains(self.confirmer(apercu), "Les accès ont changé", status_code=400)
         apercu = self.previsualiser()
-        self.donner_droits(self.iris.utilisateur, "change")
+        get_user_model().objects.filter(pk=self.iris.utilisateur_id).update(is_staff=True)
         self.assertEqual(self.confirmer(apercu).status_code, 403)
         self.assertFalse(CompetenceAgent.objects.exists())
 
@@ -450,7 +442,7 @@ class QualificationsCollectivesTests(TestCase):
 
     def test_echec_atomique_et_brouillon_recuperable(self):
         apercu = self.previsualiser([self.iris.pk, self.alex.pk])
-        def enregistrer_puis_echouer(*, operations, validateur_id):
+        def enregistrer_puis_echouer(*, operations, validateur_id, confirmation_personnelle=False):
             appliquer_modifications_collectives(operations=operations[:1], validateur_id=validateur_id)
             raise ValidationError("Échec simulé de la deuxième attribution.")
         with patch.object(service, "appliquer_modifications_collectives", side_effect=enregistrer_puis_echouer):
@@ -616,7 +608,7 @@ class QualificationsCollectivesTests(TestCase):
         self.donner_droits(validateur, "delete")
         apercu = self.previsualiser_lot(lot)
         self.assertEqual(apercu.status_code, 200)
-        self.donner_droits(self.alex.utilisateur, "change")
+        get_user_model().objects.filter(pk=self.alex.utilisateur_id).update(is_staff=True)
         self.assertEqual(self.confirmer(apercu, confirmation_retraits="oui").status_code, 403)
         self.assertEqual(CompetenceAgent.objects.count(), 2)
         self.assertFalse(JournalAction.objects.exists())
@@ -679,7 +671,7 @@ class QualificationsCollectivesTests(TestCase):
     def test_echec_du_lot_mixte_annule_operations_et_journaux(self):
         apercu = self.previsualiser_lot(self.lot_mixte())
 
-        def echouer_apres_deux_operations(*, operations, validateur_id):
+        def echouer_apres_deux_operations(*, operations, validateur_id, confirmation_personnelle=False):
             appliquer_modifications_collectives(operations=operations[:2], validateur_id=validateur_id)
             raise ValidationError("Échec simulé du retrait.")
 

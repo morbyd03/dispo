@@ -1,142 +1,227 @@
+from dataclasses import dataclass, field
+
 from django.contrib.auth import get_user_model
-from django.core.exceptions import PermissionDenied
+from django.contrib.auth.models import Permission
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Q
+
+from . import catalogue_habilitations as cat
+from .models import ProfilAgent
 
 
 GROUPE_ADMINISTRATEURS = "Administrateurs Dispo"
-
-PERMISSIONS_STATUTS = {
-    action: f"planning.{action}_statutdisponibilite"
-    for action in ("view", "add", "change", "delete")
-}
-MODELES_REFERENTIELS = ("statutdisponibilite", "grade", "fonctionagent", "competence")
-
-PERMISSIONS_ADMINISTRATEURS = (
-    "auth.add_user",
-    "auth.change_user",
-    "auth.view_user",
-    "planning.add_competenceagent",
-    "planning.change_competenceagent",
-    "planning.delete_competenceagent",
-    "planning.view_competenceagent",
-    *PERMISSIONS_STATUTS.values(),
-    *(f"planning.{action}_{modele}" for modele in MODELES_REFERENTIELS[1:] for action in PERMISSIONS_STATUTS),
-)
-
-PERMISSIONS_DELEGATION_QUALIFICATIONS = (
-    "planning.add_competenceagent",
-    "planning.change_competenceagent",
-    "planning.delete_competenceagent",
-)
-
+PERMISSIONS_DELEGATION_QUALIFICATIONS = cat.PERMISSIONS_QUALIFICATIONS
+ADMINISTRATION = "administration_dispo"
 
 
 def utilisateur_actif(utilisateur):
-    return (
-        utilisateur is not None
-        and utilisateur.is_authenticated
-        and utilisateur.is_active
-    )
+    return bool(utilisateur and utilisateur.is_authenticated and utilisateur.is_active)
 
 
 def est_superutilisateur(utilisateur):
-    return (
-        utilisateur_actif(utilisateur)
-        and utilisateur.is_superuser
-    )
+    return utilisateur_actif(utilisateur) and utilisateur.is_superuser
 
 
-def est_administrateur_dispo(utilisateur):
-    if not utilisateur_actif(utilisateur):
-        return False
-
-    return (
+def est_administrateur_dispo(utilisateur, *, droits=None):
+    if droits is not None:
+        return ADMINISTRATION in droits
+    return utilisateur_actif(utilisateur) and (
         utilisateur.is_superuser
-        or utilisateur.groups.filter(
-            name=GROUPE_ADMINISTRATEURS
-        ).exists()
+        or (not utilisateur.is_staff and utilisateur.groups.filter(name=GROUPE_ADMINISTRATEURS).exists())
     )
 
 
-def exiger_permission(utilisateur, permission):
-    if not utilisateur_actif(utilisateur):
-        raise PermissionDenied("Compte non autorise.")
-
-    if not utilisateur.has_perm(permission):
-        raise PermissionDenied(
-            "Vous ne disposez pas des autorisations necessaires."
-        )
-
-
-def exiger_administrateur_dispo(utilisateur):
-    if not est_administrateur_dispo(utilisateur):
-        raise PermissionDenied(
-            "Cette operation necessite un administrateur Dispo."
-        )
+def exiger_administrateur_dispo(utilisateur, *, droits=None):
+    if not est_administrateur_dispo(utilisateur, droits=droits):
+        raise PermissionDenied("Cette opération nécessite un administrateur Dispo.")
 
 
 def exiger_superutilisateur(utilisateur):
     if not est_superutilisateur(utilisateur):
-        raise PermissionDenied(
-            "Cette operation est reservee aux superutilisateurs."
-        )
+        raise PermissionDenied("Cette opération est réservée aux superutilisateurs.")
 
 
-def compte_privilegie(utilisateur):
-    return (
-        utilisateur.is_superuser
-        or utilisateur.is_staff
-        or utilisateur.groups.exists()
-        or utilisateur.user_permissions.exists()
+def permissions_catalogue():
+    """Filtre aussi le modèle du ContentType, notamment pour les anciens droits."""
+    anciens = [identifiant.split(".")[1] for identifiant in cat.PERMISSIONS_QUALIFICATIONS]
+    nouveaux = [identifiant.split(".")[1] for identifiant in cat.CATALOGUE
+                if identifiant not in cat.PERMISSIONS_QUALIFICATIONS]
+    return Permission.objects.filter(content_type__app_label="planning").filter(
+        Q(content_type__model="competenceagent", codename__in=anciens)
+        | Q(content_type__model="profilhabilitation", codename__in=nouveaux)
     )
 
 
-def exiger_gestion_compte(auteur, cible):
-    exiger_administrateur_dispo(auteur)
+def sensibilite_habilitations(droits):
+    return ADMINISTRATION in droits or any(cat.CATALOGUE[droit].sensible for droit in droits)
 
+
+@dataclass
+class Attributions:
+    groupes: set = field(default_factory=set)
+    profils: set = field(default_factory=set)
+    permissions_individuelles: set = field(default_factory=set)
+    delegations: set = field(default_factory=set)
+    sources: dict = field(default_factory=dict)
+    administrateur: bool = False
+
+    def provenance(self, utilisateur, *, inclure_inactifs=False):
+        if not (utilisateur.is_active or inclure_inactifs):
+            return {}
+        if utilisateur.is_staff and not utilisateur.is_superuser:
+            return {}
+        sources = self.sources
+        if utilisateur.is_superuser or self.administrateur:
+            source = "Superutilisateur technique" if utilisateur.is_superuser else "Administration Dispo"
+            sources = {droit: [source, *sources.get(droit, ())] for droit in (*cat.CATALOGUE, ADMINISTRATION)}
+
+        effectifs = {}
+        for droit in cat.CATALOGUE:
+            if droit in sources and all(dep in effectifs for dep in cat.CATALOGUE[droit].dependances):
+                effectifs[droit] = sources[droit]
+        if ADMINISTRATION in sources:
+            effectifs[ADMINISTRATION] = sources[ADMINISTRATION]
+        return effectifs
+
+
+def charger_attributions(utilisateurs):
+    """Lit les attributions de chaque compte en deux requêtes, pour cet état de la base."""
+    comptes = {utilisateur.pk: Attributions() for utilisateur in utilisateurs}
+    if not comptes:
+        return comptes
+
+    User = get_user_model()
+    permissions = permissions_catalogue()
+    directes = User.user_permissions.through.objects.filter(user_id__in=comptes).annotate(
+        catalogue=Q(permission_id__in=permissions),
+    ).values_list("user_id", "permission_id", "permission__codename", "catalogue")
+    for pk, permission, code, catalogue in directes:
+        attributions = comptes[pk]
+        attributions.permissions_individuelles.add(permission)
+        if catalogue:
+            droit = f"planning.{code}"
+            attributions.delegations.add(droit)
+            attributions.sources[droit] = ["Habilitation individuelle"]
+
+    groupes = User.groups.through.objects.filter(user_id__in=comptes).annotate(
+        catalogue=Q(group__permissions__in=permissions),
+    ).order_by("group__name").values_list(
+        "user_id", "group_id", "group__name", "group__profil_habilitation__id",
+        "group__profil_habilitation__nom", "group__profil_habilitation__archive",
+        "group__permissions__codename", "catalogue",
+    )
+    for pk, groupe, nom, profil, libelle, archive, code, catalogue in groupes:
+        attributions = comptes[pk]
+        attributions.groupes.add(groupe)
+        if nom == GROUPE_ADMINISTRATEURS:
+            attributions.administrateur = True
+        elif profil is not None:
+            attributions.profils.add(profil)
+            if not archive and catalogue:
+                attributions.sources.setdefault(f"planning.{code}", []).append(libelle)
+    return comptes
+
+
+def provenance_habilitations(utilisateur, *, inclure_inactifs=False):
+    """Lit l’état courant indépendamment des caches Django."""
+    if not utilisateur_actif(utilisateur) and not inclure_inactifs:
+        return {}
+    if utilisateur.is_staff or utilisateur.is_superuser:
+        return Attributions().provenance(utilisateur, inclure_inactifs=inclure_inactifs)
+    return charger_attributions([utilisateur])[utilisateur.pk].provenance(
+        utilisateur, inclure_inactifs=inclure_inactifs,
+    )
+
+
+def habilitations_requete(request):
+    """Partage la lecture de présentation des GET, à l’échelle de la requête."""
+    utilisateur = getattr(request, "user", None)
+    if request.method not in {"GET", "HEAD"}:
+        return provenance_habilitations(utilisateur)
+    compte = getattr(utilisateur, "pk", None)
+    lecture = getattr(request, "_dispo_habilitations", None)
+    if lecture is None or lecture[0] != compte:
+        lecture = (compte, provenance_habilitations(utilisateur))
+        request._dispo_habilitations = lecture
+    return lecture[1]
+
+
+def a_habilitation(utilisateur, permission):
+    return permission in provenance_habilitations(utilisateur)
+
+
+def exiger_permission(utilisateur, permission, *, droits=None):
+    if droits is None:
+        droits = provenance_habilitations(utilisateur)
+    if permission not in droits:
+        raise PermissionDenied("Vous ne disposez pas des habilitations nécessaires.")
+
+
+def exiger_cible_operationnelle(utilisateur):
+    if utilisateur.is_staff or utilisateur.is_superuser:
+        raise PermissionDenied("Ce compte technique est protégé.")
+
+
+def compte_privilegie(utilisateur, *, droits=None):
+    if utilisateur.is_staff or utilisateur.is_superuser:
+        return True
+    if droits is None:
+        droits = provenance_habilitations(utilisateur, inclure_inactifs=True)
+    return sensibilite_habilitations(droits)
+
+
+def exiger_gestion_compte(auteur, cible, permission=None, *, droits=None, cible_protegee=None):
+    if permission is None:
+        exiger_administrateur_dispo(auteur, droits=droits)
+    else:
+        exiger_permission(auteur, permission, droits=droits)
+    exiger_cible_operationnelle(cible)
     if auteur.pk == cible.pk:
-        raise PermissionDenied(
-            "Vous ne pouvez pas administrer votre propre compte ici."
-        )
-
-    if cible.is_staff or cible.is_superuser:
-        raise PermissionDenied(
-            "Ce compte technique est protege."
-        )
-
-    if compte_privilegie(cible) and not auteur.is_superuser:
-        raise PermissionDenied(
-            "Ce compte necessite un superutilisateur."
-        )
+        raise PermissionDenied("Utilisez le parcours personnel pour votre compte.")
+    if cible_protegee is None:
+        cible_protegee = compte_privilegie(cible)
+    if cible_protegee and (permission == cat.MOT_DE_PASSE or not est_superutilisateur(auteur)):
+        raise PermissionDenied("Ce compte nécessite une récupération personnelle ou technique.")
 
 
-def peut_gerer_qualifications(utilisateur):
-    return (
-        utilisateur.is_authenticated
-        and utilisateur.is_active
-        and any(
-            utilisateur.has_perm(permission)
-            for permission in PERMISSIONS_DELEGATION_QUALIFICATIONS
-        )
-    )
+def peut_gerer_qualifications(utilisateur, *, droits=None):
+    if droits is None:
+        droits = provenance_habilitations(utilisateur)
+    return bool(droits.keys() & set(cat.PERMISSIONS_QUALIFICATIONS))
 
 
-def peut_gerer_fonctions(utilisateur):
-    return est_administrateur_dispo(utilisateur) and utilisateur.has_perm("auth.change_user")
+def peut_gerer_fonctions(utilisateur, *, droits=None):
+    if droits is None:
+        droits = provenance_habilitations(utilisateur)
+    return bool(droits.keys() & {cat.FONCTION_AJOUT, cat.FONCTION_RETRAIT})
 
 
 def peut_consulter_gestion_agents(utilisateur):
-    return (
-        est_administrateur_dispo(utilisateur)
-        and utilisateur.has_perm("auth.view_user")
-    )
+    return a_habilitation(utilisateur, cat.CONSULTER)
 
 
 def exiger_gestion_referentiel(utilisateur, modele, action="view"):
-    exiger_administrateur_dispo(utilisateur)
-    exiger_permission(utilisateur, f"planning.view_{modele}")
-    if action != "view":
-        exiger_permission(utilisateur, f"planning.{action}_{modele}")
+    exiger_permission(utilisateur, cat.REFERENTIELS[modele])
 
 
 def exiger_gestion_statuts(utilisateur, action="view"):
     exiger_gestion_referentiel(utilisateur, "statutdisponibilite", action)
+
+
+def peut_consulter_planning(utilisateur, *, profil_present=None, droits=None):
+    if not utilisateur_actif(utilisateur):
+        return False
+    if profil_present is None:
+        profil_present = ProfilAgent.objects.filter(utilisateur=utilisateur).exists()
+    return profil_present or est_administrateur_dispo(utilisateur, droits=droits)
+
+
+def administrateurs_actifs():
+    return get_user_model().objects.filter(
+        is_active=True, is_staff=False, is_superuser=False, groups__name=GROUPE_ADMINISTRATEURS,
+    )
+
+
+def verifier_dernier_administrateur(configuration_existante):
+    if configuration_existante and not administrateurs_actifs().exists():
+        raise ValidationError("L’installation doit conserver un administrateur Dispo actif.")

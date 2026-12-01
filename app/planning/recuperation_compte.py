@@ -13,7 +13,7 @@ from django.views.decorators.debug import sensitive_variables
 
 from .identites import comptes_par_email
 from .limitations_securite import empreinte, reserver_courriel
-from .models import DemandeRecuperation
+from .models import DemandeRecuperation, SecuriteCompte
 from .securite_jetons import generateur_jetons_compte
 from .services.securite import version_securite_compte
 
@@ -41,7 +41,13 @@ def enregistrer_demande_recuperation(request, email):
 
     comptes = list(comptes_par_email(email).order_by("pk")[:2])
     compte = comptes[0] if len(comptes) == 1 else None
-    if compte and (not compte.is_active or not compte.has_usable_password()):
+    if compte and (
+        not compte.is_active or (
+            not compte.has_usable_password() and not SecuriteCompte.objects.filter(
+                utilisateur=compte, mot_de_passe_administre=True,
+            ).exists()
+        )
+    ):
         compte = None
     DemandeRecuperation.objects.create(
         utilisateur=compte, empreinte=empreinte_compte(compte) if compte else "",

@@ -9,6 +9,7 @@ from django.contrib.auth.views import (
 )
 from django.contrib.auth.decorators import login_required
 from django.db import transaction, OperationalError
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect
 from django.utils.decorators import method_decorator
@@ -19,6 +20,7 @@ from django.views.decorators.http import require_POST
 from .formulaires_securite import (
     ChangementMotDePasseForm, ConnexionForm, ReinitialisationMotDePasseForm,
 )
+from .models import SecuriteCompte
 from .recuperation_compte import enregistrer_demande_recuperation
 from .securite_jetons import generateur_jetons_compte
 from .securite_sessions import (
@@ -91,7 +93,8 @@ class ReinitialisationMotDePasseSecurisee(
 
     def form_valid(self, form):
         reponse = super().form_valid(form)
-        revoquer_acces_compte(form.user.pk, changement_requis=False)
+        revoquer_acces_compte(form.user.pk, changement_requis=False, mot_de_passe_administre=False)
+        journaliser(auteur=form.user, action="compte.recuperer_par_courriel", objet=form.user)
         return reponse
 
 
@@ -130,9 +133,11 @@ class ChangementMotDePasseSecurise(
 
     def form_valid(self, form):
         reponse = super().form_valid(form)
-        if changement_mot_de_passe_requis(form.user.pk):
+        if SecuriteCompte.objects.filter(utilisateur=form.user).filter(
+            Q(changement_mot_de_passe_requis=True) | Q(mot_de_passe_administre=True),
+        ).exists():
             self.request.session[CLE_VERSION_SESSION] = revoquer_acces_compte(
-                form.user.pk, changement_requis=False,
+                form.user.pk, changement_requis=False, mot_de_passe_administre=False,
             )
         return reponse
 

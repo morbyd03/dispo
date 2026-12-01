@@ -60,8 +60,8 @@ confirmation. Les changements effectifs sont journalisés.
 La migration 0024 crée les statuts initiaux ci-dessous et rattache chaque
 créneau historique à A1. Les libellés de départ des codes mobilisables
 sont leurs codes respectifs. Le catalogue peut ensuite être adapté
-depuis diSPo. Le démarrage et la commande `initialiser_dispo` mettent à
-jour les permissions sans réinitialiser le catalogue.
+depuis diSPo avec l’habilitation `planning.administrer_statuts`. Le catalogue
+personnalisé est conservé au démarrage.
 
 | Code | Couleur | Mobilisable | Priorité |
 | --- | --- | --- | --- |

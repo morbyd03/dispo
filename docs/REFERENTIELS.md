@@ -8,11 +8,11 @@ champs textuels du catalogue.
 
 ## Droits et confirmations
 
-Les administrateurs Dispo et les superutilisateurs actifs accèdent aux
-catalogues selon les permissions `view`, `add`, `change` et `delete` de
-chaque modèle. La consultation est requise pour agir. Django Admin affiche
-les référentiels en lecture seule. La délégation de qualifications
-individuelles ou collectives donne accès aux attributions correspondantes.
+Chaque référentiel a une habilitation fonctionnelle qui couvre sa consultation
+et ses opérations. Les administrateurs Dispo et les superutilisateurs actifs
+les possèdent toutes. Une délégation peut couvrir un seul référentiel.
+Django Admin affiche les référentiels en lecture seule. La gestion des
+attributions individuelles ou collectives suit ses propres habilitations.
 [Autorisations](AUTORISATIONS.md)
 
 La modification d’un élément utilisé demande une confirmation. L’archivage,
@@ -41,8 +41,8 @@ transaction. Les codes des grades et des qualifications sont immuables.
 
 La migration 0025 ajoute les versions de concurrence et associe les premiers
 galons aux champs vides. La migration 0026 complète l’association de SAP2
-lorsque son champ galon est vide. `initialiser_dispo` applique les permissions du
-groupe réservé. Les données personnalisées sont conservées.
+lorsque son champ galon est vide. La migration 0028 introduit le catalogue
+des habilitations. Les données personnalisées sont conservées.
 [Galons](GALONS.md) · [Statuts de disponibilité](STATUTS_DISPONIBILITE.md)
 
 ## Imports et qualifications collectives

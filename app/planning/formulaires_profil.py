@@ -57,8 +57,6 @@ class DemandeProfilForm(forms.Form):
                     Q(active=True) | Q(attributions__profil=profil),
                 ).distinct(), widget=forms.CheckboxSelectMultiple,
             )
-        elif nature == Nature.EMAIL:
-            self.fields["valeur"] = forms.EmailField(label="Nouvelle adresse e-mail", max_length=254)
         else:
             self.fields["valeur"] = forms.CharField(
                 label=f"{Nature(nature).label} proposé", max_length=150,
@@ -81,6 +79,14 @@ class DemandeProfilForm(forms.Form):
         if self.nature in {Nature.FONCTION, Nature.QUALIFICATION}:
             return [element.pk for element in valeur]
         return [valeur.pk if self.nature == Nature.GRADE else valeur]
+
+
+class ChangementEmailForm(forms.Form):
+    valeur = forms.EmailField(label="Nouvelle adresse e-mail", max_length=254)
+    mot_de_passe = forms.CharField(
+        label="Mot de passe actuel", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
 
 
 class VerificationEmailForm(forms.Form):

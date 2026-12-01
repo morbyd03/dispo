@@ -180,8 +180,19 @@ tableur susceptible d'interpréter les cellules.
 
 ## Autorisations et journalisation
 
-Les imports et exports sont actuellement réservés
-aux superutilisateurs actifs.
+Les habilitations d’import et d’export sont indépendantes. Les administrateurs
+Dispo fonctionnels disposent des deux. À la préparation et à la confirmation,
+l’import vérifie les habilitations nécessaires à chaque action effective
+sur les fiches, les fonctions et les qualifications. Le rattachement d’un
+compte existant sans profil reste exceptionnel et réservé au superutilisateur.
+Le changement d’adresse, de statut et d’habilitations reste hors CSV. Un
+export exclut les comptes techniques. Les deux modes d’export contiennent
+des données personnelles et répondent avec des en-têtes sans cache.
+
+Un lot qui modifie les qualifications de son auteur exige une confirmation
+personnelle supplémentaire. Les écritures et les mentions au journal
+partagent la transaction de confirmation. Les cellules facultatives vides
+gardent leur comportement de conservation des données.
 
 Le journal identifie l’auteur, l’objet et l’opération. Pour les modifications
 par import il conserve les noms des champs modifiés. Les anciennes valeurs
@@ -273,10 +284,10 @@ corps multipart de plus de 2 162 688 octets est rejeté par Traefik avant
 transmission à Django. Vérifier le `403` pour un petit CSV sans jeton CSRF
 et une connexion normale via `POST /connexion/`.
 
-## Après une modification d’identité approuvée
+## Après une modification de matricule ou d’adresse
 
-Un changement de matricule ou d’adresse depuis le profil doit être validé
-par le parcours dédié. Après une décision effective, repartir d’un export
+Le matricule suit la demande d’identité. L’adresse suit la vérification
+personnelle. Une fois la modification appliquée, repartir d’un export
 récent pour préparer les CSV. Un ancien matricule ne désigne plus le compte
 modifié lors du rapprochement exact. Vérifier la prévisualisation, en
 particulier les créations proposées. Les protections contre les collisions

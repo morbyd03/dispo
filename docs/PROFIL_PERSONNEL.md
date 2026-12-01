@@ -6,10 +6,10 @@ Dans **Mon profil**, le téléphone et la photo se modifient immédiatement.
 Effacer le contenu du champ Téléphone puis enregistrer supprime le numéro.
 Le mot de passe et la déconnexion de toutes les sessions restent dans la
 rubrique **Sécurité du compte**. Sans profil opérationnel, le compte garde
-ces parcours de sécurité et son accès au planning collectif.
+ces parcours de sécurité. Le statut administrateur maintient l’accès au planning collectif.
 
 Les informations officielles figurent dans les rubriques du profil.
-Le nom, le prénom, le matricule, l’adresse e-mail, le grade, les fonctions
+Le nom, le prénom, le matricule, le grade, les fonctions
 et les qualifications font chacun l’objet de demandes ciblées. Une
 sélection de plusieurs fonctions ou qualifications crée une demande par
 élément. Pour les qualifications, les dates servent à l’attribution, au
@@ -51,13 +51,18 @@ dates. Les propositions et les commentaires restent dans les demandes
 protégées. Ils figurent donc dans les sauvegardes SQLite.
 [Traitement des sauvegardes](SAUVEGARDES.md)
 
-## Vérification de l’adresse e-mail
+## Modification de l’adresse e-mail
 
-La demande reste dans **Nouvelle adresse à vérifier** jusqu’à la saisie
-du code reçu sur la nouvelle boîte. Le lien du courriel ouvre un formulaire
-authentifié. Le code est utilisable une fois pendant 30 minutes. Un nouvel
-envoi remplace le code précédent. L’adresse officielle continue de servir
-pour la connexion et la récupération jusqu’à l’acceptation.
+Choisir **Modifier mon adresse e-mail**, indiquer la nouvelle adresse et
+confirmer son mot de passe actuel. Le code arrive sur la nouvelle boîte.
+Sa vérification applique directement l’adresse et ferme les anciennes
+sessions. La procédure dure 30 minutes à partir de sa préparation.
+L’ancienne adresse est utilisée jusqu’à la vérification et reçoit ensuite
+une notification informative. Elle peut être inaccessible au titulaire.
+
+Dans **Mes demandes**, une demande d’adresse ouverte avec l’ancien
+parcours porte la mention **Obsolète** et indique de recommencer depuis
+le profil. Les décisions historiques restent visibles au titulaire.
 [Sécurité des comptes](SECURITE_COMPTES.md)
 
 ## Photos privées
@@ -104,7 +109,8 @@ Conserver toujours SQLite et les photos ensemble.
    clôtures **Obsolète** et **Déjà satisfaite** sans écriture métier répétée.
 5. Tester une nouvelle adresse fictive, un code expiré puis renvoyé et une
    adresse devenue indisponible. Comparer les possibilités de connexion avant
-   et après acceptation, et vérifier la révocation des anciennes sessions.
+   et après vérification, puis contrôler la révocation des anciennes sessions
+   et la notification informative à l’ancienne adresse.
 6. Refaire une sauvegarde et une restauration couplées sur un volume de test.
    Recréer le conteneur et vérifier la photo avec le compte de l’agent.
 

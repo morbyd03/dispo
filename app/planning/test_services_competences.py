@@ -544,7 +544,7 @@ class GestionCollectiveCompetencesTests(TestCase):
             codename="add_competenceagent",
         )
 
-        self.validateur.user_permissions.add(permission)
+        self.validateur.user_permissions.add(permission, Permission.objects.get(codename="consulter_qualifications_agents"))
 
         self.appliquer(self.operations)
 
@@ -607,7 +607,7 @@ class SecuriteCibleQualificationTests(TestCase):
             Permission.objects.filter(
                 content_type__app_label="planning",
                 codename__in=[
-                    "add_competenceagent",
+                    "consulter_qualifications_agents", "add_competenceagent",
                     "change_competenceagent",
                     "delete_competenceagent",
                 ],
@@ -644,9 +644,8 @@ class SecuriteCibleQualificationTests(TestCase):
         self.assertEqual(attribution.profil_id, self.profil.pk)
 
     def test_auto_attribution_refusee(self):
-        from django.core.exceptions import PermissionDenied
 
-        with self.assertRaises(PermissionDenied):
+        with self.assertRaisesMessage(ValidationError, "propres qualifications"):
             self.attribuer(
                 self.profil_validateur, self.validateur
             )
@@ -660,17 +659,15 @@ class SecuriteCibleQualificationTests(TestCase):
         with self.assertRaises(PermissionDenied):
             self.attribuer(self.profil, self.admin)
 
-    def test_compte_privilegie_protege(self):
+    def test_compte_operationnel_privilegie_administrable(self):
         from django.contrib.auth.models import Group
-        from django.core.exceptions import PermissionDenied
 
         groupe, _ = Group.objects.get_or_create(
             name="Administrateurs Dispo"
         )
         self.agent.groups.add(groupe)
 
-        with self.assertRaises(PermissionDenied):
-            self.attribuer(self.profil, self.validateur)
+        self.assertEqual(self.attribuer(self.profil, self.validateur).profil, self.profil)
 
     def test_superutilisateur_autorise(self):
         attribution = self.attribuer(
@@ -682,14 +679,13 @@ class SecuriteCibleQualificationTests(TestCase):
         )
 
     def test_auto_modification_refusee(self):
-        from django.core.exceptions import PermissionDenied
         from .services.competences import modifier_competence
 
         attribution = self.attribuer(
             self.profil_validateur, self.admin
         )
 
-        with self.assertRaises(PermissionDenied):
+        with self.assertRaisesMessage(ValidationError, "propres qualifications"):
             modifier_competence(
                 attribution_id=attribution.pk,
                 validateur_id=self.validateur.pk,
@@ -698,14 +694,13 @@ class SecuriteCibleQualificationTests(TestCase):
             )
 
     def test_auto_retrait_refuse(self):
-        from django.core.exceptions import PermissionDenied
         from .services.competences import retirer_competence
 
         attribution = self.attribuer(
             self.profil_validateur, self.admin
         )
 
-        with self.assertRaises(PermissionDenied):
+        with self.assertRaisesMessage(ValidationError, "propres qualifications"):
             retirer_competence(
                 attribution_id=attribution.pk,
                 validateur_id=self.validateur.pk,

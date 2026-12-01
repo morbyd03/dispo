@@ -1,4 +1,3 @@
-from io import StringIO
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -7,276 +6,209 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
 from django.test import TestCase
 
+from . import catalogue_habilitations as cat
 from .autorisations import (
-    GROUPE_ADMINISTRATEURS,
-    PERMISSIONS_ADMINISTRATEURS,
-    PERMISSIONS_DELEGATION_QUALIFICATIONS,
+    GROUPE_ADMINISTRATEURS, a_habilitation, compte_privilegie,
+    exiger_gestion_compte, permissions_catalogue, provenance_habilitations,
 )
-from .models import Grade, ProfilAgent, JournalAction
-from .services.droits import (
-    modifier_droits_agent,
-    etat_droits_agent,
-)
+from .models import JournalAction, ProfilAgent, ProfilHabilitation, SecuriteCompte
+from .services.agents import modifier_statut_agent
+from .services.droits import confirmer_operation, etat_droits_agent, preparer_operation
+from .services.securite import version_securite_compte
 
 
-class ServicesDroitsTests(TestCase):
-
-    def setUp(self):
+class BaseHabilitations:
+    def preparer_agents(self):
         User = get_user_model()
+        self.technique = User.objects.create_user(username="technique", is_superuser=True, is_staff=True)
+        self.admin = self.creer_agent("admin")
+        self.cible = self.creer_agent("agent")
+        self.autre = self.creer_agent("autre")
+        self.groupe, _ = Group.objects.get_or_create(name=GROUPE_ADMINISTRATEURS)
+        self.admin.utilisateur.groups.add(self.groupe)
 
-        self.admin = User.objects.create_user(
-            username="admin",
-            is_superuser=True,
-            is_staff=True,
-        )
+    def creer_agent(self, username):
+        utilisateur = get_user_model().objects.create_user(username=username, email=f"{username}@example.test")
+        return ProfilAgent.objects.create(utilisateur=utilisateur)
 
-        self.agent = User.objects.create_user(
-            username="00123",
-        )
+    def operation_agent(self, agent=None, **options):
+        agent = agent or self.cible
+        return {"type": "agent", "agent": agent.pk, **etat_droits_agent(agent.utilisateur), **options}
 
-        self.profil = ProfilAgent.objects.create(
-            utilisateur=self.agent,
-            grade=Grade.objects.get(code="SAP1"),
-        )
-
-        call_command(
-            "initialiser_dispo",
-            stdout=StringIO(),
-        )
-
-        self.groupe = Group.objects.get(
-            name=GROUPE_ADMINISTRATEURS,
-        )
-
-        self.delegation = PERMISSIONS_DELEGATION_QUALIFICATIONS[0]
-
-    def modifier(self, **kwargs):
-        donnees = {
-            "auteur_id": self.admin.pk,
-            "profil_id": self.profil.pk,
-            "administrateur_dispo": True,
-            "delegations": [],
+    def operation_profil(self, nom, *droits, profil=None, mode="enregistrer"):
+        return {
+            "type": "profil", "profil": profil.pk if profil else None, "mode": mode,
+            "nom": nom, "description": "Profil fictif", "droits": list(droits),
         }
 
-        donnees.update(kwargs)
+    def preparer(self, operation, *, auteur=None):
+        return preparer_operation(auteur_id=(auteur or self.admin.utilisateur).pk, operation=operation)
 
-        return modifier_droits_agent(**donnees)
+    def confirmer(self, brouillon, *, auteur=None):
+        return confirmer_operation(auteur_id=(auteur or self.admin.utilisateur).pk, identifiant=brouillon.identifiant)
 
-    def test_initialisation_permissions_exactes(self):
-        permissions = {
-            f"{application}.{code}"
-            for application, code in self.groupe.permissions.values_list(
-                "content_type__app_label",
-                "codename",
-            )
-        }
+    def appliquer(self, operation, *, auteur=None):
+        brouillon, _ = self.preparer(operation, auteur=auteur)
+        return self.confirmer(brouillon, auteur=auteur)
 
-        self.assertEqual(
-            permissions,
-            set(PERMISSIONS_ADMINISTRATEURS),
+    def creer_profil(self, nom, *droits):
+        self.appliquer(self.operation_profil(nom, *droits))
+        return ProfilHabilitation.objects.get(nom=nom)
+
+
+class ServicesDroitsTests(BaseHabilitations, TestCase):
+    def setUp(self):
+        self.preparer_agents()
+
+    def test_initialisation_du_statut_et_profils_types_personnalisables(self):
+        profil = ProfilHabilitation.objects.get(nom="Référent diSPo")
+        self.appliquer(self.operation_profil("Aide locale", cat.CONSULTER, profil=profil))
+        a_supprimer = ProfilHabilitation.objects.get(nom="Gestionnaire personnel")
+        for mode in ("archiver", "supprimer"):
+            self.appliquer(self.operation_profil(a_supprimer.nom, profil=a_supprimer, mode=mode))
+        call_command("initialiser_dispo", verbosity=0)
+        self.assertFalse(self.groupe.permissions.exists())
+        self.assertTrue(ProfilHabilitation.objects.filter(pk=profil.pk, nom="Aide locale").exists())
+        self.assertFalse(ProfilHabilitation.objects.filter(nom=a_supprimer.nom).exists())
+
+    def test_statut_special_sans_droit_technique(self):
+        self.assertTrue(all(a_habilitation(self.admin.utilisateur, droit) for droit in cat.CATALOGUE))
+        self.assertFalse(self.admin.utilisateur.has_perm("auth.change_user"))
+        self.appliquer(self.operation_agent(administrateur_dispo=True))
+        self.assertTrue(a_habilitation(self.cible.utilisateur, cat.IMPORT))
+        self.cible.utilisateur.refresh_from_db()
+        self.assertFalse(self.cible.utilisateur.is_staff or self.cible.utilisateur.is_superuser)
+        self.appliquer(self.operation_agent(administrateur_dispo=False))
+        self.assertFalse(a_habilitation(self.cible.utilisateur, cat.IMPORT))
+
+    def test_dernier_administrateur_retrait_et_desactivation(self):
+        with self.assertRaisesMessage(ValidationError, "conserver un administrateur"):
+            self.preparer(self.operation_agent(self.admin, administrateur_dispo=False))
+        with self.assertRaisesMessage(ValidationError, "conserver un administrateur"):
+            modifier_statut_agent(auteur_id=self.admin.utilisateur_id, profil_id=self.admin.pk, actif=False)
+        self.admin.utilisateur.refresh_from_db()
+        self.assertTrue(self.admin.utilisateur.is_active)
+        self.assertTrue(self.admin.utilisateur.groups.filter(pk=self.groupe.pk).exists())
+        self.assertFalse(JournalAction.objects.exists())
+
+    def test_profils_et_droits_individuels_cumules_archive_et_reactivation(self):
+        personnel = self.creer_profil("Personnel local", cat.CONSULTER, cat.MODIFIER, cat.CONSULTER_QUALIFICATIONS)
+        qualification = self.creer_profil("Qualifications locales", cat.QUALIFICATION_AJOUT)
+        utilisateur = self.cible.utilisateur
+        commande = self.operation_agent(
+            profils=[personnel.pk, qualification.pk], delegations=[cat.QUALIFICATION_AJOUT],
         )
+        self.appliquer(commande)
+        self.assertEqual(provenance_habilitations(utilisateur)[cat.QUALIFICATION_AJOUT],
+                         ["Habilitation individuelle", qualification.nom])
+        version = version_securite_compte(utilisateur.pk)
+        self.appliquer(self.operation_agent(delegations=[]))
+        self.assertEqual(version_securite_compte(utilisateur.pk), version)
+        self.assertTrue(a_habilitation(utilisateur, cat.QUALIFICATION_AJOUT))
+        self.appliquer(self.operation_profil(personnel.nom, profil=personnel, mode="archiver"))
+        self.assertEqual(provenance_habilitations(utilisateur), {})
+        self.assertGreater(version_securite_compte(utilisateur.pk), version)
+        self.appliquer(self.operation_profil(personnel.nom, profil=personnel, mode="reactiver"))
+        self.assertTrue(a_habilitation(utilisateur, cat.QUALIFICATION_AJOUT))
 
-    def test_initialisation_retire_permission_excedentaire(self):
-        permission = Permission.objects.get(
-            content_type__app_label="auth",
-            codename="delete_user",
-        )
+    def test_modification_profil_partage_ne_revoque_que_perte_effective(self):
+        profil = self.creer_profil("Profil commun", cat.CONSULTER, cat.MODIFIER)
+        self.appliquer({
+            "type": "attributions", "profil": profil.pk, "attribuer": True,
+            "agents": [self.cible.pk, self.autre.pk],
+        })
+        self.appliquer(self.operation_agent(self.autre, delegations=[cat.MODIFIER]))
+        versions = [version_securite_compte(p.utilisateur_id) for p in (self.cible, self.autre)]
+        brouillon, (lignes, _, _) = self.preparer(self.operation_profil(profil.nom, cat.CONSULTER, profil=profil))
+        self.assertEqual([ligne["perdus"] for ligne in lignes], [[cat.MODIFIER], []])
+        self.assertTrue(a_habilitation(self.cible.utilisateur, cat.MODIFIER))
+        self.confirmer(brouillon)
+        self.assertEqual(version_securite_compte(self.cible.utilisateur_id), versions[0] + 1)
+        self.assertEqual(version_securite_compte(self.autre.utilisateur_id), versions[1])
+        self.assertFalse(a_habilitation(self.cible.utilisateur, cat.MODIFIER))
 
-        self.groupe.permissions.add(permission)
+    def test_refus_technique_et_conservation_des_attributions_hors_catalogue(self):
+        cible = self.cible.utilisateur
+        groupe = Group.objects.create(name="Historique")
+        droit = Permission.objects.get(content_type__app_label="auth", codename="change_user")
+        cible.groups.add(groupe)
+        cible.user_permissions.add(droit)
+        for operation in (self.operation_agent(delegations=["auth.change_user"]),
+                          self.operation_profil("Intrus", "auth.change_user")):
+            with self.assertRaises(ValidationError):
+                self.preparer(operation)
+        with self.assertRaises(PermissionDenied):
+            self.preparer(self.operation_agent(), auteur=cible)
+        self.appliquer(self.operation_agent(delegations=[cat.CONSULTER]))
+        self.assertTrue(cible.groups.filter(pk=groupe.pk).exists())
+        self.assertTrue(cible.user_permissions.filter(pk=droit.pk).exists())
+        self.assertFalse(a_habilitation(cible, cat.MODIFIER))
+        cible.is_staff = True
+        cible.save(update_fields=["is_staff"])
+        with self.assertRaises(PermissionDenied):
+            self.preparer(self.operation_agent())
 
-        call_command(
-            "initialiser_dispo",
-            stdout=StringIO(),
-        )
+    def test_retrait_rend_compte_ordinaire_et_restitution_impose_changement(self):
+        cible = self.cible.utilisateur
+        commande = self.operation_agent(delegations=[cat.CONSULTER, cat.MODIFIER])
+        self.appliquer(commande)
+        with self.assertRaises(PermissionDenied):
+            exiger_gestion_compte(self.admin.utilisateur, cible, cat.MOT_DE_PASSE)
+        self.appliquer(self.operation_agent(delegations=[]))
+        self.assertFalse(compte_privilegie(cible))
+        exiger_gestion_compte(self.admin.utilisateur, cible, cat.MOT_DE_PASSE)
+        SecuriteCompte.objects.filter(utilisateur=cible).update(mot_de_passe_administre=True)
+        brouillon, (lignes, _, _) = self.preparer(commande)
+        self.assertTrue(lignes[0]["changement_mot_de_passe_requis"])
+        self.assertFalse(SecuriteCompte.objects.get(utilisateur=cible).changement_mot_de_passe_requis)
+        self.confirmer(brouillon)
+        self.assertTrue(SecuriteCompte.objects.get(utilisateur=cible).changement_mot_de_passe_requis)
 
-        self.assertFalse(
-            self.groupe.permissions.filter(
-                pk=permission.pk
-            ).exists()
-        )
+    def test_controle_transactionnel_et_aucun_journal_pour_un_non_changement(self):
+        self.appliquer(self.operation_agent())
+        self.assertFalse(JournalAction.objects.exists())
+        brouillon, _ = self.preparer(self.operation_agent(delegations=[cat.CONSULTER]))
+        with patch("planning.services.droits.journaliser", side_effect=ValidationError("Échec du journal")):
+            with self.assertRaises(ValidationError):
+                self.confirmer(brouillon)
+        self.assertFalse(a_habilitation(self.cible.utilisateur, cat.CONSULTER))
+        self.confirmer(brouillon)
+        self.assertTrue(a_habilitation(self.cible.utilisateur, cat.CONSULTER))
+        self.assertEqual(JournalAction.objects.get().auteur, self.admin.utilisateur)
 
-    def test_attribution_administrateur(self):
-        self.assertTrue(self.modifier())
-        self.assertIn(self.groupe, self.agent.groups.all())
-
-        self.agent.refresh_from_db()
-
-        self.assertFalse(self.agent.is_staff)
-        self.assertFalse(self.agent.is_superuser)
-
-    def test_retrait_administrateur(self):
-        self.modifier()
-
-        self.assertTrue(
-            self.modifier(administrateur_dispo=False)
-        )
-
-        self.assertNotIn(
-            self.groupe,
-            self.agent.groups.all(),
-        )
-
-    def test_delegation_independante(self):
-        self.modifier(
-            administrateur_dispo=False,
-            delegations=[self.delegation],
-        )
-
-        self.assertTrue(
-            self.agent.has_perm(self.delegation)
-        )
-
-        self.assertFalse(
-            self.agent.has_perm("auth.change_user")
-        )
-
-    def test_retrait_delegation(self):
-        self.modifier(
-            administrateur_dispo=False,
-            delegations=[self.delegation],
-        )
-
-        self.modifier(
-            administrateur_dispo=False,
-            delegations=[],
-        )
-
-        self.assertEqual(
-            etat_droits_agent(self.agent)["delegations"],
-            [],
-        )
-
-    def test_permission_non_delegable(self):
+    def test_fausse_permission_et_groupe_mixte_non_attribuables(self):
+        profil = self.creer_profil("Ordinaires", cat.CONSULTER)
+        permission = Permission.objects.get(content_type__app_label="auth", codename="change_user")
+        self.assertNotIn(permission, permissions_catalogue())
+        profil.groupe.permissions.add(permission)
         with self.assertRaises(ValidationError):
-            self.modifier(
-                delegations=["auth.delete_user"],
-            )
+            self.preparer(self.operation_agent(profils=[profil.pk]))
 
-        self.assertFalse(self.agent.groups.exists())
-
-    def test_administrateur_dispo_ne_peut_pas_attribuer_droits(self):
-        gestionnaire = get_user_model().objects.create_user(
-            username="gestionnaire",
+    def test_gain_sensible_par_profil_partage_et_dependance(self):
+        # Une attribution inopérante devient sensible seulement avec son prérequis.
+        profil = self.creer_profil("Qualification ciblée", cat.QUALIFICATION_AJOUT)
+        self.appliquer(self.operation_agent(profils=[profil.pk]))
+        SecuriteCompte.objects.filter(utilisateur=self.cible.utilisateur).update(mot_de_passe_administre=True)
+        self.assertFalse(compte_privilegie(self.cible.utilisateur))
+        operation = self.operation_profil(
+            profil.nom, cat.CONSULTER_QUALIFICATIONS, cat.QUALIFICATION_AJOUT, profil=profil,
         )
+        brouillon, (lignes, _, _) = self.preparer(operation)
+        self.assertTrue(lignes[0]["changement_mot_de_passe_requis"])
+        self.assertFalse(SecuriteCompte.objects.get(utilisateur=self.cible.utilisateur).changement_mot_de_passe_requis)
+        self.confirmer(brouillon)
+        self.assertTrue(SecuriteCompte.objects.get(utilisateur=self.cible.utilisateur).changement_mot_de_passe_requis)
 
-        gestionnaire.groups.add(self.groupe)
-
-        with self.assertRaises(PermissionDenied):
-            self.modifier(auteur_id=gestionnaire.pk)
-
-    def test_agent_ordinaire_refuse(self):
-        auteur = get_user_model().objects.create_user(
-            username="00456",
-        )
-
-        with self.assertRaises(PermissionDenied):
-            self.modifier(auteur_id=auteur.pk)
-
-    def test_compte_technique_protege(self):
-        self.agent.is_staff = True
-        self.agent.save(update_fields=["is_staff"])
-
-        with self.assertRaises(PermissionDenied):
-            self.modifier()
-
-    def test_auto_attribution_refusee(self):
-        self.profil.utilisateur = self.admin
-        self.profil.save(update_fields=["utilisateur"])
-
-        with self.assertRaises(PermissionDenied):
-            self.modifier()
-
-    def test_superutilisateur_inactif_refuse(self):
-        self.admin.is_active = False
-        self.admin.save(update_fields=["is_active"])
-
-        with self.assertRaises(PermissionDenied):
-            self.modifier()
-
-    def test_groupe_non_conforme_refuse(self):
-        self.groupe.permissions.clear()
-
-        with self.assertRaises(ValidationError):
-            self.modifier()
-
-        self.assertFalse(self.agent.groups.exists())
-
-    def test_statut_invalide(self):
-        with self.assertRaises(ValidationError):
-            self.modifier(administrateur_dispo="oui")
-
-    def test_conservation_autres_permissions(self):
-        permission = Permission.objects.get(
-            content_type__app_label="auth",
-            codename="view_user",
-        )
-
-        self.agent.user_permissions.add(permission)
-
-        self.modifier()
-
-        self.assertIn(
-            permission,
-            self.agent.user_permissions.all(),
-        )
-
-    def test_conservation_autres_groupes(self):
-        groupe = Group.objects.create(name="Autre groupe")
-
-        self.agent.groups.add(groupe)
-
-        self.modifier()
-        self.modifier(administrateur_dispo=False)
-
-        self.assertIn(groupe, self.agent.groups.all())
-
-    def test_journalisation(self):
-        self.modifier(delegations=[self.delegation])
-
-        journal = JournalAction.objects.get(
-            action="agent.modifier_droits",
-            objet_id=self.profil.pk,
-        )
-
-        self.assertEqual(journal.auteur_id, self.admin.pk)
-
-        self.assertEqual(
-            journal.details["avant"],
-            {
-                "administrateur_dispo": False,
-                "delegations": [],
-            },
-        )
-
-        self.assertEqual(
-            journal.details["apres"],
-            {
-                "administrateur_dispo": True,
-                "delegations": [self.delegation],
-            },
-        )
-
-    def test_aucun_changement(self):
-        self.modifier()
-
-        self.assertFalse(self.modifier())
-
-        self.assertEqual(
-            JournalAction.objects.filter(
-                action="agent.modifier_droits",
-            ).count(),
-            1,
-        )
-
-    def test_annulation_si_journalisation_echoue(self):
-        with patch(
-            "planning.services.droits.journaliser",
-            side_effect=RuntimeError("Erreur simulee"),
-        ):
-            with self.assertRaises(RuntimeError):
-                self.modifier(
-                    delegations=[self.delegation],
-                )
-
-        self.assertFalse(self.agent.groups.exists())
-        self.assertFalse(self.agent.user_permissions.exists())
+    def test_attribution_collective_annule_les_ecritures_si_le_journal_echoue(self):
+        profil = self.creer_profil("Qualification ciblée", cat.CONSULTER)
+        brouillon, _ = self.preparer({
+            "type": "attributions", "profil": profil.pk, "attribuer": True,
+            "agents": [self.cible.pk, self.autre.pk],
+        })
+        with patch("planning.services.droits.JournalAction.objects.bulk_create", side_effect=ValidationError("Journal")):
+            with self.assertRaises(ValidationError):
+                self.confirmer(brouillon)
+        self.assertFalse(profil.groupe.user_set.exists())
+        self.confirmer(brouillon)
+        self.assertEqual(profil.groupe.user_set.count(), 2)
+        self.assertEqual(JournalAction.objects.filter(action="agent.modifier_droits").count(), 2)

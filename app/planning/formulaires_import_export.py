@@ -49,6 +49,11 @@ class ConfirmationImportAgentsForm(forms.Form):
         required=True,
     )
 
+    confirmation_personnelle = forms.BooleanField(
+        label="Je confirme les modifications de mes propres qualifications.",
+        required=False,
+    )
+
     confirmer_retraits = forms.BooleanField(
         label="Je confirme les retraits de qualifications.",
         required=False,

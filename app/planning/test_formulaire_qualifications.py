@@ -60,6 +60,7 @@ class FormulaireQualificationsTests(TestCase):
 
     def autoriser(self, codename):
         self.validateur.user_permissions.add(
+            Permission.objects.get(codename="consulter_qualifications_agents"),
             Permission.objects.get(
                 content_type__app_label="planning",
                 codename=codename,

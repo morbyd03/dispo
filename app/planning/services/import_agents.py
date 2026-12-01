@@ -652,13 +652,53 @@ SIGNATURE_IMPORT = "planning.import_agents.v2"
 
 
 def verifier_autorisation_import(utilisateur_id):
+    from .. import catalogue_habilitations as cat
+    from ..autorisations import exiger_permission
     from .agents import charger_auteur
-    from ..autorisations import exiger_superutilisateur
 
     utilisateur = charger_auteur(utilisateur_id)
-    exiger_superutilisateur(utilisateur)
-
+    exiger_permission(utilisateur, cat.IMPORT)
     return utilisateur
+
+
+def verifier_operations_import(auteur, resultat):
+    from django.core.exceptions import PermissionDenied
+
+    from .. import catalogue_habilitations as cat
+    from ..autorisations import provenance_habilitations
+
+    droits = provenance_habilitations(auteur)
+    necessaires = set()
+    personnel = False
+    for ligne in resultat["lignes"]:
+        initial = ligne["etat_initial"]
+        utilisateur = initial["utilisateur"]
+        if utilisateur and (utilisateur["staff"] or utilisateur["superutilisateur"]):
+            raise PermissionDenied("L’import vise un compte technique protégé.")
+        action = ligne["action"]
+        if action == "creer":
+            necessaires.add(cat.CREER)
+        elif action == "rattacher":
+            if not auteur.is_superuser:
+                raise PermissionDenied("Le rattachement d’un compte existant exige un superutilisateur.")
+            necessaires.add(cat.MODIFIER)
+        elif ligne["changements"].keys() - {"fonctions_ids", "email"}:
+            necessaires.add(cat.MODIFIER)
+
+        anciennes = set(initial["profil"]["fonctions_ids"]) if initial["profil"] else set()
+        proposees = set(ligne["fonctions_ids"])
+        if proposees - anciennes:
+            necessaires.add(cat.FONCTION_AJOUT)
+        if anciennes - proposees:
+            necessaires.add(cat.FONCTION_RETRAIT)
+        for operation in ligne["operations_qualifications"]:
+            necessaires.add(cat.QUALIFICATION_AJOUT if operation["action"] == "attribuer" else cat.QUALIFICATION_RETRAIT)
+            personnel |= utilisateur is not None and auteur.pk == utilisateur["id"]
+    manquants = necessaires - droits.keys()
+    if manquants:
+        libelles = ", ".join(cat.CATALOGUE[droit].libelle for droit in sorted(manquants))
+        raise PermissionDenied(f"Habilitations requises pour cet import : {libelles}.")
+    return personnel
 
 
 @transaction.atomic
@@ -682,8 +722,10 @@ def preparer_confirmation_import(
     )
 
     jeton = None
+    confirmation_personnelle = False
 
     if resultat["valide"]:
+        confirmation_personnelle = verifier_operations_import(utilisateur, resultat)
         securite, _ = SecuriteCompte.objects.get_or_create(utilisateur=utilisateur)
         jeton = signing.dumps(
             {
@@ -700,6 +742,7 @@ def preparer_confirmation_import(
 
     return {
         "previsualisation": resultat,
+        "confirmation_personnelle": confirmation_personnelle,
         "jeton": jeton,
     }
 
@@ -861,6 +904,7 @@ def executer_import_agents(
     utilisateur_id,
     jeton,
     confirmer_retraits=False,
+    confirmation_personnelle=False,
 ):
     from django.db import IntegrityError, transaction
 
@@ -886,6 +930,10 @@ def executer_import_agents(
                 utilisateur_id=auteur.pk,
                 jeton=jeton,
             )
+
+            personnel = verifier_operations_import(auteur, previsualisation)
+            if personnel and confirmation_personnelle is not True:
+                raise ValidationError("Confirmez les modifications de vos propres qualifications.")
 
             for ligne in previsualisation["lignes"]:
                 if ligne["action"] not in (
@@ -1027,6 +1075,7 @@ def executer_import_agents(
                             profil_id=profil.pk,
                             competence_id=operation["competence_id"],
                             validateur_id=auteur.pk,
+                            confirmation_personnelle=confirmation_personnelle,
                         )
 
                         bilan["qualifications_attribuees"] += 1
@@ -1035,6 +1084,7 @@ def executer_import_agents(
                         retirer_competence(
                             attribution_id=operation["attribution_id"],
                             validateur_id=auteur.pk,
+                            confirmation_personnelle=confirmation_personnelle,
                         )
 
                         bilan["qualifications_retirees"] += 1

@@ -195,10 +195,31 @@ datée, ainsi que les commentaires et le décideur. Un index partiel garantit
 l’unicité des demandes ouvertes pour un demandeur, une nature et une
 référence. L’identifiant du profil au dépôt permet de détecter un
 rattachement devenu obsolète. La vérification d’adresse enregistre une
-empreinte, une échéance et un contexte de sécurité.
+empreinte, une échéance et un contexte de sécurité. La vérification
+personnelle réutilise ces champs et renseigne l’état final et la date
+sans validateur administratif. La migration 0028 clôt les anciennes
+vérifications et demandes d’adresse encore ouvertes.
 
 Les brouillons de fonctions conservent la sélection, l’empreinte,
 l’échéance et l’auteur, avec un identifiant à usage unique. L’attribution
 reste portée par la relation ManyToMany existante. Les deux nouveaux
 modèles coexistent avec les index et déclencheurs SQLite existants.
 [Profil et demandes](PROFIL_PERSONNEL.md)
+
+## Habilitations et protections de la mission 04 quinquies A
+
+La migration 0028 ajoute deux modèles et complète `SecuriteCompte`.
+
+| Modèle | Responsabilité |
+| --- | --- |
+| `ProfilHabilitation` | Métadonnées d’un groupe Django, nom unique, description, archivage et révision |
+| `ConfirmationHabilitations` | Une opération à durée limitée par auteur, identifiant opaque et empreinte de l’état initial |
+| `SecuriteCompte.mot_de_passe_administre` | Indicateur levé par un changement personnel ou une récupération personnelle |
+
+Les permissions des profils, leurs titulaires et les attributions individuelles
+restent dans les liaisons Django existantes. Le groupe réservé représente
+le statut administrateur. Les données de grade, de fonction, de qualification,
+de demande, de photo et de disponibilité gardent leurs relations. SQLite
+conserve l’index d’unicité normalisée de l’e-mail et les neuf déclencheurs
+historiques. Les sauvegardes purgent les opérations préparées, y compris
+les empreintes salées de mots de passe encore en attente.

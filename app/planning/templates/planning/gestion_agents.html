@@ -71,7 +71,7 @@
                             <a href="{% url 'qualifications_agent' profil.pk %}">Qualifications</a>
                             {% endif %}
                             {% if profil.modification_autorisee %}
-                            <a href="{% url 'modifier_agent' profil.pk %}">Modifier</a>
+                            <a href="{% url 'modifier_agent' profil.pk %}">Ouvrir la fiche</a>
                             {% elif not profil.qualifications_autorisees %}
                             <span class="texte-secondaire-agents">Compte protégé</span>
                             {% endif %}

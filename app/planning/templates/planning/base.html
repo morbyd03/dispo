@@ -203,10 +203,12 @@
                 </a>
                 {% endif %}
 
+                {% if dispo_acces_planning_collectif %}
                 <a href="{% url 'planning_hebdomadaire' %}"
                    class="{% if request.resolver_match.url_name == 'planning_hebdomadaire' %}active{% endif %}"{% if request.resolver_match.url_name == 'planning_hebdomadaire' %} aria-current="page"{% endif %}>
                     Planning de l'équipe
                 </a>
+                {% endif %}
 
                 <a href="{% url 'mon_profil' %}"
                    class="{% if request.resolver_match.url_name == 'mon_profil' %}active{% endif %}"{% if request.resolver_match.url_name == 'mon_profil' %} aria-current="page"{% endif %}>

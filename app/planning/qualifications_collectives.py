@@ -12,14 +12,17 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .autorisations import peut_consulter_gestion_agents, peut_gerer_fonctions, peut_gerer_qualifications
+from . import catalogue_habilitations as cat
+from .autorisations import (
+    exiger_cible_operationnelle, habilitations_requete, provenance_habilitations,
+    peut_gerer_fonctions, peut_gerer_qualifications,
+)
 from .filtres_agents import FiltresMatriceForm
 from .models import Competence, CompetenceAgent, FonctionAgent, ProfilAgent
 from .qualifications import etat_affiche_qualification, LIBELLES_ETATS_QUALIFICATION
 from .services import fonctions_collectives as fonctions
 from .services import qualifications_collectives as qualifications
 from .services.agents import verifier_identifiant
-from .services.fonctions import verifier_attribution_fonctions
 from .services.competences import verifier_cible_qualification
 from .services.qualifications_collectives import (
     ACTIONS, LIBELLES_CHANGEMENTS, LIMITE_OPERATIONS, PERMISSIONS, normaliser_operations,
@@ -48,17 +51,23 @@ class OperationQualificationsForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
     )
 
-    def __init__(self, *args, utilisateur, competences, mode_fonctions=False, **kwargs):
+    def __init__(self, *args, utilisateur, competences, mode_fonctions=False, droits=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["competence"].queryset = competences
+        if droits is None:
+            droits = provenance_habilitations(utilisateur)
         if mode_fonctions:
             self.fields["competence"].label = "Fonction"
             del self.fields["date_validation"], self.fields["date_expiration"]
-            self.fields["action"].choices = [("attribuer", "Attribuer"), ("retirer", "Retirer")]
+            self.fields["action"].choices = [
+                (action, libelle) for action, libelle, droit in (
+                    ("attribuer", "Attribuer", cat.FONCTION_AJOUT), ("retirer", "Retirer", cat.FONCTION_RETRAIT),
+                ) if droit in droits
+            ]
             return
         self.fields["action"].choices = [
             (action, libelle) for action, libelle in ACTIONS
-            if utilisateur.has_perm(PERMISSIONS[action])
+            if PERMISSIONS[action] in droits
         ]
 
     def clean(self):
@@ -70,12 +79,14 @@ class OperationQualificationsForm(forms.Form):
         return donnees
 
 
-def service_matrice(request):
+def service_matrice(request, *, droits=None):
+    if droits is None:
+        droits = habilitations_requete(request)
     if mode_fonctions(request):
-        if not peut_gerer_fonctions(request.user):
+        if not peut_gerer_fonctions(request.user, droits=droits):
             raise PermissionDenied("Accès interdit.")
         return fonctions
-    if not peut_gerer_qualifications(request.user):
+    if not peut_gerer_qualifications(request.user, droits=droits):
         raise PermissionDenied("Accès interdit.")
     return qualifications
 
@@ -95,9 +106,9 @@ def construire_cellule(competence, attribution, reference, droits):
     }
 
 
-def construire_lignes(utilisateur, profils, competences, categorie):
+def construire_lignes(utilisateur, profils, competences, categorie, effectifs):
     reference = timezone.localdate()
-    droits = {action: utilisateur.has_perm(permission) for action, permission in PERMISSIONS.items()}
+    droits = {action: permission in effectifs for action, permission in PERMISSIONS.items()}
     aucun_droit = dict.fromkeys(droits, False)
     attributions = {}
     for attribution in CompetenceAgent.objects.filter(
@@ -132,10 +143,10 @@ def construire_lignes(utilisateur, profils, competences, categorie):
         }
 
 
-def construire_lignes_fonctions(utilisateur, profils, colonnes):
+def construire_lignes_fonctions(profils, colonnes, droits):
     for profil in profils:
         try:
-            verifier_attribution_fonctions(utilisateur, profil)
+            exiger_cible_operationnelle(profil.utilisateur)
         except PermissionDenied:
             selectionnable = False
         else:
@@ -150,7 +161,9 @@ def construire_lignes_fonctions(utilisateur, profils, colonnes):
                 "etat": {"archivee": "Attribuée (archivée)", "valide": "Attribuée",
                          "non_attribuee": "Non attribuée"}[code],
                 "symbole": SYMBOLES_QUALIFICATIONS[code],
-                "basculer": selectionnable and (attribuee or fonction.active),
+                "basculer": selectionnable and (
+                    cat.FONCTION_RETRAIT in droits if attribuee else fonction.active and cat.FONCTION_AJOUT in droits
+                ),
             })
         yield {"profil": profil, "selectionnable": selectionnable, "cellules": cellules}
 
@@ -180,7 +193,8 @@ def presenter_previsualisation(request, identifiant, apercu):
 
 
 def afficher_matrice(request, *, erreur=None, reprise=None):
-    service = service_matrice(request)
+    droits = habilitations_requete(request)
+    service = service_matrice(request, droits=droits)
     en_fonctions = service is fonctions
     competences = FonctionAgent.objects.all() if en_fonctions else Competence.objects.filter(active=True)
     catalogue = list(FonctionAgent.objects.all() if en_fonctions else Competence.objects.all())
@@ -202,7 +216,7 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
     lot_initial = []
     operation = OperationQualificationsForm(
         request.POST if preparation and not lot_transmis else None,
-        utilisateur=request.user, competences=competences, mode_fonctions=en_fonctions,
+        utilisateur=request.user, competences=competences, mode_fonctions=en_fonctions, droits=droits,
     )
     if reprise is not None:
         if not filtres.is_valid():
@@ -252,12 +266,11 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
         except ValidationError as exception:
             operation.add_error(None, exception)
 
-    profils = profils.prefetch_related("utilisateur__groups", "utilisateur__user_permissions")
     if en_fonctions:
         colonnes = catalogue
         profils = list(profils.prefetch_related("fonctions"))
         groupes = [("Fonctions", colonnes)] if colonnes else []
-        lignes = construire_lignes_fonctions(request.user, profils, colonnes)
+        lignes = construire_lignes_fonctions(profils, colonnes, droits)
     else:
         colonnes = [
             element for element in catalogue if element.active
@@ -265,7 +278,7 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
             and (not qualification or element.pk == qualification.pk)
         ]
         groupes = [(nom, list(groupe)) for nom, groupe in groupby(colonnes, key=lambda c: c.categorie)]
-        lignes = construire_lignes(request.user, list(profils), colonnes, categorie)
+        lignes = construire_lignes(request.user, list(profils), colonnes, categorie, droits)
     # Les identifiants SQLite peuvent dépasser la précision numérique de JavaScript.
     lot_initial = [
         {**element, "profil_id": str(element["profil_id"]), "competence_id": str(element["competence_id"])}
@@ -275,7 +288,7 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
         "filtres": filtres, "operation": operation, "groupes": groupes,
         "lignes": list(lignes), "mode_fonctions": en_fonctions,
         "route_matrice": route_matrice(request),
-        "retour_agents": peut_consulter_gestion_agents(request.user) or peut_gerer_qualifications(request.user),
+        "retour_agents": cat.CONSULTER in droits or peut_gerer_qualifications(request.user, droits=droits),
         "legende": [
             (code, symbole, LIBELLES_ETATS_QUALIFICATION[code])
             for code, symbole in SYMBOLES_QUALIFICATIONS.items()
@@ -333,6 +346,9 @@ def confirmer_qualifications_collectives(request, identifiant):
             auteur_id=request.user.pk, identifiant=identifiant,
             confirmation=request.POST.get("confirmation") == "oui",
             confirmation_retraits=request.POST.get("confirmation_retraits") == "oui",
+            **({"confirmation_personnelle": request.POST.get("confirmation_personnelle") == "oui"}
+               if service is qualifications else {}),
+
         )
     except ValidationError as erreur:
         return afficher_matrice(request, erreur=" ".join(erreur.messages))

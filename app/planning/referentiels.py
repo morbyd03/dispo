@@ -77,7 +77,7 @@ def liste_statuts_disponibilite(request):
     statuts, filtres = filtrer_catalogue(
         request, statuts, ("code", "libelle", "description"), champ_actif="actif",
     )
-    return render(request, "planning/statuts_disponibilite.html", {"statuts": statuts, "filtres": filtres})
+    return render(request, "planning/statuts_disponibilite.html", {"statuts": statuts, "droit_statuts": True, "filtres": filtres})
 
 
 @login_required

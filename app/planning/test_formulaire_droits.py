@@ -1,161 +1,40 @@
-from io import StringIO
-
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
-from django.core.management import call_command
 from django.test import TestCase
 
-from .autorisations import GROUPE_ADMINISTRATEURS
-from .formulaires_agents import DroitsAgentForm
-from .models import Grade, ProfilAgent
+from . import catalogue_habilitations as cat
+from .habilitations import HabilitationsAgentForm
+from .models import ConfirmationHabilitations
+from .test_services_droits import BaseHabilitations
 
 
-class FormulaireDroitsTests(TestCase):
-
+class FormulaireDroitsTests(BaseHabilitations, TestCase):
     def setUp(self):
-        self.agent = get_user_model().objects.create_user(
-            username="00123",
-        )
+        self.preparer_agents()
 
-        self.profil = ProfilAgent.objects.create(
-            utilisateur=self.agent,
-            grade=Grade.objects.get(code="SAP1"),
-        )
-
-        call_command(
-            "initialiser_dispo",
-            stdout=StringIO(),
-        )
-
-        self.groupe = Group.objects.get(
-            name=GROUPE_ADMINISTRATEURS,
-        )
-
-    def formulaire(self, donnees=None):
-        return DroitsAgentForm(
-            donnees,
-            profil=self.profil,
-        )
-
-    def test_initial_agent_ordinaire(self):
-        formulaire = self.formulaire()
-
-        self.assertFalse(
-            formulaire.initial["administrateur_dispo"]
-        )
-
-        self.assertEqual(
-            formulaire.initial["delegations"],
-            [],
-        )
-
-    def test_initial_administrateur(self):
-        self.agent.groups.add(self.groupe)
-
-        formulaire = self.formulaire()
-
-        self.assertTrue(
-            formulaire.initial["administrateur_dispo"]
-        )
-
-    def test_initial_delegation(self):
-        permission = Permission.objects.get(
-            content_type__app_label="planning",
-            codename="add_competenceagent",
-        )
-
-        self.agent.user_permissions.add(permission)
-
-        formulaire = self.formulaire()
-
-        self.assertEqual(
-            formulaire.initial["delegations"],
-            ["planning.add_competenceagent"],
-        )
-
-    def test_attribution_administrateur(self):
-        formulaire = self.formulaire({
-            "administrateur_dispo": "on",
+    def test_initialisation_composition_et_attribution(self):
+        profil = self.creer_profil("Profil initial", cat.CONSULTER)
+        self.appliquer(self.operation_agent(profils=[profil.pk], delegations=[cat.MODIFIER], administrateur_dispo=True))
+        form = HabilitationsAgentForm(agent=self.cible)
+        self.assertEqual(form.initial, {
+            "profils": [profil.pk], "delegations": [cat.MODIFIER], "administrateur_dispo": True,
         })
 
-        self.assertTrue(formulaire.is_valid())
+    def test_validation_sans_ecriture_et_champs_techniques_ignores(self):
+        form = HabilitationsAgentForm({
+            "delegations": [cat.MODIFIER], "administrateur_dispo": "on", "is_staff": "on",
+        }, agent=self.cible)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.operation(self.cible), self.operation_agent(
+            delegations=[cat.MODIFIER], administrateur_dispo=True,
+        ))
+        self.assertFalse(ConfirmationHabilitations.objects.exists())
+        self.assertFalse(self.cible.utilisateur.user_permissions.exists())
 
-        self.assertEqual(
-            formulaire.donnees_droits(),
-            {
-                "administrateur_dispo": True,
-                "delegations": [],
-            },
-        )
-
-    def test_delegation_independante(self):
-        formulaire = self.formulaire({
-            "delegations": [
-                "planning.add_competenceagent",
-                "planning.change_competenceagent",
-            ],
-        })
-
-        self.assertTrue(formulaire.is_valid())
-
-        self.assertFalse(
-            formulaire.donnees_droits()["administrateur_dispo"]
-        )
-
-        self.assertEqual(
-            len(formulaire.donnees_droits()["delegations"]),
-            2,
-        )
-
-    def test_retrait_des_droits(self):
-        self.agent.groups.add(self.groupe)
-
-        formulaire = self.formulaire({})
-
-        self.assertTrue(formulaire.is_valid())
-
-        self.assertEqual(
-            formulaire.donnees_droits(),
-            {
-                "administrateur_dispo": False,
-                "delegations": [],
-            },
-        )
-
-    def test_permission_interdite(self):
-        formulaire = self.formulaire({
-            "delegations": ["auth.delete_user"],
-        })
-
-        self.assertFalse(formulaire.is_valid())
-
-    def test_champs_privilegies_ignores(self):
-        formulaire = self.formulaire({
-            "is_superuser": "on",
-            "is_staff": "on",
-            "auteur_id": "999",
-        })
-
-        self.assertTrue(formulaire.is_valid())
-
-        self.assertEqual(
-            formulaire.donnees_droits(),
-            {
-                "administrateur_dispo": False,
-                "delegations": [],
-            },
-        )
-
-    def test_aucune_ecriture_en_base(self):
-        formulaire = self.formulaire({
-            "administrateur_dispo": "on",
-            "delegations": [
-                "planning.add_competenceagent",
-            ],
-        })
-
-        self.assertTrue(formulaire.is_valid())
-        formulaire.donnees_droits()
-
-        self.assertFalse(self.agent.groups.exists())
-        self.assertFalse(self.agent.user_permissions.exists())
+    def test_profil_archive_peut_etre_retire_par_le_formulaire(self):
+        profil = self.creer_profil("Profil initial", cat.CONSULTER)
+        self.appliquer(self.operation_agent(profils=[profil.pk]))
+        self.appliquer(self.operation_profil(profil.nom, profil=profil, mode="archiver"))
+        self.assertIn(profil, HabilitationsAgentForm(agent=self.cible).fields["profils"].queryset)
+        self.assertNotIn(profil, HabilitationsAgentForm(agent=self.autre).fields["profils"].queryset)
+        form = HabilitationsAgentForm({}, agent=self.cible)
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.operation(self.cible)["profils"], [])

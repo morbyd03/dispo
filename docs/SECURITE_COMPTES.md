@@ -25,9 +25,9 @@ protège aussi l’unicité des adresses ASCII en SQLite. Des identités
 historiques peuvent nécessiter une régularisation, notamment une adresse en
 doublon ou utilisée comme identifiant d’un autre compte. Django Admin permet au superutilisateur de corriger
 l’adresse d’un compte technique et révoque alors les sessions et anciens liens.
-La modification des adresses des profils opérationnels demande une procédure
-dédiée à définir. Les imports n’écrivent pas cette adresse pour un compte
-existant.
+La modification des adresses des profils opérationnels suit le parcours
+personnel vérifié décrit ci-dessous. Les imports conservent l’adresse
+officielle des comptes existants.
 
 ## Limitations en base
 
@@ -76,7 +76,7 @@ le socket. À l’arrêt du conteneur, le traitement termine le courriel en
 cours avant de quitter. Le superviseur donne aux processus un délai
 commun de 34 secondes avant de terminer ceux qui restent actifs.
 
-L’envoi administratif d’un lien est immédiat, avec un quota par cible et
+L’envoi administratif d’un lien suit un aperçu confirmé avec un quota par cible et
 un quota par auteur communs à l’activation et à la réinitialisation. Les
 autorisations, l’éligibilité et la réservation du quota sont vérifiées
 dans la transaction. L’envoi a lieu après sa fermeture. Un échec ou un arrêt
@@ -110,8 +110,11 @@ peut lever l’obligation. Les restrictions de gestion des comptes s’appliquen
 l’interdiction d’auto-administration et la protection des comptes privilégiés.
 [Autorisations](AUTORISATIONS.md)
 
-Le formulaire est lié à l’état du compte et à son auteur pour 30 minutes.
-Une modification concurrente pertinente impose de recharger la fiche.
+L’aperçu est lié à l’état du compte et à son auteur pour 30 minutes. Il
+garde côté serveur uniquement l’empreinte salée produite par le
+programme de hachage Django et l’option de changement obligatoire.
+La confirmation consomme le brouillon. Une modification concurrente
+pertinente impose une nouvelle préparation.
 La définition journalise l’auteur, la cible, la date et l’option retenue.
 La même transaction révoque les sessions, les jetons et les confirmations
 métier de la cible. Choisir un canal de transmission sûr pour communiquer
@@ -137,9 +140,9 @@ restaurent les cookies de session, auquel cas la limite serveur reste
 applicable. La case **Rester connecté** est facultative, décochée par défaut,
 et autorise un agent sans droit privilégié à conserver sa session jusqu’à
 30 jours. Une activité ultérieure ne décale pas l’échéance. Les comptes
-staff, superutilisateurs, membres d’un groupe ou détenteurs d’une permission
-individuelle utilisent une session navigateur de 8 heures maximum. Une
-session persistante est refusée si le compte devient privilégié. Les
+staff, superutilisateurs, administrateurs Dispo et titulaires d’habilitations
+effectives sensibles utilisent une session navigateur de 8 heures maximum.
+Une session persistante est refusée si le compte devient privilégié. Les
 connexions de Django Admin utilisent la politique navigateur.
 
 Les cookies de session Django restent HttpOnly, SameSite=Lax et Secure
@@ -153,9 +156,10 @@ Les modifications effectives de statut via le service fonctionnel et
 Django Admin révoquent les accès. Une désactivation suivie d’une
 réactivation impose une nouvelle connexion. La gestion fonctionnelle des
 droits et l’édition des droits, du statut ou de l’identité d’un utilisateur
-dans Django Admin révoquent également ses accès. Les permissions de
-groupe modifiées depuis la fiche du groupe sont relues aux requêtes
-suivantes et les déclencheurs renouvellent la génération métier. Une
+dans Django Admin révoquent également ses accès. L’interface d’habilitations
+compare les droits effectifs avant et après pour chaque titulaire. Une perte
+ou un gain effectif révoque ses accès. Les protections SQLite renouvellent
+aussi les générations des confirmations métier concernées. Une
 requête déjà autorisée peut se terminer. Une intervention directe en SQL
 ou via le shell Django sur les utilisateurs doit appeler le service de
 révocation dans la même transaction. Une indisponibilité de SQLite peut
@@ -163,7 +167,7 @@ retarder la suppression physique d’une session déjà refusée.
 
 ## Déploiement et déclencheurs SQLite
 
-Appliquer les migrations jusqu’à 0023. Cette migration installe deux
+Appliquer les migrations jusqu’à 0028. La migration 0023 installe deux
 déclencheurs SQLite pour la création d’un compte et la modification de son
 identifiant. Ils bloquent une nouvelle
 collision numérique, y compris depuis `createsuperuser`, et préservent
@@ -258,22 +262,115 @@ sur appareil tactile complètent la validation automatisée. Le test historique
 
 Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
 
-## Changement demandé de matricule ou d’adresse e-mail
+## Changement autonome d’adresse e-mail
 
-Les demandes réutilisent les validations de matricule et d’adresse au dépôt
-et à l’acceptation. Le matricule exact est conservé. Pour l’adresse e-mail,
-la preuve de possession précède la décision administrative. Le parcours
-emploie un code aléatoire dédié, dont seule l’empreinte à clé est en base.
-Il est lié à la demande, au titulaire et à l’adresse proposée. Les quotas
-de courriel par adresse et IP et un quota par compte limitent les envois.
-Les régénérations, l’expiration, les changements de contexte de sécurité
-et la fermeture d’une demande rendent les anciens codes inutilisables.
-Le lien utilise `DISPO_ORIGINE` et le code est saisi dans un POST protégé
-par CSRF.
+Depuis **Mon profil**, choisir **Modifier mon adresse e-mail**, puis saisir
+la nouvelle adresse et le mot de passe actuel. Le même parcours s’applique
+aux agents et aux administrateurs Dispo qui possèdent un profil opérationnel.
+Le contrôle du mot de passe précède la validation de l’adresse proposée.
+Le code à usage unique est envoyé à la nouvelle adresse et saisi dans un
+formulaire authentifié protégé par CSRF. L’accès à l’ancienne boîte ne fait
+pas partie du parcours.
 
-Un changement effectif de matricule ou d’e-mail révoque les sessions, les
-anciens liens de récupération et les confirmations liées à la version de
-sécurité ou aux anciennes valeurs du compte. L’adresse officielle précédente
-reste utilisable jusqu’au commit d’acceptation. Les demandes et journaux
-appliquent les protections décrites dans le guide du profil.
+L’autorisation expire 30 minutes après sa préparation. Un renvoi remplace
+le code, dans la fenêtre initiale. En cas d’expiration, recommencer depuis
+le profil et confirmer de nouveau son mot de passe. Les quotas d’envoi
+existants couvrent le compte, le destinataire et l’IP. Les tentatives de
+mot de passe et de code sont limitées par compte, séparément, selon les
+paramètres de durée et de seuil de connexion.
+
+Le code est lié au titulaire, à la nouvelle adresse et à l’état de son
+compte lors de la saisie du mot de passe. L’application recontrôle
+l’unicité normalisée et cet état au moment de la vérification. La nouvelle
+adresse devient officielle dans la transaction qui consomme le code,
+inscrit l’événement au journal et révoque les sessions, les liens de
+récupération et les confirmations obsolètes. Le titulaire se reconnecte.
+Le courriel à l’ancienne adresse est envoyé après validation en base.
+Un échec d’envoi laisse l’adresse vérifiée en vigueur.
+
+La migration 0028 clôt les anciennes demandes d’adresse encore ouvertes,
+efface leurs preuves et affiche dans **Mes demandes** le motif et la
+marche à suivre. L’historique des demandes déjà traitées est conservé.
+Le changement de matricule reste une demande avec décision administrative.
+Son application révoque aussi les accès.
 [Profil et demandes](PROFIL_PERSONNEL.md)
+
+## Protection des moyens d’authentification
+
+Un compte ordinaire, y compris un agent qui possède uniquement des droits
+de consultation, peut recevoir un mot de passe défini par un responsable
+habilité. La protection des moyens d’authentification s’applique aux
+comptes techniques, administrateurs Dispo et titulaires d’habilitations
+effectives sensibles. Elle tient compte des droits que retrouverait un
+compte inactif à sa réactivation. Après la perte de ses derniers droits
+sensibles, le compte relève de nouveau de la politique ordinaire.
+
+Le gain d’une habilitation sensible est autorisé lorsque le mot de passe
+actuel a été défini par un tiers. La même transaction révoque les sessions
+et exige un changement de mot de passe avant l’accès aux fonctions
+applicatives. La réactivation d’un compte sensible suit ce principe.
+Le changement personnel et la récupération personnelle par lien lèvent
+l’obligation et effacent l’indicateur de définition administrative.
+L’option de changement obligatoire reste disponible pour un compte
+ordinaire. La même restriction s’applique dans les services qui autorisent
+les opérations administratives et les actions métier.
+
+L’administration fonctionnelle repose sur des personnes de confiance. Un
+administrateur malveillant pourrait retirer les droits d’un compte, définir
+son mot de passe, lui rendre des droits et changer ce mot de passe à la
+place du titulaire. Le changement obligatoire ne prouve pas l’identité
+de la personne qui l’effectue. Les changements de droits et les définitions
+administratives restent attribués à leur auteur dans le journal.
+
+Les définitions administratives historiques figurant dans le journal
+alimentent l’indicateur lors du passage à 0028. Un ancien changement personnel
+n’était pas journalisé. Ces comptes peuvent donc recevoir une demande de
+changement supplémentaire à l’occasion d’un nouveau droit sensible ou
+d’une réactivation sensible.
+
+### Récupération technique exceptionnelle
+
+L’opérateur vérifie l’identité du titulaire et le compte visé hors
+application avant d’exécuter la commande sur l’instance autorisée. Il
+s’authentifie avec un superutilisateur technique actif dans un terminal
+interactif. La commande exige l’identifiant exact du compte opérationnel
+et la confirmation de l’opération.
+
+Pour rétablir la récupération par courriel lorsque la messagerie est
+disponible, vérifier hors application la nouvelle adresse officielle et
+utiliser le mode par défaut.
+
+```sh
+python manage.py reparer_compte_dispo --auteur operateur-technique --compte 00123 --mode email
+```
+
+La commande enregistre l’adresse vérifiée, rend l’ancien mot de passe
+inutilisable et révoque les accès. Le titulaire demande ensuite son lien
+depuis la page de connexion.
+
+Si la messagerie est indisponible ou inaccessible au titulaire, utiliser
+le mode mot de passe provisoire.
+
+```sh
+python manage.py reparer_compte_dispo --auteur operateur-technique --compte 00123 --mode mot-de-passe
+```
+
+Saisir et confirmer le mot de passe provisoire dans les invites masquées.
+Les validateurs Django s’appliquent. Transmettre le mot de passe au
+titulaire par un canal sûr après la vérification de son identité. Le
+titulaire se connecte et choisit immédiatement un autre mot de passe.
+Ce mode fonctionne sans SMTP et conserve l’adresse officielle, le statut,
+les habilitations et les données métier. Pour un compte inactif, une
+réactivation séparée par une personne autorisée est nécessaire avant
+connexion, quel que soit le mode.
+
+Les deux opérations révoquent les accès et journalisent le mode, l’auteur
+et la cible dans la transaction. La saisie de mots de passe passe
+exclusivement par les invites masquées. Django Admin conserve ses
+protections sur les comptes opérationnels.
+
+Si l’installation ne dispose plus d’un administrateur fonctionnel accessible,
+un superutilisateur technique actif peut attribuer le statut Dispo à un
+profil opérationnel depuis **Habilitations**. Si l’accès technique lui-même
+est perdu, restaurer cet accès par la procédure d’exploitation Django puis
+effectuer l’attribution depuis l’interface.

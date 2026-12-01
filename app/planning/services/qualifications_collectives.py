@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from ..autorisations import exiger_permission
+from ..autorisations import exiger_permission, provenance_habilitations
 from ..models import Competence, CompetenceAgent, PrevisualisationQualifications, ProfilAgent, SecuriteCompte
 from .agents import charger_auteur, verifier_identifiant
 from .competences import (
@@ -85,8 +85,9 @@ def normaliser_operations(operations, *, fonctions=False):
 
 
 def _analyser_selection(*, auteur, lot):
+    droits = provenance_habilitations(auteur)
     for action in {operation["action"] for operation in lot}:
-        exiger_permission(auteur, PERMISSIONS[action])
+        exiger_permission(auteur, PERMISSIONS[action], droits=droits)
 
     profils_ids = {operation["profil_id"] for operation in lot}
     competences_ids = {operation["competence_id"] for operation in lot}
@@ -94,9 +95,7 @@ def _analyser_selection(*, auteur, lot):
     if len(competences) != len(competences_ids):
         raise ValidationError("Une compétence est inexistante ou archivée.")
 
-    profils = ProfilAgent.objects.select_related("utilisateur", "grade").prefetch_related(
-        "utilisateur__groups", "utilisateur__user_permissions",
-    ).in_bulk(profils_ids)
+    profils = ProfilAgent.objects.select_related("utilisateur", "grade").in_bulk(profils_ids)
     if len(profils) != len(profils_ids):
         raise ValidationError("Un agent sélectionné n’existe plus.")
     for profil in profils.values():
@@ -111,6 +110,7 @@ def _analyser_selection(*, auteur, lot):
         if (attribution.profil_id, attribution.competence_id) in couples
     }
     operations, lignes, etats = [], [], []
+    personnel = False
     bilan = dict.fromkeys(LIBELLES_CHANGEMENTS, 0)
 
     for operation in lot:
@@ -138,6 +138,7 @@ def _analyser_selection(*, auteur, lot):
             changement, apres = "retraits", None
             operations.append({"action": action, "attribution_id": attribution.pk})
 
+        personnel |= changement != "inchanges" and profil.utilisateur_id == auteur.pk
         bilan[changement] += 1
         lignes.append({
             "profil": profil, "competence": competence, "avant": avant, "apres": apres,
@@ -155,6 +156,7 @@ def _analyser_selection(*, auteur, lot):
 
     empreinte = hashlib.sha256(json.dumps(etats, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return {
+        "confirmation_personnelle": personnel,
         "lignes": lignes, "bilan": bilan, "operations": operations, "empreinte": empreinte,
         "nombre_agents": len(profils), "nombre_modifications": len(operations),
     }
@@ -244,7 +246,8 @@ def reprendre_previsualisation(*, auteur_id, identifiant):
 
 
 @transaction.atomic
-def confirmer_previsualisation(*, auteur_id, identifiant, confirmation, confirmation_retraits):
+def confirmer_previsualisation(*, auteur_id, identifiant, confirmation, confirmation_retraits,
+                               confirmation_personnelle=False):
     auteur, brouillon = charger_previsualisation(auteur_id, identifiant)
     if not confirmation:
         raise ValidationError("Cochez la confirmation générale avant d’enregistrer.")
@@ -257,6 +260,7 @@ def confirmer_previsualisation(*, auteur_id, identifiant, confirmation, confirma
     consommer_previsualisation(brouillon)
     bilan = appliquer_modifications_collectives(
         operations=apercu["operations"], validateur_id=auteur.pk,
+        confirmation_personnelle=confirmation_personnelle,
     )
     bilan["inchanges"] += apercu["bilan"]["inchanges"]
     return bilan

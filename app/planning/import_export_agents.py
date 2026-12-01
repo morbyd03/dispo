@@ -3,12 +3,15 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import OperationalError
+from django.db import OperationalError, transaction
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from . import catalogue_habilitations as cat
+from .autorisations import exiger_permission
+from .securite_sessions import actualiser_utilisateur_session
 from .services.import_agents import (
     verifier_autorisation_import,
 )
@@ -22,7 +25,7 @@ logger = logging.getLogger(__name__)
 @require_GET
 @never_cache
 def export_agents(request):
-    verifier_autorisation_import(request.user.pk)
+    exiger_permission(request.user, cat.EXPORT)
 
     return render(
         request,
@@ -34,7 +37,7 @@ def export_agents(request):
 @require_GET
 @never_cache
 def telecharger_export_agents(request):
-    verifier_autorisation_import(request.user.pk)
+    exiger_permission(request.user, cat.EXPORT)
 
     mode = request.GET.get("mode", "consultation")
 
@@ -131,10 +134,11 @@ def import_agents(request):
     try:
         fichier = formulaire.cleaned_data["fichier"]
 
-        preparation = preparer_import_temporaire(
-            contenu=fichier.read(),
-            utilisateur_id=request.user.pk,
-        )
+        contenu = fichier.read()
+        with transaction.atomic():
+            if not actualiser_utilisateur_session(request):
+                return redirect("login")
+            preparation = preparer_import_temporaire(contenu=contenu, utilisateur_id=request.user.pk)
 
     except ValidationError as erreur:
         for message in erreur.messages:
@@ -203,6 +207,7 @@ def import_agents(request):
         "bilan": bilan,
         "confirmable": preparation["confirmable"],
         "changements_email": preparation["changements_email"],
+        "confirmation_personnelle": preparation["confirmation_personnelle"],
         "retraits_necessaires": (
             bilan["qualifications_retirees"] > 0
         ),
@@ -271,13 +276,15 @@ def confirmer_import_agents(request):
         return redirect("import_agents")
 
     try:
-        bilan = confirmer_import_temporaire(
-            utilisateur_id=request.user.pk,
-            identifiant=formulaire.cleaned_data["identifiant"],
-            confirmer_retraits=(
-                formulaire.cleaned_data["confirmer_retraits"]
-            ),
-        )
+        with transaction.atomic():
+            if not actualiser_utilisateur_session(request):
+                return redirect("login")
+            bilan = confirmer_import_temporaire(
+                utilisateur_id=request.user.pk,
+                identifiant=formulaire.cleaned_data["identifiant"],
+                confirmation_personnelle=formulaire.cleaned_data["confirmation_personnelle"],
+                confirmer_retraits=formulaire.cleaned_data["confirmer_retraits"],
+            )
 
     except ValidationError as erreur:
         for message in erreur.messages:

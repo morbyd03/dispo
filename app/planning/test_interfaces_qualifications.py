@@ -56,6 +56,7 @@ class InterfacesQualificationsTests(TestCase):
 
     def autoriser(self, codename):
         self.validateur.user_permissions.add(
+            Permission.objects.get(codename="consulter_qualifications_agents"),
             Permission.objects.get(
                 content_type__app_label="planning",
                 codename=codename,
@@ -249,22 +250,16 @@ class InterfacesQualificationsTests(TestCase):
             ).exists()
         )
 
-    def test_auto_attribution_refusee(self):
-        self.agent.user_permissions.add(
-            Permission.objects.get(
-                content_type__app_label="planning",
-                codename="add_competenceagent",
-            )
-        )
-
+    def test_auto_attribution_exige_confirmation_personnelle(self):
+        self.agent.user_permissions.add(*Permission.objects.filter(
+            content_type__app_label="planning", codename__in=["consulter_qualifications_agents", "add_competenceagent"],
+        ))
         self.client.force_login(self.agent)
-
-        self.assertEqual(
-            self.soumettre({
-                f"competence_{self.pk}": "on",
-            }).status_code,
-            403,
-        )
+        donnees = {f"competence_{self.pk}": "on"}
+        self.assertContains(self.soumettre(donnees), "Confirmez la modification de vos propres qualifications")
+        self.assertFalse(CompetenceAgent.objects.exists())
+        self.assertEqual(self.soumettre({**donnees, "confirmation_personnelle": "oui"}).status_code, 302)
+        self.assertTrue(CompetenceAgent.objects.filter(profil=self.profil, valide_par=self.agent).exists())
 
     def test_formulaire_obsolete_refuse(self):
         empreinte = empreinte_qualifications(self.profil)
@@ -325,12 +320,9 @@ class InterfacesQualificationsTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, self.url)
         self.assertContains(reponse, "Gestion des qualifications")
+        self.assertFalse(reponse.context["acces_administratif"])
 
-        self.assertFalse(
-            reponse.context["acces_administratif"]
-        )
-
-    def test_validateur_sans_lien_modification(self):
+    def test_validateur_sans_lien_consultation_administrative(self):
         self.autoriser("change_competenceagent")
         self.client.force_login(self.validateur)
 
@@ -367,10 +359,7 @@ class InterfacesQualificationsTests(TestCase):
             args=[self.profil.pk],
         )
 
-        self.assertEqual(
-            self.client.get(url, secure=True).status_code,
-            403,
-        )
+        self.assertEqual(self.client.get(url, secure=True).status_code, 403)
 
         self.assertEqual(
             self.client.post(url, {}, secure=True).status_code,

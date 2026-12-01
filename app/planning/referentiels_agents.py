@@ -30,9 +30,7 @@ def contexte_catalogue(request, catalogue, action="view"):
     exiger_gestion_referentiel(request.user, nom, action)
     contexte = {
         "catalogue": catalogue, "titre_catalogue": titre,
-        "ajout_autorise": request.user.has_perm(f"planning.add_{nom}"),
-        "modification_autorisee": request.user.has_perm(f"planning.change_{nom}"),
-        "suppression_autorisee": request.user.has_perm(f"planning.delete_{nom}"),
+        "ajout_autorise": True, "modification_autorisee": True, "suppression_autorisee": True,
     }
     return modele, champs, contexte
 

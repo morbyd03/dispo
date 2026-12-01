@@ -1,0 +1,26 @@
+{% extends "planning/base.html" %}
+{% block title %}Habilitations{% endblock %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">{% endblock %}
+{% block content %}
+<main class="interface-agents">
+    <h1>Habilitations</h1>
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+    <h2>Profils</h2>
+    <p><a href="{% url 'ajouter_profil_habilitation' %}">Créer un profil d’habilitations</a></p>
+    <ul>{% for profil in profils %}
+        <li><a href="{% url 'profil_habilitation' profil.pk %}">{{ profil.nom }}</a>{% if profil.archive %} · Archivé{% endif %}</li>
+    {% empty %}<li>Aucun profil.</li>{% endfor %}</ul>
+    <h2>Agents</h2>
+    <ul>{% for agent in agents %}
+        <li><a href="{% url 'droits_agent' agent.pk %}">{{ agent.utilisateur.get_full_name }} · {{ agent.utilisateur.username }}</a></li>
+    {% empty %}<li>Aucun agent.</li>{% endfor %}</ul>
+    <details>
+        <summary>Catalogue et conditions d’exercice</summary>
+        <ul>{% for droit, dependances in catalogue %}
+            <li>{{ droit.domaine }} · {{ droit.libelle }}{% if dependances %} (exige {{ dependances|join:", " }}){% endif %}</li>
+        {% endfor %}</ul>
+        <p>Pour traiter une demande de fonction ou de qualification, il faut aussi l’habilitation correspondant à l’opération demandée.</p>
+    </details>
+</main>
+{% endblock %}

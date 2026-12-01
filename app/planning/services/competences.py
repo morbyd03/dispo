@@ -1,7 +1,7 @@
 from datetime import date, datetime
 
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError, PermissionDenied
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from ..models import (
@@ -12,7 +12,7 @@ from ..models import (
 from .agents import verifier_identifiant
 from ..autorisations import (
     exiger_permission,
-    compte_privilegie,
+    exiger_cible_operationnelle,
 )
 from .journal import journaliser
 
@@ -48,6 +48,7 @@ def attribuer_competence(
     validateur_id,
     date_validation=None,
     date_expiration=None,
+    confirmation_personnelle=False,
 ):
     try:
         with transaction.atomic():
@@ -77,6 +78,7 @@ def attribuer_competence(
             )
 
             verifier_cible_qualification(validateur, profil)
+            personnel = verifier_confirmation_personnelle(validateur, profil, confirmation_personnelle)
 
             date_validation, date_expiration = verifier_dates_validite(
                 date_validation, date_expiration,
@@ -102,7 +104,7 @@ def attribuer_competence(
                 auteur=validateur,
                 action="competence.attribuer",
                 objet=attribution,
-                details=etat_attribution(attribution),
+                details={**etat_attribution(attribution), **personnel},
             )
 
             return attribution
@@ -119,7 +121,7 @@ def verifier_validateur(validateur_id, permission):
     validateur = get_user_model().objects.filter(
         pk=validateur_id,
         is_active=True,
-    ).first()
+    ).exclude(securite_compte__changement_mot_de_passe_requis=True).first()
 
     if validateur is None:
         raise ValidationError("Validateur invalide.")
@@ -130,20 +132,14 @@ def verifier_validateur(validateur_id, permission):
 
 
 def verifier_cible_qualification(validateur, profil):
-    cible = profil.utilisateur
+    exiger_cible_operationnelle(profil.utilisateur)
 
-    if validateur.pk == cible.pk:
-        raise PermissionDenied(
-            "Vous ne pouvez pas valider vos propres qualifications."
-        )
 
-    if cible.is_staff or cible.is_superuser:
-        raise PermissionDenied("Ce compte technique est protege.")
-
-    if compte_privilegie(cible) and not validateur.is_superuser:
-        raise PermissionDenied(
-            "Ce compte necessite un superutilisateur."
-        )
+def verifier_confirmation_personnelle(validateur, profil, confirmation_personnelle):
+    personnelle = validateur.pk == profil.utilisateur_id
+    if personnelle and confirmation_personnelle is not True:
+        raise ValidationError("Confirmez la modification de vos propres qualifications.")
+    return {"qualification_personnelle": True} if personnelle else {}
 
 
 def modifier_competence(
@@ -153,6 +149,7 @@ def modifier_competence(
     date_validation,
     date_expiration,
     retourner_changement=False,
+    confirmation_personnelle=False,
 ):
     try:
         with transaction.atomic():
@@ -174,6 +171,7 @@ def modifier_competence(
             verifier_cible_qualification(
                 validateur, attribution.profil
             )
+            personnel = verifier_confirmation_personnelle(validateur, attribution.profil, confirmation_personnelle)
 
             date_validation, date_expiration = verifier_dates_validite(
                 date_validation, date_expiration,
@@ -202,6 +200,7 @@ def modifier_competence(
                 action="competence.modifier",
                 objet=attribution,
                 details={
+                    **personnel,
                     "avant": avant,
                     "apres": etat_attribution(attribution),
                 },
@@ -231,7 +230,7 @@ def etat_attribution(attribution):
     }
 
 
-def retirer_competence(*, attribution_id, validateur_id):
+def retirer_competence(*, attribution_id, validateur_id, confirmation_personnelle=False):
     try:
         with transaction.atomic():
             validateur = verifier_validateur(
@@ -252,12 +251,13 @@ def retirer_competence(*, attribution_id, validateur_id):
             verifier_cible_qualification(
                 validateur, attribution.profil
             )
+            personnel = verifier_confirmation_personnelle(validateur, attribution.profil, confirmation_personnelle)
 
             journaliser(
                 auteur=validateur,
                 action="competence.retirer",
                 objet=attribution,
-                details=etat_attribution(attribution),
+                details={**etat_attribution(attribution), **personnel},
             )
 
             attribution.delete()
@@ -268,7 +268,7 @@ def retirer_competence(*, attribution_id, validateur_id):
         ) from erreur
 
 
-def appliquer_modifications_collectives(*, operations, validateur_id):
+def appliquer_modifications_collectives(*, operations, validateur_id, confirmation_personnelle=False):
     if not isinstance(operations, (list, tuple)):
         raise ValidationError("Liste d'opérations invalide.")
 
@@ -291,6 +291,7 @@ def appliquer_modifications_collectives(*, operations, validateur_id):
                     profil_id=operation.get("profil_id"),
                     competence_id=operation.get("competence_id"),
                     validateur_id=validateur_id,
+                    confirmation_personnelle=confirmation_personnelle,
                     date_validation=operation.get("date_validation"),
                     date_expiration=operation.get("date_expiration"),
                 )
@@ -308,6 +309,7 @@ def appliquer_modifications_collectives(*, operations, validateur_id):
                 _, changement = modifier_competence(
                     attribution_id=operation.get("attribution_id"),
                     validateur_id=validateur_id,
+                    confirmation_personnelle=confirmation_personnelle,
                     date_validation=operation["date_validation"],
                     date_expiration=operation["date_expiration"],
                     retourner_changement=True,
@@ -322,6 +324,7 @@ def appliquer_modifications_collectives(*, operations, validateur_id):
                 retirer_competence(
                     attribution_id=operation.get("attribution_id"),
                     validateur_id=validateur_id,
+                    confirmation_personnelle=confirmation_personnelle,
                 )
 
                 resultats["retraits"] += 1

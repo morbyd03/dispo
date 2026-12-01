@@ -250,6 +250,9 @@
 
         <form method="post">
             {% csrf_token %}
+            {% if agent.pk == request.user.pk %}
+            <p><label><input type="checkbox" name="confirmation_personnelle" value="oui"> Je confirme les modifications de mes propres qualifications.</label></p>
+            {% endif %}
 
             <input type="hidden"
                    name="empreinte"

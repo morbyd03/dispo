@@ -1536,3 +1536,235 @@ Aucune modification de Morbox.
 
 Travaux realises avec la collaboration de
 ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 04 quinquies A — Habilitations et comptes
+
+La migration 0028 introduit le catalogue explicite, les profils d’habilitations
+cumulables, les attributions individuelles et la provenance. Les chemins
+agents, demandes, qualifications, fonctions, référentiels et CSV utilisent
+le catalogue fonctionnel. Les sessions et les confirmations obsolètes
+sont gérées à partir des mécanismes de sécurité existants. La récupération
+exceptionnelle et l’amorçage du statut Dispo sont documentés.
+
+Le rapport décrit les essais isolés, les droits migrés et les choix à
+valider. Le lot B reste consacré aux catégories de qualifications. Le
+lot C conserve la fiche unifiée, la matrice des habilitations,
+l’harmonisation graphique, l’association facultative aux fonctions et
+l’indicateur de demandes. Les missions suivantes gardent leur périmètre.
+
+[Rapport de livraison et recette](LIVRAISON_MISSION_04_QUINQUIES_A.md)
+[Catalogue des habilitations](AUTORISATIONS.md)
+[Sécurité des comptes](SECURITE_COMPTES.md)
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Correctif avant recette de la mission 04 quinquies A
+
+La revue humaine a validé le socle du lot A et retenu une protection fondée
+sur les droits sensibles actuels. Un mot de passe défini par un tiers
+n’empêche plus l’attribution de droits ni le dépôt d’une demande d’adresse.
+Un gain sensible ou une réactivation sensible peut rendre obligatoire le
+changement personnel du mot de passe. La migration 0028 a été ajustée
+avant usage réel et le seul indicateur restant a rejoint `SecuriteCompte`.
+
+Les lectures GET partagent les droits de l’auteur à l’échelle de leur
+requête. Les écritures et les confirmations relisent les données dans
+leur transaction. Avec 100 agents fictifs, la fiche administrative passe
+de 77 à 13 requêtes, l’aperçu d’archivage partagé de 2 491 à 41 et
+l’aperçu de retrait collectif de 3 950 à 34.
+L’image de recette isolée est `dispo-local-web:mission-04-quinquies-a-correctif`.
+Validation Django standard de 879 réussites sur 909, puis 908 sur 909
+sur fichier SQLite, sans échec ni erreur. Le test historique des
+diagnostics reste ignoré. Neuf tests JavaScript et deux tests de
+sauvegarde et restauration ont réussi. L’installation neuve, la montée
+depuis 0027, les neuf déclencheurs et l’index d’e-mail ont été vérifiés.
+
+[Mesures, limites et recette du correctif](LIVRAISON_MISSION_04_QUINQUIES_A.md#correctif-avant-recette)
+
+Correctif réalisé avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Dernier complément de la mission 04 quinquies A
+
+Le titulaire confirme son mot de passe et vérifie sa nouvelle adresse
+depuis **Mon profil**. Le changement est appliqué directement. La migration
+0028 clôt les demandes d’adresse ouvertes de l’ancien parcours. Les
+autres demandes restent soumises à leurs règles habituelles.
+
+`reparer_compte_dispo --mode mot-de-passe` donne au superutilisateur technique
+un parcours de secours indépendant de SMTP. Le mode adresse officielle est
+conservé. L’image isolée est `dispo-local-web:mission-04-quinquies-a-final`.
+Les lots B, C et la mission 04 sexies conservent leur périmètre.
+
+Validation sur bases jetables, avec 891 réussites sur 922 en standard et
+921 sur 922 sur fichier SQLite, sans échec ni erreur. Le diagnostic
+historique reste ignoré sur fichier. Les neuf tests JavaScript, les deux
+tests de sauvegarde et restauration et les contrôles Django ont réussi.
+Les migrations sur base neuve et depuis 0027 conservent les neuf
+déclencheurs et l’index unique des e-mails.
+
+[Dernier complément, validation et recette](LIVRAISON_MISSION_04_QUINQUIES_A.md#dernier-complément-avant-recette)
+
+Complément réalisé avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Clôture de la recette humaine — Mission 04 quinquies A
+
+Recette réalisée le 1er décembre 2026.
+
+Image finale validée et déployée en recette locale :
+dispo-local-web:mission-04-quinquies-a-final
+
+Migration 0028 appliquée avec succès.
+Contrôles Django et cohérence des migrations sans anomalie.
+Inventaire des groupes et habilitations hors catalogue vide.
+
+### Recette humaine validée
+
+- Conservation des accès administratifs existants.
+- Création et attribution collective des profils d'habilitations.
+- Cumul des habilitations individuelles et des profils.
+- Affichage de la provenance des habilitations.
+- Révocation sélective des sessions lors des pertes de droits.
+- Archivage, réactivation, retrait et suppression des profils.
+- Protection des comptes selon leurs habilitations sensibles effectives.
+- Retour à la politique ordinaire après retrait des droits sensibles.
+- Changement obligatoire du mot de passe après réattribution sensible.
+- Protection du dernier administrateur diSPo actif.
+- Transfert des responsabilités administratives.
+- Refus des confirmations obsolètes et des rejeux.
+- Délégation des opérations relatives aux qualifications.
+- Séparation des droits d'import et d'export CSV.
+- Refus des modifications non autorisées par import CSV.
+- Récupération technique des comptes sans SMTP.
+- Refus des identifiants et confirmations incorrects.
+- Changement autonome d'adresse e-mail d'un agent.
+- Changement autonome d'adresse du dernier administrateur diSPo.
+- Notification informative à l'ancienne adresse.
+
+Recette effectuée avec Firefox, une session privée indépendante
+et un smartphone physique.
+
+La révocation des sessions sur smartphone est validée.
+Les courriels ont été vérifiés avec le transport local simulé.
+
+### Réserves ergonomiques à traiter dans le lot C
+
+Les confirmations d'habilitations remplacées ou déjà consommées
+produisent actuellement une page 404 générique.
+
+Le refus de l'opération est correct.
+Aucune modification non autorisée n'a été constatée.
+
+Prévoir des messages explicites et un retour vers l'interface
+concernée pour les confirmations invalides, expirées, remplacées
+ou déjà consommées.
+
+Harmoniser les pages d'erreur 403, 404 et 500 de diSPo :
+- Interface en français.
+- Identité graphique de diSPo.
+- Compatibilité avec les thèmes clair et sombre.
+- Adaptation aux smartphones.
+- Absence de divulgation d'informations techniques sensibles.
+
+Ne pas affaiblir les contrôles de sécurité existants.
+
+### Révision fonctionnelle des demandes personnelles — Lot C
+
+La recette a mis en évidence une incohérence entre la possibilité
+de modifier directement ses propres qualifications et l'interdiction
+de traiter ses propres demandes.
+
+La règle fonctionnelle doit évoluer.
+
+Les habilitations détenues doivent déterminer les opérations
+autorisées, y compris sur sa propre fiche.
+
+Un agent dépourvu des habilitations nécessaires conserve
+le parcours de demande soumis à validation.
+
+Un agent habilité peut modifier directement les informations
+relevant de ses responsabilités depuis sa propre fiche.
+
+Un agent habilité à traiter une demande et à appliquer
+l'opération correspondante doit pouvoir traiter sa propre demande.
+
+Conserver une confirmation explicite et une journalisation
+des modifications administratives réalisées sur soi-même.
+
+Adapter les contrôles serveur, les compteurs, les listes
+de demandes, les interfaces et les tests automatisés.
+
+Ne pas créer de possibilité d'élévation de privilèges
+par ce mécanisme.
+
+Cette décision remplace l'interdiction générale de traiter
+ses propres demandes définie dans les missions précédentes.
+
+### Visibilité des habilitations — Lot C
+
+Un agent ordinaire ne doit pas voir le catalogue des habilitations,
+les modules administratifs indisponibles ni les menus inaccessibles.
+
+Un agent disposant de responsabilités supplémentaires peut consulter
+une présentation compréhensible de ses responsabilités effectives,
+sans exposition inutile du catalogue technique.
+
+Les administrateurs conservent la consultation détaillée
+des habilitations et de leur provenance.
+
+Cette décision remplace les anciennes dispositions prévoyant
+l'affichage systématique des habilitations dans Mon profil.
+
+### Présentation des demandes — Lot C
+
+Présenter les demandes effectivement traitables en priorité,
+avec des cartes détaillées, un indicateur orange et la comparaison
+des valeurs actuelles et proposées.
+
+Conserver un parcours d'examen avant décision.
+
+Présenter ensuite l'historique sous une forme chronologique
+plus compacte, avec accès aux détails.
+
+Conserver l'indicateur orange dans la navigation tant qu'au moins
+une demande est effectivement traitable par l'utilisateur.
+
+### Sauvegarde avant migration
+
+Première sauvegarde couplée de la base SQLite et des photos réalisée.
+
+Intégrité SQLite, relations, archive des photos et empreintes
+SHA256 vérifiées.
+
+Le répertoire des photos était vide lors de cette sauvegarde.
+
+La restauration complète du couple base et photos n'a pas
+encore été testée.
+
+### Points restant à traiter avant la mise en service réelle
+
+- Validation des courriels avec le véritable service SMTP.
+- Vérification de DISPO_ORIGINE dans chaque environnement.
+- Correction de l'origine locale des liens de vérification,
+  actuellement générés sans le port 18000.
+- Automatisation des sauvegardes couplées base et photos.
+- Test de restauration complète sur une instance isolée.
+- Poursuite de la recette physique sur smartphone.
+- Validation des parcours derrière le reverse proxy.
+
+L'ergonomie mobile fonctionnelle dans le navigateur constitue
+une exigence de la v0.2.0 et sera traitée notamment
+dans la mission 04 sexies.
+
+### Conclusion
+
+Lot A fonctionnellement validé avec réserves ergonomiques
+et évolutions fonctionnelles explicitement reportées au lot C.
+
+Le lot B reste consacré au référentiel des catégories
+de qualifications.
+
+Les missions 05 et suivantes conservent leur périmètre.
+
+Aucune modification de Morbox.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
