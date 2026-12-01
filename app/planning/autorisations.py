@@ -200,8 +200,8 @@ def peut_consulter_gestion_agents(utilisateur):
     return a_habilitation(utilisateur, cat.CONSULTER)
 
 
-def exiger_gestion_referentiel(utilisateur, modele, action="view"):
-    exiger_permission(utilisateur, cat.REFERENTIELS[modele])
+def exiger_gestion_referentiel(utilisateur, modele, action="view", *, droits=None):
+    exiger_permission(utilisateur, cat.REFERENTIELS[modele], droits=droits)
 
 
 def exiger_gestion_statuts(utilisateur, action="view"):

@@ -2,6 +2,11 @@
 
 ## En développement — Unreleased
 
+- Mission 04 quinquies B. Référentiel des catégories de qualifications avec
+  ordre configurable, habilitation dédiée et archivage indépendant de celui
+  des qualifications. La migration 0029 reprend les libellés historiques.
+  La matrice filtre par identifiant de catégorie et le CSV conserve son format.
+
 - Dernier complément 04 quinquies A. Modification autonome de l’adresse
   e-mail après confirmation du mot de passe et vérification de la nouvelle
   adresse. Notification après validation en base et nouvelles sessions

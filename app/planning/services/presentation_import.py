@@ -20,9 +20,10 @@ def presenter_import_agents(previsualisation):
         FonctionAgent.objects.values_list("pk", "nom")
     )
 
-    competences = dict(
-        Competence.objects.values_list("pk", "nom")
-    )
+    competences = Competence.objects.select_related("categorie").in_bulk({
+        operation["competence_id"]
+        for ligne in previsualisation["lignes"] for operation in ligne["operations_qualifications"]
+    })
 
     def libelle_grade(identifiant):
         if identifiant is None:
@@ -70,16 +71,14 @@ def presenter_import_agents(previsualisation):
             for champ, valeurs in ligne["changements"].items()
         ]
 
-        operations = [
-            {
+        operations = []
+        for operation in ligne["operations_qualifications"]:
+            competence = competences.get(operation["competence_id"])
+            operations.append({
                 "action": operation["action"],
-                "competence": competences.get(
-                    operation["competence_id"],
-                    "Compétence indisponible",
-                ),
-            }
-            for operation in ligne["operations_qualifications"]
-        ]
+                "competence": competence.nom if competence else "Compétence indisponible",
+                "categorie": competence.libelle_categorie if competence else "",
+            })
 
         if ligne["action"] == "creer":
             action = "Création"

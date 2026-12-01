@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, OperationalError, transaction
+from django.db.models import Prefetch
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
@@ -15,7 +16,7 @@ from .autorisations import (
     exiger_cible_operationnelle, exiger_permission, exiger_gestion_compte,
 )
 from .filtres_agents import FiltresAgentsForm
-from .models import ProfilAgent
+from .models import CompetenceAgent, ProfilAgent
 from .formulaires_agents import AgentForm, AgentModificationForm
 from .formulaires_securite import DefinitionMotDePasseForm
 from .securite_sessions import actualiser_utilisateur_session
@@ -73,7 +74,7 @@ def liste_agents(request):
         .filter(utilisateur__is_staff=False, utilisateur__is_superuser=False)
         .prefetch_related(
             "fonctions",
-            "attributions_competences__competence",
+            Prefetch("attributions_competences", queryset=CompetenceAgent.objects.select_related("competence__categorie")),
         )
     ))
 
@@ -400,7 +401,7 @@ def qualifications_agent(request, pk):
             "qualifications_inactives": (
                 profil.attributions_competences
                 .filter(competence__active=False)
-                .select_related("competence")
+                .select_related("competence__categorie")
             ),
         },
     )

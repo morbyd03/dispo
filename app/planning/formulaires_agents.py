@@ -232,7 +232,7 @@ class QualificationsAgentForm(forms.Form):
 
         self.competences = list(
             Competence.objects.filter(active=True)
-            .order_by("categorie", "nom")
+            .select_related("categorie")
         )
 
         if droits is None:

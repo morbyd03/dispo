@@ -66,7 +66,7 @@ class ReferentielsAgentsTests(TestCase):
         cas = (
             ("grades", {"code": "TEST", "nom": "Grade fictif", "ordre": 300, "galon": "caporal.svg"}),
             ("fonctions", {"nom": "Référent pharmacie", "description": "Exemple"}),
-            ("qualifications", {"code": "test-q", "nom": "Qualification fictive", "categorie": "Test"}),
+            ("qualifications", {"code": "test-q", "nom": "Qualification fictive"}),
         )
         for catalogue, donnees in cas:
             with self.subTest(catalogue=catalogue):

@@ -35,6 +35,7 @@ REFERENTIELS = {
     "grade": "planning.administrer_grades",
     "fonctionagent": "planning.administrer_fonctions",
     "competence": "planning.administrer_qualifications",
+    "categoriequalification": "planning.administrer_categories_qualifications",
     "statutdisponibilite": "planning.administrer_statuts",
 }
 
@@ -64,6 +65,7 @@ CATALOGUE = {
     REFERENTIELS["grade"]: Habilitation("Référentiels", "Administrer les grades"),
     REFERENTIELS["fonctionagent"]: Habilitation("Référentiels", "Administrer les fonctions"),
     REFERENTIELS["competence"]: Habilitation("Référentiels", "Administrer les qualifications"),
+    REFERENTIELS["categoriequalification"]: Habilitation("Référentiels", "Administrer les catégories de qualifications"),
     REFERENTIELS["statutdisponibilite"]: Habilitation("Référentiels", "Administrer les statuts de disponibilité"),
 }
 

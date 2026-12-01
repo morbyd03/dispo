@@ -1768,3 +1768,147 @@ Les missions 05 et suivantes conservent leur périmètre.
 Aucune modification de Morbox.
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 04 quinquies B — Catégories de qualifications
+
+Livraison du 2 décembre 2026. La migration 0029 transforme le texte en une
+relation facultative et protégée vers `CategorieQualification`. Elle
+normalise les espaces et la casse pour regrouper les variantes, avec
+conservation des accents. Le nom du plus petit identifiant détermine
+le libellé affiché du groupe. Sur une base neuve, les huit qualifications
+de 0007 produisent quatre catégories reprises. L’archivage conserve les
+associations, les dates et les résultats de couverture.
+
+Le référentiel et l’administration des qualifications sont accessibles
+via deux habilitations distinctes. Le filtre de la matrice repose sur
+l’identifiant de catégorie. Les confirmations concernées intègrent la
+révision de catégorie et le CSV conserve son format.
+
+L’image isolée est `dispo-local-web:mission-04-quinquies-b`. Les essais
+sur bases jetables ont donné 902 réussites sur 934 en standard et 933
+sur 934 sur fichier SQLite, sans échec ni erreur. Le diagnostic
+historique de couverture reste ignoré. Les neuf tests JavaScript, les
+deux tests de sauvegarde et restauration et les contrôles Django ont
+réussi. L’installation neuve, la montée depuis 0028, les neuf
+déclencheurs, l’index d’e-mail et les budgets SQL du lot A sont vérifiés.
+La recette sur smartphone physique reste à valider.
+
+[Rapport du lot B et parcours de recette](LIVRAISON_MISSION_04_QUINQUIES_B.md)
+· [Référentiels](REFERENTIELS.md) · [Autorisations](AUTORISATIONS.md)
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Clôture de la recette humaine — Mission 04 quinquies B
+
+Recette terminée le 2 décembre 2026.
+
+Image validée et déployée en recette locale :
+dispo-local-web:mission-04-quinquies-b
+
+Migration 0029 appliquée avec succès.
+Contrôles Django et cohérence des migrations sans anomalie.
+
+### Recette humaine
+
+- Reprise des catégories historiques.
+- Conservation des associations existantes.
+- Création, modification et classement des catégories.
+- Refus des doublons.
+- Archivage et réactivation.
+- Protection contre les suppressions invalides.
+- Conservation des qualifications et de leurs attributions
+  lors de l'archivage d'une catégorie.
+- Conservation des dates de validité.
+- Gestion des qualifications sans catégorie.
+- Isolation de la nouvelle habilitation.
+- Révocation des sessions après retrait de cette habilitation.
+- Refus des prévisualisations devenues obsolètes.
+- Recette sur smartphone physique en thèmes clair et sombre.
+- Nettoyage des éléments temporaires de recette.
+
+Aucune anomalie bloquante constatée.
+
+### Amélioration ergonomique facultative
+
+Le classement numérique des catégories est fonctionnel
+mais peu intuitif.
+
+Étudier ultérieurement un classement dynamique par
+glisser-déposer, notamment horizontalement dans la matrice
+des qualifications.
+
+Prévoir une alternative accessible au clavier et au tactile.
+
+Conserver le champ ordre existant comme support de stockage.
+
+Cette amélioration est de faible priorité et ne constitue
+pas une exigence de la v0.2.0.
+
+Étudier éventuellement sa réutilisation dans les autres
+référentiels sans complexification inutile.
+
+### Sauvegarde avant migration
+
+Sauvegarde couplée réalisée avant la migration 0029.
+Le répertoire des photos était vide.
+La restauration complète reste à tester.
+
+## Préparation des missions 04 quinquies C et 04 sexies
+
+Avant tout lancement de Codex, reprendre et revalider
+avec le chef de centre l'ensemble des décisions fonctionnelles
+et ergonomiques de chacune des deux missions.
+
+Poser les questions nécessaires, proposer les améliorations
+pertinentes et étudier les effets de bord.
+
+Envisager un découpage en sous-lots si nécessaire.
+
+Pour la fiche agent et Mon profil, privilégier :
+- Onglets sur ordinateur.
+- Accordéons sur smartphone et PWA.
+- Composants métier et formulaires communs.
+- Aucun dédoublement des règles métier et de sécurité.
+
+La présentation définitive reste à valider avec le chef
+de centre et sur smartphone physique.
+
+Les réserves du lot A restent à traiter dans le lot C.
+
+## Documentation publique de diSPo
+
+Décision retenue : MkDocs avec publication sur GitHub Pages.
+
+Prévoir une mission documentaire après la mission 09
+et avant la publication officielle de la v0.2.0.
+
+La documentation doit permettre à un autre centre
+de découvrir, installer, configurer, utiliser et maintenir
+diSPo de manière autonome.
+
+Prévoir notamment :
+- Présentation et principes de fonctionnement.
+- Installation et configuration.
+- Guides agents, gestionnaires et administrateurs.
+- Sécurité, sauvegardes, restauration et maintenance.
+- Documentation des futurs modules.
+- Captures et illustrations utilisant des données fictives.
+- Recherche intégrée et consultation sur smartphone.
+
+Conserver les sources Markdown dans le dépôt Git.
+Automatiser la publication depuis la branche principale.
+Séparer la documentation publique des passations internes.
+Privilégier une maintenance simple et peu chronophage.
+
+La mise à jour documentaire devra accompagner
+les futures évolutions fonctionnelles.
+
+Cette documentation est distincte du futur centre
+d'aide intégré à l'application.
+
+Ne pas commencer sa réalisation maintenant.
+
+Aucune modification de Morbox.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI)
+et Codex.

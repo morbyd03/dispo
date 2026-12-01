@@ -367,7 +367,7 @@ def previsualiser_import_agents(contenu):
     colonnes_qualifications = analyser_colonnes_import(
         fichier["colonnes"], autoriser_archivees=True,
     )
-    competences = Competence.objects.in_bulk(colonnes_qualifications.values())
+    competences = Competence.objects.select_related("categorie").in_bulk(colonnes_qualifications.values())
     competences_archivees = {c.pk for c in competences.values() if not c.active}
 
     resultat = {
@@ -381,7 +381,7 @@ def previsualiser_import_agents(contenu):
         },
         "valide": False,
         "etat_qualifications_catalogue": sorted(
-            (c.pk, c.code, c.nom, c.categorie, c.active, str(c.version))
+            (c.pk, c.code, c.nom, c.etat_categorie, c.active, str(c.version))
             for c in competences.values()
         ),
     }

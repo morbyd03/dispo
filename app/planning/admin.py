@@ -13,6 +13,7 @@ from .models import (
     FonctionAgent,
     ProfilAgent,
     StatutDisponibilite,
+    CategorieQualification,
     Competence,
     CompetenceAgent,
 )
@@ -74,12 +75,24 @@ class ProfilAgentAdmin(AdministrationLectureSeule):
 
 @admin.register(Competence)
 class CompetenceAdmin(AdministrationLectureSeule):
-    list_display = ("code", "nom", "categorie", "active")
+    list_display = ("code", "nom", "libelle_categorie", "active")
     list_filter = ("categorie", "active")
-    search_fields = ("code", "nom", "description")
+    list_select_related = ("categorie",)
+    search_fields = ("code", "nom", "description", "categorie__nom")
+
+    @admin.display(description="Catégorie", ordering="categorie__nom")
+    def libelle_categorie(self, competence):
+        return competence.libelle_categorie
 
     def get_readonly_fields(self, request, obj=None):
         return ("code",) if obj else ()
+
+
+@admin.register(CategorieQualification)
+class CategorieQualificationAdmin(AdministrationLectureSeule):
+    list_display = ("ordre", "nom", "active")
+    list_filter = ("active",)
+    search_fields = ("nom", "description")
 
 
 @admin.register(CompetenceAgent)

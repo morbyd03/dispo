@@ -51,7 +51,7 @@
                 {% for ligne in lignes %}
                 <tr>
                     <th scope="row">{{ ligne.profil }} <small>{{ ligne.profil.utilisateur.username }}</small></th>
-                    <td>{{ ligne.competence.nom }}</td>
+                    <td>{{ ligne.competence.nom }}{% if not mode_fonctions %}<br><small>{{ ligne.competence.libelle_categorie }}</small>{% endif %}</td>
                     <td><span class="changement-qualification changement-{{ ligne.code_changement }}">
                         <b aria-hidden="true">{% if ligne.code_changement == "attributions" %}+{% elif ligne.code_changement == "modifications" %}↔{% elif ligne.code_changement == "retraits" %}−{% endif %}</b>
                         {{ ligne.changement }}

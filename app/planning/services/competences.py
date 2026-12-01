@@ -339,15 +339,11 @@ def empreinte_qualifications(profil):
     import hashlib
     import json
 
-    catalogue = list(
-        Competence.objects.order_by("pk").values(
-            "pk",
-            "code",
-            "nom",
-            "categorie",
-            "active",
-        )
-    )
+    catalogue = [
+        (c.pk, c.code, c.nom, c.etat_categorie, c.active)
+        for c in Competence.objects.select_related("categorie")
+        .only("code", "nom", "active", "categorie__version").order_by("pk")
+    ]
 
     attributions = [
         {

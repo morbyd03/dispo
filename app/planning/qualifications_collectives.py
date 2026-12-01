@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, OperationalError, transaction
+from django.db.models import F
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -17,7 +18,7 @@ from .autorisations import (
     exiger_cible_operationnelle, habilitations_requete, provenance_habilitations,
     peut_gerer_fonctions, peut_gerer_qualifications,
 )
-from .filtres_agents import FiltresMatriceForm
+from .filtres_agents import FiltresMatriceForm, SANS_CATEGORIE
 from .models import Competence, CompetenceAgent, FonctionAgent, ProfilAgent
 from .qualifications import etat_affiche_qualification, LIBELLES_ETATS_QUALIFICATION
 from .services import fonctions_collectives as fonctions
@@ -106,14 +107,17 @@ def construire_cellule(competence, attribution, reference, droits):
     }
 
 
-def construire_lignes(utilisateur, profils, competences, categorie, effectifs):
+def construire_lignes(utilisateur, profils, competences, categorie_id, effectifs):
     reference = timezone.localdate()
     droits = {action: permission in effectifs for action, permission in PERMISSIONS.items()}
     aucun_droit = dict.fromkeys(droits, False)
     attributions = {}
     for attribution in CompetenceAgent.objects.filter(
         profil__in=profils,
-    ).select_related("competence").order_by("competence__categorie", "competence__nom"):
+    ).select_related("competence__categorie").order_by(
+        F("competence__categorie__ordre").asc(nulls_last=True), "competence__categorie__nom",
+        "competence__categorie_id", "competence__nom", "competence_id",
+    ):
         attributions.setdefault(attribution.profil_id, {})[attribution.competence_id] = attribution
 
     for profil in profils:
@@ -138,7 +142,7 @@ def construire_lignes(utilisateur, profils, competences, categorie, effectifs):
             "archives": [
                 attribution for attribution in par_competence.values()
                 if not attribution.competence.active
-                and (categorie is None or attribution.competence.categorie == categorie)
+                and (categorie_id == "" or attribution.competence.categorie_id == categorie_id)
             ],
         }
 
@@ -197,16 +201,17 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
     service = service_matrice(request, droits=droits)
     en_fonctions = service is fonctions
     competences = FonctionAgent.objects.all() if en_fonctions else Competence.objects.filter(active=True)
-    catalogue = list(FonctionAgent.objects.all() if en_fonctions else Competence.objects.all())
+    catalogue = list(FonctionAgent.objects.all() if en_fonctions else Competence.objects.select_related("categorie"))
+    categories = {} if en_fonctions else {
+        str(c.categorie_id) if c.categorie_id else SANS_CATEGORIE: c.libelle_categorie for c in catalogue
+    }
     filtres = FiltresMatriceForm(
-        request.GET, categories=() if en_fonctions else dict.fromkeys(c.categorie for c in catalogue),
-        mode_fonctions=en_fonctions,
+        request.GET, categories=categories, mode_fonctions=en_fonctions,
     )
     profils = filtres.filtrer(ProfilAgent.objects.select_related("utilisateur", "grade"))
-    filtre_categorie = filtres.cleaned_data.get("categorie")
-    categorie = filtre_categorie.split(":", 1)[1] if filtre_categorie else None
-    if categorie is not None:
-        competences = competences.filter(categorie=categorie)
+    categorie_id = filtres.cleaned_data.get("categorie", "")
+    if categorie_id != "":
+        competences = competences.filter(categorie_id=categorie_id)
     qualification = filtres.cleaned_data.get("qualification")
     if qualification:
         competences = competences.filter(pk=qualification.pk)
@@ -274,11 +279,14 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
     else:
         colonnes = [
             element for element in catalogue if element.active
-            and (categorie is None or element.categorie == categorie)
+            and (categorie_id == "" or element.categorie_id == categorie_id)
             and (not qualification or element.pk == qualification.pk)
         ]
-        groupes = [(nom, list(groupe)) for nom, groupe in groupby(colonnes, key=lambda c: c.categorie)]
-        lignes = construire_lignes(request.user, list(profils), colonnes, categorie, droits)
+        groupes = []
+        for _, groupe in groupby(colonnes, key=lambda c: c.categorie_id):
+            qualifications_groupees = list(groupe)
+            groupes.append((qualifications_groupees[0].libelle_categorie, qualifications_groupees))
+        lignes = construire_lignes(request.user, list(profils), colonnes, categorie_id, droits)
     # Les identifiants SQLite peuvent dépasser la précision numérique de JavaScript.
     lot_initial = [
         {**element, "profil_id": str(element["profil_id"]), "competence_id": str(element["competence_id"])}

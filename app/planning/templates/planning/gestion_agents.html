@@ -56,7 +56,7 @@
                     </td>
                     <td>
                         {% for attribution in profil.attributions_competences.all %}
-                            {{ attribution.competence.nom }}{% if not forloop.last %}, {% endif %}
+                            {{ attribution.competence.nom }} · {{ attribution.competence.libelle_categorie }}{% if not forloop.last %}, {% endif %}
                         {% empty %}
                             —
                         {% endfor %}

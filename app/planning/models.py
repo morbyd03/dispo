@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db.models.functions import Lower
@@ -232,19 +233,91 @@ class Disponibilite(models.Model):
         ]
 
 
+def normaliser_nom_categorie(nom):
+    return " ".join((nom or "").split())
+
+
+class CategorieQualification(models.Model):
+    nom = models.CharField(max_length=100)
+    nom_normalise = models.TextField(unique=True, editable=False)
+    description = models.TextField(blank=True)
+    ordre = models.PositiveIntegerField(default=0)
+    active = models.BooleanField(default=True)
+    version = models.UUIDField(default=uuid4, editable=False)
+
+    class Meta:
+        ordering = ["ordre", "nom", "pk"]
+        verbose_name = "Catégorie de qualifications"
+        verbose_name_plural = "Catégories de qualifications"
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(nom_normalise=""), name="categorie_qualification_nom_non_vide",
+            ),
+        ]
+
+    def preparer_nom(self):
+        self.nom = normaliser_nom_categorie(self.nom)
+        self.nom_normalise = self.nom.casefold()
+
+    def clean_fields(self, exclude=None):
+        self.preparer_nom()
+        super().clean_fields(exclude=exclude)
+
+    def clean(self):
+        if self.nom_normalise and type(self).objects.exclude(pk=self.pk).filter(
+            nom_normalise=self.nom_normalise,
+        ).exists():
+            raise ValidationError({"nom": "Ce nom de catégorie est déjà utilisé."})
+
+    def save(self, *args, update_fields=None, **kwargs):
+        if update_fields is None or "nom" in update_fields:
+            self.preparer_nom()
+            if update_fields is not None:
+                update_fields = {*update_fields, "nom_normalise"}
+        super().save(*args, update_fields=update_fields, **kwargs)
+
+    @property
+    def libelle(self):
+        return self.nom if self.active else f"{self.nom} (archivée)"
+
+    def __str__(self):
+        return self.nom
+
+
+ORDRE_CATEGORIES_QUALIFICATIONS = (
+    models.F("categorie__ordre").asc(nulls_last=True), "categorie__nom", "categorie_id",
+)
+
+
 class Competence(models.Model):
     code = models.SlugField(max_length=100, unique=True)
     nom = models.CharField(max_length=150, unique=True)
-    categorie = models.CharField(max_length=100, blank=True)
+    categorie = models.ForeignKey(
+        CategorieQualification, on_delete=models.PROTECT, related_name="qualifications",
+        null=True, blank=True,
+    )
     description = models.TextField(blank=True)
     active = models.BooleanField(default=True)
 
     version = models.UUIDField(default=uuid4, editable=False)
 
     class Meta:
-        ordering = ["categorie", "nom"]
+        ordering = [*ORDRE_CATEGORIES_QUALIFICATIONS, "nom", "pk"]
         verbose_name = "Compétence"
         verbose_name_plural = "Compétences"
+
+    def clean(self):
+        if self.categorie_id and CategorieQualification.objects.filter(pk=self.categorie_id, active=False).exists():
+            if not self.pk or not type(self).objects.filter(pk=self.pk, categorie_id=self.categorie_id).exists():
+                raise ValidationError({"categorie": "Sélectionnez une catégorie active ou Sans catégorie."})
+
+    @property
+    def libelle_categorie(self):
+        return self.categorie.libelle if self.categorie_id else "Sans catégorie"
+
+    @property
+    def etat_categorie(self):
+        return (self.categorie_id, str(self.categorie.version)) if self.categorie_id else None
 
     def __str__(self):
         return self.nom

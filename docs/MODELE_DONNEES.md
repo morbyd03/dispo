@@ -19,6 +19,7 @@ sont indépendants.
 | Grade | Référentiel des grades |
 | FonctionAgent | Référentiel des fonctions |
 | Competence | Référentiel des compétences |
+| CategorieQualification | Classement configurable des qualifications |
 | CompetenceAgent | Attribution des compétences aux agents |
 | PrevisualisationQualifications | Brouillon à usage unique d’une modification de qualifications |
 | StatutDisponibilite | Catalogue des statuts de déclaration |
@@ -67,7 +68,17 @@ Les suppressions passent par le service de référentiel qui contrôle aussi
 les associations ManyToMany et les codes des moteurs historiques.
 [Référentiels](REFERENTIELS.md)
 
-Les compétences sont définies dans un catalogue indépendant.
+Les compétences sont définies dans un catalogue indépendant. Depuis la
+migration 0029, `Competence.categorie` est une clé étrangère facultative
+vers `CategorieQualification`. La relation est protégée par `PROTECT`.
+Un renommage conserve les identifiants et les associations. L’état d’une
+catégorie est indépendant de l’état de ses qualifications.
+
+Une catégorie possède un nom, une description facultative, un ordre
+d’affichage, un état et une version de concurrence. Une clé SQL unique
+représente le nom aux espaces normalisés, replié selon la casse Unicode.
+Les accents sont conservés. Une qualification sans catégorie a une clé
+étrangère nulle et figure en fin des listes ordonnées par catégorie.
 
 La table CompetenceAgent assure la liaison entre les profils
 agents et les compétences.
@@ -223,3 +234,20 @@ de demande, de photo et de disponibilité gardent leurs relations. SQLite
 conserve l’index d’unicité normalisée de l’e-mail et les neuf déclencheurs
 historiques. Les sauvegardes purgent les opérations préparées, y compris
 les empreintes salées de mots de passe encore en attente.
+
+## Reprise des catégories de qualifications
+
+La migration 0029 reprend le texte des qualifications dans l’ordre de leurs
+identifiants. Elle réduit les suites de caractères d’espacement à un espace
+et retire les espaces aux extrémités. Les libellés de même clé repliée sont
+regroupés. Le libellé normalisé du plus petit identifiant détermine
+l’orthographe affichée. Les valeurs vides donnent une association nulle.
+Les catégories reprises sont actives et ont initialement l’ordre zéro.
+
+Les attributions, dates, demandes, journaux et profils d’habilitations
+sont conservés. Les données de couverture continuent d’utiliser les codes
+et états des qualifications. Les neuf déclencheurs SQLite et l’index
+unique d’e-mail gardent leur définition. Le retour à 0028 remet le libellé
+courant dans le champ texte et perd les variantes déjà regroupées ainsi
+que les métadonnées propres au référentiel.
+[Rapport du lot B](LIVRAISON_MISSION_04_QUINQUIES_B.md)

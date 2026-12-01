@@ -81,8 +81,14 @@ class FiltresAgentsForm(forms.Form):
         )
 
 
+SANS_CATEGORIE = "sans-categorie"
+
+
 class FiltresMatriceForm(FiltresAgentsForm):
-    categorie = forms.ChoiceField(label="Catégorie de compétences", required=False)
+    categorie = forms.TypedChoiceField(
+        label="Catégorie de qualifications", required=False,
+        coerce=lambda valeur: None if valeur == SANS_CATEGORIE else int(valeur),
+    )
     qualification = forms.ModelChoiceField(label="Qualification", queryset=Competence.objects.filter(active=True), required=False)
     desactives = forms.BooleanField(label="Inclure les agents désactivés", required=False)
 
@@ -92,12 +98,12 @@ class FiltresMatriceForm(FiltresAgentsForm):
             del self.fields["categorie"], self.fields["qualification"]
             return
         self.fields["categorie"].choices = [("", "Toutes")] + [
-            (f"categorie:{nom}", nom or "Sans catégorie") for nom in categories
+            (identifiant, libelle) for identifiant, libelle in categories.items()
         ]
-        categorie = self.data.get("categorie", "")
-        if categorie.startswith("categorie:") and categorie.split(":", 1)[1] in categories:
+        categorie = self.data.get("categorie")
+        if categorie in categories:
             self.fields["qualification"].queryset = self.fields["qualification"].queryset.filter(
-                categorie=categorie.split(":", 1)[1],
+                categorie_id=self.fields["categorie"].coerce(categorie),
             )
 
     def filtrer(self, profils):

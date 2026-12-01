@@ -1,7 +1,8 @@
 # Référentiels de diSPo
 
 Dans le menu **Configuration**, déplier **Référentiels** pour accéder aux
-statuts de disponibilité, aux grades, aux fonctions et aux qualifications.
+statuts de disponibilité, aux grades, aux fonctions, aux qualifications et
+aux catégories de qualifications.
 Le navigateur mémorise le dépliage. Le catalogue courant s’ouvre
 automatiquement. Les filtres combinent l’état avec une recherche sur les
 champs textuels du catalogue.
@@ -45,6 +46,36 @@ lorsque son champ galon est vide. La migration 0028 introduit le catalogue
 des habilitations. Les données personnalisées sont conservées.
 [Galons](GALONS.md) · [Statuts de disponibilité](STATUTS_DISPONIBILITE.md)
 
+## Catégories de qualifications
+
+Le référentiel **Catégories de qualifications** indique l’ordre, le nom,
+l’état et le nombre de qualifications associées, actives ou archivées.
+Dans le référentiel **Qualifications**, choisir une catégorie existante
+ou **Sans catégorie**. La gestion de chaque référentiel relève d’une
+habilitation distincte.
+
+L’archivage d’une catégorie conserve les qualifications, leurs attributions,
+leurs dates et leur contribution à la couverture. Une catégorie archivée
+reste visible là où ses qualifications sont consultables. Seules les
+qualifications qui lui sont déjà associées peuvent la conserver.
+L’édition permet aussi de les déplacer vers une catégorie active ou de
+supprimer l’association. Réactiver une catégorie la rend de nouveau
+sélectionnable. La suppression exige une catégorie archivée et sans
+qualification associée.
+
+La matrice et les listes consolidées par catégorie appliquent l’ordre
+croissant, puis le nom et l’identifiant. **Sans catégorie** arrive en
+dernier. Le filtre de la matrice repose sur l’identifiant et continue de
+fonctionner après un renommage.
+
+La migration 0029 crée les catégories issues des données existantes.
+Sur une installation neuve, la migration historique 0007 crée huit
+qualifications qui entraînent la reprise de **Conduite**, **Feux de
+forêt**, **Incendie** et **SSUAP**. Chaque centre peut modifier son
+référentiel. Les missions 08 et 09 puis la préparation de la v0.2.0
+traiteront les dépendances historiques.
+[Données et migration](MODELE_DONNEES.md) · [Recette du lot B](LIVRAISON_MISSION_04_QUINQUIES_B.md)
+
 ## Imports et qualifications collectives
 
 L’import CSV peut conserver le grade et les fonctions archivés déjà attribués.
@@ -56,7 +87,9 @@ confirmation habituel. Le format CSV reste identique.
 
 Les confirmations d’import et de qualifications collectives relisent l’état
 des référentiels utilisés et vérifient son empreinte dans la transaction.
-Un brouillon devenu obsolète doit être préparé à nouveau.
+Un changement de catégorie peut rendre obsolètes les confirmations
+qui concernent ses qualifications. Un brouillon devenu obsolète doit
+être préparé à nouveau.
 
 ## Recette humaine
 

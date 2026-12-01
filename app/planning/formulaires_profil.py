@@ -29,7 +29,10 @@ class PhotoPersonnelleForm(forms.Form):
 
 class ChoixReferentiels(forms.ModelMultipleChoiceField):
     def label_from_instance(self, objet):
-        return f"{objet.nom} (archivée)" if not objet.active else objet.nom
+        libelle = f"{objet.nom} (archivée)" if not objet.active else objet.nom
+        if isinstance(objet, Competence):
+            return f"{libelle} · {objet.libelle_categorie}"
+        return libelle
 
 
 class DemandeProfilForm(forms.Form):
@@ -55,7 +58,7 @@ class DemandeProfilForm(forms.Form):
             self.fields["valeur"] = ChoixReferentiels(
                 label="Qualifications", queryset=Competence.objects.filter(
                     Q(active=True) | Q(attributions__profil=profil),
-                ).distinct(), widget=forms.CheckboxSelectMultiple,
+                ).select_related("categorie").distinct(), widget=forms.CheckboxSelectMultiple,
             )
         else:
             self.fields["valeur"] = forms.CharField(

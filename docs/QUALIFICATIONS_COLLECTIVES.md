@@ -8,9 +8,13 @@ les droits de la fiche individuelle pour chaque agent sélectionné.
 ## Consultation et tri
 
 La matrice présente une ligne par agent et une colonne par compétence active.
-Les colonnes sont regroupées selon les catégories du référentiel. La dernière
-colonne signale les attributions archivées et leurs dates éventuelles.
-Le filtre par catégorie s’applique aux colonnes actives et aux archives.
+Les colonnes sont regroupées selon l’ordre des catégories du référentiel,
+puis par nom et identifiant de catégorie. Le groupe **Sans catégorie**
+arrive en dernier. La dernière colonne signale les qualifications archivées
+attribuées et leurs dates éventuelles. Une qualification active reste dans
+ses colonnes habituelles lorsque sa catégorie est archivée. Le filtre cible
+l’identifiant stable de la catégorie et s’applique aux colonnes actives et
+aux archives.
 
 Rechercher un agent par nom, prénom ou matricule, puis affiner par grade ou
 fonction. La matrice masque les agents désactivés par défaut. L’option

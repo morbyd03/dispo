@@ -6,6 +6,7 @@
     {% include "planning/_messages_profil.html" %}
     <section class="profil-card">
         <h1>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }}{% endif %}</h1>
+        {% if demande.libelle_categorie %}<p>Catégorie actuelle · {{ demande.libelle_categorie }}</p>{% endif %}
         <p>{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · {{ demande.cree_le|date:"d/m/Y à H:i" }} · {{ demande.get_etat_display }}</p>
         {% include "planning/_valeurs_demande.html" %}
         {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}

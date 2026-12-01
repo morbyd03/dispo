@@ -71,7 +71,7 @@
                         <tr>
                             <th rowspan="2" scope="col" class="agent-matrice">Agent</th>
                             {% for categorie, competences in groupes %}
-                            <th colspan="{{ competences|length }}" scope="colgroup" class="categorie-matrice">{{ categorie|default:"Sans catégorie" }}</th>
+                            <th colspan="{{ competences|length }}" scope="colgroup" class="categorie-matrice">{{ categorie }}</th>
                             {% endfor %}
                             {% if not mode_fonctions %}<th rowspan="2" scope="col" class="archives-matrice">Qualifications archivées</th>{% endif %}
                         </tr>
@@ -104,6 +104,7 @@
                             {% if not mode_fonctions %}<td>
                                 {% for archive in ligne.archives %}
                                 <div><span aria-hidden="true">🔒</span> {{ archive.competence.nom }} · Archivée
+                                    <small>{{ archive.competence.libelle_categorie }}</small>
                                     {% if archive.date_validation %}<small>Début {{ archive.date_validation|date:"d/m/Y" }}</small>{% endif %}
                                     {% if archive.date_expiration %}<small>Fin {{ archive.date_expiration|date:"d/m/Y" }}</small>{% endif %}
                                 </div>

@@ -14,6 +14,12 @@
     {% else %}
         {% if operation == "supprimer" %}
             <p>Cet élément inutilisé sera supprimé définitivement.</p>
+        {% elif catalogue == "categories-qualifications" %}
+            {% if operation == "archiver" %}
+                <p>Les qualifications associées restent dans cette catégorie. Elles conservent leur état, leurs attributions, leurs dates de validité et leur rôle dans la couverture. La catégorie est retirée des choix de nouvelle association.</p>
+            {% else %}
+                <p>Cette catégorie sera de nouveau proposée pour les nouvelles associations. Les qualifications déjà associées restent dans la catégorie.</p>
+            {% endif %}
         {% elif operation == "archiver" %}
             <p>Les associations et attributions existantes sont conservées. Cet élément disparaît des choix de nouvelle attribution.</p>
             {% if catalogue == "qualifications" %}

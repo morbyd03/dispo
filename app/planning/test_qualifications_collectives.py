@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from .autorisations import GROUPE_ADMINISTRATEURS
 from .models import (
-    Competence, CompetenceAgent, FonctionAgent, Grade, JournalAction,
+    CategorieQualification, Competence, CompetenceAgent, FonctionAgent, Grade, JournalAction,
     PrevisualisationQualifications, ProfilAgent,
 )
 from .services import qualifications_collectives as service
@@ -31,10 +31,12 @@ class QualificationsCollectivesTests(TestCase):
         cls.alex = cls.creer_agent("010", "Alex", "Benard", grade=cls.autre_grade)
         cls.fonction = FonctionAgent.objects.create(nom="Gestion des équipements")
         cls.iris.fonctions.add(cls.fonction)
-        cls.competence = Competence.objects.create(code="a1", nom="Atelier fictif", categorie="Atelier")
-        cls.autre_competence = Competence.objects.create(code="a2", nom="Conduite fictive", categorie="Conduite")
+        cls.atelier = CategorieQualification.objects.create(nom="Atelier")
+        conduite, _ = CategorieQualification.objects.get_or_create(nom="Conduite")
+        cls.competence = Competence.objects.create(code="a1", nom="Atelier fictif", categorie=cls.atelier)
+        cls.autre_competence = Competence.objects.create(code="a2", nom="Conduite fictive", categorie=conduite)
         cls.archive = Competence.objects.create(
-            code="ancienne", nom="Ancienne qualification", categorie="Atelier", active=False,
+            code="ancienne", nom="Ancienne qualification", categorie=cls.atelier, active=False,
         )
         cls.date_reference = date(2026, 11, 29)
 
@@ -114,11 +116,11 @@ class QualificationsCollectivesTests(TestCase):
             with self.subTest(parametres=parametres):
                 reponse = self.get(self.url, parametres)
                 self.assertEqual([ligne["profil"] for ligne in reponse.context["lignes"]], attendus)
-        reponse = self.get(self.url, {"categorie": "categorie:Atelier"})
+        reponse = self.get(self.url, {"categorie": self.atelier.pk})
         self.assertEqual(list(dict(reponse.context["groupes"])), ["Atelier"])
         self.assertNotContains(reponse, "Conduite fictive")
         self.assertIn("competence", self.previsualiser(
-            competence=self.autre_competence.pk, filtres="?categorie=categorie%3AAtelier",
+            competence=self.autre_competence.pk, filtres=f"?categorie={self.atelier.pk}",
         ).context["operation"].errors)
 
     def test_etats_et_bornes_de_validite(self):
@@ -592,7 +594,7 @@ class QualificationsCollectivesTests(TestCase):
     def test_lot_refuse_cellule_masquee(self):
         for filtres, operation in (
             ("?recherche=Iris", self.operation_cellule(self.alex, self.competence, "attribuer")),
-            ("?categorie=categorie%3AAtelier", self.operation_cellule(self.iris, self.autre_competence, "attribuer")),
+            (f"?categorie={self.atelier.pk}", self.operation_cellule(self.iris, self.autre_competence, "attribuer")),
         ):
             reponse = self.previsualiser_lot([operation], filtres)
             self.assertContains(reponse, "affichés dans la matrice", status_code=400)

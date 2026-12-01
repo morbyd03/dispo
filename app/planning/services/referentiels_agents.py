@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 
 from ..autorisations import exiger_gestion_referentiel
 from ..galons import GALONS
-from ..models import Competence, CompetenceAgent, FonctionAgent, Grade, ProfilAgent
+from ..models import CategorieQualification, Competence, CompetenceAgent, FonctionAgent, Grade, ProfilAgent
 from .agents import charger_auteur
 from .journal import differences_etats, journaliser
 from .statuts_disponibilite import OPERATIONS_STATUT
@@ -15,6 +15,9 @@ REFERENTIELS = {
     "grades": (Grade, ("code", "nom", "ordre", "galon"), "Grades"),
     "fonctions": (FonctionAgent, ("nom", "description"), "Fonctions"),
     "qualifications": (Competence, ("code", "nom", "categorie", "description"), "Qualifications"),
+    "categories-qualifications": (
+        CategorieQualification, ("ordre", "nom", "description"), "Catégories de qualifications",
+    ),
 }
 
 # Références sans FK des moteurs historiques couverture.py et incendie.py.
@@ -32,10 +35,18 @@ def references(modele, identifiant):
         return ProfilAgent.objects.filter(grade_id=identifiant)
     if modele is FonctionAgent:
         return ProfilAgent.objects.filter(fonctions=identifiant)
+    if modele is CategorieQualification:
+        return Competence.objects.filter(categorie_id=identifiant)
     return CompetenceAgent.objects.filter(competence_id=identifiant)
 
 
 def suppression_protegee(objet, utilise):
+    if isinstance(objet, CategorieQualification):
+        if utilise:
+            return "Des qualifications actives ou archivées sont associées à cette catégorie."
+        if objet.active:
+            return "Archivez cette catégorie avant de la supprimer."
+        return ""
     if isinstance(objet, Competence) and objet.code in CODES_COUVERTURE_HISTORIQUE:
         return "Cette qualification est référencée par les moteurs historiques SSUAP ou INC."
     if utilise:
@@ -69,6 +80,10 @@ def valider_catalogue(objet, avant):
             raise ValidationError({"nom": "Ce nom de fonction est déjà utilisé."})
 
 
+def etat_element(objet, champs):
+    return {champ: getattr(objet, objet._meta.get_field(champ).attname) for champ in champs}
+
+
 def enregistrer_element(*, auteur_id, catalogue, donnees, pk=None, version=None, confirmer=False):
     modele, champs, _ = REFERENTIELS[catalogue]
     try:
@@ -76,18 +91,20 @@ def enregistrer_element(*, auteur_id, catalogue, donnees, pk=None, version=None,
             auteur = charger_auteur(auteur_id)
             exiger_gestion_referentiel(auteur, modele._meta.model_name, "change" if pk else "add")
             objet = relire_objet(modele, pk, version) if pk else modele()
-            avant = {champ: getattr(objet, champ) for champ in champs}
+            avant = etat_element(objet, champs)
             if pk and "code" in champs and donnees.get("code", objet.code) != objet.code:
                 raise ValidationError("Le code est immuable après création.")
             for champ in champs:
                 if champ in donnees:
                     setattr(objet, champ, donnees[champ])
             valider_catalogue(objet, avant)
-            apres = {champ: getattr(objet, champ) for champ in champs}
+            apres = etat_element(objet, champs)
             changements = differences_etats(avant, apres)
             if pk and not changements:
                 return objet
             if pk and references(modele, pk).exists() and confirmer is not True:
+                if modele is CategorieQualification:
+                    raise ValidationError("Confirmez l’application des modifications aux qualifications associées.")
                 raise ValidationError("Confirmez l’application des modifications aux agents concernés.")
             objet.version = uuid4()
             objet.save()
@@ -113,7 +130,7 @@ def appliquer_operation(*, auteur_id, catalogue, pk, version, operation, confirm
                 motif = suppression_protegee(objet, references(modele, pk).exists())
                 if motif:
                     raise ValidationError(motif)
-                details = {champ: getattr(objet, champ) for champ in (*champs, "active")}
+                details = etat_element(objet, (*champs, "active"))
             else:
                 actif = operation == "reactiver"
                 if actif == objet.active:

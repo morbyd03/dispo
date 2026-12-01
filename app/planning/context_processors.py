@@ -18,6 +18,7 @@ LIENS_REFERENTIELS = (
     ("grades", "Grades", "grade"),
     ("fonctions", "Fonctions", "fonctionagent"),
     ("qualifications", "Qualifications", "competence"),
+    ("categories-qualifications", "Catégories de qualifications", "categoriequalification"),
 )
 
 

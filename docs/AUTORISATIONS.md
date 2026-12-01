@@ -30,7 +30,7 @@ profil ou d’une attribution individuelle. Le retrait d’une source conserve
 les droits couverts par les autres sources. **Mon profil** et la fiche
 d’habilitations présentent leur provenance.
 
-## Catalogue du lot A
+## Catalogue des habilitations
 
 Les identifiants ci-dessous sont préfixés par `planning.`. Les deux droits
 de consultation sont classés en lecture. Les autres droits sont classés
@@ -62,7 +62,17 @@ sont des droits à attribuer explicitement.
 | Référentiels | `administrer_grades` | Administrer les grades | — |
 | Référentiels | `administrer_fonctions` | Administrer les fonctions | — |
 | Référentiels | `administrer_qualifications` | Administrer les qualifications | — |
+| Référentiels | `administrer_categories_qualifications` | Administrer les catégories de qualifications | — |
 | Référentiels | `administrer_statuts` | Administrer les statuts de disponibilité | — |
+
+Le catalogue comporte 25 habilitations depuis la migration 0029. Le droit
+d’administration des catégories est sensible et disponible automatiquement
+pour les administrateurs diSPo. Les profils ordinaires le reçoivent par
+délégation explicite. Ce droit couvre la consultation et les opérations
+du référentiel des catégories. Il est indépendant du droit d’administration
+des qualifications et des droits d’attribution aux agents. Les utilisateurs
+autorisés à consulter une qualification voient sa catégorie dans leur
+parcours existant.
 
 La liste, le compteur, le détail, l’historique administratif et la décision
 utilisent les mêmes critères. Les responsables traitent les demandes

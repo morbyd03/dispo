@@ -5,16 +5,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import OperationalError
-from django.db.models import Exists, OuterRef
+from django.db.models import Count, Exists, OuterRef, Q
 from django.forms import modelform_factory
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .autorisations import exiger_gestion_referentiel
+from .autorisations import exiger_gestion_referentiel, habilitations_requete
 from .galons import GALONS
-from .models import Grade
+from .models import CategorieQualification, Competence, Grade, normaliser_nom_categorie
 from .referentiels import ConfirmationStatutForm, filtrer_catalogue
 from .services.referentiels_agents import (
     REFERENTIELS, ConflitReferentiel, appliquer_operation, enregistrer_element, references, suppression_protegee,
@@ -27,7 +27,7 @@ def contexte_catalogue(request, catalogue, action="view"):
         raise Http404
     modele, champs, titre = REFERENTIELS[catalogue]
     nom = modele._meta.model_name
-    exiger_gestion_referentiel(request.user, nom, action)
+    exiger_gestion_referentiel(request.user, nom, action, droits=habilitations_requete(request))
     contexte = {
         "catalogue": catalogue, "titre_catalogue": titre,
         "ajout_autorise": True, "modification_autorisee": True, "suppression_autorisee": True,
@@ -37,6 +37,14 @@ def contexte_catalogue(request, catalogue, action="view"):
 
 def fabriquer_formulaire(modele, champs, objet, donnees):
     champs = tuple(champ for champ in champs if not (objet and champ == "code"))
+
+    class NomCategorie(forms.CharField):
+        def to_python(self, valeur):
+            return normaliser_nom_categorie(super().to_python(valeur))
+
+    class ChoixCategorie(forms.ModelChoiceField):
+        def label_from_instance(self, categorie):
+            return categorie.libelle
 
     class Formulaire(forms.ModelForm):
         version = forms.UUIDField(widget=forms.HiddenInput, required=objet is not None)
@@ -54,10 +62,20 @@ def fabriquer_formulaire(modele, champs, objet, donnees):
                 if objet and objet.galon and objet.galon not in GALONS:
                     self.fields["galon"].choices += [("conserver", "Conserver le galon existant")]
                     self.initial["galon"] = "conserver"
+            if modele is Competence:
+                filtre = Q(active=True)
+                if objet and objet.categorie_id:
+                    filtre |= Q(pk=objet.categorie_id)
+                self.fields["categorie"].queryset = CategorieQualification.objects.filter(filtre)
+                self.fields["categorie"].label = "Catégorie"
+                self.fields["categorie"].empty_label = "Sans catégorie"
+            if modele is CategorieQualification:
+                self.fields["confirmer"].label = "Appliquer les modifications aux qualifications associées."
 
     classe = modelform_factory(
         modele, form=Formulaire, fields=champs,
         widgets={"description": forms.Textarea(attrs={"rows": 3})},
+        field_classes={"nom": NomCategorie} if modele is CategorieQualification else {"categorie": ChoixCategorie},
     )
     return classe(donnees, instance=objet, initial={"version": objet.version} if objet else None)
 
@@ -96,12 +114,22 @@ def repondre_si_catalogue_indisponible(vue):
 @repondre_si_catalogue_indisponible
 def liste(request, catalogue):
     modele, champs, contexte = contexte_catalogue(request, catalogue)
+    if modele is CategorieQualification:
+        objets = modele.objects.annotate(nombre_qualifications=Count("qualifications")).order_by(
+            *modele._meta.ordering,
+        )
+    else:
+        objets = modele.objects.annotate(utilise=Exists(references(modele, OuterRef("pk"))))
+    recherche = tuple(champ for champ in ("code", "nom", "description") if champ in champs)
+    if modele is Competence:
+        objets = objets.select_related("categorie")
+        recherche += ("categorie__nom",)
     objets, filtres = filtrer_catalogue(
-        request, modele.objects.annotate(utilise=Exists(references(modele, OuterRef("pk")))),
-        tuple(champ for champ in ("code", "nom", "description", "categorie") if champ in champs),
+        request, objets, recherche,
     )
     for objet in objets:
-        objet.motif_suppression = suppression_protegee(objet, objet.utilise)
+        utilise = objet.nombre_qualifications if modele is CategorieQualification else objet.utilise
+        objet.motif_suppression = suppression_protegee(objet, utilise)
     return render(request, "planning/catalogue_agents.html", {**contexte, "objets": objets, "filtres": filtres})
 
 

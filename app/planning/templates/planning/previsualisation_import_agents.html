@@ -270,12 +270,12 @@
                         {% if operation.action == "attribuer" %}
                             <li>
                                 <strong>Attribution :</strong>
-                                {{ operation.competence }}
+                                {{ operation.competence }}{% if operation.categorie %} · {{ operation.categorie }}{% endif %}
                             </li>
                         {% elif operation.action == "retirer" %}
                             <li style="color: var(--danger);">
                                 <strong>Retrait :</strong>
-                                {{ operation.competence }}
+                                {{ operation.competence }}{% if operation.categorie %} · {{ operation.categorie }}{% endif %}
                             </li>
                         {% endif %}
                     {% endfor %}

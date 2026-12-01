@@ -91,7 +91,7 @@ def _analyser_selection(*, auteur, lot):
 
     profils_ids = {operation["profil_id"] for operation in lot}
     competences_ids = {operation["competence_id"] for operation in lot}
-    competences = Competence.objects.filter(active=True).in_bulk(competences_ids)
+    competences = Competence.objects.filter(active=True).select_related("categorie").in_bulk(competences_ids)
     if len(competences) != len(competences_ids):
         raise ValidationError("Une compétence est inexistante ou archivée.")
 
@@ -150,7 +150,7 @@ def _analyser_selection(*, auteur, lot):
             utilisateur.last_name, utilisateur.is_active, profil.grade_id,
             profil.grade.nom if profil.grade else None,
             str(profil.grade.version) if profil.grade else None,
-            competence.pk, competence.code, competence.nom, competence.categorie, str(competence.version),
+            competence.pk, competence.code, competence.nom, competence.etat_categorie, str(competence.version),
             (attribution.pk, etat_attribution(attribution)) if attribution else None,
         ))
 

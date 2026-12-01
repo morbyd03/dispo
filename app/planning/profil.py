@@ -65,7 +65,7 @@ def afficher_profil(request, *, telephone=None, photo=None):
 
         competences = list(
             profil.attributions_competences
-            .select_related("competence")
+            .select_related("competence__categorie")
             .order_by("competence__nom")
         )
 

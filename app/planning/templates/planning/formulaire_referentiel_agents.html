@@ -30,7 +30,11 @@
     {% endfor %}
     {% if utilise %}
         <div class="confirmation-statut">
-            <p>Les agents qui utilisent cet élément verront les nouvelles informations. Leurs associations et leurs dates sont conservées.</p>
+            {% if catalogue == "categories-qualifications" %}
+                <p>Les qualifications associées restent dans cette catégorie. Le classement et le libellé affichés utilisent les nouvelles informations.</p>
+            {% else %}
+                <p>Les agents qui utilisent cet élément verront les nouvelles informations. Leurs associations et leurs dates sont conservées.</p>
+            {% endif %}
             <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
         </div>
     {% endif %}

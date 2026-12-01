@@ -23,7 +23,7 @@ de couverture opérationnelle.
 - Analyse de la couverture SSUAP et incendie.
 - Détection des qualifications manquantes.
 - Gestion des agents et des compétences.
-- Référentiels fonctionnels des statuts, grades, fonctions et qualifications.
+- Référentiels fonctionnels des statuts, grades, fonctions, qualifications et catégories de qualifications.
 - Dates de validité des qualifications.
 - Matrice des fonctions et qualifications avec filtres, tri et prévisualisation des modifications.
 - Profil personnel avec téléphone et photo privée, demandes de mise à jour

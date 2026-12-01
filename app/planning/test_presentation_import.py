@@ -158,6 +158,7 @@ class PresentationImportTests(TestCase):
             [{
                 "action": "attribuer",
                 "competence": self.competence.nom,
+                "categorie": "Sans catégorie",
             }],
         )
 
@@ -199,12 +200,19 @@ class PresentationImportTests(TestCase):
             for _ in range(100)
         ]
 
+        with self.assertNumQueries(2):
+            self.assertEqual(len(presenter_import_agents(self.previsualisation)), 100)
+
+        for ligne in self.previsualisation["lignes"]:
+            ligne["operations_qualifications"] = [{
+                "action": "attribuer",
+                "competence_id": self.competence.pk,
+            }]
         with self.assertNumQueries(3):
-            resultat = presenter_import_agents(
-                self.previsualisation
-            )
+            resultat = presenter_import_agents(self.previsualisation)
 
         self.assertEqual(len(resultat), 100)
+        self.assertTrue(all(ligne["operations"][0]["categorie"] == "Sans catégorie" for ligne in resultat))
 
     def test_previsualisation_vide(self):
         self.assertEqual(

@@ -91,7 +91,7 @@
                     <tbody>
                         {% for attribution in competences %}
                             <tr>
-                                <td>{{ attribution.competence.nom }}</td>
+                                <td>{{ attribution.competence.nom }}<br><small>{{ attribution.competence.libelle_categorie }}</small></td>
                                 <td>{{ attribution.date_validation|date:"d/m/Y"|default:"—" }}</td>
                                 <td>{{ attribution.date_expiration|date:"d/m/Y"|default:"—" }}</td>
                                 <td>{{ attribution.etat_validite }}</td>
@@ -124,6 +124,7 @@
         {% for demande in demandes %}
             <details class="profil-demande"{% if demande.nature == "email" and demande.etat == "obsolete" %} open{% endif %}>
                 <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {{ demande.get_etat_display }} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
+                {% if demande.libelle_categorie %}<p>Catégorie actuelle · {{ demande.libelle_categorie }}</p>{% endif %}
                 {% include "planning/_valeurs_demande.html" %}
                 {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}
                 {% if demande.etat == "verification" %}<p><a href="{% url 'verifier_email_profil' demande.pk %}">Vérifier la nouvelle adresse</a></p>{% endif %}

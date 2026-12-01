@@ -117,7 +117,11 @@ web, elle enregistre le CSV et le jeton en base et transmet au navigateur
 l’identifiant opaque de l’import. Chaque auteur dispose d’un seul brouillon.
 
 Elle présente les créations, modifications, rattachements,
-attributions et retraits envisagés.
+attributions et retraits envisagés, avec la catégorie des qualifications
+concernées. Les catégories ne sont pas des colonnes du CSV. Le traitement
+continue d’utiliser le code stable de chaque qualification. Après la
+migration 0029, les anciennes prévisualisations contenant des colonnes
+de qualifications demandent une nouvelle préparation.
 
 La confirmation repose sur un jeton signé :
 

@@ -16,7 +16,7 @@
     {% for demande in demandes %}
         <article class="profil-card">
             <h2><a href="{% url 'traiter_demande_profil' demande.pk %}">{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · {{ demande.get_nature_display }}</a></h2>
-            <p>{{ demande.cree_le|date:"d/m/Y à H:i" }} · {{ demande.get_etat_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %}</p>
+            <p>{{ demande.cree_le|date:"d/m/Y à H:i" }} · {{ demande.get_etat_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %}{% if demande.libelle_categorie %} · {{ demande.libelle_categorie }}{% endif %}</p>
             {% include "planning/_valeurs_demande.html" %}
         </article>
     {% empty %}<p>Aucune demande pour ces filtres.</p>{% endfor %}

@@ -20,12 +20,19 @@
                 {% endif %}
             </h2>
             {% if objet.description %}<p>{{ objet.description }}</p>{% endif %}
+            {% if catalogue == "categories-qualifications" and objet.motif_suppression %}
+                <p>{{ objet.motif_suppression }}</p>
+            {% endif %}
         </div>
         <dl>
             {% if objet.code %}<dt>Code</dt><dd>{{ objet.code }}</dd>{% endif %}
-            {% if catalogue == "grades" %}<dt>Ordre</dt><dd>{{ objet.ordre }}</dd>{% endif %}
-            {% if catalogue == "qualifications" %}<dt>Catégorie</dt><dd>{{ objet.categorie|default:"—" }}</dd>{% endif %}
-            <dt>État</dt><dd>{{ objet.active|yesno:"Actif,Archivé" }}</dd>
+            {% if catalogue == "grades" or catalogue == "categories-qualifications" %}<dt>Ordre</dt><dd>{{ objet.ordre }}</dd>{% endif %}
+            {% if catalogue == "qualifications" %}<dt>Catégorie</dt><dd>{{ objet.libelle_categorie }}</dd>{% endif %}
+            {% if catalogue == "categories-qualifications" %}
+                <dt>Qualifications associées</dt><dd>{{ objet.nombre_qualifications }}</dd>
+            {% endif %}
+            <dt>État</dt>
+            <dd>{% if catalogue == "categories-qualifications" %}{{ objet.active|yesno:"Active,Archivée" }}{% else %}{{ objet.active|yesno:"Actif,Archivé" }}{% endif %}</dd>
         </dl>
         <div class="actions-interface-agents actions-referentiel">
             {% if modification_autorisee %}

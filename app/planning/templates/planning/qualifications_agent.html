@@ -273,6 +273,7 @@
                             {{ ligne.competence.nom }}
                         </label>
 
+                        <small>{{ ligne.competence.libelle_categorie }}</small>
                         {{ ligne.choix.errors }}
 
                         <div class="dates-competence">
@@ -306,7 +307,7 @@
 
                     <ul>
                         {% for attribution in qualifications_inactives %}
-                            <li>{{ attribution.competence.nom }}</li>
+                            <li>{{ attribution.competence.nom }} · {{ attribution.competence.libelle_categorie }}</li>
                         {% endfor %}
                     </ul>
                 </section>

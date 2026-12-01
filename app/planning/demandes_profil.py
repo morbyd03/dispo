@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .formulaires_profil import ChangementEmailForm, DecisionProfilForm, DemandeProfilForm, VerificationEmailForm
 from .autorisations import exiger_cible_operationnelle, habilitations_requete
 from .securite_sessions import actualiser_utilisateur_session
-from .models import DemandeProfil, Grade, ProfilAgent
+from .models import Competence, DemandeProfil, Grade, ProfilAgent
 from .services.demandes_profil import (
     Etat, Nature, Operation, annuler_demande, creer_demande, decider_demande,
     demandes_visibles, droits_demandes, etat_officiel, situation_demande,
@@ -49,7 +49,12 @@ def presenter_demandes(demandes, *, actuelle=None, avec_actuelle=False):
         valeur for demande in demandes if demande.nature == Nature.GRADE
         for valeur in (demande.officielle, demande.proposee, actuelle) if valeur is not None
     })
+    qualifications = Competence.objects.select_related("categorie").in_bulk({
+        demande.reference for demande in demandes if demande.nature == Nature.QUALIFICATION
+    })
     for demande in demandes:
+        qualification = qualifications.get(demande.reference) if demande.nature == Nature.QUALIFICATION else None
+        demande.libelle_categorie = qualification.libelle_categorie if qualification else ""
         demande.libelle_officielle = demande.libelle_officielle_origine or libelle_valeur(
             demande, demande.officielle, grades,
         )
