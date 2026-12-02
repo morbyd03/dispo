@@ -2,6 +2,25 @@
 
 ## En développement — Unreleased
 
+- Mission 04 quinquies C1 ter. Bloc Identité avec un seul crayon,
+  téléphone personnel modifiable directement et confirmations
+  administratives dans la fiche. Changement de mot de passe et vérification
+  d’adresse e-mail intégrés à **Compte et sécurité**.
+
+- Mission 04 quinquies C1 bis. Recherche dynamique dans l’annuaire,
+  filtres compacts et coordonnées visibles sur mobile. Fiche personnelle
+  unique, commandes d’édition intégrées, création guidée des demandes et
+  fermeture accessible du menu latéral.
+- Correction du blocage HTTP par un worker Gunicorn gthread à quatre
+  threads. Protection des confirmations d’identité contre le rejeu
+  après retour aux valeurs précédentes. Schéma SQLite 0029.
+
+- Mission 04 quinquies C1. Annuaire des agents actifs, avec tri, filtres,
+  contacts et photos protégées. Fiche commune en onglets ou accordéons
+  selon l’écran, édition administrative confirmée et journalisée, et
+  regroupement des demandes personnelles, des responsabilités et de la
+  sécurité du compte. Préférence de thème locale à chaque appareil.
+
 - Mission 04 quinquies B. Référentiel des catégories de qualifications avec
   ordre configurable, habilitation dédiée et archivage indépendant de celui
   des qualifications. La migration 0029 reprend les libellés historiques.

@@ -15,7 +15,7 @@
             {{ champ.errors }}
         </div>
         {% else %}
-        <div class="champ-interface-agents{% if champ.name == 'recherche' %} recherche-agents{% endif %}">
+        <div class="champ-interface-agents{% if champ.name == 'recherche' %} recherche-agents{% endif %} champ-{{ champ.name }}">
             {{ champ.label_tag }}
             {{ champ }}
             {{ champ.errors }}

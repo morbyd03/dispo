@@ -1,34 +1,53 @@
 {% extends "planning/profil_base.html" %}
-{% block title %}{% if changement_email %}Modifier mon adresse e-mail{% else %}Demande de modification{% endif %} · {{ dispo_name }}{% endblock %}
+{% block title %}Nouvelle demande · {{ dispo_name }}{% endblock %}
 {% block content %}
-<main class="profil-container">
-    <a href="{% url 'mon_profil' %}">Retour à mon profil</a>
+<main class="interface-agents profil-container parcours-fiche" data-protection-saisie>
+    {% include "planning/_retour_fiche.html" with url=retour_fiche libelle="Retour à Mes demandes" only %}
     <section class="profil-card">
-        {% if changement_email %}
-            <h1>Modifier mon adresse e-mail</h1>
-            <p>Un code sera envoyé à la nouvelle adresse. Votre adresse actuelle reste officielle jusqu’à cette vérification.</p>
+        {% if types %}
+            <h1>Nouvelle demande</h1>
+            <form method="get" class="fiche-edition champs-fiche">
+                {% if retour_annuaire != None %}<input type="hidden" name="retour" value="{{ retour_annuaire }}">{% endif %}
+                <label for="type-demande">Information à modifier</label>
+                <select id="type-demande" name="nature" required>
+                    <option value="">Choisir un type de demande</option>
+                    {% for code, libelle in types %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
+                </select>
+                <div class="fiche-commandes"><button class="bouton-agents bouton-agents-principal" type="submit">Continuer</button></div>
+            </form>
         {% else %}
-            <h1>Demande de modification · {{ nature.label }}</h1>
-            {% if nature.value == "qualification" %}
-            <p>Les dates indiquées s’appliquent à chaque qualification sélectionnée. Laissez-les vides si elles sont inconnues ou pour un retrait.</p>
-            {% endif %}
+        <h1>Nouvelle demande · {{ nature.label }}</h1>
+        {% if nature.value == "qualification" %}
+        <p>Les dates indiquées s’appliquent à chaque qualification sélectionnée. Laissez-les vides si elles sont inconnues ou pour un retrait.</p>
         {% endif %}
-        <form method="post">
+        {% if afficher_actuelle %}
+            <dl class="identite-bloc"><dt>Valeur actuelle</dt><dd>{{ actuelle|default:"Non renseignée" }}</dd></dl>
+        {% elif formations %}
+            <details class="fiche-groupe">
+                <summary>Qualifications actuelles</summary>
+                {% include "planning/_qualifications_detenues.html" %}
+            </details>
+        {% endif %}
+        <form method="post" class="fiche-edition champs-fiche" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
             {% csrf_token %}
             {{ formulaire.non_field_errors }}
             {% for champ in formulaire %}
                 {% if champ.widget_type == "checkboxselectmultiple" %}
-                    <fieldset>
+                    <fieldset class="fiche-groupe">
                         <legend>{{ champ.label }}</legend>
                         <label hidden>Rechercher <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
                         {{ champ.errors }}{{ champ }}
                     </fieldset>
                 {% else %}
-                    <p>{{ champ.label_tag }} {{ champ }}</p>{{ champ.errors }}
+                    <div class="champ-parcours-fiche">{{ champ.as_field_group }}</div>
                 {% endif %}
             {% endfor %}
-            <button class="bouton-agents bouton-agents-principal" type="submit">{% if changement_email %}Envoyer le code{% else %}Envoyer la demande{% endif %}</button>
+            <div class="profil-actions fiche-commandes">
+                <button class="bouton-agents bouton-agents-principal" type="submit">Envoyer la demande</button>
+                {% if choix_type %}<a class="bouton-agents" href="{{ choix_type }}">Changer de type</a>{% endif %}
+            </div>
         </form>
+        {% endif %}
     </section>
 </main>
 {% endblock %}

@@ -22,9 +22,11 @@ class MissionQuinquiesTests(BaseHabilitations, TestCase):
     def test_agent_ordinaire_garde_ses_parcours_sans_groupe(self):
         utilisateur = self.cible.utilisateur
         self.client.force_login(utilisateur)
-        for route in ("mon_profil", "mes_disponibilites", "planning_hebdomadaire", "changer_mot_de_passe"):
+        for route in ("mon_profil", "liste_agents", "mes_disponibilites", "planning_hebdomadaire", "changer_mot_de_passe"):
             self.assertEqual(self.client.get(reverse(route), secure=True).status_code, 200)
-        self.assertContains(self.client.get(reverse("mon_profil"), secure=True), "Droits communs du profil opérationnel")
+        profil = self.client.get(reverse("mon_profil"), secure=True)
+        self.assertNotContains(profil, "Mes responsabilités")
+        self.assertNotContains(profil, 'id="habilitations"')
         self.assertFalse(utilisateur.groups.exists())
 
     def test_compte_ordinaire_sans_profil_ne_consulte_pas_le_planning_collectif(self):

@@ -1,0 +1,21 @@
+<details class="fiche-photo"{% if photo_form.errors %} open{% endif %}>
+    <summary class="crayon-fiche" aria-label="Gérer ma photo" title="Gérer ma photo"><span aria-hidden="true">✎</span></summary>
+    <div class="fiche-edition bloc-edition-fiche">
+        <h2>Ma photo</h2>
+        <form method="post" enctype="multipart/form-data" action="{% url 'photo_personnelle' %}{{ parametres_annuaire }}" data-modifications>
+            {% csrf_token %}
+            {{ photo_form.as_div }}
+            <p class="texte-secondaire-agents">JPEG, PNG ou WebP · 10 Mo maximum</p>
+            <div class="profil-actions">
+                <button class="bouton-agents bouton-agents-principal" type="submit">{% if photo_visible %}Remplacer la photo{% else %}Ajouter une photo{% endif %}</button>
+                <a class="bouton-agents" href="{{ retour_rubrique }}" data-annuler-edition>Annuler</a>
+            </div>
+        </form>
+        {% if photo_visible %}
+        <form method="post" action="{% url 'photo_personnelle' %}{{ parametres_annuaire }}">
+            {% csrf_token %}
+            <button class="bouton-agents bouton-danger-fiche" name="action" value="supprimer">Supprimer la photo</button>
+        </form>
+        {% endif %}
+    </div>
+</details>

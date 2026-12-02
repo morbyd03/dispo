@@ -1,0 +1,38 @@
+{% if rubrique == "qualifications" and apercu %}
+    {% include "planning/_fiche_confirmation.html" %}
+{% elif rubrique == "qualifications" and formulaire %}
+    <p>Cochez les qualifications attribuées. Les dates de validité sont facultatives.</p>
+    <form method="post" class="fiche-edition" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
+        {% csrf_token %}
+        <input type="hidden" name="empreinte" value="{{ empreinte }}">
+        {{ formulaire.non_field_errors }}
+        {% regroup formulaire.lignes_competences by competence.categorie_id as groupes %}
+        {% for groupe in groupes %}
+        <details class="fiche-groupe" {% if formulaire.errors %}open{% endif %}>
+            <summary>{{ groupe.list.0.competence.libelle_categorie }}</summary>
+            <label hidden>Rechercher dans cette catégorie <input type="search" data-filtrer-choix="choix-qualifications-{{ forloop.counter }}"></label>
+            <div id="choix-qualifications-{{ forloop.counter }}" data-choix=".fiche-qualification-edit">
+                {% for ligne in groupe.list %}
+                <div class="fiche-qualification-edit">
+                    <label class="fiche-case">{{ ligne.choix }} {{ ligne.competence.nom }}</label>
+                    {{ ligne.choix.errors }}
+                    <div class="fiche-grille">
+                        <div>{{ ligne.debut.label_tag }} {{ ligne.debut }} {{ ligne.debut.errors }}</div>
+                        <div>{{ ligne.fin.label_tag }} {{ ligne.fin }} {{ ligne.fin.errors }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </details>
+        {% empty %}<p>Aucune qualification active dans le référentiel.</p>{% endfor %}
+        <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser les modifications</button>
+    </form>
+    <h3>Qualifications détenues</h3>
+{% endif %}
+{% include "planning/_qualifications_detenues.html" %}
+{% if dispo_acces_qualifications %}
+<div class="profil-actions fiche-commandes">
+    {% if gerer_qualifications and not formulaire and not apercu or gerer_qualifications and rubrique != "qualifications" %}<a class="bouton-agents" href="{{ edition_qualifications }}">Gérer les qualifications</a>{% endif %}
+    <a class="bouton-agents" href="{% url 'qualifications_collectives' %}">Voir la matrice</a>
+</div>
+{% endif %}

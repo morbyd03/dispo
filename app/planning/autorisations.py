@@ -200,6 +200,27 @@ def peut_consulter_gestion_agents(utilisateur):
     return a_habilitation(utilisateur, cat.CONSULTER)
 
 
+def peut_consulter_annuaire(utilisateur, *, profil_present=None, droits=None):
+    if not utilisateur_actif(utilisateur):
+        return False
+    if droits is None:
+        droits = provenance_habilitations(utilisateur)
+    if {cat.CONSULTER, cat.CONSULTER_QUALIFICATIONS}.intersection(droits):
+        return True
+    if utilisateur.is_staff or utilisateur.is_superuser:
+        return False
+    if profil_present is None:
+        profil_present = ProfilAgent.objects.filter(utilisateur=utilisateur).exists()
+    return profil_present
+
+
+def profils_visibles_annuaire(droits, *, coordonnees=False):
+    profils = ProfilAgent.objects.filter(utilisateur__is_staff=False, utilisateur__is_superuser=False)
+    if cat.CONSULTER in droits or (not coordonnees and cat.CONSULTER_QUALIFICATIONS in droits):
+        return profils
+    return profils.filter(utilisateur__is_active=True)
+
+
 def exiger_gestion_referentiel(utilisateur, modele, action="view", *, droits=None):
     exiger_permission(utilisateur, cat.REFERENTIELS[modele], droits=droits)
 

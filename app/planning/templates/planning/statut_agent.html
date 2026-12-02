@@ -1,6 +1,6 @@
-{% if not utilisateur.is_active %}
+{% if etat == 2 or utilisateur and not utilisateur.is_active %}
     <span class="inactif">Désactivé</span>
-{% elif utilisateur.has_usable_password %}
+{% elif etat == 1 or utilisateur.has_usable_password %}
     Actif
 {% else %}
     À activer

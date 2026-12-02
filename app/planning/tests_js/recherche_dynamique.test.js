@@ -1,0 +1,136 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const {runInNewContext} = require("node:vm");
+
+const script = readFileSync(path.join(__dirname, "../static/planning/js/recherche_dynamique.js"), "utf8");
+
+function cible(proprietes = {}) {
+    const ecoutes = new Map();
+    return {
+        ...proprietes,
+        addEventListener(type, fonction) { ecoutes.set(type, fonction); },
+        declencher(type, evenement = {}) { return ecoutes.get(type)?.(evenement); },
+    };
+}
+
+function monter() {
+    const requetes = [];
+    const recherche = cible({name: "recherche", value: "", type: "search"});
+    const etat = {textContent: ""};
+    const resultats = cible({
+        innerHTML: "Résultats affichés",
+        replaceChildren() { this.innerHTML = ""; },
+        setAttribute() {},
+        removeAttribute() {},
+        querySelector() { return null; },
+    });
+    const validation = {};
+    const formulaire = cible({
+        action: "https://dispo.exemple.test/agents/",
+        elements: Object.assign([recherche], {recherche}),
+        dataset: {rechercheDynamique: "resultats"},
+        parentElement: {querySelector: () => etat},
+        querySelector: selecteur => selecteur === "[data-valider-recherche]" ? validation : null,
+        querySelectorAll: () => [],
+    });
+    const fenetre = cible();
+    const location = {
+        href: formulaire.action,
+        assign(url) { this.destination = url.href; },
+    };
+    const historique = [];
+    let minuteur;
+    runInNewContext(script, {
+        document: {getElementById: () => resultats, querySelectorAll: () => [formulaire]},
+        window: fenetre,
+        matchMedia: () => cible({matches: false}),
+        setTimeout(action, delai) {
+            assert.equal(delai, 300);
+            minuteur = action;
+            return action;
+        },
+        clearTimeout() { minuteur = null; },
+        FormData: class {
+            [Symbol.iterator]() { return [["recherche", recherche.value]].values(); }
+        },
+        fetch(url, options) {
+            return new Promise((resoudre, rejeter) => requetes.push({url, options, resoudre, rejeter}));
+        },
+        AbortController, URL, location,
+        history: {pushState(_etat, _titre, url) {
+            location.href = url.href;
+            historique.push(url.searchParams.get("recherche"));
+        }},
+    });
+    return {
+        historique, location, resultats, requetes, etat, validation, recherche, fenetre,
+        saisir(valeur) {
+            recherche.value = valeur;
+            recherche.declencher("input");
+        },
+        attendreLaFrappe() {
+            assert.ok(minuteur);
+            return minuteur();
+        },
+    };
+}
+
+function fragment(html) {
+    return {ok: true, headers: new Headers({"X-Dispo-Resultats": "1"}), text: async () => html};
+}
+
+test("la temporisation regroupe les frappes et une réponse annulée ne remplace jamais la plus récente", async () => {
+    const page = monter();
+    assert.equal(page.validation.hidden, true);
+    page.saisir("Je");
+    page.saisir("Jean");
+    assert.equal(page.requetes.length, 0);
+    const premiere = page.attendreLaFrappe();
+    assert.equal(page.requetes[0].url.searchParams.get("recherche"), "Jean");
+
+    page.saisir("Marie");
+    assert.equal(page.requetes[0].options.signal.aborted, true);
+    const deuxieme = page.attendreLaFrappe();
+    page.requetes[1].resoudre(fragment("Marie"));
+    await deuxieme;
+    page.requetes[0].resoudre(fragment("Jean"));
+    await premiere;
+
+    assert.equal(page.resultats.innerHTML, "Marie");
+    assert.deepEqual(page.historique, ["Marie"]);
+});
+
+test("une erreur réseau conserve la liste, une redirection de session la vide", async () => {
+    const page = monter();
+    page.saisir("Marie");
+    const echec = page.attendreLaFrappe();
+    page.requetes[0].rejeter(new TypeError("hors ligne"));
+    await echec;
+    assert.equal(page.resultats.innerHTML, "Résultats affichés");
+    assert.match(page.etat.textContent, /échoué/);
+
+    page.saisir("Jean");
+    const expiration = page.attendreLaFrappe();
+    assert.equal(page.requetes[1].options.redirect, "manual");
+    page.requetes[1].resoudre({type: "opaqueredirect", status: 0});
+    await expiration;
+    assert.equal(page.resultats.innerHTML, "");
+    assert.equal(page.location.destination, "https://dispo.exemple.test/agents/?recherche=Jean");
+});
+
+test("le bouton précédent resynchronise le champ sans créer d’entrée d’historique", async () => {
+    const page = monter();
+    page.location.href = "https://dispo.exemple.test/agents/?recherche=Baron";
+    page.fenetre.declencher("popstate");
+    assert.equal(page.recherche.value, "Baron");
+    assert.equal(page.requetes[0].url.searchParams.get("recherche"), "Baron");
+    page.requetes[0].resoudre(fragment("Baron"));
+    await new Promise(setImmediate);
+
+    assert.equal(page.resultats.innerHTML, "Baron");
+    assert.deepEqual(page.historique, []);
+});

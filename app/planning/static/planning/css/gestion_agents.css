@@ -239,3 +239,19 @@
         justify-self: start;
     }
 }
+
+.texte-accessible {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.interface-agents img.avatar-profil {
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--surface-hover);
+}

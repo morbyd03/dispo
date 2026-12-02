@@ -1912,3 +1912,66 @@ Aucune modification de Morbox.
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI)
 et Codex.
+
+## Mission Codex 04 quinquies C1 — Annuaire et fiches individuelles
+
+Livraison sur la branche `fonctionnalite/profils-agents`, à partir de
+`5a6e3b8`. L’annuaire des agents actifs et les fiches partagent une
+politique de visibilité et la navigation responsive. Les habilitations
+existantes continuent de limiter les désactivés, les informations
+administratives, les mutations, les demandes et les parcours CSV.
+Les formulaires et confirmations des lots précédents sont réutilisés
+pour les modifications individuelles. La migration reste 0029.
+
+L’image isolée est `dispo-local-web:mission-04-quinquies-c1`.
+La recette active et son volume sont préservés. Le rapport détaille
+les mesures SQL, les validations et le parcours humain. Le contrôle
+sur smartphone physique, C2, C3, C4 et 04 sexies restent à traiter.
+[Rapport de livraison C1](LIVRAISON_MISSION_04_QUINQUIES_C1.md)
+
+Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+
+## Mission Codex 04 quinquies C1 bis
+
+Le correctif prolonge l’arbre de travail C1 sur
+`fonctionnalite/profils-agents`. Le profil de l’auteur a une destination
+canonique, les recherches de l’annuaire utilisent un fragment autorisé et
+le menu latéral mobile gère la fermeture et la restitution du focus.
+
+Le blocage du seul worker synchrone a été reproduit sur l’image C1
+isolée. L’image C1 bis utilise un worker gthread à quatre threads, avec
+le superviseur existant et la migration 0029. La recette humaine a validé
+18 contrôles sur 18, dont l’annuaire sur ordinateur et smartphone. Sur
+smartphone physique, aucune erreur HTTP ni aucun remplacement de worker
+Gunicorn n’a été observé.
+[Rapport de livraison C1 bis](LIVRAISON_MISSION_04_QUINQUIES_C1_BIS.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 04 quinquies C1 ter
+
+C1 ter finalise le bloc **Identité** et intègre les formulaires personnels
+dans **Compte et sécurité**. Le rapport donne les résultats sur données
+fictives et les éléments de recette. [Rapport C1 ter](LIVRAISON_MISSION_04_QUINQUIES_C1_TER.md)
+
+### Évolutions reportées
+
+- **C2.** Harmoniser les matrices de fonctions et qualifications. Séparer
+  les cases de sélection et les noms, rendre les noms cliquables vers la
+  rubrique concernée, rendre les onglets plus visibles et ajouter la
+  recherche et les filtres dynamiques. Gérer les qualifications dans
+  la fiche sans bouton préalable **Gérer les qualifications**. Préparer
+  les changements par catégorie puis valider le lot. Conserver les
+  dates, confirmations et droits.
+- **C3.** Gérer les habilitations directement dans la fiche et distinguer
+  les attributions individuelles des habilitations héritées des profils.
+  Conserver les protections du lot A et les exigences C3 déjà établies.
+- **C4.** Intégrer le formulaire **Nouvelle demande** dans **Mes demandes**,
+  harmoniser l’historique et reprendre les autres exigences C4 déjà
+  définies, dont les parcours de décision, de navigation et d’erreur.
+- **Sexies.** Étudier la modernisation des icônes de contact et le
+  masquage ou la désactivation de **Réinitialiser** en l’absence de filtre.
+  Harmoniser la navigation mobile dans l’ensemble de l’application.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.

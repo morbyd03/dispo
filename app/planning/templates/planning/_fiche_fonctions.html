@@ -1,0 +1,37 @@
+{% if fonctions %}
+<ul class="fiche-fonctions">
+    {% for fonction in fonctions %}
+        <li>{{ fonction.nom }}{% if not fonction.active %} (archivée){% endif %}</li>
+    {% endfor %}
+</ul>
+{% else %}<p class="texte-secondaire-agents">Aucune fonction attribuée.</p>{% endif %}
+{% if gerer_fonctions %}
+    {% if rubrique == "fonctions" and apercu %}
+        {% include "planning/_fiche_confirmation.html" %}
+    {% elif rubrique == "fonctions" and formulaire %}
+        <h3>Préparer les attributions et les retraits</h3>
+        <form method="post" class="fiche-edition" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
+            {% csrf_token %}
+            {{ formulaire.non_field_errors }}
+            <div class="fiche-grille">
+                {% for champ in formulaire %}
+                <fieldset class="fiche-groupe">
+                    <legend>{{ champ.label }}</legend>
+                    {{ champ.errors }}
+                    {% if champ.field.queryset %}
+                    <label hidden>Rechercher une fonction <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
+                    {{ champ }}
+                    {% else %}<p>Aucune fonction disponible.</p>{% endif %}
+                </fieldset>
+                {% endfor %}
+            </div>
+            <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser les modifications</button>
+        </form>
+    {% endif %}
+{% endif %}
+{% if dispo_acces_fonctions %}
+<div class="profil-actions fiche-commandes">
+    {% if gerer_fonctions and not formulaire and not apercu or gerer_fonctions and rubrique != "fonctions" %}<a class="bouton-agents" href="{{ edition_fonctions }}">Gérer les fonctions</a>{% endif %}
+    <a class="bouton-agents" href="{% url 'fonctions_collectives' %}">Voir la matrice</a>
+</div>
+{% endif %}

@@ -1,0 +1,17 @@
+<form method="post" action="{{ action }}{{ parametres_annuaire }}#compte-securite"
+      class="champs-fiche" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
+    {% csrf_token %}
+    {{ formulaire.non_field_errors }}
+    {% for champ in formulaire %}
+    <div class="champ-parcours-fiche">
+        {{ champ.label_tag }}
+        {{ champ }}
+        {{ champ.errors }}
+        {% if champ.help_text %}<div class="helptext" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="profil-actions">
+        <button class="bouton-agents bouton-agents-principal" type="submit">{{ libelle }}</button>
+        <a class="bouton-agents" href="{{ retour_compte }}">Annuler</a>
+    </div>
+</form>

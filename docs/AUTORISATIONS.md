@@ -5,7 +5,7 @@
 Les grades, fonctions du centre et qualifications opérationnelles décrivent
 l’agent. Les habilitations sont attribuées indépendamment. Un compte actif
 avec profil opérationnel accède à ses disponibilités, au planning collectif,
-à son profil, à ses demandes et à sa sécurité personnelle. Ces droits
+à l’annuaire interne, à son profil, à ses demandes et à sa sécurité personnelle. Ces droits
 communs découlent du profil opérationnel. Un compte ordinaire sans
 profil conserve sa sécurité personnelle. Le statut administrateur maintient
 l’accès technique ou administratif au planning collectif.
@@ -27,8 +27,36 @@ gérés comme profils actifs contribuent aux habilitations. Un groupe peut
 Les droits sont l’union des sources actives. Un droit dont un prérequis
 manque reste attribué mais sans effet. Un prérequis peut provenir d’un autre
 profil ou d’une attribution individuelle. Le retrait d’une source conserve
-les droits couverts par les autres sources. **Mon profil** et la fiche
-d’habilitations présentent leur provenance.
+les droits couverts par les autres sources. **Mes responsabilités** présente
+les opérations effectives par domaine avec des liens vers les outils.
+La fiche administrative d’habilitations présente les profils attribués,
+les droits individuels et la provenance des droits effectifs.
+
+## Annuaire et fiches individuelles
+
+| Consultation ou opération | Contrôle |
+| --- | --- |
+| Identité, grade et galon, fonctions, téléphone, e-mail, photo et qualifications détenues d’un agent actif | Compte opérationnel actif authentifié. La fiche de consultation inclut l’état et les dates des qualifications. |
+| Fiche, coordonnées, photo et état du compte d’un agent désactivé | `planning.consulter_agents`. L’inclusion dans l’annuaire est facultative. |
+| Contexte opérationnel d’un agent désactivé | `planning.consulter_qualifications_agents`. L’accès couvre l’identité, le grade, les fonctions et les qualifications détenues. Les coordonnées, la photo et l’état du compte exigent la lecture administrative. |
+| État du compte actif et assistance à la connexion | Lecture administrative pour l’état. Chaque action d’assistance applique son habilitation et la protection de la cible. |
+| Profils d’habilitations, droits individuels, droits effectifs et provenance | Administration Dispo. Le catalogue complet se consulte lors de l’édition. |
+| Édition de l’identité administrative, des fonctions et des qualifications | Habilitations de modification exactes, pour soi ou pour un autre agent. L’édition d’un référentiel relève de ses propres habilitations. |
+| Import, export et traitement des demandes | Habilitations et prérequis applicables à chaque opération. Les demandes personnelles restent visibles à leur auteur. |
+
+Le périmètre des cibles est appliqué en base avant le tri, la recherche
+et le compteur, pour la page complète comme pour le fragment de résultats.
+Une fiche ou photo inaccessible à un agent ordinaire
+renvoie la même réponse qu’un identifiant inconnu. Les comptes Django
+techniques sont exclus des résultats et des cibles de l’annuaire. Les
+comptes habilités sans profil opérationnel conservent leurs parcours de
+gestion. Le changement de mot de passe obligatoire s’applique aussi aux
+fiches et aux photos.
+
+L’accès de base à l’annuaire découle du profil opérationnel. Les deux
+habilitations de lecture du catalogue portent toujours les parcours de gestion
+et leurs prérequis. Les 25 codes d’habilitation restent applicables à la
+migration 0029.
 
 ## Catalogue des habilitations
 
@@ -79,13 +107,27 @@ utilisent les mêmes critères. Les responsables traitent les demandes
 d’autres agents opérationnels, y compris les administrateurs. Les demandes
 personnelles peuvent être suivies par leur auteur. Une modification directe
 autorise la gestion de ses propres fonctions, informations administratives
-et qualifications. Toute modification de ses qualifications demande une
-confirmation supplémentaire et laisse une mention dans le journal.
+et qualifications depuis **Mon profil**. La confirmation présente les
+changements et la portée personnelle de l’opération. Le journal enregistre
+cette portée pour l’identité administrative, les fonctions et les qualifications.
+Les anciennes routes de sa fiche mènent à **Mon profil** en lecture et
+gardent leurs contrôles de mutation. Le téléphone personnel suit un
+seul formulaire. La désactivation de son propre compte reste réservée
+aux titulaires de l’habilitation qui satisfont les protections du compte
+et du dernier administrateur. Les autres opérations d’assistance sur son
+propre compte passent par les parcours personnels prévus à cet effet.
+
+La confirmation d’identité administrative signe aussi la révision lue
+dans le journal des modifications de l’agent. Une opération autorisée
+qui rétablit les anciennes valeurs invalide les confirmations antérieures
+comme toute autre modification effective de l’identité.
 
 Le changement d’adresse e-mail appartient aux parcours personnels.
 L’agent, y compris un administrateur opérationnel, confirme son mot de
 passe puis vérifie la nouvelle adresse. Le traitement des demandes
-d’identité concerne le nom, le prénom et le matricule.
+d’identité concerne le nom, le prénom et le matricule. Une modification
+directe du matricule révoque les accès existants comme le fait une demande
+acceptée. Le traitement de ses propres demandes relève du lot C4.
 
 ### Profils initiaux
 

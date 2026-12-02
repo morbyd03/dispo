@@ -1,0 +1,259 @@
+:is(.fiche-agent, .parcours-fiche) [hidden] { display: none !important; }
+
+.fiche-onglets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+}
+.fiche-onglets a {
+    padding: .6rem .8rem;
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+}
+.fiche-onglets [aria-selected="true"] {
+    border-color: var(--primary-text);
+    background: var(--primary-soft);
+    font-weight: 650;
+}
+.fiche-rubrique > summary {
+    font-weight: 700;
+    font-size: 1.12rem;
+    min-height: 2.75rem;
+    padding-block: .6rem;
+}
+.fiche-agent[data-mode="onglets"] .fiche-rubrique > summary { display: none; }
+.fiche-agent:not([data-mode="onglets"]) .fiche-titre-rubrique { display: none; }
+.fiche-rubrique:target { scroll-margin-block: .75rem; }
+.fiche-panneau > :first-child { margin-block-start: 0; }
+.fiche-grille, .fiche-comparaison {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .65rem;
+}
+.fiche-groupe {
+    min-width: 0;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: .55rem;
+    padding: .15rem .65rem;
+    margin-block: .4rem;
+}
+.fiche-groupe summary { font-weight: 600; }
+.fiche-groupe form { margin-block-end: .65rem; }
+.fiche-droits > div + div { margin-block-start: .65rem; }
+.fiche-droits dt { color: var(--text); font-weight: 650; }
+.fiche-liste { margin-block: .5rem; padding-inline-start: 1.35rem; }
+.fiche-qualification { padding-block: .35rem; }
+.fiche-qualification dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1rem;
+    margin-block: .2rem .5rem;
+    font-size: .88rem;
+}
+.fiche-etat-qualification {
+    display: inline-block;
+    font-size: .85rem;
+    font-weight: 650;
+    margin-inline-start: .35rem;
+}
+.fiche-etat-qualification.etat-expiree, .fiche-agent .bouton-danger-fiche { color: var(--danger); }
+.fiche-agent .bouton-danger-fiche { border-color: currentColor; }
+.fiche-edition { margin-block: .85rem; }
+.fiche-edition .fiche-case, .fiche-edition fieldset label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+.fiche-qualification-edit { padding-block: .35rem; border-top: 1px solid var(--border); }
+.fiche-qualification-edit input { min-width: 0; }
+.fiche-edition .bouton-agents { margin-block-start: .35rem; }
+.fiche-agent { max-width: 91rem; }
+.entete-fiche-agent {
+    --taille-avatar: 5rem;
+    --marge-entete: clamp(1rem, 3vw, 1.5rem);
+    display: grid;
+    grid-template-columns: calc(var(--taille-avatar) + .35rem) minmax(0, 1fr);
+    gap: clamp(.85rem, 3vw, 1.5rem);
+    position: relative;
+    padding: var(--marge-entete);
+    align-items: center;
+    margin-block: .45rem .75rem;
+}
+.entete-fiche-agent > .avatar-profil { width: var(--taille-avatar); height: var(--taille-avatar); align-self: start; }
+.entete-fiche-agent .profil-actions { column-gap: .65rem; row-gap: .2rem; }
+.entete-fiche-agent .nom-fiche-agent { font-size: clamp(1.35rem, 3vw, 2.05rem); }
+.libelle-profil { color: var(--text-muted); font-weight: 650; font-size: .84rem; }
+.libelle-profil { margin: 0; }
+.retour-fiche {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2.5rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+.interface-agents .retour-fiche { color: var(--text-muted); }
+.retour-fiche:hover { text-decoration: underline; }
+.fiche-onglets { gap: .12rem .25rem; padding-block: .3rem; }
+.fiche-onglets a { padding: .55rem clamp(.35rem, .9vw, .75rem); font-size: .92rem; }
+.fiche-panneau { max-width: 73rem; }
+.fiche-panneau .fiche-titre-rubrique { font-size: 1.3rem; margin-bottom: .75rem; }
+.fiche-rubrique { margin-block: .5rem; }
+.fiche-groupe { padding-inline: .8rem; }
+.fiche-qualification { padding: .65rem 0; }
+.fiche-qualification + .fiche-qualification { border-top: 1px solid var(--border); }
+.fiche-qualifications, .fiche-fonctions { padding: 0; list-style: none; }
+.fiche-fonctions { display: flex; gap: .35rem; flex-wrap: wrap; margin-block: .5rem; }
+.fiche-fonctions > li {
+    padding: .25rem .55rem;
+    border: 1px solid var(--border);
+    border-radius: .6rem;
+    background: var(--surface-alt);
+}
+.fiche-etat-qualification {
+    padding: .15rem .42rem;
+    border-radius: .35rem;
+    background: var(--surface-hover);
+    color: var(--text);
+    margin-inline-start: .2rem;
+}
+.fiche-etat-qualification.etat-valide { color: var(--success); background: var(--success-bg); }
+.fiche-etat-qualification.etat-future { color: var(--warning); background: var(--warning-bg); }
+.fiche-etat-qualification.etat-expiree { color: var(--danger); background: var(--danger-bg); }
+.fiche-qualification dl { margin-bottom: 0; }
+.fiche-qualification dd { margin: .1rem 0 0; }
+
+.fiche-commandes { margin-top: .8rem; }
+.fiche-actions { display: grid; gap: .35rem; margin-block: .4rem; }
+.fiche-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    min-height: 2.75rem;
+    padding: .45rem .7rem;
+    border: 1px solid var(--border);
+    border-radius: .5rem;
+    background: var(--surface);
+    font-weight: 650;
+    text-decoration: none;
+}
+.interface-agents .fiche-action { color: var(--text); }
+.fiche-action:hover { background: var(--surface-hover); }
+.fiche-action small { display: block; color: var(--text-muted); font-weight: 400; }
+.fiche-chevron { color: var(--primary-text); font-size: 1.35rem; line-height: 1; }
+.fiche-action-sensible { margin-top: .8rem; padding-top: .5rem; border-top: 1px solid var(--border); }
+.fiche-action-sensible p { margin-top: 0; }
+.fiche-action-compte > summary { list-style: none; }
+.fiche-action-compte > summary::-webkit-details-marker { display: none; }
+.fiche-action-commande {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .45rem;
+    color: var(--primary-text);
+    white-space: nowrap;
+}
+.fiche-action-compte[open] .fiche-chevron { transform: rotate(90deg); }
+.fiche-formulaire-compte {
+    max-width: 32rem;
+    padding: .8rem .7rem .65rem;
+}
+.fiche-formulaire-compte > :first-child { margin-block-start: 0; }
+.fiche-formulaire-compte .helptext { margin-block-start: .25rem; font-size: .88rem; color: var(--text-muted); }
+.fiche-formulaire-compte .helptext ul { margin-block: .35rem; padding-inline-start: 1.15rem; }
+.fiche-renvoi-code { margin-top: .65rem; }
+
+#identite { position: relative; }
+.fiche-entete-identite { display: flex; align-items: center; gap: .6rem; }
+.fiche-agent .fiche-entete-identite .fiche-titre-rubrique { margin: 0; }
+.fiche-agent[data-mode="onglets"] .fiche-entete-identite { margin-block-end: 1rem; }
+.fiche-agent:not([data-mode="onglets"]) #identite:has(.fiche-entete-identite .crayon-fiche) > summary {
+    padding-inline-end: 3rem;
+}
+.fiche-agent:not([data-mode="onglets"]) .fiche-entete-identite .crayon-fiche {
+    position: absolute;
+    inset-block-start: clamp(1rem, 3vw, 1.5rem);
+    inset-inline-end: clamp(1rem, 3vw, 1.5rem);
+}
+.identite-fiche {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: .75rem 1.5rem;
+    max-width: 42rem;
+    margin-block: 0;
+}
+.identite-fiche dt, .champs-fiche label { font-size: .9rem; font-weight: 650; }
+.identite-fiche dd { margin-block-start: .15rem; }
+.edition-telephone { max-width: 26rem; margin-block-start: .85rem; }
+.edition-telephone p { margin-block: .35rem; }
+.identite-bloc, .bloc-edition-fiche {
+    position: relative;
+    padding: .75rem;
+    border: 1px solid var(--border);
+    border-radius: .65rem;
+    background: var(--surface-alt);
+}
+.identite-bloc { padding-inline-end: 3rem; }
+.identite-bloc dt { font-size: .9rem; font-weight: 650; }
+.identite-bloc dd { margin-top: .18rem; }
+.crayon-fiche {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0 !important;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--primary-text);
+    cursor: pointer;
+    text-decoration: none;
+}
+summary.crayon-fiche { list-style: none; }
+summary.crayon-fiche::-webkit-details-marker { display: none; }
+.crayon-fiche:hover, .crayon-fiche:focus-visible { background: var(--primary-soft); }
+.fiche-photo { grid-column: 1 / -1; }
+.fiche-photo:not([open]) { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; }
+.fiche-photo .crayon-fiche {
+    position: absolute;
+    top: calc(var(--marge-entete) + var(--taille-avatar) - 1.55rem);
+    left: calc(var(--marge-entete) + var(--taille-avatar) - 2.75rem);
+}
+.fiche-photo .bloc-edition-fiche { margin: 0; }
+.fiche-photo form + form { margin-top: .5rem; }
+.champs-fiche :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    width: 100%;
+    background: var(--input-bg);
+    margin-top: .25rem;
+}
+.champs-fiche .profil-actions, .bloc-edition-fiche .profil-actions { margin-top: .65rem; }
+.champ-parcours-fiche { margin-bottom: .7rem; }
+.parcours-fiche { max-width: 48rem; }
+.parcours-fiche .profil-card { margin-top: .35rem; }
+.parcours-fiche .profil-card > h1 { margin-bottom: .85rem; }
+
+@media (hover: hover) {
+    .crayon-fiche { opacity: .8; }
+    :is(.fiche-entete-identite, .entete-fiche-agent):hover .crayon-fiche, .crayon-fiche:focus-visible { opacity: 1; }
+}
+@media (max-width: 800px) {
+    .fiche-agent { padding: .7rem; }
+    .entete-fiche-agent { --taille-avatar: 3.75rem; }
+    .fiche-photo .crayon-fiche { left: calc(var(--marge-entete) + var(--taille-avatar) - 2.3rem); }
+    .fiche-rubrique:target { scroll-margin-block-start: 4rem; }
+    .fiche-agent .bouton-agents { min-height: 2.75rem; }
+    .fiche-rubrique { padding: .35rem .7rem; }
+    .fiche-panneau { padding-block: .3rem .6rem; }
+    .crayon-fiche { width: 2.75rem; height: 2.75rem; }
+    .fiche-agent:not([data-mode="onglets"]) .fiche-entete-identite .crayon-fiche { inset: .35rem .7rem auto auto; }
+    .identite-bloc { padding-inline-end: 3.4rem; }
+    .fiche-formulaire-compte { padding-inline: .15rem; }
+}

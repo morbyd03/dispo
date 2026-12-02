@@ -1,5 +1,7 @@
 from django import forms
 from django.db.models import Case, CharField, F, Func, Q, Value, When
+from django.db.models.functions import Concat
+from django.utils.http import urlencode
 
 from .models import Competence, FonctionAgent, Grade
 
@@ -58,13 +60,7 @@ class FiltresAgentsForm(forms.Form):
         recherche = donnees.get("recherche")
         if recherche:
             recherche_normalisee = CleAlphabetique(Value(recherche))
-            profils = profils.alias(
-                nom_recherche=TRIS_AGENTS["nom"], prenom_recherche=TRIS_AGENTS["prenom"],
-            ).filter(
-                Q(nom_recherche__contains=recherche_normalisee)
-                | Q(prenom_recherche__contains=recherche_normalisee)
-                | Q(utilisateur__username__icontains=recherche)
-            )
+            profils = self.rechercher(profils, recherche, recherche_normalisee)
         if donnees.get("grade"):
             profils = profils.filter(grade=donnees["grade"])
         if donnees.get("fonction"):
@@ -79,6 +75,65 @@ class FiltresAgentsForm(forms.Form):
         return profils.order_by(
             tri, TRIS_AGENTS["nom"], TRIS_AGENTS["prenom"], "utilisateur__username",
         )
+
+    def rechercher(self, profils, recherche, recherche_normalisee):
+        return profils.alias(
+            nom_recherche=TRIS_AGENTS["nom"], prenom_recherche=TRIS_AGENTS["prenom"],
+        ).filter(self.criteres_recherche(recherche, recherche_normalisee))
+
+    def criteres_recherche(self, recherche, recherche_normalisee):
+        return (
+            Q(nom_recherche__contains=recherche_normalisee)
+            | Q(prenom_recherche__contains=recherche_normalisee)
+            | Q(utilisateur__username__icontains=recherche)
+        )
+
+
+class FiltresAnnuaireForm(FiltresAgentsForm):
+    recherche = forms.CharField(
+        label="Rechercher dans l’annuaire", required=False, max_length=150,
+        widget=forms.TextInput(attrs={"type": "search", "placeholder": "Nom, prénom, matricule, e-mail…"}),
+    )
+    desactives = forms.BooleanField(label="Inclure les agents désactivés", required=False)
+
+    def __init__(self, *args, avec_statut, avec_desactives, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.avec_statut = avec_statut
+        self.fields["grade"].empty_label = "Tous les grades"
+        self.fields["fonction"].empty_label = "Toutes les fonctions"
+        if not avec_statut:
+            self.fields["tri"].choices = [choix for choix in CRITERES_TRI if choix[0] != "statut"]
+        if not avec_desactives:
+            del self.fields["desactives"]
+
+    def rechercher(self, profils, recherche, recherche_normalisee):
+        recherche = " ".join(recherche.split())
+        profils = profils.alias(
+            nom_complet=Concat(TRIS_AGENTS["nom"], Value(" "), TRIS_AGENTS["prenom"]),
+            prenom_nom=Concat(TRIS_AGENTS["prenom"], Value(" "), TRIS_AGENTS["nom"]),
+        )
+        return super().rechercher(profils, recherche, CleAlphabetique(Value(recherche)))
+
+    def criteres_recherche(self, recherche, recherche_normalisee):
+        coordonnees = Q(utilisateur__email__icontains=recherche) | Q(telephone__icontains=recherche)
+        if not self.avec_statut:
+            coordonnees &= Q(utilisateur__is_active=True)
+        return (
+            super().criteres_recherche(recherche, recherche_normalisee) | coordonnees
+            | Q(nom_complet__contains=recherche_normalisee) | Q(prenom_nom__contains=recherche_normalisee)
+        )
+
+    def filtrer(self, profils):
+        profils = super().filtrer(profils)
+        if not self.cleaned_data.get("desactives"):
+            profils = profils.filter(utilisateur__is_active=True)
+        return profils
+
+    def retour(self):
+        """Conserve les paramètres reconnus et validés, pour le lien de retour."""
+        return urlencode({
+            cle: self.data[cle] for cle, valeur in self.cleaned_data.items() if valeur and cle in self.data
+        })
 
 
 SANS_CATEGORIE = "sans-categorie"

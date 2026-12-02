@@ -5,19 +5,27 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Prefetch
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import urlencode
 from django.views.decorators.cache import never_cache
+from django.views.decorators.vary import vary_on_headers
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import catalogue_habilitations as cat
 from .autorisations import (
-    compte_privilegie, habilitations_requete, peut_gerer_fonctions, peut_gerer_qualifications,
+    habilitations_requete,
     exiger_cible_operationnelle, exiger_permission, exiger_gestion_compte,
+    peut_consulter_annuaire, profils_visibles_annuaire,
 )
-from .filtres_agents import FiltresAgentsForm
-from .models import CompetenceAgent, ProfilAgent
-from .formulaires_agents import AgentForm, AgentModificationForm
+from .filtres_agents import FiltresAnnuaireForm, TRIS_AGENTS
+from .models import FonctionAgent, ProfilAgent
+from .edition_fiches import edition_fiche
+from .fiches_agents import afficher_fiche, coordonnees_annuaire, droit_courriel, lire_fiche, url_fiche
+from .formulaires_agents import AgentForm
 from .formulaires_securite import DefinitionMotDePasseForm
 from .securite_sessions import actualiser_utilisateur_session
 from .securite_vues import reponse_conflit_securite
@@ -25,7 +33,6 @@ from .services.mots_de_passe import preparer_mot_de_passe_agent, preparer_defini
 from .services.securite import changement_mot_de_passe_requis
 from .services.agents import (
     creer_agent,
-    modifier_agent as modifier_profil_agent,
     verifier_gestion_statut,
 )
 from .activation_agents import (
@@ -44,55 +51,53 @@ def obtenir_fiche_agent(request, pk, *, droits=None):
     return profil
 
 
-def autorise(service, *args, **kwargs):
-    try:
-        service(*args, **kwargs)
-    except PermissionDenied:
-        return False
-    return True
-
-
-def droit_courriel(agent):
-    return cat.RECUPERATION if agent.has_usable_password() else cat.ACTIVATION
-
-
 @login_required
 @never_cache
+@require_http_methods(["GET", "HEAD"])
+@vary_on_headers("X-Dispo-Resultats")
 def liste_agents(request):
     droits = habilitations_requete(request)
     acces_administratif = cat.CONSULTER in droits
     acces_qualifications = cat.CONSULTER_QUALIFICATIONS in droits
-    peut_modifier_qualifications = peut_gerer_qualifications(request.user, droits=droits)
-
-    if not acces_administratif and not acces_qualifications:
+    if not peut_consulter_annuaire(request.user, droits=droits):
         raise PermissionDenied("Accès interdit.")
 
-    filtres = FiltresAgentsForm(request.GET)
-    profils = list(filtres.filtrer(
-        ProfilAgent.objects
-        .select_related("utilisateur", "grade")
-        .filter(utilisateur__is_staff=False, utilisateur__is_superuser=False)
-        .prefetch_related(
-            "fonctions",
-            Prefetch("attributions_competences", queryset=CompetenceAgent.objects.select_related("competence__categorie")),
-        )
-    ))
-
-    for profil in profils:
-        profil.qualifications_autorisees = peut_modifier_qualifications
-        profil.modification_autorisee = acces_administratif
-
-    return render(
-        request,
-        "planning/gestion_agents.html",
-        {
-            "profils": profils,
-            "filtres": filtres,
-            "acces_qualifications": acces_qualifications,
-            "acces_administratif": acces_administratif,
-            "peut_ajouter": cat.CREER in droits,
-        },
+    filtres = FiltresAnnuaireForm(
+        request.GET, avec_statut=acces_administratif,
+        avec_desactives=acces_administratif or acces_qualifications,
     )
+    selection = (
+        profils_visibles_annuaire(droits)
+        .select_related("utilisateur", "grade")
+        .only("photo", "telephone", "utilisateur__username", "utilisateur__first_name",
+              "utilisateur__last_name", "utilisateur__email", "utilisateur__is_active",
+              "grade__nom", "grade__galon")
+        .prefetch_related(Prefetch("fonctions", queryset=FonctionAgent.objects.only("nom", "active")))
+    )
+    if acces_administratif:
+        selection = selection.annotate(etat_annuaire=TRIS_AGENTS["statut"])
+    profils = list(filtres.filtrer(coordonnees_annuaire(selection, droits)))
+
+    retour = "?" + urlencode({"retour": filtres.retour()})
+    for profil in profils:
+        if profil.utilisateur_id == request.user.pk:
+            chemin = reverse("mon_profil")
+        else:
+            chemin = reverse("modifier_agent", args=[profil.pk])
+        profil.url_annuaire = chemin + retour
+
+    contexte = {
+        "profils": profils,
+        "filtres": filtres,
+        "acces_administratif": acces_administratif,
+        "peut_ajouter": cat.CREER in droits,
+        "retour_annuaire": retour,
+    }
+    if request.headers.get("X-Dispo-Resultats") == "1":
+        reponse = HttpResponse(render_to_string("planning/_resultats_annuaire.html", contexte))
+        reponse["X-Dispo-Resultats"] = "1"
+        return reponse
+    return render(request, "planning/gestion_agents.html", contexte)
 
 
 @login_required
@@ -131,45 +136,18 @@ def ajouter_agent(request):
 
 @login_required
 @never_cache
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "HEAD", "POST"])
 def modifier_agent(request, pk):
     droits = habilitations_requete(request)
-    profil = obtenir_fiche_agent(request, pk, droits=droits)
-    agent = profil.utilisateur
-    peut_modifier = cat.MODIFIER in droits or peut_gerer_fonctions(request.user, droits=droits)
-    if request.method == "POST":
-        if not peut_modifier:
-            raise PermissionDenied("Vous ne pouvez pas modifier cette fiche.")
-        try:
-            with transaction.atomic():
-                if not actualiser_utilisateur_session(request):
-                    return redirect("login")
-                droits = habilitations_requete(request)
-                profil = obtenir_fiche_agent(request, pk, droits=droits)
-                agent = profil.utilisateur
-                formulaire = AgentModificationForm(request.POST, profil=profil, auteur=request.user, droits=droits)
-                if formulaire.is_valid():
-                    modifier_profil_agent(
-                        auteur_id=request.user.pk, profil_id=profil.pk,
-                        **formulaire.donnees_profil(),
-                    )
-                    messages.success(request, "Les informations de l’agent ont été enregistrées.")
-                    return redirect("liste_agents")
-        except ValidationError as erreur:
-            formulaire.add_error(None, erreur)
-        except OperationalError:
-            return reponse_conflit_securite()
-    else:
-        formulaire = AgentModificationForm(profil=profil, auteur=request.user, droits=droits)
-    controles = {"droits": droits, "cible_protegee": compte_privilegie(agent)}
-    return render(request, "planning/modifier_agent.html", {
-        "formulaire": formulaire, "profil": profil, "agent": agent,
-        "peut_modifier": peut_modifier,
-        "peut_changer_statut": autorise(verifier_gestion_statut, request.user, agent, **controles),
-        "peut_definir_mot_de_passe": autorise(exiger_gestion_compte, request.user, agent, cat.MOT_DE_PASSE, **controles),
-        "peut_envoyer_lien": autorise(exiger_gestion_compte, request.user, agent, droit_courriel(agent), **controles),
-        "peut_revoquer": autorise(exiger_gestion_compte, request.user, agent, cat.REVOCATION, **controles),
-    })
+    profil = lire_fiche(request, pk, droits=droits)
+    edition = request.GET.get("edition")
+    personnel = request.user.pk == profil.utilisateur_id
+    if personnel and request.method != "POST":
+        edition = edition if edition in {"identite", "fonctions", "qualifications", "habilitations"} else None
+        return redirect(url_fiche(request, profil, rubrique=edition, edition=edition))
+    if request.method == "POST" or edition in {"identite", "fonctions"}:
+        return edition_fiche(request, profil, rubrique=edition or "identite", personnel=personnel)
+    return afficher_fiche(request, profil, droits=droits)
 
 
 @login_required
@@ -189,7 +167,7 @@ def securite_agent(request, pk, action):
         return preparer(request, {"type": action, "agent": profil.pk, "actif": not agent.is_active})
     except ValidationError as erreur:
         messages.error(request, " ".join(erreur.messages))
-        return redirect("modifier_agent", pk=pk)
+        return redirect(url_fiche(request, profil, rubrique="compte-securite"))
     except (IntegrityError, OperationalError):
         return reponse_conflit_securite()
 
@@ -206,7 +184,7 @@ def reinitialiser_agent(request, pk):
         return preparer(request, {"type": "courriel", "agent": profil.pk})
     except ValidationError as erreur:
         messages.error(request, " ".join(erreur.messages))
-        return redirect("modifier_agent", pk=pk)
+        return redirect(url_fiche(request, profil, rubrique="compte-securite"))
     except OperationalError:
         return reponse_conflit_securite()
 
@@ -248,7 +226,7 @@ def envoyer_lien_prepare(request, profil, jeton):
             "Impossible d'envoyer l'e-mail.",
         )
 
-    return redirect("modifier_agent", pk=profil.pk)
+    return redirect(url_fiche(request, profil, rubrique="compte-securite"))
 
 
 
@@ -292,116 +270,22 @@ def definir_mot_de_passe(request, pk):
             "agent": profil.utilisateur,
             "profil": profil,
             "changement_requis": changement_mot_de_passe_requis(profil.utilisateur_id),
+            "retour_fiche": url_fiche(request, profil, rubrique="compte-securite"),
         },
     )
 
 
 @login_required
 @never_cache
+@require_http_methods(["GET", "POST"])
 def qualifications_agent(request, pk):
-    from django.db import OperationalError
-
-    from .formulaires_agents import QualificationsAgentForm
-    from .services.competences import (
-        empreinte_qualifications,
-        verifier_empreinte_qualifications,
-        verifier_cible_qualification,
-        appliquer_modifications_collectives,
-    )
+    from .autorisations import peut_gerer_qualifications
 
     droits = habilitations_requete(request)
     if not peut_gerer_qualifications(request.user, droits=droits):
         raise PermissionDenied("Accès interdit.")
-
-    profil = get_object_or_404(
-        ProfilAgent.objects.select_related(
-            "utilisateur", "grade"
-        ),
-        pk=pk,
-    )
-
-    verifier_cible_qualification(
-        request.user, profil
-    )
-
-    if request.method == "POST":
-        empreinte = request.POST.get("empreinte", "")
-
-        formulaire = QualificationsAgentForm(
-            request.POST,
-            profil=profil,
-            validateur=request.user,
-        )
-
-        try:
-            with transaction.atomic():
-                if not actualiser_utilisateur_session(request):
-                    return redirect("login")
-                verifier_empreinte_qualifications(
-                    profil, empreinte
-                )
-
-                formulaire = QualificationsAgentForm(
-                    request.POST,
-                    profil=profil,
-                    validateur=request.user,
-                )
-
-                if formulaire.is_valid():
-                    operations = formulaire.operations()
-
-                    if operations:
-                        appliquer_modifications_collectives(
-                            operations=operations,
-                            validateur_id=request.user.pk,
-                            confirmation_personnelle=request.POST.get("confirmation_personnelle") == "oui",
-                        )
-
-                    messages.success(
-                        request,
-                        "Les qualifications ont été enregistrées.",
-                    )
-
-                    return redirect(
-                        "qualifications_agent",
-                        pk=profil.pk,
-                    )
-
-        except ValidationError as erreur:
-            formulaire.add_error(None, erreur)
-
-        except OperationalError:
-            logger.exception(
-                "Conflit lors de la modification des qualifications"
-            )
-
-            formulaire.add_error(
-                None,
-                "Enregistrement impossible. Rechargez "
-                "la fiche avant de recommencer.",
-            )
-
-    else:
-        with transaction.atomic():
-            empreinte = empreinte_qualifications(profil)
-
-            formulaire = QualificationsAgentForm(
-                profil=profil,
-                validateur=request.user, droits=droits,
-            )
-
-    return render(
-        request,
-        "planning/qualifications_agent.html",
-        {
-            "profil": profil,
-            "agent": profil.utilisateur,
-            "formulaire": formulaire,
-            "empreinte": empreinte,
-            "qualifications_inactives": (
-                profil.attributions_competences
-                .filter(competence__active=False)
-                .select_related("competence__categorie")
-            ),
-        },
-    )
+    profil = lire_fiche(request, pk, droits=droits)
+    personnel = request.user.pk == profil.utilisateur_id
+    if personnel and request.method == "GET":
+        return redirect(url_fiche(request, profil, rubrique="qualifications", edition="qualifications"))
+    return edition_fiche(request, profil, rubrique="qualifications", personnel=personnel)

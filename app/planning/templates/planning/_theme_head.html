@@ -5,34 +5,55 @@
         const racine = document.documentElement;
         const cle = "dispo-theme";
 
-        function appliquerPreference() {
-            let theme;
-            try { theme = localStorage.getItem(cle); } catch {}
-            racine.dataset.theme = theme === "light" || theme === "dark"
-                ? theme : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        const systeme = matchMedia("(prefers-color-scheme: dark)");
+        let preference = "system";
+
+        function lirePreference() {
+            try {
+                const valeur = localStorage.getItem(cle);
+                preference = valeur === "light" || valeur === "dark" ? valeur : "system";
+            } catch {}
         }
 
+        function appliquerPreference() {
+            racine.dataset.theme = preference === "system"
+                ? (systeme.matches ? "dark" : "light") : preference;
+        }
+
+        lirePreference();
         appliquerPreference();
 
         document.addEventListener("DOMContentLoaded", () => {
             const bouton = document.getElementById("dispo-theme-toggle");
-            function actualiserBouton() {
-                if (!bouton) return;
+            const choix = document.querySelector("[data-preference-theme]");
+
+            function actualiser() {
+                appliquerPreference();
                 const sombre = racine.dataset.theme === "dark";
-                bouton.setAttribute("aria-checked", String(sombre));
-                bouton.title = sombre ? "Activer le thème clair" : "Activer le thème sombre";
+                if (bouton) {
+                    bouton.setAttribute("aria-checked", String(sombre));
+                    bouton.title = sombre ? "Activer le thème clair" : "Activer le thème sombre";
+                }
+                if (choix) choix.value = preference;
             }
-            actualiserBouton();
-            bouton?.addEventListener("click", () => {
-                const theme = racine.dataset.theme === "dark" ? "light" : "dark";
-                racine.dataset.theme = theme;
-                try { localStorage.setItem(cle, theme); } catch {}
-                actualiserBouton();
-            });
-            window.addEventListener("storage", (evenement) => {
+
+            function changer(valeur) {
+                preference = valeur;
+                try {
+                    if (valeur === "system") localStorage.removeItem(cle);
+                    else localStorage.setItem(cle, valeur);
+                } catch {}
+                actualiser();
+            }
+
+            actualiser();
+            bouton?.addEventListener("click", () => changer(racine.dataset.theme === "dark" ? "light" : "dark"));
+            choix?.addEventListener("change", () => changer(choix.value));
+            systeme.addEventListener("change", actualiser);
+            window.addEventListener("storage", evenement => {
                 if (evenement.key === cle || evenement.key === null) {
-                    appliquerPreference();
-                    actualiserBouton();
+                    lirePreference();
+                    actualiser();
                 }
             });
         });

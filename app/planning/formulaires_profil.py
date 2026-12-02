@@ -11,7 +11,7 @@ Operation = DemandeProfil.Operation
 
 class TelephonePersonnelForm(forms.Form):
     telephone = forms.CharField(label="Téléphone", max_length=30, required=False, widget=forms.TextInput(
-        attrs={"type": "tel", "autocomplete": "tel"},
+        attrs={"type": "tel", "autocomplete": "tel", "id": "id_telephone_personnel"},
     ))
 
 

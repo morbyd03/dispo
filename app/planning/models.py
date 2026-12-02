@@ -284,9 +284,15 @@ class CategorieQualification(models.Model):
         return self.nom
 
 
-ORDRE_CATEGORIES_QUALIFICATIONS = (
-    models.F("categorie__ordre").asc(nulls_last=True), "categorie__nom", "categorie_id",
-)
+def ordre_categories_qualifications(prefixe=""):
+    return (
+        models.F(prefixe + "categorie__ordre").asc(nulls_last=True),
+        prefixe + "categorie__nom",
+        prefixe + "categorie_id",
+    )
+
+
+ORDRE_CATEGORIES_QUALIFICATIONS = ordre_categories_qualifications()
 
 
 class Competence(models.Model):

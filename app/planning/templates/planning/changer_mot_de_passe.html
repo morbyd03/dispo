@@ -170,8 +170,8 @@
                 {% block annulation_formulaire %}
                 {% if not changement_requis %}
                 <a class="password-cancel"
-                   href="{% url 'mon_profil' %}">
-                    Annuler
+                   href="{{ retour_fiche }}">
+                    ← Retour à Compte et sécurité
                 </a>
                 {% endif %}
                 {% endblock %}

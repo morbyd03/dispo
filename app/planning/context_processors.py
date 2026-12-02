@@ -5,6 +5,7 @@ from . import catalogue_habilitations as cat
 from .autorisations import (
     ADMINISTRATION,
     habilitations_requete,
+    peut_consulter_annuaire,
     peut_consulter_planning,
     utilisateur_actif,
 )
@@ -50,8 +51,9 @@ def personnalisation(request):
         "dispo_acces_fonctions": bool({cat.FONCTION_AJOUT, cat.FONCTION_RETRAIT}.intersection(habilitations)),
         "dispo_profil_operationnel": profil_present,
         "dispo_acces_planning_collectif": peut_consulter_planning(utilisateur, profil_present=profil_present, droits=habilitations),
-        "dispo_acces_gestion_agents": cat.CONSULTER in habilitations,
-        "dispo_acces_liste_qualifications": cat.CONSULTER_QUALIFICATIONS in habilitations,
+        "dispo_acces_annuaire": peut_consulter_annuaire(
+            utilisateur, profil_present=profil_present, droits=habilitations,
+        ),
         "dispo_acces_qualifications": bool(set(cat.PERMISSIONS_QUALIFICATIONS).intersection(habilitations)),
         "dispo_referentiels": liens,
         "dispo_referentiel_courant": catalogue_courant is not None,

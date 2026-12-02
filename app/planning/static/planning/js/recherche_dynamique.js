@@ -1,0 +1,160 @@
+"use strict";
+
+function activerRecherche(formulaire) {
+    const resultats = document.getElementById(formulaire.dataset.rechercheDynamique);
+    const etat = formulaire.parentElement.querySelector("[data-etat-recherche]");
+    const recherche = formulaire.elements.recherche;
+    const tri = formulaire.elements.tri;
+    const ordre = formulaire.elements.ordre;
+    const compteurFiltres = formulaire.querySelector("[data-nombre-filtres]");
+    const indicationTri = formulaire.querySelector("[data-indication-tri]");
+    let temporisation;
+    let requete;
+
+    function adresse() {
+        const url = new URL(formulaire.action);
+        for (const [nom, valeur] of new FormData(formulaire)) {
+            if (valeur) url.searchParams.append(nom, valeur);
+        }
+        return url;
+    }
+
+    function actualiserIndications() {
+        const filtres = [...new FormData(formulaire)].filter(
+            ([nom, valeur]) => valeur && !["recherche", "tri", "ordre"].includes(nom),
+        ).length;
+        if (compteurFiltres) compteurFiltres.textContent = filtres ? `(${filtres})` : "";
+        if (indicationTri && tri && ordre) {
+            indicationTri.textContent = `${tri.selectedOptions[0].textContent} ${ordre.value === "desc" ? "↓" : "↑"}`;
+        }
+    }
+
+    function interrompre() {
+        clearTimeout(temporisation);
+        requete?.abort();
+    }
+
+    function synchroniserChamps(url) {
+        const parametres = new URL(url).searchParams;
+        for (const champ of formulaire.elements) {
+            if (!champ.name) continue;
+            const valeur = parametres.get(champ.name);
+            if (champ.type === "checkbox") {
+                champ.checked = parametres.has(champ.name) && !["", "0", "false"].includes(valeur.toLowerCase());
+            } else {
+                champ.value = valeur ?? "";
+                if (champ.tagName === "SELECT" && champ.selectedIndex < 0) champ.selectedIndex = 0;
+            }
+        }
+        actualiserIndications();
+    }
+
+    async function charger(url, historique = true, focusTri = null) {
+        interrompre();
+        const controleur = new AbortController();
+        requete = controleur;
+        etat.textContent = "";
+        resultats.setAttribute("aria-busy", "true");
+        try {
+            const reponse = await fetch(url, {
+                headers: {"X-Dispo-Resultats": "1"},
+                cache: "no-store",
+                redirect: "manual",
+                signal: controleur.signal,
+            });
+            if (controleur.signal.aborted) return;
+            if (reponse.type === "opaqueredirect" || [401, 403, 404].includes(reponse.status)) {
+                resultats.replaceChildren();
+                location.assign(url);
+                return;
+            }
+            if (!reponse.ok || reponse.headers.get("X-Dispo-Resultats") !== "1") {
+                throw new Error("Résultats indisponibles");
+            }
+            const html = await reponse.text();
+            if (controleur.signal.aborted) return;
+            resultats.innerHTML = html;
+            resultats.hidden = false;
+            resultats.querySelector("[data-compteur]")?.setAttribute("role", "status");
+            if (historique && url.href !== location.href) history.pushState(null, "", url);
+            if (focusTri) {
+                [...resultats.querySelectorAll("[data-tri]")]
+                    .find(lien => lien.dataset.tri === focusTri)?.focus({preventScroll: true});
+            }
+        } catch {
+            if (!controleur.signal.aborted) {
+                etat.textContent = "La recherche a échoué. Réessayez.";
+            }
+        } finally {
+            if (requete === controleur && !controleur.signal.aborted) {
+                resultats.removeAttribute("aria-busy");
+            }
+        }
+    }
+
+    formulaire.querySelector("[data-valider-recherche]").hidden = true;
+    formulaire.dataset.active = "";
+    const mobile = matchMedia("(max-width: 1000px)");
+    const adapter = () => {
+        for (const panneau of formulaire.querySelectorAll("[data-panneau-filtres]")) {
+            panneau.open = !mobile.matches;
+        }
+    };
+    mobile.addEventListener("change", adapter);
+    adapter();
+    actualiserIndications();
+
+    formulaire.addEventListener("submit", evenement => {
+        evenement.preventDefault();
+        charger(adresse());
+    });
+    let composition = false;
+    const programmer = () => {
+        interrompre();
+        temporisation = setTimeout(() => charger(adresse()), 300);
+    };
+    recherche.addEventListener("compositionstart", () => { composition = true; interrompre(); });
+    recherche.addEventListener("compositionend", () => { composition = false; programmer(); });
+    recherche.addEventListener("input", () => { if (!composition) programmer(); });
+    formulaire.addEventListener("change", evenement => {
+        if (evenement.target === recherche) return;
+        actualiserIndications();
+        charger(adresse());
+    });
+    const simple = evenement => evenement.button === 0
+        && !evenement.metaKey && !evenement.altKey && !evenement.ctrlKey && !evenement.shiftKey;
+    formulaire.querySelector("[data-reinitialiser]")?.addEventListener("click", evenement => {
+        if (!simple(evenement)) return;
+        evenement.preventDefault();
+        const url = new URL(evenement.currentTarget.href);
+        synchroniserChamps(url);
+        charger(url);
+    });
+    resultats.addEventListener("click", evenement => {
+        const lien = evenement.target.closest("[data-tri]");
+        if (!lien || !simple(evenement) || !tri || !ordre) return;
+        evenement.preventDefault();
+        ordre.value = tri.value === lien.dataset.tri && ordre.value === "asc" ? "desc" : "asc";
+        tri.value = lien.dataset.tri;
+        actualiserIndications();
+        charger(adresse(), true, document.activeElement === lien ? tri.value : null);
+    });
+    window.addEventListener("popstate", () => {
+        synchroniserChamps(location.href);
+        charger(new URL(location.href), false);
+    });
+    window.addEventListener("pagehide", evenement => {
+        interrompre();
+        if (evenement.persisted) resultats.hidden = true;
+    });
+    window.addEventListener("pageshow", evenement => {
+        if (evenement.persisted) {
+            synchroniserChamps(location.href);
+            charger(new URL(location.href), false);
+        }
+    });
+}
+
+for (const formulaire of document.querySelectorAll("[data-recherche-dynamique]")) {
+    activerRecherche(formulaire);
+}

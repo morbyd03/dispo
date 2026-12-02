@@ -264,12 +264,13 @@ Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.
 
 ## Changement autonome d’adresse e-mail
 
-Depuis **Mon profil**, choisir **Modifier mon adresse e-mail**, puis saisir
-la nouvelle adresse et le mot de passe actuel. Le même parcours s’applique
+Dans **Mon profil → Compte et sécurité**, ouvrir **Adresse e-mail**,
+puis saisir la nouvelle adresse et le mot de passe actuel. Le même parcours s’applique
 aux agents et aux administrateurs Dispo qui possèdent un profil opérationnel.
 Le contrôle du mot de passe précède la validation de l’adresse proposée.
 Le code à usage unique est envoyé à la nouvelle adresse et saisi dans un
-formulaire authentifié protégé par CSRF. L’accès à l’ancienne boîte ne fait
+formulaire authentifié de la rubrique, protégé par CSRF. Le lien du
+courriel ouvre cette même étape. L’accès à l’ancienne boîte ne fait
 pas partie du parcours.
 
 L’autorisation expire 30 minutes après sa préparation. Un renvoi remplace
@@ -291,8 +292,9 @@ Un échec d’envoi laisse l’adresse vérifiée en vigueur.
 La migration 0028 clôt les anciennes demandes d’adresse encore ouvertes,
 efface leurs preuves et affiche dans **Mes demandes** le motif et la
 marche à suivre. L’historique des demandes déjà traitées est conservé.
-Le changement de matricule reste une demande avec décision administrative.
-Son application révoque aussi les accès.
+L’agent qui souhaite changer son matricule dépose une demande soumise à
+décision administrative s’il ne dispose pas de l’habilitation de
+modification directe. L’application du changement révoque les accès.
 [Profil et demandes](PROFIL_PERSONNEL.md)
 
 ## Protection des moyens d’authentification

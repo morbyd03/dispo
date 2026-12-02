@@ -89,6 +89,55 @@ class ChangementEmailAutonomeTests(BaseHabilitations, TestCase):
         self.assertFalse(DemandeProfil.objects.exists())
         self.assertEqual(mail.outbox, [])
 
+    def test_formulaires_email_et_mot_de_passe_dans_compte_et_securite(self):
+        contexte = "?retour=recherche%3DFictif"
+        fragment = "#compte-securite"
+        mot_de_passe = reverse("changer_mot_de_passe") + contexte
+        retour = reverse("mon_profil") + contexte + "&rubrique=compte-securite" + fragment
+
+        for url, ouvert in ((retour, None), (self.route + contexte, "email"), (mot_de_passe, "mot-de-passe")):
+            with self.subTest(url=url):
+                page = self.client.get(url, secure=True)
+                self.assertTemplateUsed(page, "planning/fiche_agent.html")
+                self.assertEqual(page.context["rubrique"], "compte-securite")
+                self.assertEqual(page.context["compte"].get("actif"), ouvert)
+                self.assertContains(page, 'name="securite-personnelle" open', count=int(ouvert is not None))
+                self.assertEqual(page.context["retour_compte"], retour)
+
+        donnees = {"old_password": "Invalide-fictif-6421!", "new_password1": NOUVEAU, "new_password2": NOUVEAU}
+        erreur = self.client.post(mot_de_passe, donnees, secure=True)
+        self.assertEqual(erreur.context["compte"]["actif"], "mot-de-passe")
+        self.assertTrue(erreur.context["compte"]["mot_de_passe"].has_error("old_password"))
+        for secret in donnees.values():
+            self.assertNotContains(erreur, secret)
+        succes = self.client.post(mot_de_passe, {**donnees, "old_password": ANCIEN}, secure=True)
+        self.assertRedirects(succes, retour, fetch_redirect_response=False)
+        self.assertContains(self.client.get(retour, secure=True), "Votre mot de passe a été modifié avec succès.")
+
+    def test_verification_dans_compte_et_securite_et_lien_direct(self):
+        contexte = "?retour=recherche%3DFictif"
+        erreur = self.client.post(self.route + contexte, {"valeur": ADRESSE, "mot_de_passe": "Fictif-invalide-4362"},
+                                  secure=True)
+        self.assertEqual(erreur.context["compte"]["actif"], "email")
+        self.assertTrue(erreur.context["compte"]["email"].has_error("mot_de_passe"))
+        self.assertContains(erreur, ADRESSE)
+        self.assertNotContains(erreur, "Fictif-invalide-4362")
+
+        preparation = self.client.post(self.route + contexte, {"valeur": ADRESSE, "mot_de_passe": ANCIEN}, secure=True)
+        demande = DemandeProfil.objects.get(proposee=ADRESSE, etat="verification")
+        lien = reverse("verifier_email_profil", args=[demande.pk])
+        self.assertRedirects(preparation, lien + contexte + "#compte-securite", fetch_redirect_response=False)
+        page = self.client.get(lien + contexte, secure=True)
+        self.assertTemplateUsed(page, "planning/fiche_agent.html")
+        self.assertEqual(page.context["rubrique"], "compte-securite")
+        self.assertContains(page, 'name="securite-personnelle" open', count=1)
+        self.assertContains(page, "Un code a été envoyé à la nouvelle adresse.")
+        self.assertContains(page, "Vérifier la nouvelle adresse e-mail")
+        self.assertEqual(self.client.get(lien, secure=True).context["compte"]["demande"], demande)
+        autre = Client()
+        autre.force_login(self.autre.utilisateur)
+        self.assertEqual(autre.get(lien, secure=True).status_code, 404)
+
     @override_settings(DISPO_CONNEXION_SEUIL_COMPTE=2)
     def test_codes_incorrects_declenchent_un_blocage_meme_apres_renvoi(self):
         demande, _ = self.preparer_email()

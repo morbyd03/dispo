@@ -191,8 +191,8 @@ class QualificationsCollectivesTests(TestCase):
         self.assertEqual(reponse.context["profils"], [autre, self.iris])
         self.assertContains(reponse, 'aria-sort="ascending"', count=1)
         self.assertContains(reponse, 'class="colonne-triable"', count=5)
-        self.assertNotContains(reponse, '<select name="tri"')
-        self.assertNotContains(reponse, '<select name="ordre"')
+        self.assertContains(reponse, '<select name="tri"')
+        self.assertContains(reponse, '<select name="ordre"')
         for critere in ("nom", "prenom", "matricule", "grade", "statut"):
             ordre = "desc" if critere == "nom" else "asc"
             lien = f"?{filtres}&tri={critere}&ordre={ordre}".replace("&", "&amp;")
@@ -206,7 +206,7 @@ class QualificationsCollectivesTests(TestCase):
         reponse = self.get(url + decroissant)
         self.assertEqual(reponse.context["profils"], [self.iris, autre])
         self.assertContains(reponse, 'aria-sort="descending"', count=1)
-        self.assertContains(reponse, '<input type="hidden" name="ordre" value="desc">', html=True)
+        self.assertContains(reponse, '<option value="desc" selected>Décroissant</option>', html=True)
         self.assertContains(reponse, croissant.replace("&", "&amp;"))
 
     def test_tri_invalide_et_conservation_des_filtres(self):

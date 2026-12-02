@@ -1,0 +1,52 @@
+<div class="fiche-entete-identite">
+    <h2 class="fiche-titre-rubrique">Identité</h2>
+    {% if edition_identite and not edition_telephone %}
+        {% if rubrique != "identite" or not formulaire and not apercu %}
+        <a class="crayon-fiche" href="{{ edition_identite }}" aria-label="Modifier l’identité" title="Modifier l’identité"><span aria-hidden="true">✎</span></a>
+        {% endif %}
+    {% endif %}
+</div>
+{% if rubrique == "identite" and apercu %}
+    {% include "planning/_fiche_confirmation.html" %}
+{% else %}
+    {% if rubrique == "identite" and formulaire %}
+    <form method="post" action="{{ edition_identite }}" class="fiche-edition champs-fiche" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
+        {% csrf_token %}
+        <input type="hidden" name="empreinte" value="{{ empreinte }}">
+        {{ formulaire.non_field_errors }}
+        <div class="identite-fiche">
+            {% for champ in formulaire %}<div>{{ champ.as_field_group }}</div>{% endfor %}
+        </div>
+        <div class="profil-actions">
+            <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser les modifications</button>
+            {% if not edition_telephone %}<a class="bouton-agents" href="{{ retour_rubrique }}">Annuler</a>{% endif %}
+        </div>
+    </form>
+    {% endif %}
+    <dl class="identite-fiche">
+        {% if rubrique != "identite" or not formulaire %}
+        <div><dt>Nom</dt><dd>{{ agent.last_name|default:"—" }}</dd></div>
+        <div><dt>Prénom</dt><dd>{{ agent.first_name|default:"—" }}</dd></div>
+        {% endif %}
+        {% if afficher_coordonnees %}
+            {% if not edition_telephone %}
+                {% if personnel or rubrique != "identite" or not formulaire %}
+                <div><dt>Téléphone</dt><dd>{% include "planning/_contact_agent.html" with numero=telephone_visible only %}</dd></div>
+                {% endif %}
+            {% endif %}
+            <div><dt>Adresse e-mail</dt><dd>{% include "planning/_contact_agent.html" with courriel=courriel_visible only %}</dd></div>
+        {% endif %}
+    </dl>
+    {% if edition_telephone %}
+    <form class="champs-fiche edition-telephone" method="post" action="{% url 'telephone_personnel' %}{{ parametres_annuaire }}#identite" data-modifications="{{ telephone_form.is_bound|yesno:'en-cours,' }}">
+        {% csrf_token %}
+        {{ telephone_form.as_div }}
+        <p class="texte-secondaire-agents">Laissez le champ vide pour supprimer le numéro.</p>
+        <div class="profil-actions">
+            <button class="bouton-agents bouton-agents-principal" type="submit">Enregistrer le téléphone</button>
+            <a class="bouton-agents" href="{{ retour_rubrique }}">Annuler</a>
+        </div>
+    </form>
+    {% endif %}
+    {% if personnel and not profil %}<p>Ce compte ne possède pas de profil opérationnel.</p>{% endif %}
+{% endif %}

@@ -1,6 +1,7 @@
 """Recette HTTP sur le socket Unix d'un vrai Gunicorn isolé."""
 from http.client import HTTPResponse
 from http.cookies import SimpleCookie
+import re
 import socket
 from urllib.parse import urlencode
 
@@ -37,6 +38,7 @@ def fragmenter(corps):
 def verifier_http(chemin_socket, nom, mot_de_passe, contenu):
     from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
     from django.core.files.uploadedfile import SimpleUploadedFile
+    from planning.models import JournalAction, ProfilAgent
     from planning.reception_import import TAILLE_REQUETE
     from planning.services.import_agents import TAILLE_MAXIMALE
 
@@ -70,4 +72,22 @@ def verifier_http(chemin_socket, nom, mot_de_passe, contenu):
         "Cookie": session, "Content-Type": MULTIPART_CONTENT,
     })
     assert statut == 400, statut
-    print("6 contrôles HTTP Gunicorn réussis, dont connexion, chunked et CSRF.", flush=True)
+    # La nouvelle prévisualisation est le seul brouillon à confirmer.
+    statut, _, page = envoyer(contenu)
+    assert statut == 200
+    identifiant = re.search(rb'name="identifiant" value="([^"]+)"', page)
+    assert identifiant and not ProfilAgent.objects.exists()
+    champs = urlencode({
+        "identifiant": identifiant[1].decode(),
+        "confirmer_import": "on",
+        "csrfmiddlewaretoken": csrf,
+    }).encode()
+    for _ in range(2):
+        statut, _, _ = requete(chemin_socket, "/agents/importer/confirmer/", corps=champs, entetes={
+            "Cookie": session, "Content-Type": "application/x-www-form-urlencoded",
+            "Content-Length": str(len(champs)),
+        })
+        assert statut == 302
+        assert ProfilAgent.objects.filter(utilisateur__username="001").count() == 1
+        assert JournalAction.objects.filter(action="agent.importer").count() == 1
+    print("8 contrôles HTTP Gunicorn réussis, dont chunked, CSRF, confirmation CSV et rejeu.", flush=True)

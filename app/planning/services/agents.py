@@ -75,7 +75,14 @@ def normaliser_telephone(telephone):
 
 
 def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
-    telephone = normaliser_telephone(telephone)
+    return (
+        verifier_grade_agent(grade_id, profil),
+        normaliser_telephone(telephone),
+        verifier_fonctions_agent(fonctions_ids, profil),
+    )
+
+
+def verifier_grade_agent(grade_id, profil):
     grade_id = verifier_identifiant(grade_id)
 
     grade = Grade.objects.filter(pk=grade_id).first()
@@ -89,6 +96,10 @@ def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
             "Un grade actif est obligatoire."
         )
 
+    return grade
+
+
+def verifier_fonctions_agent(fonctions_ids, profil):
     if not isinstance(
         fonctions_ids, (list, tuple, set, frozenset)
     ):
@@ -118,7 +129,7 @@ def verifier_profil(grade_id, telephone, fonctions_ids, profil=None):
             "Une ou plusieurs fonctions sont invalides ou inactives."
         )
 
-    return grade, telephone, fonctions
+    return fonctions
 
 
 def verifier_changements_fonctions(auteur, anciennes, fonctions):
@@ -219,7 +230,8 @@ def modifier_agent(
     prenom,
     grade_id,
     telephone,
-    fonctions_ids,
+    fonctions_ids=None,
+    matricule=None,
     origine_import=False,
 ):
     try:
@@ -243,27 +255,30 @@ def modifier_agent(
             nom = normaliser_nom(nom)
             prenom = normaliser_prenom(prenom)
 
-            grade, telephone, fonctions = verifier_profil(
-                grade_id,
-                telephone,
-                fonctions_ids,
-                profil=profil,
-            )
-
+            telephone = normaliser_telephone(telephone)
+            grade = verifier_grade_agent(grade_id, profil) if grade_id is not None or profil.grade_id else None
             avant = etat_profil_agent(profil)
 
             utilisateur = profil.utilisateur
-            if (nom, prenom, grade.pk, telephone) != (
-                utilisateur.last_name, utilisateur.first_name, profil.grade_id, profil.telephone,
+            matricule = (
+                verifier_matricule_unique(matricule, utilisateur.pk)
+                if matricule is not None and matricule != utilisateur.username else utilisateur.username
+            )
+            if (nom, prenom, grade.pk if grade else None, telephone, matricule) != (
+                utilisateur.last_name, utilisateur.first_name, profil.grade_id, profil.telephone, utilisateur.username,
             ):
                 exiger_permission(auteur, cat.MODIFIER)
-            verifier_changements_fonctions(auteur, avant["fonctions_ids"], fonctions)
+            if fonctions_ids is not None:
+                fonctions = verifier_fonctions_agent(fonctions_ids, profil)
+                verifier_changements_fonctions(auteur, avant["fonctions_ids"], fonctions)
             utilisateur.last_name = nom
             utilisateur.first_name = prenom
 
-            utilisateur.save(
-                update_fields=["last_name", "first_name"]
-            )
+            champs = ["last_name", "first_name"]
+            if matricule != utilisateur.username:
+                utilisateur.username = matricule
+                champs.append("username")
+            utilisateur.save(update_fields=champs)
 
             profil.grade = grade
             profil.telephone = telephone
@@ -272,7 +287,12 @@ def modifier_agent(
                 update_fields=["grade", "telephone"]
             )
 
-            profil.fonctions.set(fonctions)
+            if fonctions_ids is not None:
+                profil.fonctions.set(fonctions)
+            if "username" in champs:
+                from .securite import revoquer_acces_compte
+
+                revoquer_acces_compte(utilisateur.pk)
 
             apres = etat_profil_agent(profil)
 
@@ -285,6 +305,7 @@ def modifier_agent(
                     objet=profil,
                     details={
                         "changements": sorted(changements) if origine_import else changements,
+                        **({"modification_personnelle": True} if auteur.pk == utilisateur.pk else {}),
                     },
                 )
 

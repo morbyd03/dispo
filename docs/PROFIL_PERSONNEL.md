@@ -2,15 +2,33 @@
 
 ## Parcours de l’agent
 
-Dans **Mon profil**, le téléphone et la photo se modifient immédiatement.
-Effacer le contenu du champ Téléphone puis enregistrer supprime le numéro.
-Le mot de passe et la déconnexion de toutes les sessions restent dans la
-rubrique **Sécurité du compte**. Sans profil opérationnel, le compte garde
-ces parcours de sécurité. Le statut administrateur maintient l’accès au planning collectif.
+Dans **Mon profil**, le crayon **Identité** ouvre les champs modifiables
+dans la rubrique. Effacer le champ Téléphone puis l’enregistrer supprime
+le numéro. Si les habilitations donnent accès au nom, au prénom, au
+matricule ou au grade, leurs modifications passent par l’aperçu et la
+confirmation administrative. Le crayon sur l’avatar permet d’ajouter,
+de remplacer ou de supprimer la photo.
 
-Les informations officielles figurent dans les rubriques du profil.
-Le nom, le prénom, le matricule, le grade, les fonctions
-et les qualifications font chacun l’objet de demandes ciblées. Une
+Dans **Compte et sécurité**, ouvrir la ligne **Mot de passe** pour
+saisir le mot de passe actuel et le nouveau mot de passe. La rubrique
+regroupe aussi le changement d’adresse e-mail et la déconnexion de
+toutes les sessions. Sans profil opérationnel, le compte garde le
+changement de mot de passe et la déconnexion globale. Le statut
+administrateur maintient l’accès au planning collectif.
+
+Dans l’annuaire, un clic sur son nom ou son prénom ouvre **Mon profil**.
+Le lien Retour à l’annuaire restaure les paramètres de la liste et rejoint
+la ligne consultée. Les onglets d’ordinateur et les accordéons de smartphone
+donnent accès aux mêmes contenus, y compris aux opérations administratives
+autorisées sur son propre profil. Un lien avec
+une ancre telle que `#fonctions` ou `#qualifications` ouvre la
+rubrique correspondante. **Préférences** permet de choisir le thème clair,
+sombre ou système pour ce navigateur. La bascule rapide reste dans le menu.
+
+Dans **Mes demandes**, ouvrir **Nouvelle demande** et choisir l’information
+à modifier. Le formulaire présente la valeur officielle lorsqu’elle est
+disponible. Le nom, le prénom, le matricule, le grade, les fonctions et
+les qualifications font chacun l’objet de demandes ciblées. Une
 sélection de plusieurs fonctions ou qualifications crée une demande par
 élément. Pour les qualifications, les dates servent à l’attribution, au
 renouvellement ou à la correction. La sélection des références archivées
@@ -43,18 +61,21 @@ verrouillage est signalée à l’utilisateur et permet de recharger avant
 une nouvelle tentative. Les règles d’accès s’appliquent également à
 l’historique. [Autorisations](AUTORISATIONS.md)
 
-Le journal identifie les acteurs, les demandes, leur cycle de vie et les
-opérations officielles. Il ne recopie ni le numéro de téléphone, ni les
-valeurs d’identité, ni les commentaires, ni les photos, ni les codes de
-vérification. Le journal de qualification existant conserve ses références et
-dates. Les propositions et les commentaires restent dans les demandes
+Le journal des demandes et des modifications personnelles identifie les
+acteurs et le cycle de vie. Il omet les propositions, les commentaires,
+les photos et les codes de vérification. La modification administrative
+directe conserve les différences dans le journal réservé à l’administration.
+Le journal de qualification conserve ses références et dates.
+Les propositions et les commentaires restent dans les demandes
 protégées. Ils figurent donc dans les sauvegardes SQLite.
 [Traitement des sauvegardes](SAUVEGARDES.md)
 
 ## Modification de l’adresse e-mail
 
-Choisir **Modifier mon adresse e-mail**, indiquer la nouvelle adresse et
-confirmer son mot de passe actuel. Le code arrive sur la nouvelle boîte.
+Dans **Compte et sécurité**, ouvrir **Adresse e-mail**, indiquer la
+nouvelle adresse et confirmer son mot de passe actuel. Le formulaire de
+vérification s’ouvre sous cette ligne après l’envoi du code. On peut
+aussi le rouvrir depuis le lien du courriel reçu sur la nouvelle boîte.
 Sa vérification applique directement l’adresse et ferme les anciennes
 sessions. La procédure dure 30 minutes à partir de sa préparation.
 L’ancienne adresse est utilisée jusqu’à la vérification et reçoit ensuite
@@ -76,9 +97,11 @@ conservent leurs dimensions. Le JPEG recomposé est dépourvu des métadonnées
 et l’original est écarté après traitement.
 
 Le JPEG possède un identifiant aléatoire sous `/data/photos-profils`, sur
-le même volume Docker que SQLite. Seuls le titulaire et les responsables
-autorisés à modifier sa fiche peuvent le lire via les vues Django. Les
-réponses privées utilisent `Cache-Control: no-store`. Le proxy doit
+le même volume Docker que SQLite. Les agents actifs peuvent lire la photo
+d’un collègue actif via une vue Django protégée. La photo d’un agent
+désactivé exige l’habilitation de lecture administrative. L’annuaire charge
+les images à mesure de la consultation de la liste. Les réponses privées
+utilisent `Cache-Control: no-store`. Le proxy doit
 transmettre ces URL à Django et respecter cet en-tête. Le futur service
 worker devra exclure les URL de photos protégées de ses caches.
 

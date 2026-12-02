@@ -1,0 +1,84 @@
+{% if personnel %}
+    <div class="fiche-actions">
+        {% if compte.email or compte.verification or compte.verification_obsolete %}
+        {% url 'demander_profil' 'email' as adresse %}
+        <details class="fiche-action-compte" name="securite-personnelle"{% if compte.actif == "email" %} open{% endif %}>
+            <summary class="fiche-action">
+                <span>Adresse e-mail<small>{{ courriel_visible }}</small></span>
+                <span class="fiche-action-commande">
+                    {% if compte.verification %}Vérifier{% else %}Modifier{% endif %}
+                    <span class="fiche-chevron" aria-hidden="true">›</span>
+                </span>
+            </summary>
+            <div class="fiche-formulaire-compte">
+                {% if compte.verification %}
+                    <h3>Vérifier la nouvelle adresse e-mail</h3>
+                    <p>La vérification prend fin 30 minutes après la saisie de votre mot de passe.</p>
+                    {% url 'verifier_email_profil' compte.demande.pk as verification %}
+                    {% include "planning/_formulaire_compte.html" with action=verification formulaire=compte.verification libelle="Vérifier l’adresse" %}
+                    <form method="post" class="fiche-renvoi-code" action="{% url 'renvoyer_verification_profil' compte.demande.pk %}{{ parametres_annuaire }}#compte-securite">
+                        {% csrf_token %}
+                        <button class="bouton-agents" type="submit">Renvoyer un code</button>
+                    </form>
+                {% elif compte.verification_obsolete %}
+                    <h3>Vérification d’adresse obsolète</h3>
+                    <p>{{ compte.verification_obsolete.commentaire_decision }}</p>
+                    <a class="bouton-agents" href="{{ adresse }}{{ parametres_annuaire }}#compte-securite">Recommencer la vérification</a>
+                {% else %}
+                    {% if not verifications_email %}<p>Un code sera envoyé à la nouvelle adresse.</p>{% endif %}
+                    {% for demande in verifications_email %}
+                    <p><a href="{% url 'verifier_email_profil' demande.pk %}{{ parametres_annuaire }}#compte-securite">Reprendre la vérification de la nouvelle adresse</a></p>
+                    {% endfor %}
+                    {% include "planning/_formulaire_compte.html" with action=adresse formulaire=compte.email libelle="Envoyer le code" %}
+                {% endif %}
+            </div>
+        </details>
+        {% endif %}
+        {% url 'changer_mot_de_passe' as mot_de_passe %}
+        <details class="fiche-action-compte" name="securite-personnelle"{% if compte.actif == "mot-de-passe" %} open{% endif %}>
+            <summary class="fiche-action">
+                <span>Mot de passe</span>
+                <span class="fiche-action-commande">Modifier <span class="fiche-chevron" aria-hidden="true">›</span></span>
+            </summary>
+            <div class="fiche-formulaire-compte">
+                {% include "planning/_formulaire_compte.html" with action=mot_de_passe formulaire=compte.mot_de_passe libelle="Enregistrer" %}
+            </div>
+        </details>
+    </div>
+    <div class="fiche-action-sensible">
+        <form method="post" action="{% url 'deconnecter_toutes_sessions' %}">
+            {% csrf_token %}
+            <p class="texte-secondaire-agents">Cette action vous déconnecte de tous les appareils, y compris celui-ci.</p>
+            <button class="bouton-agents bouton-danger-fiche" type="submit">Déconnecter toutes mes sessions</button>
+        </form>
+    </div>
+{% endif %}
+{% if peut_envoyer_lien or peut_definir_mot_de_passe or peut_revoquer %}
+    <h3>Assistance à la connexion</h3>
+    <div class="profil-actions">
+        {% if peut_envoyer_lien %}
+        <form method="post" action="{% url 'reinitialiser_agent' profil.pk %}{{ parametres_annuaire }}">
+            {% csrf_token %}
+            <button class="bouton-agents" type="submit">{% if lien_recuperation %}Prévisualiser l’envoi d’un lien de récupération{% else %}Prévisualiser l’envoi d’un lien d’activation{% endif %}</button>
+        </form>
+        {% endif %}
+        {% if peut_definir_mot_de_passe %}<a class="bouton-agents bouton-danger-fiche" href="{% url 'definir_mot_de_passe' profil.pk %}{{ parametres_annuaire }}">Définir un mot de passe</a>{% endif %}
+        {% if peut_revoquer %}
+        <form method="post" action="{% url 'securite_agent' profil.pk 'sessions' %}{{ parametres_annuaire }}">
+            {% csrf_token %}
+            <button class="bouton-agents bouton-danger-fiche" type="submit">Prévisualiser la révocation des sessions</button>
+        </form>
+        {% endif %}
+    </div>
+{% endif %}
+{% if peut_changer_statut %}
+    <div class="fiche-action-sensible">
+        <form method="post" action="{% url 'securite_agent' profil.pk 'statut' %}{{ parametres_annuaire }}">
+            {% csrf_token %}
+            <button class="bouton-agents{% if agent.is_active %} bouton-danger-fiche{% endif %}" type="submit">{% if agent.is_active %}Prévisualiser la désactivation{% else %}Prévisualiser l’activation{% endif %}</button>
+        </form>
+    </div>
+{% endif %}
+{% if not personnel and not peut_changer_statut and not peut_envoyer_lien and not peut_definir_mot_de_passe and not peut_revoquer %}
+    <p>État du compte · {% include "planning/statut_agent.html" with etat=profil.etat_annuaire only %}</p>
+{% endif %}

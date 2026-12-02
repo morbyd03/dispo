@@ -9,6 +9,7 @@ from .identites import (
     normaliser_email,
     normaliser_nom,
     normaliser_prenom,
+    verifier_matricule_unique,
 )
 
 
@@ -52,7 +53,7 @@ class ProfilAgentForm(forms.Form):
         initial=True,
     )
 
-    def __init__(self, *args, profil=None, auteur=None, droits=None, **kwargs):
+    def __init__(self, *args, profil=None, auteur=None, droits=None, identite_seule=False, **kwargs):
         self.profil = profil
 
         super().__init__(*args, **kwargs)
@@ -73,6 +74,10 @@ class ProfilAgentForm(forms.Form):
             Grade.objects.filter(grades)
             .order_by("-ordre", "nom")
         )
+
+        if identite_seule:
+            del self.fields["fonctions"], self.fields["actif"]
+            return
 
         self.fields["fonctions"].queryset = (
             FonctionAgent.objects.filter(fonctions)
@@ -164,71 +169,84 @@ class AgentForm(ProfilAgentForm):
         }
 
 
-class AgentModificationForm(ProfilAgentForm):
-
+class IdentiteAgentForm(ProfilAgentForm):
     matricule = forms.CharField(
-        label="Matricule",
-        disabled=True,
-        required=False,
+        label="Matricule", max_length=150, widget=forms.TextInput(attrs={"inputmode": "numeric"}),
     )
 
-    email = forms.EmailField(
-        label="Adresse e-mail",
-        disabled=True,
-        required=False,
+    def __init__(self, *args, profil, personnel=False, **kwargs):
+        agent = profil.utilisateur
+        super().__init__(*args, profil=profil, identite_seule=True, initial={
+            "matricule": agent.username, "nom": agent.last_name, "prenom": agent.first_name,
+            "grade": profil.grade_id, "telephone": profil.telephone,
+        }, **kwargs)
+        if personnel:
+            del self.fields["telephone"]
+        self.fields["grade"].required = profil.grade_id is not None
+        self.order_fields(("matricule", "nom", "prenom", "grade", "telephone"))
+
+    def clean_matricule(self):
+        matricule = self.cleaned_data["matricule"]
+        if matricule == self.profil.utilisateur.username:
+            return matricule
+        return verifier_matricule_unique(matricule, self.profil.utilisateur_id)
+
+    def donnees_profil(self):
+        donnees = self.cleaned_data.copy()
+        grade = donnees.pop("grade")
+        donnees.setdefault("telephone", self.profil.telephone)
+        return {**donnees, "grade_id": grade.pk if grade else None}
+
+
+class FonctionsAgentForm(forms.Form):
+    attribuer = forms.ModelMultipleChoiceField(
+        label="Fonctions à attribuer", queryset=FonctionAgent.objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    retirer = forms.ModelMultipleChoiceField(
+        label="Fonctions à retirer", queryset=FonctionAgent.objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
     )
 
-    def __init__(self, *args, profil, **kwargs):
-        utilisateur = profil.utilisateur
+    def __init__(self, *args, profil, droits, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.profil = profil
+        detient = Q(agents=profil)
+        for action, permission, selection in (
+            ("attribuer", cat.FONCTION_AJOUT, Q(active=True) & ~detient),
+            ("retirer", cat.FONCTION_RETRAIT, detient),
+        ):
+            if permission in droits:
+                self.fields[action].queryset = FonctionAgent.objects.filter(selection)
+            else:
+                del self.fields[action]
 
-        initial = {
-            "matricule": utilisateur.username,
-            "nom": utilisateur.last_name,
-            "prenom": utilisateur.first_name,
-            "email": utilisateur.email,
-            "grade": profil.grade_id,
-            "telephone": profil.telephone,
-            "fonctions": list(
-                profil.fonctions.values_list(
-                    "pk", flat=True
-                )
-            ),
-            "actif": utilisateur.is_active,
-        }
-
-        kwargs["initial"] = initial
-
-        super().__init__(
-            *args,
-            profil=profil,
-            **kwargs,
-        )
-
-        self.order_fields([
-            "matricule",
-            "nom",
-            "prenom",
-            "email",
-            "grade",
-            "telephone",
-            "fonctions",
-            "actif",
-        ])
+    def lot(self):
+        return [
+            {"profil_id": self.profil.pk, "competence_id": f.pk, "action": action}
+            for action, fonctions in self.cleaned_data.items() for f in fonctions
+        ]
 
 
 class QualificationsAgentForm(forms.Form):
 
-    def __init__(self, *args, profil, validateur, droits=None, **kwargs):
+    def __init__(self, data=None, *, profil, validateur, droits=None, **kwargs):
         from .models import Competence
-
-        super().__init__(*args, **kwargs)
-
-        self.profil = profil
 
         self.attributions = {
             attribution.competence_id: attribution
             for attribution in profil.attributions_competences.all()
         }
+        if data is not None:
+            data = data.copy()
+            for pk, attribution in self.attributions.items():
+                for champ in ("date_validation", "date_expiration"):
+                    cle = f"{champ}_{pk}"
+                    date = getattr(attribution, champ)
+                    if cle not in data and date is not None:
+                        data[cle] = date.isoformat()
+        super().__init__(data, **kwargs)
+        self.profil = profil
 
         self.competences = list(
             Competence.objects.filter(active=True)
@@ -358,3 +376,12 @@ class QualificationsAgentForm(forms.Form):
                     })
 
         return operations
+
+    def lot(self):
+        competences = {attribution.pk: pk for pk, attribution in self.attributions.items()}
+        lot = self.operations()
+        for operation in lot:
+            if "attribution_id" in operation:
+                operation["competence_id"] = competences[operation.pop("attribution_id")]
+                operation["profil_id"] = self.profil.pk
+        return lot

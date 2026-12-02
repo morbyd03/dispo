@@ -1,0 +1,3 @@
+{% load static %}
+<img class="avatar-profil" src="{% if photo_visible and personnel %}{% url 'consulter_photo_personnelle' %}{% elif photo_visible %}{% url 'consulter_photo_agent' profil.pk %}{% else %}{% static 'planning/avatar.svg' %}{% endif %}"
+     width="{{ taille }}" height="{{ taille }}" alt=""{% if paresseux %} loading="lazy" decoding="async"{% endif %}>

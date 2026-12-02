@@ -1,0 +1,50 @@
+<section aria-labelledby="titre-confirmation">
+    <h3 id="titre-confirmation">Confirmer les modifications</h3>
+    {% if apercu.identite != None %}
+        <dl class="fiche-comparaison">
+            {% for champ, avant, apres in apercu.identite %}
+            <div>
+                <dt>{{ champ }}</dt>
+                <dd>Avant · {{ avant|default_if_none:"—" }}</dd>
+                <dd>Après · {{ apres|default_if_none:"—" }}</dd>
+            </div>
+            {% empty %}<div><dt>Aucun changement à enregistrer.</dt></div>{% endfor %}
+        </dl>
+    {% else %}
+        <ul class="fiche-liste">
+            {% for ligne in apercu.lignes %}
+            <li class="fiche-qualification">
+                <strong>{{ ligne.competence.nom }}</strong> · {{ ligne.changement }}
+                {% if rubrique == "qualifications" %}
+                <dl>
+                    <div><dt>Avant</dt><dd>{% include "planning/dates_qualification.html" with dates=ligne.avant only %}</dd></div>
+                    <div><dt>Après</dt><dd>{% include "planning/dates_qualification.html" with dates=ligne.apres only %}</dd></div>
+                </dl>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <form method="post" class="fiche-edition" data-previsualisation>
+        {% csrf_token %}
+        <input type="hidden" name="confirmation_lot" value="{{ apercu.preuve }}">
+        {% if rubrique == "identite" %}
+            <input type="hidden" name="empreinte" value="{{ empreinte }}">
+            {% for champ in formulaire %}<input type="hidden" name="{{ champ.html_name }}" value="{{ champ.value|default_if_none:'' }}">{% endfor %}
+        {% endif %}
+        <label class="fiche-case"><input type="checkbox" name="confirmation" value="oui" required>
+            {% if rubrique == "identite" and agent.pk == request.user.pk %}Je confirme la modification de ma propre identité administrative.{% else %}Je confirme les modifications présentées.{% endif %}
+        </label>
+        {% if rubrique != "identite" and agent.pk == request.user.pk %}
+        <label class="fiche-case"><input type="checkbox" name="confirmation_personnelle" value="oui" required> Je confirme les modifications de mes propres {{ rubrique }}.</label>
+        {% endif %}
+        {% if apercu.bilan.retraits %}
+        <label class="fiche-case"><input type="checkbox" name="confirmation_retraits" value="oui" required> Je confirme les retraits présentés.</label>
+        {% endif %}
+        <div class="profil-actions">
+            <button class="bouton-agents" name="mode" value="corriger" formnovalidate>Corriger</button>
+            {% if rubrique != "identite" %}<button class="bouton-agents" name="mode" value="annuler" formnovalidate>Annuler la prévisualisation</button>{% endif %}
+            <button class="bouton-agents bouton-agents-principal" name="mode" value="confirmer">Enregistrer les modifications</button>
+        </div>
+    </form>
+</section>

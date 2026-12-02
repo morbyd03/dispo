@@ -24,5 +24,8 @@ def appliquer_fonction(*, auteur, profil, fonction, attribuer):
         profil.fonctions.remove(fonction)
     journaliser(
         auteur=auteur, action="fonction.attribuer" if attribuer else "fonction.retirer",
-        objet=profil, details={"fonction_id": fonction.pk},
+        objet=profil, details={
+            "fonction_id": fonction.pk,
+            **({"modification_personnelle": True} if auteur.pk == profil.utilisateur_id else {}),
+        },
     )

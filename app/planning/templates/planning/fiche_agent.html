@@ -1,0 +1,74 @@
+{% extends "planning/base.html" %}
+{% load static %}
+{% block title %}{% if personnel %}Mon profil{% else %}{{ agent.get_full_name|default:agent.username }} · Annuaire{% endif %} · {{ dispo_name }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/profil.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/fiche_agent.css' %}">
+<script defer src="{% static 'planning/js/fiche_agent.js' %}"></script>
+<script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>
+{% endblock %}
+{% block content %}
+<main class="interface-agents profil-container fiche-agent" data-fiche data-rubrique="{{ rubrique }}">
+    {% if retour_annuaire %}{% include "planning/_retour_fiche.html" with url=retour_annuaire libelle="Retour à l’annuaire" only %}{% endif %}
+    <header class="profil-card entete-fiche-agent">
+        {% include "planning/_avatar_agent.html" with taille=80 paresseux=True %}
+        <div class="identite-entete">
+            {% if personnel %}<p class="libelle-profil">Mon profil</p>{% endif %}
+            <h1 class="nom-fiche-agent">{{ agent.get_full_name|default:agent.username }}</h1>
+            <div class="profil-actions">
+                {% if profil %}{% include "planning/_grade.html" with grade=profil.grade only %}{% endif %}
+                <span>{% if profil %}Matricule{% else %}Identifiant{% endif %} {{ agent.username }}</span>
+                {% if administratif %}<span>{% include "planning/statut_agent.html" with etat=profil.etat_annuaire only %}</span>{% endif %}
+            </div>
+        </div>
+        {% if personnel and profil %}{% include "planning/_fiche_photo.html" %}{% endif %}
+    </header>
+    {% if rubrique != "compte-securite" %}{% include "planning/_messages_profil.html" %}{% endif %}
+    <nav class="fiche-onglets" aria-label="Rubriques de la fiche" data-onglets hidden>
+        {% for cle, titre in rubriques.items %}
+        <a id="onglet-{{ cle }}" href="#{{ cle }}">{{ titre }}</a>
+        {% endfor %}
+    </nav>
+    <div class="fiche-rubriques">
+        {% for cle, titre in rubriques.items %}
+        <details id="{{ cle }}" class="profil-card fiche-rubrique" data-rubrique-fiche{% if cle == rubrique %} open{% endif %}>
+            <summary>{{ titre }}</summary>
+            <div class="fiche-panneau" id="panneau-{{ cle }}">
+                {% if cle != "identite" %}<h2 class="fiche-titre-rubrique">{{ titre }}</h2>{% endif %}
+                {% if cle == "identite" %}
+                    {% include "planning/_fiche_identite.html" %}
+                {% elif cle == "fonctions" %}
+                    {% include "planning/_fiche_fonctions.html" %}
+                {% elif cle == "qualifications" %}
+                    {% include "planning/_fiche_qualifications.html" %}
+                {% elif cle == "habilitations" %}
+                    {% include "planning/_fiche_habilitations.html" %}
+                {% elif cle == "responsabilites" %}
+                    {% for domaine, droits in responsabilites.items %}
+                    <details class="fiche-groupe">
+                        <summary>{{ domaine }}</summary>
+                        <div class="fiche-actions">
+                            {% for libelle, url in droits %}{% include "planning/_action_fiche.html" with libelle=libelle url=url only %}{% endfor %}
+                        </div>
+                    </details>
+                    {% endfor %}
+                {% elif cle == "mes-demandes" %}
+                    {% include "planning/_fiche_demandes.html" %}
+                {% elif cle == "compte-securite" %}
+                    {% if rubrique == cle %}{% include "planning/_messages_profil.html" %}{% endif %}
+                    {% include "planning/_fiche_compte.html" %}
+                {% elif cle == "preferences" %}
+                    <label for="preference-theme">Thème sur cet appareil</label>
+                    <select id="preference-theme" data-preference-theme>
+                        <option value="system">Système</option>
+                        <option value="light">Clair</option>
+                        <option value="dark">Sombre</option>
+                    </select>
+                {% endif %}
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

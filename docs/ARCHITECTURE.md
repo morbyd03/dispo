@@ -32,6 +32,31 @@ partageant une application et une base relationnelle.
 
 Les interfaces utilisent des services métier dédiés.
 
+L’annuaire et les fiches utilisent le périmètre de consultation défini
+dans `planning.autorisations`. La fiche et **Mon profil** partagent un
+gabarit, des composants et les présentations des qualifications et des
+habilitations. Les formulaires individuels réutilisent les services
+d’identité, d’attribution et de confirmation. Les onglets et accordéons
+affichent un seul jeu de champs dans le navigateur. Les formulaires
+personnels et les anciennes routes adressant le profil de l’auteur
+utilisent les mêmes services et retournent vers `/profil/`. La cible
+et les habilitations effectives déterminent les opérations accessibles.
+
+Le fragment d’annuaire et la page complète utilisent une même sélection
+SQL autorisée. La requête partielle indique `X-Dispo-Resultats: 1`. Les
+deux variantes utilisent `Vary: X-Dispo-Resultats` et les en-têtes
+interdisant la mise en cache. Le navigateur temporise la recherche et
+ignore les réponses des requêtes annulées.
+
+Gunicorn 23 utilise un worker gthread avec quatre threads HTTP. Django
+ouvre ses connexions SQLite dans le thread propriétaire et les ferme à
+la fin de la requête selon sa configuration par défaut. Les écritures
+continuent de se sérialiser avec les transactions SQLite `IMMEDIATE` et
+un délai d’attente de verrou de 20 secondes. Le superviseur maintient
+purges et courriels dans des processus distincts. La configuration et
+ses limites de charge sont détaillées dans le guide.
+[Configuration](CONFIGURATION.md#serveur-http)
+
 Les calculs de couverture ne modifient pas les référentiels
 et ne déterminent pas la structure des agents.
 

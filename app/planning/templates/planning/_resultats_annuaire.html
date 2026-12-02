@@ -1,0 +1,63 @@
+<p id="resultats-annuaire" data-compteur>{{ profils|length }} résultat{{ profils|length|pluralize }}</p>
+    {% if profils %}
+    <div class="conteneur-tableau-agents">
+        <table class="tableau-agents annuaire-agents" role="table" aria-label="Agents de l’annuaire" aria-describedby="resultats-annuaire">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col">Photo</th>
+                    {% include "planning/entete_tri_agents.html" with recherche_dynamique=True critere="nom" libelle="Nom" %}
+                    {% include "planning/entete_tri_agents.html" with recherche_dynamique=True critere="prenom" libelle="Prénom" %}
+                    {% include "planning/entete_tri_agents.html" with recherche_dynamique=True critere="matricule" libelle="Matricule" %}
+                    {% include "planning/entete_tri_agents.html" with recherche_dynamique=True critere="grade" libelle="Grade" %}
+                    <th scope="col">Fonctions</th>
+                    <th scope="col">Téléphone</th>
+                    <th scope="col">Adresse e-mail</th>
+                    {% if acces_administratif %}{% include "planning/entete_tri_agents.html" with recherche_dynamique=True critere="statut" libelle="État du compte" %}{% endif %}
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                {% for profil in profils %}
+                {% with agent=profil.utilisateur %}
+                {% with destination=profil.url_annuaire %}
+                <tr id="agent-{{ profil.pk }}" role="row">
+                    <td class="annuaire-photo" role="cell">
+                        {% include "planning/_avatar_agent.html" with taille=48 photo_visible=profil.photo_annuaire paresseux=True %}
+                    </td>
+                    <td class="annuaire-nom" role="cell">
+                        <a href="{{ destination }}" class="annuaire-fiche">
+                            {{ agent.last_name|default:agent.username }}<span class="annuaire-mobile"> {{ agent.first_name }}</span>
+                        </a>
+                    </td>
+                    <td class="annuaire-bureau" role="cell">{% if agent.first_name %}<a href="{{ destination }}" class="annuaire-fiche">{{ agent.first_name }}</a>{% else %}—{% endif %}</td>
+                    <td class="annuaire-matricule" role="cell"><span class="annuaire-mobile">Matricule </span>{{ agent.username }}</td>
+                    <td class="annuaire-grade" role="cell">{% include "planning/_grade.html" with grade=profil.grade only %}</td>
+                    <td class="annuaire-fonctions{% if not profil.fonctions.all %} annuaire-bureau{% endif %}" role="cell">
+                        {% for fonction in profil.fonctions.all %}
+                            {{ fonction.nom }}{% if not fonction.active %} (archivée){% endif %}{% if not forloop.last %}, {% endif %}
+                        {% empty %}—{% endfor %}
+                    </td>
+                    {% if agent.is_active or acces_administratif %}
+                        <td class="annuaire-contact{% if not profil.telephone_annuaire %} annuaire-bureau{% endif %}" role="cell">
+                            {% include "planning/_contact_agent.html" with numero=profil.telephone_annuaire annuaire=True only %}
+                        </td>
+                        <td class="annuaire-contact{% if not profil.courriel_annuaire %} annuaire-bureau{% endif %}" role="cell">
+                            {% include "planning/_contact_agent.html" with courriel=profil.courriel_annuaire annuaire=True only %}
+                        </td>
+                    {% else %}
+                        <td class="annuaire-bureau" role="cell">—</td><td class="annuaire-bureau" role="cell">—</td>
+                    {% endif %}
+                    {% if acces_administratif %}
+                    <td class="annuaire-etat" role="cell">
+                        {% include "planning/statut_agent.html" with etat=profil.etat_annuaire only %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endwith %}
+                {% endwith %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Aucun agent ne correspond aux filtres.</p>
+    {% endif %}

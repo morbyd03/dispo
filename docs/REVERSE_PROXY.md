@@ -20,7 +20,12 @@ Le reverse proxy doit contrôler les en-têtes transmis,
 notamment X-Forwarded-Proto, et préserver le nom d'hôte.
 
 Le serveur Gunicorn ne doit pas être directement accessible
-depuis Internet.
+depuis Internet. Borner la réception des en-têtes et du corps côté proxy
+et conserver la mise en tampon des requêtes quand le proxy la permet.
+Dimensionner les limites de corps en tenant compte des photos et des
+imports CSV. Quatre requêtes incomplètes peuvent occuper les quatre
+threads du serveur applicatif si elles lui parviennent simultanément.
+[Configuration du serveur HTTP](CONFIGURATION.md#serveur-http)
 
 ### Adresse utilisée pour la limitation
 

@@ -22,12 +22,14 @@ de couverture opérationnelle.
 - Planning hebdomadaire collectif.
 - Analyse de la couverture SSUAP et incendie.
 - Détection des qualifications manquantes.
-- Gestion des agents et des compétences.
+- Annuaire interne des agents actifs, avec recherche dynamique, filtres
+  conservés dans l’adresse, contacts directs et photos privées.
 - Référentiels fonctionnels des statuts, grades, fonctions, qualifications et catégories de qualifications.
 - Dates de validité des qualifications.
 - Matrice des fonctions et qualifications avec filtres, tri et prévisualisation des modifications.
-- Profil personnel avec téléphone et photo privée, demandes de mise à jour
-  et suivi des décisions des responsables habilités.
+- Fiche personnelle unique depuis le menu **Mon profil** ou l’annuaire.
+  Onglets sur ordinateur, accordéons sur smartphone, édition individuelle
+  selon les habilitations et création guidée des demandes personnelles.
 - Habilitations granulaires, profils cumulables, droits individuels et provenance.
 - Administration fonctionnelle séparée de Django Admin et confirmations des opérations sensibles.
 - Activation des comptes par e-mail.
@@ -50,7 +52,7 @@ de couverture opérationnelle.
 - Python 3.13
 - Django 5.2 LTS
 - SQLite
-- Gunicorn
+- Gunicorn, avec un worker gthread à quatre threads dans l’image Docker
 - WhiteNoise
 - Pillow pour le traitement des photos
 - FullCalendar

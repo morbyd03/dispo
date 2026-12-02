@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import _sqlite_maintenance as maintenance
+from test_http_fiches import verifier_fiches
 from test_http_import import requete, verifier_http
 
 
@@ -28,6 +29,7 @@ def verifier_cycle(dossier, smtp, *, verifier_cadence):
         f"EMAIL_PORT = {smtp.getsockname()[1]}\n"
         "EMAIL_HOST_USER = EMAIL_HOST_PASSWORD = ''\n"
         "EMAIL_USE_TLS = EMAIL_USE_SSL = False\n"
+        f"DISPO_PHOTOS_DIR = {str(dossier / 'photos')!r}\n"
     )
     sys.path[:0] = [str(dossier), "/app"]
     os.environ["PYTHONPATH"] = os.pathsep.join([str(dossier), "/app"])
@@ -81,7 +83,7 @@ def verifier_cycle(dossier, smtp, *, verifier_cadence):
     chemin_journal = dossier / "conteneur.log"
     with chemin_journal.open("w") as journal, subprocess.Popen(
         ["/app/entrypoint.sh", "gunicorn", "config.wsgi:application",
-         "--workers", "2", "--bind", f"unix:{chemin_socket}", "--access-logfile", "-"],
+         "--workers", "1", "--worker-class", "gthread", "--threads", "4", "--bind", f"unix:{chemin_socket}", "--access-logfile", "-"],
         start_new_session=True, stdout=journal, stderr=subprocess.STDOUT,
     ) as serveur:
         try:
@@ -96,6 +98,7 @@ def verifier_cycle(dossier, smtp, *, verifier_cadence):
                     preparer_expire()
             print(f"{len(delais)} purge(s) sans requête HTTP et restauration validées.", flush=True)
             verifier_http(chemin_socket, auteur.username, mot_de_passe, contenu)
+            verifier_fiches(chemin_socket, base)
             chemin_secret = "/%72einitialisation/compte-fictif/jeton-bidon-cycle/"
             assert requete(chemin_socket, chemin_secret, methode="GET")[0] == 200
             with transaction.atomic():
@@ -146,7 +149,7 @@ def verifier_cycle(dossier, smtp, *, verifier_cadence):
     journal_arret = dossier / "arret.log"
     with transaction.atomic(), journal_arret.open("w") as journal, subprocess.Popen(
         [sys.executable, "/app/superviser_web.py", "gunicorn", "config.wsgi:application",
-         "--workers", "2", "--bind", f"unix:{dossier}/arret.sock"],
+         "--workers", "1", "--worker-class", "gthread", "--threads", "4", "--bind", f"unix:{dossier}/arret.sock"],
         start_new_session=True, stdout=journal, stderr=subprocess.STDOUT,
     ) as superviseur:
         fin = time.monotonic() + 10
@@ -162,16 +165,16 @@ def verifier_cycle(dossier, smtp, *, verifier_cadence):
                 serveurs = [pid for pid, cmd in commandes.items() if b"gunicorn" in cmd]
                 if len(purges) == len(courriels) == len(serveurs) == 1:
                     workers = lire_enfants(serveurs[0])
-                    if len(workers) == 2:
+                    if len(workers) == 1:
                         break
                 time.sleep(0.05)
-            assert len(enfants) == 3 and len(purges) == len(courriels) == 1 and len(workers) == 2
+            assert len(enfants) == 3 and len(purges) == len(courriels) == 1 and len(workers) == 1
         finally:
             superviseur.send_signal(signal.SIGTERM)
             assert superviseur.wait(timeout=35) == 0
         assert all(not Path(f"/proc/{pid}").exists() for pid in enfants + workers)
         assert "CommandError" not in journal_arret.read_text()
-    print("Arrêt coordonné vérifié avec deux workers, une purge et le traitement des courriels.", flush=True)
+    print("Arrêt coordonné vérifié avec un worker gthread à quatre threads, une purge et le traitement des courriels.", flush=True)
     connections.close_all()
 
 

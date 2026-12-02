@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from . import catalogue_habilitations as cat
 from .autorisations import habilitations_requete
-from .models import Grade, ProfilHabilitation
+from .models import Competence, CompetenceAgent, FonctionAgent, Grade, ProfilHabilitation
 from .services.export_agents import exporter_agents_csv
 from .test_services_droits import BaseHabilitations
 
@@ -40,22 +40,43 @@ class RequetesHabilitationsTests(BaseHabilitations, TestCase):
             (self.ordinaire, "mon_profil", [], 11),
             (self.delegue, "mon_profil", [], 12),
             (self.responsable, "liste_agents", [], 13),
+            (self.ordinaire, "liste_agents", [], 12),
+            (self.ordinaire, "modifier_agent", [self.autre.pk], 12),
             (self.delegue, "qualifications_collectives", [], 15),
             (self.responsable, "liste_habilitations", [], 10),
             (self.responsable, "modifier_agent", [self.cible.pk], 14),
+            (self.responsable, "qualifications_agent", [self.cible.pk], 18),
             (self.delegue, "modifier_agent", [self.cible.pk], 14),
             (self.responsable, "demandes_a_traiter", [], 11),
         )
-        self.ajouter_titulaires(3, 15)
+        fonction = FonctionAgent.objects.create(nom="Responsabilité fictive pour la mesure")
+        qualification = Competence.objects.get(code="cod1")
+        premiers = [self.admin, self.cible, self.autre, *self.ajouter_titulaires(3, 15)]
+        mesures = {}
         for taille in (15, 100):
-            if taille == 100:
-                self.ajouter_titulaires(15, 100)
+            profils = premiers if taille == 15 else self.ajouter_titulaires(15, 100)
+            fonction.agents.add(*profils)
+            self.cible.__class__.objects.filter(pk__in=[profil.pk for profil in profils]).update(
+                photo="a" * 32 + ".jpg",
+            )
+            CompetenceAgent.objects.bulk_create([
+                CompetenceAgent(profil=profil, competence=qualification) for profil in profils
+            ])
             for navigateur, route, args, plafond in pages:
                 with self.subTest(taille=taille, route=route):
                     with CaptureQueriesContext(connection) as capture:
                         reponse = navigateur.get(reverse(route, args=args), secure=True)
                     self.assertEqual(reponse.status_code, 200)
                     self.assertLessEqual(len(capture), plafond)
+                    cle = (navigateur, route)
+                    if taille == 15:
+                        mesures[cle] = len(capture)
+                    else:
+                        self.assertEqual(len(capture), mesures[cle])
+                    if route == "liste_agents":
+                        sql = " ".join(requete["sql"] for requete in capture.captured_queries)
+                        self.assertNotIn("planning_competenceagent", sql)
+                        self.assertContains(reponse, 'loading="lazy"', count=taille)
 
     def test_apercus_collectifs_chargent_les_titulaires_en_bloc(self):
         profils = [self.autre, *self.ajouter_titulaires(3, 15)]

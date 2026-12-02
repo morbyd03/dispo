@@ -1,92 +1,27 @@
 {% extends "planning/base.html" %}
 {% load static %}
 
-{% block title %}Gestion des agents · {{ dispo_name }}{% endblock %}
+{% block title %}Annuaire · {{ dispo_name }}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
+<script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
 {% endblock %}
 
 {% block content %}
-<main class="interface-agents">
+<main class="interface-agents annuaire">
     <header class="entete-interface-agents">
-        <h1>{% if acces_administratif %}Gestion des agents{% else %}Gestion des qualifications{% endif %}</h1>
+        <h1>Annuaire</h1>
         <div class="actions-interface-agents">
-            {% if peut_ajouter %}
-            <a href="{% url 'ajouter_agent' %}" class="bouton-agents bouton-agents-principal">+ Ajouter un agent</a>
-            {% endif %}
-            {% if dispo_acces_qualifications or dispo_acces_fonctions %}
-            <a href="{% if dispo_acces_qualifications %}{% url 'qualifications_collectives' %}{% else %}{% url 'fonctions_collectives' %}{% endif %}" class="bouton-agents">Fonctions et qualifications</a>
-            {% endif %}
-            {% if request.user.is_superuser and request.user.is_active %}
-            <a href="{% url 'import_agents' %}" class="bouton-agents">Importer les agents</a>
-            <a href="{% url 'export_agents' %}" class="bouton-agents">Exporter les agents</a>
-            {% endif %}
+            {% if peut_ajouter %}<a href="{% url 'ajouter_agent' %}" class="bouton-agents bouton-agents-principal"><span>Ajouter<span class="annuaire-bureau"> un agent</span></span></a>{% endif %}
         </div>
     </header>
 
-    {% include "planning/filtres_agents.html" with tri_par_entetes=True %}
-    <div class="conteneur-tableau-agents" tabindex="0" role="region" aria-label="Liste des agents">
-        <table class="tableau-agents liste-agents">
-            <thead>
-                <tr>
-                    {% include "planning/entete_tri_agents.html" with critere="nom" libelle="Nom" %}
-                    {% include "planning/entete_tri_agents.html" with critere="prenom" libelle="Prénom" %}
-                    {% include "planning/entete_tri_agents.html" with critere="matricule" libelle="Matricule" %}
-                    {% include "planning/entete_tri_agents.html" with critere="grade" libelle="Grade" %}
-                    <th scope="col">Fonctions</th>
-                    <th scope="col">Compétences</th>
-                    {% include "planning/entete_tri_agents.html" with critere="statut" libelle="Statut" %}
-                    <th scope="col">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for profil in profils %}
-                <tr>
-                    <td>{{ profil.utilisateur.last_name|default:"—" }}</td>
-                    <td>{{ profil.utilisateur.first_name|default:"—" }}</td>
-                    <td>{{ profil.utilisateur.username }}</td>
-                    <td>{% include "planning/_grade.html" with grade=profil.grade only %}</td>
-                    <td>
-                        {% for fonction in profil.fonctions.all %}
-                            {{ fonction.nom }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            —
-                        {% endfor %}
-                    </td>
-                    <td>
-                        {% for attribution in profil.attributions_competences.all %}
-                            {{ attribution.competence.nom }} · {{ attribution.competence.libelle_categorie }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            —
-                        {% endfor %}
-                    </td>
-                    <td>
-                        {% include "planning/statut_agent.html" with utilisateur=profil.utilisateur only %}
-                    </td>
-
-                    <td>
-                        <div class="actions-interface-agents actions-ligne-agent">
-                            {% if profil.qualifications_autorisees %}
-                            <a href="{% url 'qualifications_agent' profil.pk %}">Qualifications</a>
-                            {% endif %}
-                            {% if profil.modification_autorisee %}
-                            <a href="{% url 'modifier_agent' profil.pk %}">Ouvrir la fiche</a>
-                            {% elif not profil.qualifications_autorisees %}
-                            <span class="texte-secondaire-agents">Compte protégé</span>
-                            {% endif %}
-                        </div>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="8">
-                        Aucun agent enregistré.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    {% include "planning/_recherche_annuaire.html" %}
+    <p class="etat-recherche" data-etat-recherche role="status"></p>
+    <div id="liste-resultats-annuaire" data-resultats>
+        {% include "planning/_resultats_annuaire.html" %}
     </div>
 </main>
 {% endblock %}

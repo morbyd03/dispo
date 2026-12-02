@@ -132,9 +132,13 @@
                 display: flex;
                 align-items: center;
                 gap: 15px;
+                position: sticky;
+                top: 0;
+                z-index: 2001;
                 background: var(--sidebar-bg);
                 color: white;
-                padding: 15px;
+                height: 3.5rem;
+                padding: 0 1rem;
             }
 
             .dispo-menu-toggle {
@@ -142,20 +146,32 @@
                 color: white;
                 border: 0;
                 font-size: 24px;
+                width: 44px;
+                height: 44px;
                 cursor: pointer;
             }
 
             .dispo-sidebar {
                 display: none;
                 position: fixed;
-                top: 60px;
+                top: 3.5rem;
                 bottom: 0;
                 left: 0;
-                height: calc(100dvh - 60px);
+                height: calc(100dvh - 3.5rem);
+                max-width: calc(100vw - 3rem);
+                overflow-y: auto;
                 z-index: 2000;
                 box-shadow: 5px 0 20px #0003;
             }
 
+            .dispo-menu-fond:not([hidden]) {
+                position: fixed;
+                inset: 3.5rem 0 0;
+                z-index: 1999;
+                background: #080b1266;
+            }
+
+            .dispo-menu-toggle:focus-visible { outline: 2px solid white; }
             .dispo-sidebar.ouverte {
                 display: flex;
             }
@@ -170,15 +186,15 @@
     <div class="dispo-mobile-bar">
         <button type="button"
                 class="dispo-menu-toggle"
-                aria-label="Menu de navigation"
+                aria-label="Ouvrir le menu"
                 aria-controls="dispo-sidebar"
-                aria-expanded="false"
-                onclick="basculerMenu(this)">
-            ☰
+                aria-expanded="false">
+            <span aria-hidden="true">☰</span>
         </button>
         <strong>{{ dispo_name }}</strong>
     </div>
 
+    <div class="dispo-menu-fond" hidden></div>
     <div class="dispo-layout">
 
         <aside class="dispo-sidebar" id="dispo-sidebar">
@@ -215,6 +231,12 @@
                     Mon profil
                 </a>
 
+                {% if dispo_acces_annuaire %}
+                {% with route=request.resolver_match.url_name %}
+                <a href="{% url 'liste_agents' %}"{% if route == 'liste_agents' or route == 'modifier_agent' or route == 'ajouter_agent' or route == 'qualifications_agent' %} class="active" aria-current="page"{% endif %}>Annuaire</a>
+                {% endwith %}
+                {% endif %}
+
                 {% include "planning/_navigation_administration.html" %}
             </nav>
 
@@ -244,14 +266,7 @@
 
     </div>
 
-    <script>
-        function basculerMenu(bouton) {
-            const ouvert = document.getElementById("dispo-sidebar")
-                .classList.toggle("ouverte");
-
-            bouton.setAttribute("aria-expanded", String(ouvert));
-        }
-    </script>
+    <script defer src="{% static 'planning/js/menu_lateral.js' %}"></script>
 
     {% block extra_scripts %}{% endblock %}
 </body>

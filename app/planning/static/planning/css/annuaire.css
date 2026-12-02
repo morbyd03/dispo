@@ -1,0 +1,90 @@
+.annuaire-agents td { overflow-wrap: anywhere; }
+.annuaire-fiche { font-weight: 700; }
+.annuaire-mobile { display: none; }
+.annuaire-agents tr:target > * { background: var(--primary-soft); }
+
+.recherche-annuaire {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: .45rem .6rem;
+}
+.recherche-annuaire [hidden] { display: none !important; }
+.recherche-annuaire-champ { flex: 1 1 15rem; }
+.recherche-annuaire-champ input { width: 100%; }
+.recherche-annuaire :is(input[type="search"], select, .bouton-agents, summary) { min-height: 2.5rem; }
+.recherche-annuaire summary {
+    padding: .5rem .65rem;
+    color: var(--text);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: .45rem;
+    cursor: pointer;
+}
+.recherche-annuaire [data-nombre-filtres]:not(:empty),
+.recherche-annuaire [data-indication-tri]:not(:empty) { color: var(--primary-text); }
+.recherche-annuaire details > div { padding: .45rem 0 0; }
+.recherche-annuaire details label { min-width: 0; }
+.etat-recherche:empty { display: none; }
+.etat-recherche { color: var(--danger); }
+#resultats-annuaire { font-size: .88rem; color: var(--text-muted); margin: .55rem 0; }
+
+.annuaire-contact a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .35rem;
+    color: var(--text);
+    text-decoration: none;
+}
+.annuaire-contact a:hover, .annuaire-fiche:hover { text-decoration: underline; }
+.annuaire-contact a span[aria-hidden] { color: var(--text-muted); flex-shrink: 0; }
+.annuaire-fiche { text-decoration: none; }
+.annuaire-agents th:first-child { width: 3.5rem; }
+.annuaire-agents tbody tr:nth-child(even) { background: var(--surface-alt); }
+
+@media (min-width: 1001px) {
+    .recherche-annuaire[data-active] .recherche-annuaire-tri,
+    .recherche-annuaire[data-active] .recherche-annuaire-filtres > summary { display: none; }
+    .recherche-annuaire[data-active] details > div { padding: 0; }
+    .annuaire-contact a span[aria-hidden] { display: none; }
+}
+@media (min-width: 1200px) {
+    .annuaire-contact a[href^="tel:"] { white-space: nowrap; }
+}
+@media (max-width: 1000px) {
+    .annuaire .entete-interface-agents { margin-bottom: .45rem; }
+    .recherche-annuaire-champ { flex: 1 0 100%; }
+    .recherche-annuaire details[open] { flex: 1 0 100%; }
+    .recherche-annuaire details[open] > summary { width: fit-content; }
+    .recherche-annuaire details > div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .recherche-annuaire .case-interface-agents { grid-column: 1 / -1; }
+    .annuaire .conteneur-tableau-agents { background: none; border: 0; overflow: visible; }
+    .annuaire-agents, .annuaire-agents tbody { display: block; }
+    .annuaire-agents thead, .annuaire-agents .annuaire-bureau, .annuaire .entete-interface-agents .annuaire-bureau { display: none; }
+    .annuaire-agents .annuaire-mobile { display: inline; }
+    .annuaire-agents tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: .15rem .65rem;
+        padding: .7rem;
+        margin-block: .4rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: .75rem;
+    }
+    .annuaire-agents tbody tr:nth-child(even) { background: var(--surface); }
+    .annuaire-agents tr:target {
+        outline: 2px solid var(--primary-text);
+        scroll-margin-block-start: 4rem;
+    }
+    .annuaire-agents tr:target > * { background: transparent; }
+    .annuaire-agents td { border: 0; padding: 0; grid-column: 2; }
+    .annuaire-agents .annuaire-photo { grid-column: 1; grid-row: 1 / span 3; }
+    .annuaire-agents :is(.annuaire-matricule, .annuaire-fonctions, .annuaire-etat) { color: var(--text-muted); font-size: .8rem; }
+    .annuaire-fiche { display: flex; flex-wrap: wrap; column-gap: .3em; align-items: center; min-height: 1.65rem; }
+    .annuaire-contact a { min-height: 1.6rem; padding-block: .15rem; }
+    .annuaire-contact a span:last-child { overflow-wrap: anywhere; min-width: 0; }
+}

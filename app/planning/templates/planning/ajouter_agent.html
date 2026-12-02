@@ -163,7 +163,7 @@
 
                 <div class="actions">
                     <button type="submit">Enregistrer</button>
-                    <a class="annuler" href="{% if dispo_acces_gestion_agents or dispo_acces_qualifications %}{% url 'liste_agents' %}{% else %}{% url 'mon_profil' %}{% endif %}">
+                    <a class="annuler" href="{% if dispo_acces_annuaire %}{% url 'liste_agents' %}{% else %}{% url 'mon_profil' %}{% endif %}">
                         Annuler
                     </a>
                 </div>

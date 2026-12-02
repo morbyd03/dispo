@@ -123,7 +123,7 @@ class ProfilPersonnelTests(TestCase):
         self.assertContains(reponse, self.competence.nom)
 
         self.assertEqual(
-            reponse.context["competences"][0].etat_validite,
+            reponse.context["formations"][0][1][0].etat_validite,
             "Valide",
         )
 
@@ -135,7 +135,7 @@ class ProfilPersonnelTests(TestCase):
         reponse = self.consulter()
 
         self.assertEqual(
-            reponse.context["competences"][0].etat_validite,
+            reponse.context["formations"][0][1][0].etat_validite,
             "Expirée",
         )
 
@@ -145,8 +145,8 @@ class ProfilPersonnelTests(TestCase):
         reponse = self.consulter()
 
         self.assertEqual(
-            reponse.context["competences"][0].etat_validite,
-            "Valide",
+            reponse.context["formations"][0][1][0].etat_validite,
+            "Expire bientôt",
         )
 
     def test_qualification_future(self):
@@ -157,8 +157,8 @@ class ProfilPersonnelTests(TestCase):
         reponse = self.consulter()
 
         self.assertEqual(
-            reponse.context["competences"][0].etat_validite,
-            "À venir",
+            reponse.context["formations"][0][1][0].etat_validite,
+            "Validité future",
         )
 
     def test_qualification_archivee(self):
@@ -170,14 +170,14 @@ class ProfilPersonnelTests(TestCase):
         reponse = self.consulter()
 
         self.assertEqual(
-            reponse.context["competences"][0].etat_validite,
+            reponse.context["formations"][0][1][0].etat_validite,
             "Archivée",
         )
 
     def test_menu_agent_ordinaire(self):
         reponse = self.consulter()
 
-        self.assertNotContains(
+        self.assertContains(
             reponse, reverse("liste_agents")
         )
 
@@ -186,7 +186,7 @@ class ProfilPersonnelTests(TestCase):
 
         reponse = self.consulter()
 
-        self.assertNotContains(
+        self.assertContains(
             reponse, reverse("liste_agents")
         )
 
@@ -203,7 +203,7 @@ class ProfilPersonnelTests(TestCase):
         )
 
         self.assertContains(
-            reponse, "Qualifications individuelles"
+            reponse, "Annuaire"
         )
 
     def test_menu_administrateur_dispo(self):
@@ -222,7 +222,7 @@ class ProfilPersonnelTests(TestCase):
         )
 
         self.assertContains(
-            reponse, "Gestion des agents"
+            reponse, "Annuaire"
         )
 
     def test_menu_superutilisateur(self):

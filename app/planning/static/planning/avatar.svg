@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-  <rect width="96" height="96" rx="18" fill="#dbe4eb"/>
-  <circle cx="48" cy="34" r="16" fill="#52667a"/>
-  <path d="M17 79a31 25 0 0 1 62 0z" fill="#52667a"/>
+  <style>
+    :root { color: #64788a }
+    @media (prefers-color-scheme: dark) { :root { color: #a4b4c3 } }
+  </style>
+  <circle cx="48" cy="35" r="15" fill="currentColor"/>
+  <path d="M22 76a26 22 0 0 1 52 0z" fill="currentColor"/>
 </svg>

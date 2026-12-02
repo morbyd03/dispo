@@ -8,6 +8,7 @@ from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import urlencode
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
@@ -66,11 +67,40 @@ def presenter_demandes(demandes, *, actuelle=None, avec_actuelle=False):
     return demandes
 
 
+TYPES_DEMANDE = (
+    (Nature.NOM, "Nom"), (Nature.PRENOM, "Prénom"), (Nature.MATRICULE, "Matricule"),
+    (Nature.GRADE, "Grade"), (Nature.FONCTION, "Fonctions"),
+    (Nature.QUALIFICATION, "Qualifications et dates de validité"),
+)
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET"])
+def nouvelle_demande(request):
+    from .fiches_agents import parametres_retour, url_profil
+
+    charger_profil_personnel(request.user.pk)
+    nature = request.GET.get("nature")
+    if nature:
+        if nature not in dict(TYPES_DEMANDE):
+            raise Http404
+        parametres = parametres_retour(request)
+        return redirect(reverse("demander_profil", args=[nature])
+                        + ("?" + urlencode(parametres) if parametres else ""))
+    return render(request, "planning/demander_profil.html", {
+        "types": TYPES_DEMANDE, "retour_annuaire": parametres_retour(request).get("retour"),
+        "retour_fiche": url_profil(request, rubrique="mes-demandes"),
+    })
+
+
 @login_required
 @never_cache
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def demander_modification(request, nature):
+    from .fiches_agents import parametres_retour, url_profil
+
     if nature not in Nature.values:
         raise Http404
     if nature == Nature.EMAIL:
@@ -99,13 +129,32 @@ def demander_modification(request, nature):
             formulaire.add_error(None, CONFLIT)
         else:
             messages.success(request, "Demande enregistrée." if len(demandes) == 1 else "Demandes enregistrées.")
-            return redirect(reverse_profil_demandes())
+            return redirect(url_profil(request, rubrique="mes-demandes"))
+    valeurs = {
+        Nature.NOM: auteur.last_name, Nature.PRENOM: auteur.first_name, Nature.MATRICULE: auteur.username,
+    }
+    actuelle = valeurs.get(nature)
+    if nature == Nature.GRADE:
+        actuelle = profil.grade
+    if nature == Nature.FONCTION:
+        actuelle = ", ".join(profil.fonctions.values_list("nom", flat=True))
+    formations = ()
+    if nature == Nature.QUALIFICATION:
+        from .fiches_agents import qualifications_detenues
+
+        formations = qualifications_detenues(profil)
+    parametres = parametres_retour(request)
     return render(request, "planning/demander_profil.html", {
-        "formulaire": formulaire, "nature": Nature(nature),
+        "formulaire": formulaire, "nature": Nature(nature), "actuelle": actuelle,
+        "afficher_actuelle": nature != Nature.QUALIFICATION, "formations": formations,
+        "retour_fiche": url_profil(request, rubrique="mes-demandes"),
+        "choix_type": reverse("nouvelle_demande_profil") + ("?" + urlencode(parametres) if parametres else ""),
     })
 
 
 def changer_email(request):
+    from .profil import afficher_profil
+
     auteur, _ = charger_profil_personnel(request.user.pk)
     exiger_cible_operationnelle(auteur)
     formulaire = ChangementEmailForm(request.POST if request.method == "POST" else None)
@@ -122,15 +171,17 @@ def changer_email(request):
         else:
             if demande is not None:
                 notifier_verification(request, demande.pk)
-                return redirect("verifier_email_profil", identifiant=demande.pk)
+                return retour_verification(request, demande.pk)
             formulaire.add_error("mot_de_passe", "Mot de passe actuel incorrect ou limite de tentatives atteinte.")
-    return render(request, "planning/demander_profil.html", {
-        "formulaire": formulaire, "changement_email": True,
-    })
+    return afficher_profil(request, compte={"actif": "email", "email": formulaire})
 
 
-def reverse_profil_demandes():
-    return reverse("mon_profil") + "#mes-demandes"
+def retour_verification(request, identifiant):
+    from .fiches_agents import parametres_retour
+
+    parametres = parametres_retour(request)
+    return redirect(reverse("verifier_email_profil", args=[identifiant])
+                    + ("?" + urlencode(parametres) if parametres else "") + "#compte-securite")
 
 
 def notifier_verification(request, identifiant):
@@ -149,7 +200,7 @@ def notifier_verification(request, identifiant):
 @require_POST
 def renvoyer_verification(request, identifiant):
     notifier_verification(request, identifiant)
-    return redirect("verifier_email_profil", identifiant=identifiant)
+    return retour_verification(request, identifiant)
 
 
 @login_required
@@ -157,9 +208,11 @@ def renvoyer_verification(request, identifiant):
 @sensitive_post_parameters("code")
 @require_http_methods(["GET", "POST"])
 def verifier_email(request, identifiant):
+    from .profil import afficher_profil
+
     demande = get_object_or_404(DemandeProfil, pk=identifiant, demandeur=request.user, nature=Nature.EMAIL)
     if demande.etat == Etat.OBSOLETE:
-        return render(request, "planning/verifier_email_profil.html", {"obsolete": demande.commentaire_decision})
+        return afficher_profil(request, compte={"actif": "email", "verification_obsolete": demande})
     if demande.etat != Etat.VERIFICATION:
         raise Http404
     formulaire = VerificationEmailForm(request.POST if request.method == "POST" else None)
@@ -178,15 +231,19 @@ def verifier_email(request, identifiant):
         else:
             if verifie:
                 logout(request)
-                return render(request, "planning/verifier_email_profil.html", {"termine": True})
+                return render(request, "planning/verifier_email_profil.html")
             formulaire.add_error("code", "Le code est invalide ou expiré. Réessayez plus tard si la limite est atteinte.")
-    return render(request, "planning/verifier_email_profil.html", {"formulaire": formulaire, "identifiant": identifiant})
+    return afficher_profil(request, compte={
+        "actif": "email", "verification": formulaire, "demande": demande,
+    })
 
 
 @login_required
 @never_cache
 @require_POST
 def annuler(request, identifiant):
+    from .fiches_agents import url_profil
+
     get_object_or_404(DemandeProfil, pk=identifiant, demandeur=request.user)
     try:
         annuler_demande(auteur_id=request.user.pk, identifiant=identifiant)
@@ -196,7 +253,7 @@ def annuler(request, identifiant):
         messages.error(request, CONFLIT)
     else:
         messages.success(request, "Demande annulée.")
-    return redirect(reverse_profil_demandes())
+    return redirect(url_profil(request, rubrique="mes-demandes"))
 
 
 def liste_autorisee(request):

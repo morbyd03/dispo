@@ -10,5 +10,5 @@
 {% endblock %}
 {% block libelle_enregistrement %}Définir le mot de passe{% endblock %}
 {% block annulation_formulaire %}
-    <a class="password-cancel" href="{% url 'modifier_agent' profil.pk %}">Annuler</a>
+    <a class="password-cancel" href="{{ retour_fiche }}">Annuler</a>
 {% endblock %}

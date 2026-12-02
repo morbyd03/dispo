@@ -209,7 +209,7 @@ class ReferentielsAgentsTests(TestCase):
             self.assertEqual(self.client.get(route, secure=True).status_code, 403)
             with self.assertRaises(PermissionDenied):
                 enregistrer_element(auteur_id=personne.pk, catalogue="grades", donnees={})
-        self.assertContains(reponse, "Qualifications individuelles")
+        self.assertContains(reponse, "Annuaire")
         self.assertContains(reponse, "Fonctions et qualifications")
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(route, secure=True), 'class="active" aria-current="page">Grades')

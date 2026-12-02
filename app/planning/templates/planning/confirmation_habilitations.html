@@ -23,7 +23,7 @@
         </li>
     {% endfor %}</ul>
     {% endif %}
-    <form method="post" action="{% url 'confirmer_habilitations' identifiant %}">
+    <form method="post" action="{% url 'confirmer_habilitations' identifiant %}{% querystring %}">
         {% csrf_token %}<button type="submit">Confirmer</button>
     </form>
     <p><a href="{{ retour }}">Retour</a></p>

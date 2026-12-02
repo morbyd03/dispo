@@ -1,0 +1,17 @@
+{% if edition_demandes %}
+    <a class="bouton-agents bouton-agents-principal" href="{% url 'nouvelle_demande_profil' %}{{ parametres_annuaire }}">Nouvelle demande</a>
+{% endif %}
+<h3>Historique</h3>
+{% for demande in demandes %}
+    <details class="profil-demande"{% if demande.nature == "email" and demande.etat == "obsolete" %} open{% endif %}>
+        <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {{ demande.get_etat_display }} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
+        {% if demande.libelle_categorie %}<p>Catégorie actuelle · {{ demande.libelle_categorie }}</p>{% endif %}
+        {% include "planning/_valeurs_demande.html" %}
+        {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}
+        {% if demande.annulable %}
+            <form method="post" action="{% url 'annuler_demande_profil' demande.pk %}{{ parametres_annuaire }}">
+                {% csrf_token %}<button class="bouton-agents" type="submit">Annuler cette demande</button>
+            </form>
+        {% endif %}
+    </details>
+{% empty %}<p>Aucune demande enregistrée.</p>{% endfor %}

@@ -17,6 +17,21 @@ Après une modification du fichier .env :
 | DJANGO_ALLOWED_HOSTS | Domaines autorisés, séparés par des virgules |
 | DJANGO_CSRF_TRUSTED_ORIGINS | Origines CSRF autorisées avec protocole |
 
+## Serveur HTTP
+
+L’image Docker lance Gunicorn 23 avec un worker, la classe `gthread` et
+quatre threads. Le timeout Gunicorn reste à 30 secondes et le délai HTTP
+keep-alive par défaut est de deux secondes. Le timeout supervise
+l’activité du worker. Un thread occupé à lire une requête HTTP incomplète
+peut rester en attente pendant que le worker répond aux autres clients.
+
+Les quatre threads peuvent être occupés simultanément. Pour une
+installation publique, placer l’application derrière un reverse proxy de
+confiance qui borne la lecture des requêtes et isoler le port Gunicorn.
+Le superviseur fourni conserve son traitement des signaux, les purges,
+le traitement des courriels et le filtrage des journaux.
+[Configuration du reverse proxy](REVERSE_PROXY.md)
+
 ## Sécurité
 
 | Variable | Description |

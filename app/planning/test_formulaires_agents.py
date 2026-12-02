@@ -4,7 +4,7 @@ from django.test import TestCase
 from .models import Grade, FonctionAgent, ProfilAgent
 from .formulaires_agents import (
     AgentForm,
-    AgentModificationForm,
+    IdentiteAgentForm,
 )
 
 
@@ -109,60 +109,25 @@ class FormulairesAgentsTests(TestCase):
         self.assertFalse(formulaire.is_valid())
         self.assertIn("fonctions", formulaire.errors)
 
-    def test_identifiants_proteges(self):
+    def test_identite_matricule_modifiable_sans_email_ni_fonctions(self):
         profil = self.creer_profil()
-
         self.donnees["matricule"] = "00999"
         self.donnees["email"] = "autre@example.com"
+        formulaire = IdentiteAgentForm(self.donnees, profil=profil)
+        self.assertTrue(formulaire.is_valid(), formulaire.errors)
+        donnees = formulaire.donnees_profil()
+        self.assertEqual(donnees["matricule"], "00999")
+        self.assertNotIn("email", donnees)
+        self.assertNotIn("fonctions_ids", donnees)
 
-        formulaire = AgentModificationForm(
-            self.donnees,
-            profil=profil,
-        )
-
-        self.assertTrue(
-            formulaire.is_valid(),
-            formulaire.errors,
-        )
-
-        self.assertEqual(
-            formulaire.cleaned_data["matricule"],
-            "00123",
-        )
-
-        self.assertEqual(
-            formulaire.cleaned_data["email"],
-            "jean.dupont@example.com",
-        )
-
-        self.assertNotIn(
-            "matricule",
-            formulaire.donnees_profil(),
-        )
-
-        self.assertNotIn(
-            "email",
-            formulaire.donnees_profil(),
-        )
-
-    def test_conservation_grade_et_fonction_inactifs(self):
+    def test_edition_identite_conserve_un_grade_archive(self):
         profil = self.creer_profil()
-
         self.grade.active = False
         self.grade.save(update_fields=["active"])
 
-        self.fonction.active = False
-        self.fonction.save(update_fields=["active"])
-
-        formulaire = AgentModificationForm(
-            self.donnees,
-            profil=profil,
-        )
-
-        self.assertTrue(
-            formulaire.is_valid(),
-            formulaire.errors,
-        )
+        formulaire = IdentiteAgentForm(self.donnees, profil=profil)
+        self.assertTrue(formulaire.is_valid(), formulaire.errors)
+        self.assertEqual(formulaire.donnees_profil()["grade_id"], self.grade.pk)
 
     def test_formulaire_sans_ecriture_en_base(self):
         formulaire = AgentForm(self.donnees)

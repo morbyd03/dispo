@@ -70,7 +70,7 @@ class AutoEditionTests(BaseMissionQuater, TestCase):
         self.assertRedirects(
             self.poster("telephone_personnel", donnees={"telephone": "+33 1 11", "profil": self.autre_profil.pk,
                                                        "first_name": "Non autorisé", "grade": ""}),
-            reverse("mon_profil"), fetch_redirect_response=False,
+            reverse("mon_profil") + "#identite", fetch_redirect_response=False,
         )
         self.profil.refresh_from_db()
         self.autre_profil.refresh_from_db()
@@ -149,7 +149,7 @@ class AutoEditionTests(BaseMissionQuater, TestCase):
         self.client.logout()
         self.assertEqual(self.ouvrir("consulter_photo_agent", self.profil.pk).status_code, 302)
         self.client.force_login(self.autre)
-        self.assertEqual(self.ouvrir("consulter_photo_agent", self.profil.pk).status_code, 403)
+        self.assertEqual(self.ouvrir("consulter_photo_agent", self.profil.pk).status_code, 200)
         self.client.force_login(self.admin)
         self.assertEqual(self.ouvrir("consulter_photo_agent", self.profil.pk).status_code, 200)
         for valeur in ("../../db.sqlite3", "0" * 32 + ".jpg"):
@@ -188,11 +188,11 @@ class AutoEditionTests(BaseMissionQuater, TestCase):
         ProfilAgent.objects.create(utilisateur=self.admin)
         self.assertContains(self.ouvrir("mon_profil"), "Mon planning")
         reponse = self.ouvrir("qualifications_agent", self.profil.pk)
-        self.assertContains(reponse, "Retour à la gestion des agents")
+        self.assertContains(reponse, "Retour à l’annuaire")
         self.assertNotContains(reponse, "Retour au planning")
         self.accorder(self.autre, "add_competenceagent")
         self.client.force_login(self.autre)
-        self.assertContains(self.ouvrir("qualifications_agent", self.profil.pk), "Retour aux qualifications individuelles")
+        self.assertContains(self.ouvrir("qualifications_agent", self.profil.pk), "Retour à l’annuaire")
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",

@@ -72,7 +72,7 @@ class InterfacesQualificationsTests(TestCase):
             date_expiration=date(2027, 12, 31),
         )
 
-    def soumettre(self, donnees=None, empreinte=None):
+    def soumettre(self, donnees=None, empreinte=None, confirmer=True):
         contenu = {
             "empreinte": (
                 empreinte
@@ -83,11 +83,18 @@ class InterfacesQualificationsTests(TestCase):
 
         contenu.update(donnees or {})
 
-        return self.client.post(
-            self.url,
-            contenu,
-            secure=True,
-        )
+        apercu = self.client.post(self.url, contenu, secure=True)
+        if confirmer and apercu.status_code == 200 and apercu.context["apercu"]:
+            return self.confirmer(apercu, personnelle=True)
+        return apercu
+
+    def confirmer(self, apercu, *, personnelle=False, retraits=True):
+        return self.client.post(self.url, {
+            "mode": "confirmer", "confirmation": "oui",
+            "confirmation_retraits": "oui" if retraits else "",
+            "confirmation_personnelle": "oui" if personnelle else "",
+            "confirmation_lot": apercu.context["apercu"]["preuve"],
+        }, secure=True)
 
     def test_affichage(self):
         reponse = self.client.get(
@@ -109,7 +116,9 @@ class InterfacesQualificationsTests(TestCase):
             secure=True,
         )
 
-        self.assertContains(reponse, self.url)
+        fiche = reverse("modifier_agent", args=[self.profil.pk])
+        self.assertContains(reponse, fiche)
+        self.assertContains(self.client.get(fiche, secure=True), self.url + "#qualifications")
 
     def test_attribution(self):
         reponse = self.soumettre({
@@ -141,7 +150,6 @@ class InterfacesQualificationsTests(TestCase):
 
         reponse = self.soumettre({
             f"competence_{self.pk}": "on",
-            f"date_validation_{self.pk}": "2027-01-01",
             f"date_expiration_{self.pk}": "2028-12-31",
         })
 
@@ -149,6 +157,7 @@ class InterfacesQualificationsTests(TestCase):
 
         attribution.refresh_from_db()
 
+        self.assertEqual(attribution.date_validation, date(2027, 1, 1))
         self.assertEqual(
             attribution.date_expiration,
             date(2028, 12, 31),
@@ -157,7 +166,11 @@ class InterfacesQualificationsTests(TestCase):
     def test_retrait(self):
         attribution = self.attribuer()
 
-        reponse = self.soumettre()
+        apercu = self.soumettre(confirmer=False)
+        self.assertContains(apercu, "Je confirme les retraits présentés")
+        self.assertEqual(self.confirmer(apercu, retraits=False).status_code, 302)
+        self.assertTrue(CompetenceAgent.objects.filter(pk=attribution.pk).exists())
+        reponse = self.confirmer(apercu)
 
         self.assertEqual(reponse.status_code, 302)
 
@@ -256,9 +269,11 @@ class InterfacesQualificationsTests(TestCase):
         ))
         self.client.force_login(self.agent)
         donnees = {f"competence_{self.pk}": "on"}
-        self.assertContains(self.soumettre(donnees), "Confirmez la modification de vos propres qualifications")
+        apercu = self.soumettre(donnees, confirmer=False)
+        self.assertContains(apercu, "Je confirme les modifications de mes propres qualifications")
+        self.assertEqual(self.confirmer(apercu).status_code, 302)
         self.assertFalse(CompetenceAgent.objects.exists())
-        self.assertEqual(self.soumettre({**donnees, "confirmation_personnelle": "oui"}).status_code, 302)
+        self.assertEqual(self.confirmer(apercu, personnelle=True).status_code, 302)
         self.assertTrue(CompetenceAgent.objects.filter(profil=self.profil, valide_par=self.agent).exists())
 
     def test_formulaire_obsolete_refuse(self):
@@ -318,23 +333,20 @@ class InterfacesQualificationsTests(TestCase):
         )
 
         self.assertEqual(reponse.status_code, 200)
-        self.assertContains(reponse, self.url)
-        self.assertContains(reponse, "Gestion des qualifications")
+        fiche = reverse("modifier_agent", args=[self.profil.pk])
+        self.assertContains(reponse, fiche)
+        self.assertContains(self.client.get(fiche, secure=True), self.url + "#qualifications")
+        self.assertContains(reponse, "Annuaire")
         self.assertFalse(reponse.context["acces_administratif"])
 
-    def test_validateur_sans_lien_consultation_administrative(self):
+    def test_validateur_sans_operations_administratives(self):
         self.autoriser("change_competenceagent")
         self.client.force_login(self.validateur)
-
-        reponse = self.client.get(
-            reverse("liste_agents"),
-            secure=True,
-        )
-
-        self.assertNotContains(
-            reponse,
-            reverse("modifier_agent", args=[self.profil.pk]),
-        )
+        fiche = reverse("modifier_agent", args=[self.profil.pk])
+        reponse = self.client.get(fiche, secure=True)
+        self.assertEqual(reponse.status_code, 200)
+        self.assertNotContains(reponse, 'id="compte-securite"')
+        self.assertNotContains(reponse, "Modifier l’identité administrative")
 
     def test_validateur_sans_lien_creation(self):
         self.autoriser("add_competenceagent")
@@ -359,7 +371,7 @@ class InterfacesQualificationsTests(TestCase):
             args=[self.profil.pk],
         )
 
-        self.assertEqual(self.client.get(url, secure=True).status_code, 403)
+        self.assertEqual(self.client.get(url, secure=True).status_code, 200)
 
         self.assertEqual(
             self.client.post(url, {}, secure=True).status_code,
@@ -396,7 +408,7 @@ class InterfacesQualificationsTests(TestCase):
 
         self.assertEqual(reponse.status_code, 403)
 
-    def test_agent_ordinaire_sans_acces_liste(self):
+    def test_agent_ordinaire_acces_liste(self):
         self.client.force_login(self.agent)
 
         reponse = self.client.get(
@@ -404,4 +416,4 @@ class InterfacesQualificationsTests(TestCase):
             secure=True,
         )
 
-        self.assertEqual(reponse.status_code, 403)
+        self.assertEqual(reponse.status_code, 200)
