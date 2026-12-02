@@ -8,6 +8,7 @@ function activerRecherche(formulaire) {
     const ordre = formulaire.elements.ordre;
     const compteurFiltres = formulaire.querySelector("[data-nombre-filtres]");
     const indicationTri = formulaire.querySelector("[data-indication-tri]");
+    const matrice = formulaire.hasAttribute?.("data-recherche-matrice");
     let temporisation;
     let requete;
 
@@ -34,6 +35,13 @@ function activerRecherche(formulaire) {
         requete?.abort();
     }
 
+    function mettreEnAttente() {
+        if (!matrice) return;
+        etat.textContent = "Chargement des résultats…";
+        resultats.hidden = true;
+        resultats.dispatchEvent(new Event("dispo:matrice-en-attente"));
+    }
+
     function synchroniserChamps(url) {
         const parametres = new URL(url).searchParams;
         for (const champ of formulaire.elements) {
@@ -42,7 +50,7 @@ function activerRecherche(formulaire) {
             if (champ.type === "checkbox") {
                 champ.checked = parametres.has(champ.name) && !["", "0", "false"].includes(valeur.toLowerCase());
             } else {
-                champ.value = valeur ?? "";
+                champ.value = valeur ?? champ.dataset?.defaut ?? "";
                 if (champ.tagName === "SELECT" && champ.selectedIndex < 0) champ.selectedIndex = 0;
             }
         }
@@ -51,9 +59,10 @@ function activerRecherche(formulaire) {
 
     async function charger(url, historique = true, focusTri = null) {
         interrompre();
+        mettreEnAttente();
         const controleur = new AbortController();
         requete = controleur;
-        etat.textContent = "";
+        if (!matrice) etat.textContent = "";
         resultats.setAttribute("aria-busy", "true");
         try {
             const reponse = await fetch(url, {
@@ -75,6 +84,12 @@ function activerRecherche(formulaire) {
             if (controleur.signal.aborted) return;
             resultats.innerHTML = html;
             resultats.hidden = false;
+            etat.textContent = "";
+            if (matrice) {
+                const options = resultats.querySelector("[data-options-qualification]")?.content.querySelector("select");
+                if (options) formulaire.elements.qualification.replaceChildren(...options.children);
+                resultats.dispatchEvent(new Event("dispo:matrice-chargee"));
+            }
             resultats.querySelector("[data-compteur]")?.setAttribute("role", "status");
             if (historique && url.href !== location.href) history.pushState(null, "", url);
             if (focusTri) {
@@ -111,6 +126,7 @@ function activerRecherche(formulaire) {
     let composition = false;
     const programmer = () => {
         interrompre();
+        mettreEnAttente();
         temporisation = setTimeout(() => charger(adresse()), 300);
     };
     recherche.addEventListener("compositionstart", () => { composition = true; interrompre(); });
@@ -118,18 +134,23 @@ function activerRecherche(formulaire) {
     recherche.addEventListener("input", () => { if (!composition) programmer(); });
     formulaire.addEventListener("change", evenement => {
         if (evenement.target === recherche) return;
+        if (matrice && evenement.target === formulaire.elements.categorie) {
+            formulaire.elements.qualification.value = "";
+        }
         actualiserIndications();
         charger(adresse());
     });
     const simple = evenement => evenement.button === 0
         && !evenement.metaKey && !evenement.altKey && !evenement.ctrlKey && !evenement.shiftKey;
-    formulaire.querySelector("[data-reinitialiser]")?.addEventListener("click", evenement => {
+    function reinitialiser(evenement) {
         if (!simple(evenement)) return;
         evenement.preventDefault();
         const url = new URL(evenement.currentTarget.href);
         synchroniserChamps(url);
         charger(url);
-    });
+    }
+    formulaire.querySelector("[data-reinitialiser]")?.addEventListener("click", reinitialiser);
+    if (matrice) document.getElementById("montrer-lot")?.addEventListener("click", reinitialiser);
     resultats.addEventListener("click", evenement => {
         const lien = evenement.target.closest("[data-tri]");
         if (!lien || !simple(evenement) || !tri || !ordre) return;

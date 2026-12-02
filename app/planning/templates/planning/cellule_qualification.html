@@ -1,6 +1,7 @@
 {% load l10n %}
 <td class="cellule-qualification" data-profil="{{ profil.pk|unlocalize }}" data-competence="{{ cellule.competence.pk|unlocalize }}"
     data-libelle="{{ profil }} · {{ cellule.competence.nom }}" data-attribuee="{% if cellule.attribution %}oui{% else %}non{% endif %}"
+    data-revision="{{ cellule.attribution.pk|unlocalize }}:{{ cellule.competence.version|unlocalize }}"
     data-debut="{{ cellule.attribution.date_validation|date:'Y-m-d' }}" data-fin="{{ cellule.attribution.date_expiration|date:'Y-m-d' }}"
     data-modifier="{% if cellule.modifier %}oui{% else %}non{% endif %}">
     <div class="contenu-cellule-qualification">
@@ -8,7 +9,7 @@
         <button type="button" class="basculer-cellule" data-basculer hidden aria-pressed="false"
                 aria-label="{% if cellule.attribution %}Préparer le retrait{% else %}Préparer l’attribution{% endif %} · {{ profil }} · {{ cellule.competence.nom }} · {{ cellule.etat }}"
                 title="{{ cellule.etat }}">
-            <span class="etat-{{ cellule.code_etat }}" aria-hidden="true">{{ cellule.symbole }}</span>
+            {% include "planning/_etat_qualification.html" with code=cellule.code_etat symbole=cellule.symbole etat=cellule.etat only %}
             <span data-marqueur hidden aria-hidden="true"></span>
         </button>
         {% endif %}

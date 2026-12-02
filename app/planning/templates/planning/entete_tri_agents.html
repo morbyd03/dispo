@@ -1,4 +1,4 @@
-<th scope="col" class="colonne-triable"{% if critere == filtres.critere_tri %}
+<th scope="col" class="colonne-triable{% if classe %} {{ classe }}{% endif %}"{% if deux_lignes %} rowspan="2"{% endif %}{% if critere == filtres.critere_tri %}
     aria-sort="{% if filtres.ordre_tri == 'desc' %}descending{% else %}ascending{% endif %}"{% endif %}>
     {% if critere == filtres.critere_tri and filtres.ordre_tri == 'asc' %}
     <a {% if recherche_dynamique %}data-tri="{{ critere }}" {% endif %}href="{% querystring filtres.data tri=critere ordre='desc' %}" aria-label="{{ libelle }} · Trier par ordre décroissant">

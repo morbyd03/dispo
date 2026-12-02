@@ -221,6 +221,39 @@ class QualificationsCollectivesTests(TestCase):
         reponse = self.previsualiser(filtres="?tri=champ_inconnu")
         self.assertIn("tri", reponse.context["filtres"].errors)
 
+    def test_fragment_des_deux_matrices_recherche_et_retour_vers_la_ligne(self):
+        agent = self.creer_agent("055", "Éric", "Évrard")
+        for route, rubrique in (("fonctions_collectives", "fonctions"),
+                                ("qualifications_collectives", "qualifications")):
+            with self.subTest(route=route):
+                url = reverse(route)
+                for recherche in ("évrard   Eric", "ERIC   evrard", "055"):
+                    reponse = self.client.get(url, {"recherche": recherche, "ordre": "desc"}, secure=True,
+                                              HTTP_X_DISPO_RESULTATS="1")
+                    self.assertEqual(reponse["X-Dispo-Resultats"], "1")
+                    self.assertIn("X-Dispo-Resultats", reponse["Vary"])
+                    self.assertIn("no-store", reponse["Cache-Control"])
+                    self.assertNotContains(reponse, "<!DOCTYPE")
+                    self.assertContains(reponse, 'name="agents"', count=1)
+                    self.assertContains(reponse, 'id="selection-tous-agents"')
+                    self.assertContains(reponse, 'aria-sort="descending"', count=1)
+                    ligne, = reponse.context["lignes"]
+                    self.assertEqual(ligne["profil"], agent)
+                    fiche = self.get(ligne["url_fiche"])
+                    self.assertEqual(fiche.context["rubrique"], rubrique)
+                    self.assertEqual(fiche.context["retour_matrice"], reponse.context["url_matrice"] + f"#agent-{agent.pk}")
+                self.assertFalse(PrevisualisationQualifications.objects.exists())
+
+    def test_matrice_ouvre_vers_le_profil_personnel_canonique(self):
+        agent = self.iris.utilisateur
+        self.donner_droits(agent, "add")
+        self.client.force_login(agent)
+        reponse = self.get(self.url + "?recherche=0002")
+        ligne, = reponse.context["lignes"]
+        self.assertTrue(ligne["url_fiche"].startswith(reverse("mon_profil") + "?"))
+        self.assertTrue(ligne["url_fiche"].endswith("#qualifications"))
+        self.assertEqual(self.get(ligne["url_fiche"]).context["rubrique"], "qualifications")
+
     def test_attribution_individuelle_sans_ecriture_avant_confirmation(self):
         apercu = self.previsualiser(date_validation="2026-11-29")
         self.assertContains(apercu, "Prévisualisation des qualifications")
@@ -512,7 +545,9 @@ class QualificationsCollectivesTests(TestCase):
         classe = 'class="carte-interface-agents actions-qualifications"'
         self.assertContains(reponse, f'<details {classe}>')
         self.assertContains(reponse, '<summary>Action sur la sélection</summary>', html=True)
-        self.assertContains(reponse, '<select name="tri"')
+        self.assertNotContains(reponse, '<select name="tri"')
+        self.assertContains(reponse, 'data-tri=', count=5)
+        self.assertContains(reponse, "Filtrer")
         self.assertContains(reponse, "Prévisualiser la sélection")
 
         reponse = self.previsualiser(action="operation-invalide")

@@ -88,8 +88,23 @@ class FiltresAgentsForm(forms.Form):
             | Q(utilisateur__username__icontains=recherche)
         )
 
+class FiltresNomsComposesForm(FiltresAgentsForm):
+    def rechercher(self, profils, recherche, recherche_normalisee):
+        recherche = " ".join(recherche.split())
+        profils = profils.alias(
+            nom_complet=Concat(TRIS_AGENTS["nom"], Value(" "), TRIS_AGENTS["prenom"]),
+            prenom_nom=Concat(TRIS_AGENTS["prenom"], Value(" "), TRIS_AGENTS["nom"]),
+        )
+        return super().rechercher(profils, recherche, CleAlphabetique(Value(recherche)))
 
-class FiltresAnnuaireForm(FiltresAgentsForm):
+    def criteres_recherche(self, recherche, recherche_normalisee):
+        return (
+            super().criteres_recherche(recherche, recherche_normalisee)
+            | Q(nom_complet__contains=recherche_normalisee) | Q(prenom_nom__contains=recherche_normalisee)
+        )
+
+
+class FiltresAnnuaireForm(FiltresNomsComposesForm):
     recherche = forms.CharField(
         label="Rechercher dans l’annuaire", required=False, max_length=150,
         widget=forms.TextInput(attrs={"type": "search", "placeholder": "Nom, prénom, matricule, e-mail…"}),
@@ -106,22 +121,11 @@ class FiltresAnnuaireForm(FiltresAgentsForm):
         if not avec_desactives:
             del self.fields["desactives"]
 
-    def rechercher(self, profils, recherche, recherche_normalisee):
-        recherche = " ".join(recherche.split())
-        profils = profils.alias(
-            nom_complet=Concat(TRIS_AGENTS["nom"], Value(" "), TRIS_AGENTS["prenom"]),
-            prenom_nom=Concat(TRIS_AGENTS["prenom"], Value(" "), TRIS_AGENTS["nom"]),
-        )
-        return super().rechercher(profils, recherche, CleAlphabetique(Value(recherche)))
-
     def criteres_recherche(self, recherche, recherche_normalisee):
         coordonnees = Q(utilisateur__email__icontains=recherche) | Q(telephone__icontains=recherche)
         if not self.avec_statut:
             coordonnees &= Q(utilisateur__is_active=True)
-        return (
-            super().criteres_recherche(recherche, recherche_normalisee) | coordonnees
-            | Q(nom_complet__contains=recherche_normalisee) | Q(prenom_nom__contains=recherche_normalisee)
-        )
+        return super().criteres_recherche(recherche, recherche_normalisee) | coordonnees
 
     def filtrer(self, profils):
         profils = super().filtrer(profils)
@@ -139,7 +143,11 @@ class FiltresAnnuaireForm(FiltresAgentsForm):
 SANS_CATEGORIE = "sans-categorie"
 
 
-class FiltresMatriceForm(FiltresAgentsForm):
+class FiltresMatriceForm(FiltresNomsComposesForm):
+    recherche = forms.CharField(
+        label="Rechercher un agent", required=False, max_length=150,
+        widget=forms.TextInput(attrs={"type": "search", "placeholder": "Nom, prénom, matricule…"}),
+    )
     categorie = forms.TypedChoiceField(
         label="Catégorie de qualifications", required=False,
         coerce=lambda valeur: None if valeur == SANS_CATEGORIE else int(valeur),
@@ -149,10 +157,13 @@ class FiltresMatriceForm(FiltresAgentsForm):
 
     def __init__(self, *args, categories, mode_fonctions=False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["grade"].empty_label = "Tous les grades"
+        self.fields["fonction"].empty_label = "Toutes les fonctions"
         if mode_fonctions:
             del self.fields["categorie"], self.fields["qualification"]
             return
-        self.fields["categorie"].choices = [("", "Toutes")] + [
+        self.fields["qualification"].empty_label = "Toutes les qualifications"
+        self.fields["categorie"].choices = [("", "Toutes les catégories")] + [
             (identifiant, libelle) for identifiant, libelle in categories.items()
         ]
         categorie = self.data.get("categorie")

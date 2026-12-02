@@ -4,15 +4,12 @@
         <ul class="fiche-liste fiche-qualifications">
             {% for attribution in attributions %}
             <li class="fiche-qualification">
+                {% include "planning/_etat_qualification.html" with code=attribution.code_etat symbole=attribution.symbole_validite etat=attribution.etat_validite only %}
                 <strong>{{ attribution.competence.nom }}</strong>
                 <span class="fiche-etat-qualification etat-{{ attribution.code_etat }}">
-                    <span aria-hidden="true">{% if attribution.code_etat == "valide" %}✓{% elif attribution.code_etat == "future" %}◷{% elif attribution.code_etat == "archivee" %}◆{% else %}!{% endif %}</span>
                     {{ attribution.etat_validite }}
                 </span>
-                <dl>
-                    <div><dt>Début de validité</dt><dd>{{ attribution.date_validation|date:"d/m/Y"|default:"Non renseigné" }}</dd></div>
-                    <div><dt>Fin de validité</dt><dd>{{ attribution.date_expiration|date:"d/m/Y"|default:"Non renseigné" }}</dd></div>
-                </dl>
+                {% include "planning/_dates_fiche_qualification.html" %}
             </li>
             {% endfor %}
         </ul>

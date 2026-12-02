@@ -24,7 +24,7 @@ from .autorisations import (
 from .filtres_agents import FiltresAnnuaireForm, TRIS_AGENTS
 from .models import FonctionAgent, ProfilAgent
 from .edition_fiches import edition_fiche
-from .fiches_agents import afficher_fiche, coordonnees_annuaire, droit_courriel, lire_fiche, url_fiche
+from .fiches_agents import afficher_fiche, coordonnees_annuaire, droit_courriel, lire_fiche, rubrique_matrice, url_fiche
 from .formulaires_agents import AgentForm
 from .formulaires_securite import DefinitionMotDePasseForm
 from .securite_sessions import actualiser_utilisateur_session
@@ -144,10 +144,12 @@ def modifier_agent(request, pk):
     personnel = request.user.pk == profil.utilisateur_id
     if personnel and request.method != "POST":
         edition = edition if edition in {"identite", "fonctions", "qualifications", "habilitations"} else None
-        return redirect(url_fiche(request, profil, rubrique=edition, edition=edition))
+        rubrique = rubrique_matrice(request)
+        return redirect(url_fiche(request, profil, rubrique=edition or (rubrique if rubrique != "identite" else None),
+                                  edition=edition))
     if request.method == "POST" or edition in {"identite", "fonctions"}:
         return edition_fiche(request, profil, rubrique=edition or "identite", personnel=personnel)
-    return afficher_fiche(request, profil, droits=droits)
+    return afficher_fiche(request, profil, droits=droits, rubrique=rubrique_matrice(request))
 
 
 @login_required

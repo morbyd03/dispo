@@ -41,23 +41,55 @@
     text-align: center;
 }
 
-.etat-valide { color: var(--success); }
+.etat-valide { color: var(--text); }
 .etat-expiration_proche { color: var(--warning); }
 .etat-expiree { color: var(--danger); }
-.etat-future { color: LinkText; }
+.etat-future { color: var(--info, LinkText); }
 .etat-non_attribuee,
 .etat-archivee { color: var(--text-muted); }
 
 .zone-matrice {
+    --largeur-selection: 2.7rem;
+    --largeur-nom: clamp(4.3rem, 11vw, 9.5rem);
+    --largeur-prenom: clamp(4.3rem, 10vw, 8rem);
+    min-width: 0;
+}
+
+.onglets-matrice {
     display: flex;
-    flex-direction: column;
-    max-height: calc(100dvh - 1.5rem);
     gap: .5rem;
+    margin-block: .5rem 1rem;
+}
+
+.onglets-matrice .bouton-agents {
+    min-height: 2.75rem;
+    font-weight: 650;
+}
+
+.onglets-matrice [aria-current="page"] {
+    background: var(--primary-soft);
+    border-color: var(--primary-text);
+    color: var(--primary-text);
+}
+
+.filtres-matrice {
+    max-width: none;
+}
+
+.compteur-matrice {
+    color: var(--text-muted);
+    font-size: .9rem;
+    margin-block: .4rem;
 }
 
 .conteneur-matrice {
     max-height: 60dvh;
     min-height: 6rem;
+}
+
+.zone-matrice .conteneur-matrice {
+    scroll-padding-block-start: var(--hauteur-entete, 8rem);
+    scroll-padding-inline-start: calc(var(--largeur-selection) + var(--largeur-nom) + var(--largeur-prenom));
 }
 
 @media (min-width: 801px) {
@@ -74,6 +106,10 @@
     overflow-wrap: anywhere;
 }
 
+.matrice-qualifications {
+    min-width: 100%;
+}
+
 .qualifications-collectives thead {
     position: sticky;
     top: 0;
@@ -88,26 +124,78 @@
     text-wrap: balance;
 }
 
+.matrice-qualifications thead th,
 .matrice-qualifications thead .categorie-matrice {
     background: var(--surface-hover);
     font-weight: 750;
 }
 
-.matrice-qualifications .agent-matrice {
+.matrice-qualifications :is(.selection-matrice, .nom-matrice, .prenom-matrice) {
     position: sticky;
-    left: 0;
     z-index: 2;
-    min-width: min(11rem, 43vw);
-    max-width: min(15rem, 48vw);
+    box-sizing: border-box;
+    background: var(--surface);
     text-align: left;
+}
+
+.matrice-qualifications .selection-matrice {
+    inset-inline-start: 0;
+    width: var(--largeur-selection);
+    min-width: var(--largeur-selection);
+    max-width: var(--largeur-selection);
+    text-align: center;
+}
+
+.matrice-qualifications .nom-matrice {
+    inset-inline-start: var(--largeur-selection);
+    width: var(--largeur-nom);
+    min-width: var(--largeur-nom);
+    max-width: var(--largeur-nom);
+}
+
+.matrice-qualifications .prenom-matrice {
+    inset-inline-start: calc(var(--largeur-selection) + var(--largeur-nom));
+    width: var(--largeur-prenom);
+    min-width: var(--largeur-prenom);
+    max-width: var(--largeur-prenom);
+    border-inline-end: 2px solid var(--border);
+}
+
+.matrice-qualifications thead :is(.selection-matrice, .nom-matrice, .prenom-matrice) {
+    z-index: 4;
+    background: var(--surface-hover);
+}
+
+.matrice-qualifications thead :is(.nom-matrice, .prenom-matrice) a {
+    flex-wrap: wrap;
+    gap: .15rem .3rem;
+    padding-inline: .3rem;
+    white-space: nowrap;
+}
+
+.matrice-qualifications thead .grade-matrice,
+.matrice-qualifications tbody tr > td:nth-child(5) {
+    min-width: 9.5rem;
+}
+
+.matrice-qualifications tbody :is(.nom-matrice, .prenom-matrice) a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.matrice-qualifications tbody tr:target > * {
+    border-bottom-color: var(--primary-text);
 }
 
 .matrice-qualifications .archives-matrice {
     min-width: 10.5rem;
 }
 
-.agent-matrice label {
+.selection-matrice input {
     cursor: pointer;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
 }
 
 .qualifications-collectives :is(table small, .information-lot) {
@@ -121,7 +209,7 @@
 .matrice-qualifications td.cellule-qualification {
     position: relative;
     padding: 0;
-    min-width: 5.5rem;
+    min-width: 7rem;
     text-align: center;
 }
 
@@ -135,7 +223,7 @@
     font-weight: 700;
 }
 
-.cellule-qualification[data-attribuee="oui"] .contenu-cellule-qualification {
+.cellule-qualification:has(.dates-cellule:not([hidden])) .contenu-cellule-qualification {
     padding-inline-end: 1.45rem;
 }
 
@@ -186,41 +274,48 @@
     outline-offset: -2px;
 }
 
-.matrice-qualifications td[data-attribuee="oui"] {
-    background: var(--surface-alt);
-}
-
-.matrice-qualifications td.prevu-attribuer,
-.qualifications-collectives :is(.prevu-attribuer, .changement-attributions) {
-    background: var(--success-bg);
+.qualifications-collectives .changement-attributions,
+.prevu-attribuer [data-marqueur],
+.legende-qualifications .prevu-attribuer {
     color: var(--success);
 }
 
-.matrice-qualifications td.prevu-modifier,
-.qualifications-collectives :is(.prevu-modifier, .changement-modifications) {
-    background: var(--warning-bg);
+.qualifications-collectives .changement-modifications,
+.prevu-modifier [data-marqueur],
+.legende-qualifications .prevu-modifier {
     color: var(--warning);
 }
 
-.matrice-qualifications td.prevu-retirer,
-.qualifications-collectives :is(.prevu-retirer, .changement-retraits) {
-    background: var(--danger-bg);
+.qualifications-collectives .changement-retraits,
+.prevu-retirer [data-marqueur],
+.legende-qualifications .prevu-retirer {
     color: var(--danger);
 }
 
-.cellule-qualification [data-marqueur] {
-    color: var(--text);
+[data-marqueur] {
     font-weight: 800;
 }
 
+.prevu-modifier [data-marqueur]::after {
+    content: " ◷";
+    font-size: .72em;
+}
+
+.operation-obsolete [data-marqueur] {
+    text-decoration: line-through;
+}
+
 .barre-lot-qualifications {
+    position: sticky;
+    bottom: .25rem;
+    z-index: 5;
     display: flex;
     flex: none;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: .4rem .75rem;
-    margin: 0;
+    margin: .5rem 0 0;
 }
 
 .bilan-lot-qualifications {
@@ -338,8 +433,14 @@
 }
 
 @media (max-width: 800px), (pointer: coarse) {
+    .zone-matrice {
+        --largeur-selection: 2.4rem;
+        --largeur-nom: clamp(3.35rem, 17vw, 4.4rem);
+        --largeur-prenom: var(--largeur-nom);
+    }
+
     .matrice-qualifications td.cellule-qualification {
-        min-width: 6rem;
+        min-width: 7rem;
     }
 
     .contenu-cellule-qualification {
@@ -351,7 +452,7 @@
         height: 2.75rem;
     }
 
-    .cellule-qualification[data-attribuee="oui"] .contenu-cellule-qualification,
+    .cellule-qualification:has(.dates-cellule:not([hidden])) .contenu-cellule-qualification,
     .cellule-qualification:has(.dates-cellule:not([hidden])) .basculer-cellule {
         padding-inline-end: 2.5rem;
     }

@@ -14,7 +14,7 @@ from . import catalogue_habilitations as cat
 from .autorisations import habilitations_requete, peut_consulter_annuaire, profils_visibles_annuaire
 from .demandes_profil import CONFLIT
 from .edition_fiches import edition_fiche
-from .fiches_agents import afficher_fiche, chargement_fiches, url_profil
+from .fiches_agents import afficher_fiche, chargement_fiches, rubrique_matrice, url_profil
 from .formulaires_profil import PhotoPersonnelleForm, TelephonePersonnelForm
 from .models import ProfilAgent
 from .services.profil import charger_profil_personnel, chemin_photo, modifier_photo, modifier_telephone
@@ -57,7 +57,7 @@ def afficher_profil(request, *, telephone=None, photo=None, compte=None):
         if cat.MODIFIER in droits:
             return redirect(url_profil(request, rubrique="identite", edition="identite"))
         return afficher_fiche(request, profil, personnel=True, droits=droits, edition_telephone=True)
-    rubrique = "compte-securite" if request.GET.get("rubrique") == "compte-securite" else "identite"
+    rubrique = "compte-securite" if request.GET.get("rubrique") == "compte-securite" else rubrique_matrice(request)
     return afficher_fiche(request, profil, personnel=True, droits=droits, rubrique=rubrique)
 
 

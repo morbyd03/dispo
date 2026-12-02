@@ -2,6 +2,10 @@
 
 ## En développement — Unreleased
 
+- Mission 04 quinquies C2. Matrices harmonisées, recherche et filtres
+  dynamiques, en-têtes fixes et conservation des lots entre les
+  contextes. Préparation des qualifications directement dans la fiche.
+
 - Mission 04 quinquies C1 ter. Bloc Identité avec un seul crayon,
   téléphone personnel modifiable directement et confirmations
   administratives dans la fiche. Changement de mot de passe et vérification

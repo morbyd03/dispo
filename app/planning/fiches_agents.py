@@ -19,11 +19,13 @@ from .demandes_profil import Etat, Nature, presenter_demandes
 from .filtres_agents import FiltresAnnuaireForm, TRIS_AGENTS
 from .formulaires_profil import ChangementEmailForm, PhotoPersonnelleForm, TelephonePersonnelForm
 from .formulaires_securite import ChangementMotDePasseForm
+from .formulaires_agents import QualificationsAgentForm
 from .models import (
     DemandeProfil, FonctionAgent, ProfilHabilitation, ordre_categories_qualifications,
 )
-from .qualifications import LIBELLES_ETATS_QUALIFICATION, etat_affiche_qualification
+from .qualifications import LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS, etat_affiche_qualification
 from .services.agents import verifier_gestion_statut
+from .services.competences import empreinte_qualifications
 from .services.demandes_profil import droits_demandes
 
 
@@ -68,12 +70,15 @@ def chargement_fiches(profils, droits):
 
 
 def parametres_retour(request):
+    matrice = request.GET.get("matrice")
+    if matrice in {"fonctions", "qualifications"}:
+        return {"matrice": matrice, "retour_matrice": request.GET.get("retour_matrice", "")}
     return {"retour": request.GET["retour"]} if "retour" in request.GET else {}
 
 
-def url_profil(request, *, rubrique=None, edition=None):
-    parametres = parametres_retour(request)
-    if rubrique == "compte-securite":
+def url_profil(request, *, rubrique=None, edition=None, navigation=None):
+    parametres = navigation.copy() if navigation is not None else parametres_retour(request)
+    if rubrique and ("matrice" in parametres or rubrique == "compte-securite"):
         parametres["rubrique"] = rubrique
     if edition:
         parametres["edition"] = edition
@@ -81,14 +86,41 @@ def url_profil(request, *, rubrique=None, edition=None):
             + ("#" + rubrique if rubrique else ""))
 
 
-def url_fiche(request, profil, *, rubrique=None, edition=None):
+def url_fiche(request, profil, *, rubrique=None, edition=None, navigation=None):
     if request.user.pk == profil.utilisateur_id:
-        return url_profil(request, rubrique=rubrique, edition=edition)
-    parametres = parametres_retour(request)
+        return url_profil(request, rubrique=rubrique, edition=edition, navigation=navigation)
+    parametres = navigation.copy() if navigation is not None else parametres_retour(request)
+    if rubrique and "matrice" in parametres:
+        parametres["rubrique"] = rubrique
     if edition:
         parametres["edition"] = edition
     return (reverse("modifier_agent", args=[profil.pk]) + ("?" + urlencode(parametres) if parametres else "")
             + ("#" + rubrique if rubrique else ""))
+
+
+def rubrique_matrice(request):
+    rubrique = request.GET.get("rubrique")
+    if "matrice" in parametres_retour(request) and rubrique in {"fonctions", "qualifications"}:
+        return rubrique
+    return "identite"
+
+
+def retour_matrice(request, profil, droits):
+    parametres = parametres_retour(request)
+    matrice = parametres.get("matrice")
+    if matrice == "fonctions" and peut_gerer_fonctions(request.user, droits=droits):
+        route = "fonctions_collectives"
+    elif matrice == "qualifications" and peut_gerer_qualifications(request.user, droits=droits):
+        route = "qualifications_collectives"
+    else:
+        return ""
+    criteres = QueryDict(parametres["retour_matrice"], mutable=True)
+    champs = {"recherche", "grade", "fonction", "tri", "ordre", "desactives"}
+    if matrice == "qualifications":
+        champs |= {"categorie", "qualification"}
+    for champ in criteres.keys() - champs:
+        del criteres[champ]
+    return reverse(route) + ("?" + criteres.urlencode() if criteres else "") + f"#agent-{profil.pk}"
 
 
 def retour_annuaire(request, profil, droits):
@@ -105,13 +137,16 @@ def retour_annuaire(request, profil, droits):
     )
 
 
-def qualifications_detenues(profil):
-    attributions = profil.attributions_competences.select_related("competence__categorie").only(
-        "profil_id", "date_validation", "date_expiration", "competence__nom", "competence__active",
-        "competence__categorie__nom", "competence__categorie__active",
-    ).order_by(
-        *ordre_categories_qualifications("competence__"), "competence__nom", "pk",
-    )
+def qualifications_detenues(profil, *, formulaire=None):
+    if formulaire is not None:
+        attributions = (formulaire.attributions[c.pk] for c in formulaire.catalogue if c.pk in formulaire.attributions)
+    else:
+        attributions = profil.attributions_competences.select_related("competence__categorie").only(
+            "profil_id", "date_validation", "date_expiration", "competence__nom", "competence__active",
+            "competence__categorie__nom", "competence__categorie__active",
+        ).order_by(
+            *ordre_categories_qualifications("competence__"), "competence__nom", "pk",
+        )
     reference = timezone.localdate()
     groupes = []
     for _, attributions_categorie in groupby(attributions, key=lambda a: a.competence.categorie_id):
@@ -119,6 +154,7 @@ def qualifications_detenues(profil):
         for attribution in lignes:
             attribution.code_etat = etat_affiche_qualification(attribution, reference)
             attribution.etat_validite = LIBELLES_ETATS_QUALIFICATION[attribution.code_etat]
+            attribution.symbole_validite = SYMBOLES_QUALIFICATIONS[attribution.code_etat]
         groupes.append((lignes[0].competence.libelle_categorie, lignes))
     return groupes
 
@@ -228,17 +264,32 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
     gerer_fonctions = profil is not None and peut_gerer_fonctions(auteur, droits=droits)
     gerer_qualifications = profil is not None and peut_gerer_qualifications(auteur, droits=droits)
     gerer_identite = profil is not None and cat.MODIFIER in droits
+    formulaire_qualifications = None
+    empreinte_formulaire = None
+    if gerer_qualifications and not (rubrique == "qualifications" and apercu):
+        if rubrique == "qualifications" and formulaire is not None:
+            formulaire_qualifications, empreinte_formulaire = formulaire, empreinte
+        else:
+            formulaire_qualifications = QualificationsAgentForm(profil=profil, validateur=auteur, droits=droits)
+            empreinte_formulaire = empreinte_qualifications(
+                profil, catalogue=formulaire_qualifications.catalogue,
+                attributions=formulaire_qualifications.attributions.values(),
+            )
     donnees = {
         "profil": profil, "agent": agent, "personnel": personnel, "administratif": administratif,
         "afficher_coordonnees": personnel or agent.is_active or administratif,
         "telephone_visible": telephone_visible, "photo_visible": photo_visible, "courriel_visible": courriel_visible,
-        "fonctions": fonctions, "formations": qualifications_detenues(profil) if profil else (),
+        "fonctions": fonctions,
+        "formations": qualifications_detenues(profil, formulaire=formulaire_qualifications) if profil else (),
+        "formulaire_qualifications": formulaire_qualifications, "empreinte_qualifications": empreinte_formulaire,
         "gerer_fonctions": gerer_fonctions, "gerer_qualifications": gerer_qualifications,
         "edition_telephone": edition_telephone,
         "formulaire": formulaire, "rubrique": rubrique, "empreinte": empreinte, "apercu": apercu,
     }
-    if profil and (not personnel or "retour" in request.GET):
-        donnees["retour_annuaire"] = retour_annuaire(request, profil, droits)
+    if profil:
+        donnees["retour_matrice"] = retour_matrice(request, profil, droits)
+        if not donnees["retour_matrice"] and (not personnel or "retour" in request.GET):
+            donnees["retour_annuaire"] = retour_annuaire(request, profil, droits)
     parametres = parametres_retour(request)
     requete = "?" + urlencode(parametres) if parametres else ""
     donnees["parametres_annuaire"] = requete
@@ -250,6 +301,7 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
                 url_profil(request, rubrique="qualifications", edition="qualifications") if personnel
                 else reverse("qualifications_agent", args=[profil.pk]) + requete + "#qualifications"
             ),
+            "retour_qualifications": url_fiche(request, profil, rubrique="qualifications"),
             "edition_habilitations": (
                 url_profil(request, rubrique="habilitations", edition="habilitations") if personnel
                 else reverse("droits_agent", args=[profil.pk]) + requete + "#habilitations"

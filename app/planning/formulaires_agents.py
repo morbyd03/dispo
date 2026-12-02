@@ -1,5 +1,8 @@
+from itertools import groupby
+
 from django import forms
 from django.db.models import Q
+from django.utils import timezone
 
 from .models import Grade, FonctionAgent
 from . import catalogue_habilitations as cat
@@ -11,6 +14,7 @@ from .identites import (
     normaliser_prenom,
     verifier_matricule_unique,
 )
+from .qualifications import LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS, etat_affiche_qualification
 
 
 class ProfilAgentForm(forms.Form):
@@ -248,10 +252,11 @@ class QualificationsAgentForm(forms.Form):
         super().__init__(data, **kwargs)
         self.profil = profil
 
-        self.competences = list(
-            Competence.objects.filter(active=True)
-            .select_related("categorie")
-        )
+        self.catalogue = list(Competence.objects.select_related("categorie"))
+        self.competences = [competence for competence in self.catalogue if competence.active]
+        for competence in self.catalogue:
+            if competence.pk in self.attributions:
+                self.attributions[competence.pk].competence = competence
 
         if droits is None:
             droits = provenance_habilitations(validateur)
@@ -295,15 +300,39 @@ class QualificationsAgentForm(forms.Form):
                 )
 
     def lignes_competences(self):
-        return [
-            {
+        reference = timezone.localdate()
+        for competence in self.catalogue:
+            attribution = self.attributions.get(competence.pk)
+            if not (competence.active or attribution):
+                continue
+            etat = etat_affiche_qualification(attribution, reference)
+            ligne = {
                 "competence": competence,
-                "choix": self[f"competence_{competence.pk}"],
-                "debut": self[f"date_validation_{competence.pk}"],
-                "fin": self[f"date_expiration_{competence.pk}"],
+                "attribution": attribution,
+                "code_etat": etat,
+                "etat": LIBELLES_ETATS_QUALIFICATION[etat],
+                "symbole": SYMBOLES_QUALIFICATIONS[etat],
             }
-            for competence in self.competences
-        ]
+            if competence.active:
+                ligne.update({
+                    "choix": self[f"competence_{competence.pk}"],
+                    "debut": self[f"date_validation_{competence.pk}"],
+                    "fin": self[f"date_expiration_{competence.pk}"],
+                })
+            yield ligne
+
+    def groupes_competences(self):
+        modifiees = set(self.changed_data) | set(self.errors) if self.is_bound else set()
+        for _, lignes in groupby(self.lignes_competences(), key=lambda ligne: ligne["competence"].categorie_id):
+            lignes = list(lignes)
+            yield {
+                "titre": lignes[0]["competence"].libelle_categorie,
+                "lignes": lignes,
+                "ouvert": any(
+                    champ.name in modifiees for ligne in lignes
+                    for nom in ("choix", "debut", "fin") if (champ := ligne.get(nom)) is not None
+                ),
+            }
 
     def clean(self):
         donnees = super().clean()

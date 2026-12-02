@@ -1,0 +1,27 @@
+<form method="get" action="{{ url_filtres }}" class="recherche-annuaire filtres-agents filtres-matrice"
+      data-recherche-dynamique="resultats-matrice" data-recherche-matrice>
+    {{ filtres.non_field_errors }}
+    <input type="hidden" name="tri" value="{{ filtres.critere_tri }}" data-defaut="nom">
+    <input type="hidden" name="ordre" value="{{ filtres.ordre_tri }}" data-defaut="asc">
+    {{ filtres.tri.errors }}{{ filtres.ordre.errors }}
+    <div class="recherche-annuaire-champ">
+        <label class="texte-accessible" for="{{ filtres.recherche.id_for_label }}">{{ filtres.recherche.label }}</label>
+        {{ filtres.recherche }}{{ filtres.recherche.errors }}
+    </div>
+    <details class="recherche-annuaire-filtres" data-panneau-filtres{% if filtres.errors %} open{% endif %}>
+        <summary>Filtres <span data-nombre-filtres></span></summary>
+        <div class="champs-interface-agents">
+            <label><span class="texte-accessible">{{ filtres.grade.label }}</span>{{ filtres.grade }}</label>
+            <label><span class="texte-accessible">{{ filtres.fonction.label }}</span>{{ filtres.fonction }}</label>
+            {% if filtres.categorie %}
+            <label><span class="texte-accessible">{{ filtres.categorie.label }}</span>{{ filtres.categorie }}</label>
+            <label><span class="texte-accessible">{{ filtres.qualification.label }}</span>{{ filtres.qualification }}</label>
+            {{ filtres.categorie.errors }}{{ filtres.qualification.errors }}
+            {% endif %}
+            <label class="case-interface-agents">{{ filtres.desactives }} Désactivés inclus</label>
+            {{ filtres.grade.errors }}{{ filtres.fonction.errors }}{{ filtres.desactives.errors }}
+        </div>
+    </details>
+    <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
+    <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+</form>

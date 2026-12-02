@@ -62,6 +62,15 @@ LIBELLES_ETATS_QUALIFICATION = {
     "archivee": "Archivée",
 }
 
+SYMBOLES_QUALIFICATIONS = {
+    "non_attribuee": "–",
+    "valide": "✓",
+    "expiration_proche": "⚠",
+    "expiree": "!",
+    "future": "◷",
+    "archivee": "◆",
+}
+
 
 def etat_affiche_qualification(attribution, date_reference):
     if attribution is None:

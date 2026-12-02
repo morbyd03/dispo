@@ -1957,21 +1957,45 @@ fictives et les éléments de recette. [Rapport C1 ter](LIVRAISON_MISSION_04_QUI
 
 ### Évolutions reportées
 
-- **C2.** Harmoniser les matrices de fonctions et qualifications. Séparer
-  les cases de sélection et les noms, rendre les noms cliquables vers la
-  rubrique concernée, rendre les onglets plus visibles et ajouter la
-  recherche et les filtres dynamiques. Gérer les qualifications dans
-  la fiche sans bouton préalable **Gérer les qualifications**. Préparer
-  les changements par catégorie puis valider le lot. Conserver les
-  dates, confirmations et droits.
 - **C3.** Gérer les habilitations directement dans la fiche et distinguer
   les attributions individuelles des habilitations héritées des profils.
   Conserver les protections du lot A et les exigences C3 déjà établies.
 - **C4.** Intégrer le formulaire **Nouvelle demande** dans **Mes demandes**,
   harmoniser l’historique et reprendre les autres exigences C4 déjà
   définies, dont les parcours de décision, de navigation et d’erreur.
+  Afficher les commentaires de décision dans le détail déplié de l’historique.
 - **Sexies.** Étudier la modernisation des icônes de contact et le
   masquage ou la désactivation de **Réinitialiser** en l’absence de filtre.
   Harmoniser la navigation mobile dans l’ensemble de l’application.
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Mission Codex 04 quinquies C2
+
+Les deux matrices partagent une recherche dynamique, des en-têtes
+triables et une sélection des agents affichés. Les en-têtes et les
+colonnes d’identification restent accessibles pendant le défilement.
+Chaque matrice conserve son lot lors des changements de contexte dans
+l’onglet du navigateur. Les qualifications se préparent directement
+dans la rubrique de la fiche selon les droits effectifs.
+[Rapport C2](LIVRAISON_MISSION_04_QUINQUIES_C2.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+### Clôture de la mission 04 quinquies C2 — 3 décembre 2026
+
+C2 déployée et validée localement par le responsable.
+Recette humaine : 32/32, smartphone physique compris.
+Migration 0029 inchangée. Gunicorn stable.
+
+Point non bloquant à intégrer à C3 :
+dans les matrices, le symbole d'une opération préparée doit
+remplacer visuellement celui de l'état enregistré, et non
+s'y juxtaposer. L'état enregistré doit rester disponible
+pour les contrôles métier et l'accessibilité.
+L'annulation de l'opération restaure son affichage initial.
+Appliquer cette convention aux composants mutualisés,
+sans masquer les informations distinctes de provenance
+des habilitations héritées.
+
+C3, C4 et sexies restent à réaliser.

@@ -1,9 +1,9 @@
 "use strict";
 
 const MARQUEURS = {
-    attribuer: {symbole: "+", libelle: "Attribution prévue"},
-    modifier: {symbole: "↔", libelle: "Modification des dates prévue"},
-    retirer: {symbole: "−", libelle: "Retrait prévu"},
+    attribuer: {symbole: "✓", libelle: "Attribution prévue"},
+    modifier: {symbole: "✓", libelle: "Modification des dates prévue"},
+    retirer: {symbole: "×", libelle: "Retrait prévu"},
 };
 
 function cleCellule(profil, competence) {
@@ -34,7 +34,7 @@ function compterOperations(lot) {
 }
 
 function activerMatrice() {
-    const formulaire = document.getElementById("operation-qualifications");
+    let formulaire = document.getElementById("operation-qualifications");
     const formulaireLot = document.getElementById("previsualiser-lot");
     const barre = document.getElementById("barre-lot");
     if (!formulaire || !formulaireLot || !barre) return;
@@ -42,8 +42,10 @@ function activerMatrice() {
     const envoyer = document.getElementById("envoyer-lot");
     const effacer = document.getElementById("effacer-lot");
     const information = document.getElementById("information-lot");
-    const agents = [...formulaire.querySelectorAll('input[name="agents"]')];
-    const compteurAgents = document.getElementById("nombre-agents");
+    const resultats = document.getElementById("resultats-matrice");
+    const avertissement = document.getElementById("lot-masque");
+    const montrerLot = document.getElementById("montrer-lot");
+    let agents, compteurAgents, selectionTous;
     const dialogue = document.getElementById("dates-cellule");
     const formulaireDates = document.getElementById("formulaire-dates-cellule");
     const appliquerDates = document.getElementById("appliquer-dates-cellule");
@@ -54,6 +56,10 @@ function activerMatrice() {
     const fin = formulaireDates?.elements.date_expiration;
     const lot = new Map();
     const cellules = new Map();
+    const signatures = new Map();
+    const cleBrouillon = formulaireLot.dataset.brouillon;
+    let brouillonConserve = false;
+    let suiviEntete;
     const limite = Number(formulaireLot.dataset.limite);
     let celluleCourante;
 
@@ -72,6 +78,39 @@ function activerMatrice() {
         if (lot.size) window.addEventListener("beforeunload", avertirAvantDepart);
     }
 
+    function lireBrouillon() {
+        try {
+            const contenu = cleBrouillon && window.sessionStorage.getItem(cleBrouillon);
+            return contenu ? JSON.parse(contenu) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function memoriserBrouillon() {
+        if (!cleBrouillon) return;
+        try {
+            if (lot.size) {
+                window.sessionStorage.setItem(cleBrouillon, JSON.stringify(
+                    [...lot].map(([cle, operation]) => [operation, signatures.get(cle)]),
+                ));
+            } else {
+                window.sessionStorage.removeItem(cleBrouillon);
+            }
+            brouillonConserve = true;
+        } catch {
+            brouillonConserve = false;
+        }
+    }
+
+    function signatureCellule(cellule) {
+        return JSON.stringify(cellule.etat);
+    }
+
+    function celluleModifiee(cellule) {
+        return signatures.get(cellule.cle) !== signatureCellule(cellule);
+    }
+
     function actualiserBilan() {
         const compteurs = compterOperations(lot);
         for (const [action, nombre] of Object.entries(compteurs)) {
@@ -79,8 +118,24 @@ function activerMatrice() {
             if (compteur) compteur.textContent = nombre;
         }
         document.getElementById("total-lot").textContent = lot.size;
-        envoyer.disabled = !lot.size || lot.size > limite;
+        let masques = 0;
+        let obsoletes = 0;
+        for (const cle of lot.keys()) {
+            const cellule = cellules.get(cle);
+            if (!cellule) masques++;
+            else if (celluleModifiee(cellule)) obsoletes++;
+        }
+        envoyer.disabled = !lot.size || lot.size > limite || Boolean(resultats?.hidden) || masques > 0 || obsoletes > 0;
         effacer.disabled = !lot.size;
+        if (avertissement) {
+            avertissement.textContent = [
+                masques ? `${masques} modification(s) masquée(s) par les filtres. Réaffichez-les pour prévisualiser le lot.` : "",
+                obsoletes ? `${obsoletes} cellule(s) ont changé. Annulez puis préparez à nouveau les modifications concernées.` : "",
+            ].filter(Boolean).join(" ");
+            avertissement.hidden = !avertissement.textContent;
+            montrerLot.hidden = !masques;
+        }
+        memoriserBrouillon();
         if (lot.size > limite) informer(`Le lot est limité à ${limite} modifications.`);
         synchroniserDepart();
     }
@@ -92,73 +147,114 @@ function activerMatrice() {
         for (const nom of Object.keys(MARQUEURS)) {
             element.classList.toggle(`prevu-${nom}`, nom === action);
         }
-        annonce.textContent = action ? MARQUEURS[action].libelle : "";
+        const obsolete = Boolean(action) && celluleModifiee(cellule);
+        element.classList.toggle("operation-obsolete", obsolete);
+        annonce.textContent = action ? (obsolete ? "Modification obsolète" : MARQUEURS[action].libelle) : "";
         marqueur.hidden = !action;
         marqueur.textContent = action ? MARQUEURS[action].symbole : "";
         if (bouton) {
             bouton.setAttribute("aria-pressed", String(action === "attribuer" || action === "retirer"));
         }
-        if (boutonDates) boutonDates.hidden = !etat.attribuee && action !== "attribuer";
+        if (boutonDates) boutonDates.hidden = obsolete || (!etat.attribuee && action !== "attribuer");
     }
 
     function enregistrerOperation(cellule, operation) {
-        if (operation) lot.set(cellule.cle, operation);
-        else lot.delete(cellule.cle);
+        if (operation) {
+            lot.set(cellule.cle, operation);
+            signatures.set(cellule.cle, signatureCellule(cellule));
+        } else {
+            lot.delete(cellule.cle);
+            signatures.delete(cellule.cle);
+        }
         afficherCellule(cellule);
     }
 
     function actualiserNombreAgents() {
         const nombre = agents.filter(agent => agent.checked).length;
-        compteurAgents.textContent = nombre > 1
-            ? `${nombre} agents sélectionnés`
-            : `${nombre} agent sélectionné`;
-    }
-
-    for (const element of formulaire.querySelectorAll("[data-profil][data-competence]")) {
-        const bouton = element.querySelector("[data-basculer]");
-        const cle = cleCellule(element.dataset.profil, element.dataset.competence);
-        const cellule = {
-            element, bouton, cle,
-            boutonDates: element.querySelector("[data-dates]"),
-            marqueur: element.querySelector("[data-marqueur]"),
-            annonce: element.querySelector("[data-etat-attente]"),
-            etat: {
-                profil: element.dataset.profil,
-                competence: element.dataset.competence,
-                attribuee: element.dataset.attribuee === "oui",
-                debut: element.dataset.debut,
-                fin: element.dataset.fin,
-                basculer: Boolean(bouton),
-                modifier: element.dataset.modifier === "oui",
-            },
-        };
-        cellules.set(cle, cellule);
-        if (bouton) {
-            bouton.hidden = false;
-            element.querySelector("[data-etat-statique]").hidden = true;
+        if (compteurAgents) {
+            compteurAgents.textContent = nombre > 1
+                ? ` · ${nombre} agents sélectionnés`
+                : ` · ${nombre} agent sélectionné`;
         }
-        afficherCellule(cellule);
-    }
-
-    const lotInitial = JSON.parse(document.getElementById("lot-initial-qualifications").textContent);
-    for (const operation of lotInitial) {
-        const cellule = cellules.get(cleCellule(operation.profil_id, operation.competence_id));
-        if (cellule) {
-            enregistrerOperation(cellule, calculerOperation(
-                cellule.etat, operation.action, operation.date_validation, operation.date_expiration,
-            ));
+        if (selectionTous) {
+            selectionTous.checked = Boolean(agents.length) && nombre === agents.length;
+            selectionTous.indeterminate = nombre > 0 && nombre < agents.length;
         }
     }
-    if (lotInitial.length !== lot.size) {
-        informer("Certaines opérations ne sont plus disponibles ou sont sans effet dans la matrice.");
-    } else if (lotInitial.length) {
-        informer("Modifications reprises dans cet onglet. Prévisualisez le lot avant de quitter la matrice.");
-    }
-    for (const element of document.querySelectorAll("[data-interactif]")) element.hidden = false;
-    barre.hidden = false;
-    actualiserBilan();
 
-    formulaire.addEventListener("click", evenement => {
+    function ajusterDefilement() {
+        const zone = formulaire.querySelector(".conteneur-matrice");
+        const entete = zone?.querySelector("thead");
+        if (!entete) return;
+        const ajuster = () => zone.style.setProperty("--hauteur-entete", `${entete.offsetHeight}px`);
+        suiviEntete?.disconnect();
+        suiviEntete = new ResizeObserver(ajuster);
+        suiviEntete.observe(entete);
+        ajuster();
+        if (location.hash.startsWith("#agent-")) {
+            const ligne = document.getElementById(location.hash.slice(1));
+            ligne?.scrollIntoView({block: "start", inline: "nearest"});
+        }
+    }
+
+    function monterResultats() {
+        const coches = new Set(agents?.filter(agent => agent.checked).map(agent => agent.value));
+        formulaire = document.getElementById("operation-qualifications");
+        formulaireLot.action = formulaire.getAttribute("action") || location.href;
+        agents = [...formulaire.querySelectorAll('input[name="agents"]')];
+        compteurAgents = document.getElementById("nombre-agents");
+        selectionTous = document.getElementById("selection-tous-agents");
+        for (const agent of agents) {
+            if (coches.size) agent.checked = coches.has(agent.value);
+        }
+        if (compteurAgents) compteurAgents.hidden = false;
+        if (selectionTous) {
+            selectionTous.hidden = !agents.length;
+            selectionTous.addEventListener("change", () => {
+                for (const agent of agents) agent.checked = selectionTous.checked;
+                actualiserNombreAgents();
+            });
+        }
+        actualiserNombreAgents();
+        formulaire.addEventListener("change", actualiserNombreAgents);
+        formulaire.addEventListener("click", agirCellule);
+        formulaire.addEventListener("submit", preparerSelection);
+        for (const lien of formulaire.querySelectorAll("[data-conserver-lot]")) {
+            lien.addEventListener("click", protegerNavigation);
+        }
+        const appliquer = document.getElementById("appliquer-selection");
+        if (appliquer) appliquer.textContent = "Appliquer à la sélection";
+        ajusterDefilement();
+        cellules.clear();
+        for (const element of formulaire.querySelectorAll("[data-profil][data-competence]")) {
+            const bouton = element.querySelector("[data-basculer]");
+            const cle = cleCellule(element.dataset.profil, element.dataset.competence);
+            const cellule = {
+                element, bouton, cle,
+                boutonDates: element.querySelector("[data-dates]"),
+                marqueur: element.querySelector("[data-marqueur]"),
+                annonce: element.querySelector("[data-etat-attente]"),
+                etat: {
+                    profil: element.dataset.profil,
+                    competence: element.dataset.competence,
+                    attribuee: element.dataset.attribuee === "oui",
+                    debut: element.dataset.debut,
+                    fin: element.dataset.fin,
+                    revision: element.dataset.revision,
+                    basculer: Boolean(bouton),
+                    modifier: element.dataset.modifier === "oui",
+                },
+            };
+            cellules.set(cle, cellule);
+            if (bouton) {
+                bouton.hidden = false;
+                element.querySelector("[data-etat-statique]").hidden = true;
+            }
+            afficherCellule(cellule);
+        }
+    }
+
+    function agirCellule(evenement) {
         const bouton = evenement.target.closest("[data-basculer], [data-dates]");
         if (!bouton) return;
         const element = bouton.closest("[data-profil]");
@@ -167,7 +263,8 @@ function activerMatrice() {
         const operation = lot.get(cle);
         if (bouton === cellule.bouton) {
             const action = etat.attribuee ? "retirer" : "attribuer";
-            enregistrerOperation(cellule, operation?.action === action ? null : calculerOperation(etat, action));
+            const annuler = operation && (operation.action === action || celluleModifiee(cellule));
+            enregistrerOperation(cellule, annuler ? null : calculerOperation(etat, action));
             informer("");
             actualiserBilan();
             return;
@@ -184,7 +281,7 @@ function activerMatrice() {
         annulerDates.hidden = !datesPreparees;
         fin.setCustomValidity("");
         dialogue.showModal();
-    });
+    }
 
     formulaireDates?.addEventListener("input", () => fin.setCustomValidity(""));
     formulaireDates?.addEventListener("submit", evenement => {
@@ -210,22 +307,7 @@ function activerMatrice() {
     });
     fermerDates?.addEventListener("click", () => dialogue.close());
 
-    if (compteurAgents) {
-        function changerSelection(coche) {
-            for (const agent of agents) agent.checked = coche;
-            actualiserNombreAgents();
-        }
-        const selectionner = document.getElementById("selectionner-agents");
-        const deselectionner = document.getElementById("deselectionner-agents");
-        compteurAgents.hidden = selectionner.hidden = deselectionner.hidden = false;
-        selectionner.addEventListener("click", () => changerSelection(true));
-        deselectionner.addEventListener("click", () => changerSelection(false));
-        formulaire.addEventListener("change", actualiserNombreAgents);
-        document.getElementById("appliquer-selection").textContent = "Appliquer à la sélection";
-        actualiserNombreAgents();
-    }
-
-    formulaire.addEventListener("submit", evenement => {
+    function preparerSelection(evenement) {
         evenement.preventDefault();
         const {competence, action, date_validation, date_expiration, effacer_dates_vides} = formulaire.elements;
         const choisis = agents.filter(agent => agent.checked);
@@ -266,45 +348,94 @@ function activerMatrice() {
         const nombre = modifications.length;
         informer(nombre ? `Sélection appliquée à ${nombre} cellule(s).` : "Aucun changement pour cette sélection.");
         actualiserBilan();
-    });
+    }
 
     effacer.addEventListener("click", () => {
-        for (const cle of lot.keys()) enregistrerOperation(cellules.get(cle), null);
+        const annulees = [...lot.keys()];
+        lot.clear();
+        signatures.clear();
+        for (const cle of annulees) {
+            if (cellules.has(cle)) afficherCellule(cellules.get(cle));
+        }
         informer("Modifications annulées.");
         actualiserBilan();
     });
     formulaireLot.addEventListener("submit", evenement => {
-        if (!lot.size || lot.size > limite) {
+        if (envoyer.disabled) {
             evenement.preventDefault();
             return;
         }
         formulaireLot.elements.lot.value = JSON.stringify([...lot.values()]);
         window.removeEventListener("beforeunload", avertirAvantDepart);
     });
-    document.querySelector(".filtres-agents").addEventListener("submit", evenement => {
-        if (!lot.size) return;
-        if (!window.confirm("Abandonner les modifications préparées et appliquer les filtres ou le tri ?")) {
+    function protegerNavigation(evenement) {
+        if (!lot.size || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
+        if (!brouillonConserve && !window.confirm("Le brouillon ne peut pas être conservé dans cet onglet. Quitter la matrice ?")) {
             evenement.preventDefault();
             return;
         }
         window.removeEventListener("beforeunload", avertirAvantDepart);
-    });
-    for (const lien of document.querySelectorAll("[data-changer-mode]")) {
-        lien.addEventListener("click", evenement => {
-            if (!lot.size || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
-            if (!window.confirm("Abandonner les modifications préparées et changer de mode ?")) {
-                evenement.preventDefault();
-                return;
-            }
-            window.removeEventListener("beforeunload", avertirAvantDepart);
-        });
     }
-    window.addEventListener("pageshow", synchroniserDepart);
+
+    for (const lien of document.querySelectorAll("[data-changer-mode]")) {
+        lien.addEventListener("click", protegerNavigation);
+    }
+    resultats?.addEventListener("dispo:matrice-en-attente", actualiserBilan);
+    resultats?.addEventListener("dispo:matrice-chargee", () => {
+        monterResultats();
+        actualiserBilan();
+    });
+    function restaurerBrouillon() {
+        lot.clear();
+        signatures.clear();
+        for (const [operation, signature] of lireBrouillon()) {
+            if (!Object.hasOwn(MARQUEURS, operation.action)) continue;
+            const cle = cleCellule(operation.profil_id, operation.competence_id);
+            lot.set(cle, operation);
+            signatures.set(cle, signature);
+        }
+        for (const cellule of cellules.values()) afficherCellule(cellule);
+    }
+
+    monterResultats();
+    const lotInitial = JSON.parse(document.getElementById("lot-initial-qualifications").textContent);
+    if (lotInitial.length) {
+        for (const operation of lotInitial) {
+            const cellule = cellules.get(cleCellule(operation.profil_id, operation.competence_id));
+            if (cellule) {
+                enregistrerOperation(cellule, calculerOperation(
+                    cellule.etat, operation.action, operation.date_validation, operation.date_expiration,
+                ));
+            }
+        }
+        informer(lotInitial.length === lot.size
+            ? "Modifications reprises dans cet onglet."
+            : "Certaines opérations ne sont plus disponibles ou sont sans effet dans la matrice.");
+    } else {
+        restaurerBrouillon();
+    }
+    for (const element of document.querySelectorAll("[data-interactif]")) element.hidden = false;
+    barre.hidden = false;
+    actualiserBilan();
+    window.addEventListener("pageshow", evenement => {
+        if (evenement.persisted && brouillonConserve) {
+            restaurerBrouillon();
+            actualiserBilan();
+        }
+        synchroniserDepart();
+    });
 }
 
 function activerConfirmationQualifications() {
     const formulaire = document.getElementById("confirmer-apercu-qualifications");
     if (!formulaire) return;
+    if (formulaire.dataset?.brouillon) {
+        try {
+            window.sessionStorage.removeItem(formulaire.dataset.brouillon);
+        } catch {
+            // Le brouillon serveur reste accessible par la commande de reprise.
+        }
+    }
 
     const cases = [...formulaire.querySelectorAll('input[type="checkbox"][required]')];
     const enregistrer = document.getElementById("enregistrer-apercu-qualifications");
@@ -317,7 +448,50 @@ function activerConfirmationQualifications() {
     actualiserConfirmation();
 }
 
+function activerQualificationsFiche() {
+    const formulaire = document.querySelector?.("[data-qualifications-fiche]");
+    if (!formulaire) return;
+    const bilan = formulaire.querySelector("[data-total-qualifications]");
+    const lignes = [...formulaire.querySelectorAll("[data-qualification-fiche]")].map(element => ({
+        element,
+        choix: element.querySelector('input[type="checkbox"]'),
+        dates: element.querySelector("[data-dates-fiche]"),
+        champs: [...element.querySelectorAll('input[type="date"]')],
+        etat: element.dataset,
+        operation: element.querySelector("[data-operation]"),
+    }));
+
+    function actualiser() {
+        let total = 0;
+        for (const {element, choix, dates, champs, etat, operation} of lignes) {
+            const attribuee = etat.attribuee === "oui";
+            const selectionnee = choix?.checked ?? attribuee;
+            let action;
+            if (selectionnee !== attribuee) action = selectionnee ? "attribuer" : "retirer";
+            else if (selectionnee && champs.length && (champs[0].value !== etat.debut || champs[1].value !== etat.fin)) {
+                action = "modifier";
+            }
+            if (dates) dates.hidden = !selectionnee && !dates.querySelector(".errorlist");
+            for (const nom of Object.keys(MARQUEURS)) element.classList.toggle(`prevu-${nom}`, nom === action);
+            operation.hidden = !action;
+            if (action) {
+                operation.querySelector("[data-marqueur]").textContent = MARQUEURS[action].symbole;
+                operation.querySelector("[data-etat-attente]").textContent = MARQUEURS[action].libelle;
+                total++;
+            }
+        }
+        bilan.textContent = `${total} modification${total > 1 ? "s" : ""} en préparation`;
+    }
+
+    formulaire.dataset.qualificationActive = "";
+    bilan.hidden = false;
+    formulaire.addEventListener("change", actualiser);
+    window.addEventListener("pageshow", actualiser);
+    actualiser();
+}
+
 if (typeof document !== "undefined") {
     activerMatrice();
     activerConfirmationQualifications();
+    activerQualificationsFiche();
 }

@@ -5,22 +5,25 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.utils.crypto import salted_hmac
 from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import F
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.cache import patch_vary_headers
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import catalogue_habilitations as cat
 from .autorisations import (
     exiger_cible_operationnelle, habilitations_requete, provenance_habilitations,
-    peut_gerer_fonctions, peut_gerer_qualifications,
+    peut_consulter_annuaire, peut_gerer_fonctions, peut_gerer_qualifications,
 )
 from .filtres_agents import FiltresMatriceForm, SANS_CATEGORIE
+from .fiches_agents import url_fiche
 from .models import Competence, CompetenceAgent, FonctionAgent, ProfilAgent
-from .qualifications import etat_affiche_qualification, LIBELLES_ETATS_QUALIFICATION
+from .qualifications import etat_affiche_qualification, LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS
 from .services import fonctions_collectives as fonctions
 from .services import qualifications_collectives as qualifications
 from .services.agents import verifier_identifiant
@@ -28,16 +31,6 @@ from .services.competences import verifier_cible_qualification
 from .services.qualifications_collectives import (
     ACTIONS, LIBELLES_CHANGEMENTS, LIMITE_OPERATIONS, PERMISSIONS, normaliser_operations,
 )
-
-
-SYMBOLES_QUALIFICATIONS = {
-    "non_attribuee": "–",
-    "valide": "✓",
-    "expiration_proche": "⚠",
-    "expiree": "!",
-    "future": "◷",
-    "archivee": "🔒",
-}
 
 
 class OperationQualificationsForm(forms.Form):
@@ -193,7 +186,27 @@ def presenter_previsualisation(request, identifiant, apercu):
         "route_confirmer": route_matrice(request, "confirmer_"),
         "route_reprendre": route_matrice(request, "reprendre_"),
         "route_annuler": route_matrice(request, "annuler_"),
+        "cle_brouillon": cle_brouillon(request),
     })
+
+
+def cle_brouillon(request):
+    return salted_hmac(
+        "dispo.brouillon.matrice", f"{request.session.session_key}:{route_matrice(request)}",
+    ).hexdigest()
+
+
+def lier_fiches(request, lignes, droits, filtres):
+    rubrique = "fonctions" if mode_fonctions(request) else "qualifications"
+    peut_consulter = peut_consulter_annuaire(request.user, droits=droits)
+    peut_lire_inactifs = cat.CONSULTER in droits or cat.CONSULTER_QUALIFICATIONS in droits
+    retour = {"matrice": rubrique, "retour_matrice": filtres.data.urlencode()}
+    for ligne in lignes:
+        profil = ligne["profil"]
+        if (peut_consulter and ligne["selectionnable"]
+                and (profil.utilisateur.is_active or peut_lire_inactifs)):
+            ligne["url_fiche"] = url_fiche(request, profil, rubrique=rubrique, navigation=retour)
+        yield ligne
 
 
 def afficher_matrice(request, *, erreur=None, reprise=None):
@@ -292,9 +305,12 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
         {**element, "profil_id": str(element["profil_id"]), "competence_id": str(element["competence_id"])}
         for element in lot_initial
     ]
-    return render(request, "planning/qualifications_collectives.html", {
+    lignes = list(lier_fiches(request, lignes, droits, filtres))
+    fragment = request.method == "GET" and request.headers.get("X-Dispo-Resultats") == "1"
+    reponse = render(request, "planning/_resultats_matrice.html" if fragment else "planning/qualifications_collectives.html", {
         "filtres": filtres, "operation": operation, "groupes": groupes,
-        "lignes": list(lignes), "mode_fonctions": en_fonctions,
+        "lignes": lignes, "mode_fonctions": en_fonctions, "fragment_matrice": fragment,
+        "deux_lignes": not en_fonctions and bool(groupes),
         "route_matrice": route_matrice(request),
         "retour_agents": cat.CONSULTER in droits or peut_gerer_qualifications(request.user, droits=droits),
         "legende": [
@@ -303,8 +319,13 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
         ],
         "lot_initial": lot_initial, "url_matrice": url_matrice(request),
         "limite_operations": LIMITE_OPERATIONS,
-        "nombre_colonnes": len(colonnes) + (1 if en_fonctions else 2), "erreur": erreur,
-    }, status=400 if erreur else 200)
+        "nombre_colonnes": len(colonnes) + (6 if en_fonctions else 7), "erreur": erreur,
+        "cle_brouillon": cle_brouillon(request),
+    }, status=400 if erreur or (fragment and not filtres.is_valid()) else 200)
+    patch_vary_headers(reponse, ["X-Dispo-Resultats"])
+    if fragment:
+        reponse["X-Dispo-Resultats"] = "1"
+    return reponse
 
 
 @login_required

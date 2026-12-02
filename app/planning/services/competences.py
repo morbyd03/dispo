@@ -335,14 +335,18 @@ def appliquer_modifications_collectives(*, operations, validateur_id, confirmati
     return resultats
 
 
-def empreinte_qualifications(profil):
+def empreinte_qualifications(profil, *, catalogue=None, attributions=None):
     import hashlib
     import json
 
+    if catalogue is None:
+        catalogue = Competence.objects.select_related("categorie").only("code", "nom", "active", "categorie__version")
+    if attributions is None:
+        attributions = CompetenceAgent.objects.filter(profil=profil)
+
     catalogue = [
         (c.pk, c.code, c.nom, c.etat_categorie, c.active)
-        for c in Competence.objects.select_related("categorie")
-        .only("code", "nom", "active", "categorie__version").order_by("pk")
+        for c in sorted(catalogue, key=lambda competence: competence.pk)
     ]
 
     attributions = [
@@ -350,11 +354,7 @@ def empreinte_qualifications(profil):
             "id": attribution.pk,
             **etat_attribution(attribution),
         }
-        for attribution in (
-            CompetenceAgent.objects
-            .filter(profil=profil)
-            .order_by("pk")
-        )
+        for attribution in sorted(attributions, key=lambda attribution: attribution.pk)
     ]
 
     etat = {

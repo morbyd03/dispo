@@ -57,7 +57,7 @@ function cellule(profil, competence, {attribuee = false, fin = "", droit = true}
     return {corps, basculer: elements["[data-basculer]"], dates: elements["[data-dates]"]};
 }
 
-function monterMatrice(lotInitial = [], {modeFonctions = false} = {}) {
+function monterMatrice(lotInitial = [], {modeFonctions = false, brouillons} = {}) {
     const premiere = cellule("9007199254740993", "1");
     const seconde = cellule("2", "2", {attribuee: true, fin: "2029-01-02"});
     const troisieme = cellule("2", "1", {attribuee: true, fin: "2028-01-01"});
@@ -66,20 +66,30 @@ function monterMatrice(lotInitial = [], {modeFonctions = false} = {}) {
     const noms = [
         "barre-lot", "envoyer-lot", "effacer-lot", "information-lot", "nombre-agents", "cible-dates-cellule",
         "appliquer-dates-cellule", "annuler-dates-cellule", "fermer-dates-cellule", "aide-dates-cellule",
-        "total-attribuer", "total-modifier", "total-retirer", "total-lot", "selectionner-agents",
-        "deselectionner-agents", "appliquer-selection",
+        "total-attribuer", "total-modifier", "total-retirer", "total-lot", "selection-tous-agents",
+        "appliquer-selection", "lot-masque", "montrer-lot", "resultats-matrice",
     ];
     const elements = Object.fromEntries(noms.map(nom => [nom, new Element()]));
+    let agentsAffiches = agents;
+    let cellulesAffichees = [premiere, seconde, troisieme, lectureSeule];
     const formulaire = new Element({
+        action: {value: "attribuer"},
+        getAttribute: nom => nom === "action" ? "/agents/qualifications/" : null,
         elements: {
             competence: {value: "1"}, action: {value: "attribuer"},
             date_validation: {value: ""}, date_expiration: {value: ""}, effacer_dates_vides: {checked: false},
         },
-        querySelectorAll: selecteur => selecteur === 'input[name="agents"]' ? agents :
-            [premiere, seconde, troisieme, lectureSeule].map(cellule => cellule.corps),
+        querySelector: () => null,
+        querySelectorAll: selecteur => {
+            if (selecteur === 'input[name="agents"]') return agentsAffiches;
+            if (selecteur === "[data-profil][data-competence]") return cellulesAffichees.map(cellule => cellule.corps);
+            return [];
+        },
     });
-    const filtre = new Element();
-    const formulaireLot = new Element({elements: {lot: {value: ""}}, dataset: {limite: "5000"}});
+    const formulaireLot = new Element({
+        elements: {lot: {value: ""}},
+        dataset: {limite: "5000", brouillon: brouillons ? "qualifications" : ""},
+    });
     const dialogue = new Element({
         showModal() { this.open = true; }, close() { this.open = false; },
     });
@@ -108,13 +118,24 @@ function monterMatrice(lotInitial = [], {modeFonctions = false} = {}) {
     const document = {
         getElementById: id => elements[id],
         querySelectorAll: selecteur => selecteur === "[data-changer-mode]" ? [changementMode] : [],
-        querySelector: () => filtre,
     };
     const window = new Element({confirmer: false, confirm() { return this.confirmer; }});
+    if (brouillons) {
+        window.sessionStorage = {
+            getItem: cle => brouillons.get(cle),
+            setItem: (cle, valeur) => brouillons.set(cle, valeur),
+            removeItem: cle => brouillons.delete(cle),
+        };
+    }
     runInNewContext(script, {document, window});
     return {
-        elements, formulaire, formulaireLot, formulaireDates, filtre, window, dialogue, agents, changementMode,
+        elements, formulaire, formulaireLot, formulaireDates, window, dialogue, agents, changementMode,
         premiere, seconde, troisieme, lectureSeule,
+        filtrer(selection, visibles) {
+            agentsAffiches = selection;
+            cellulesAffichees = visibles;
+            elements["resultats-matrice"].emettre("dispo:matrice-chargee");
+        },
     };
 }
 
@@ -127,6 +148,7 @@ function lireLot(matrice) {
 test("les clics préparent des opérations sur plusieurs cellules et un second clic les annule", () => {
     const matrice = monterMatrice();
     const {formulaire, elements, premiere, seconde, window} = matrice;
+    assert.equal(matrice.formulaireLot.action, "/agents/qualifications/");
     assert.equal(elements["envoyer-lot"].disabled, true);
     assert.equal(premiere.dates.hidden, true);
     formulaire.emettre("click", premiere.basculer);
@@ -217,16 +239,11 @@ test("la reprise et les actions collectives alimentent le même lot en conservan
         date_validation: "2027-01-01", date_expiration: "2028-01-01",
     };
     const matrice = monterMatrice([operation]);
-    const {formulaire, elements, seconde, filtre, window} = matrice;
+    const {formulaire, elements, seconde, window} = matrice;
     assert.equal(elements["total-attribuer"].textContent, 1);
-    assert.equal(filtre.emettre("submit").defaultPrevented, true);
     assert.equal(window.emettre("beforeunload").defaultPrevented, true);
-    window.confirmer = true;
-    assert.equal(filtre.emettre("submit").defaultPrevented, false);
-    assert.equal(window.emettre("beforeunload").defaultPrevented, false);
-    window.emettre("pageshow");
-    assert.equal(window.emettre("beforeunload").defaultPrevented, true);
-    elements["selectionner-agents"].emettre("click");
+    elements["selection-tous-agents"].checked = true;
+    elements["selection-tous-agents"].emettre("change");
     assert.equal(formulaire.emettre("submit").defaultPrevented, true);
     formulaire.emettre("click", seconde.basculer);
     assert.deepEqual(lireLot(matrice), [operation, {
@@ -239,7 +256,8 @@ test("la reprise et les actions collectives alimentent le même lot en conservan
 test("la modification collective conserve les dates vides sauf demande explicite d’effacement", () => {
     const matrice = monterMatrice();
     const {formulaire, elements} = matrice;
-    elements["selectionner-agents"].emettre("click");
+    elements["selection-tous-agents"].checked = true;
+    elements["selection-tous-agents"].emettre("change");
     formulaire.elements.action.value = "modifier";
     formulaire.elements.date_validation.value = "2030-01-01";
     formulaire.emettre("submit");
@@ -251,6 +269,41 @@ test("la modification collective conserve les dates vides sauf demande explicite
     formulaire.elements.effacer_dates_vides.checked = true;
     formulaire.emettre("submit");
     assert.equal(lireLot(matrice)[0].date_expiration, "");
+});
+
+test("les filtres conservent le lot et la sélection globale ne touche que les lignes affichées", () => {
+    const matrice = monterMatrice();
+    const {agents, elements, formulaire, premiere, seconde, troisieme} = matrice;
+    formulaire.emettre("click", premiere.basculer);
+    matrice.filtrer([agents[1]], [seconde, troisieme]);
+    assert.equal(elements["total-lot"].textContent, 1);
+    assert.match(elements["lot-masque"].textContent, /1 modification.*masquée/);
+    assert.equal(elements["envoyer-lot"].disabled, true);
+    elements["selection-tous-agents"].checked = true;
+    elements["selection-tous-agents"].emettre("change");
+    assert.deepEqual(agents.map(agent => agent.checked), [false, true]);
+    assert.match(elements["nombre-agents"].textContent, /1 agent sélectionné/);
+    formulaire.emettre("click", seconde.basculer);
+    matrice.filtrer(agents, [premiere, seconde, troisieme]);
+    assert.deepEqual(lireLot(matrice).map(operation => operation.action), ["attribuer", "retirer"]);
+    assert.equal(matrice.premiere.corps.classList.contains("prevu-attribuer"), true);
+});
+
+test("le brouillon revient en revenant d’une fiche et une cellule modifiée exige une nouvelle préparation", () => {
+    const brouillons = new Map();
+    const avant = monterMatrice([], {brouillons});
+    avant.formulaire.emettre("click", avant.seconde.basculer);
+    assert.equal(avant.changementMode.emettre("click").defaultPrevented, false);
+    const retour = monterMatrice([], {brouillons});
+    assert.equal(retour.elements["total-lot"].textContent, 1);
+    assert.equal(retour.seconde.basculer.attributs["aria-pressed"], "true");
+    retour.seconde.corps.dataset.fin = "2030-01-02";
+    retour.filtrer(retour.agents, [retour.premiere, retour.seconde, retour.troisieme]);
+    assert.equal(retour.elements["envoyer-lot"].disabled, true);
+    assert.match(retour.elements["lot-masque"].textContent, /ont changé/);
+    retour.formulaire.emettre("click", retour.seconde.basculer);
+    assert.equal(retour.elements["total-lot"].textContent, 0);
+    assert.equal(brouillons.size, 0);
 });
 
 test("le mode fonctions prépare un lot sans dates et protège le changement de mode", () => {

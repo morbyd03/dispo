@@ -1,9 +1,8 @@
-# Gestion collective des qualifications
+# Matrices de fonctions et de qualifications
 
-Le bouton **Matrice des qualifications** de la barre d’actions de **Gestion
-des agents** ouvre la matrice aux utilisateurs
-qui peuvent attribuer, modifier ou retirer des qualifications. Elle reprend
-les droits de la fiche individuelle pour chaque agent sélectionné.
+Dans l’administration, **Fonctions et qualifications** ouvre les
+onglets autorisés. La matrice et la fiche individuelle appliquent
+les mêmes règles d’habilitation pour chaque agent.
 
 ## Consultation et tri
 
@@ -16,8 +15,10 @@ ses colonnes habituelles lorsque sa catégorie est archivée. Le filtre cible
 l’identifiant stable de la catégorie et s’applique aux colonnes actives et
 aux archives.
 
-Rechercher un agent par nom, prénom ou matricule, puis affiner par grade ou
-fonction. La matrice masque les agents désactivés par défaut. L’option
+Rechercher un agent par nom, prénom, matricule ou nom complet dans les deux
+ordres. La recherche et les filtres s’appliquent automatiquement avec
+JavaScript. Le bouton **Filtrer** reste disponible sans JavaScript.
+La matrice masque les agents désactivés par défaut. L’option
 **Inclure les agents désactivés** permet de les afficher. Leur modification
 reste soumise aux mêmes contrôles que dans la fiche individuelle.
 
@@ -29,10 +30,12 @@ Les agents sans grade figurent à la fin dans les deux sens. Le matricule
 est traité comme du texte. Les filtres sont conservés lors d’un changement
 de tri et au retour de la prévisualisation.
 
-Dans la liste de gestion, cliquer sur un en-tête trie la colonne
-correspondante. Un second clic inverse le sens. La flèche indique le
-sens courant et le lien est accessible au clavier. La matrice conserve
-ses menus de tri et d’ordre.
+Cliquer sur un en-tête trie la colonne correspondante. Un second clic
+inverse le sens. Les en-têtes restent visibles pendant le défilement, y
+compris les deux lignes de la matrice des qualifications. La sélection,
+le nom et le prénom restent visibles pendant le défilement horizontal.
+Le nom ou le prénom mène à la rubrique correspondante de la fiche.
+**Retour à la matrice** restaure les critères et rejoint la ligne.
 
 La légende associe un symbole et un libellé à chaque état. Une date de
 fin est inclusive. L’avertissement apparaît d’aujourd’hui jusqu’à 30 jours
@@ -43,8 +46,10 @@ référentiel déterminent l’état réel affiché.
 
 - Cliquer dans une cellule modifiable pour préparer une attribution ou
   un retrait selon l’état réel et les droits. Recliquez pour annuler
-  l’opération correspondante. Les symboles **+**, **−** et **↔** distinguent
-  les modifications préparées des états enregistrés.
+  l’opération correspondante. Une coche verte signale une attribution
+  prévue, une croix rouge un retrait et une coche orange accompagnée
+  d’une horloge une modification de dates. Le triangle orange signale
+  une expiration proche enregistrée.
 - Utiliser l’icône de calendrier **Dates** pour consulter les dates ou
   préparer leur modification. Le calendrier ouvre une commande indépendante
   du clic sur la cellule.
@@ -57,21 +62,33 @@ référentiel déterminent l’état réel affiché.
   déjà enregistrées ou préparées sont conservées. Pour une modification
   de dates, un champ laissé vide conserve la date de chaque agent, sauf
   si **Effacer les dates laissées vides** est coché. Le repli de ce bloc
-  conserve les agents cochés et le lot en préparation.
+  conserve les agents cochés et le lot en préparation. La case d’en-tête
+  sélectionne les agents modifiables affichés et le compteur précise
+  combien d’agents sont cochés.
 - La barre au bas de la matrice compte les attributions, modifications
   de dates et retraits préparés. Elle permet d’effacer le lot ou de le
   prévisualiser. La barre reste sous le tableau pendant son défilement.
   La prévisualisation est disponible à partir d’une
   modification et accepte jusqu’à 5 000 couples agent et compétence.
 
-Le lot en préparation est conservé en mémoire dans l’onglet. Un changement
-de filtre ou de tri demande confirmation avant abandon. Le navigateur
-peut aussi avertir avant un rechargement ou un départ, selon ses règles
-de navigation. Utiliser la prévisualisation pour conserver un brouillon
-temporaire côté serveur. Sans JavaScript, le formulaire collectif permet
-toujours de prévisualiser une action sur une compétence. Dans ce mode,
-le formulaire indique que les champs de date laissés vides effacent les
-dates lors d’une modification.
+Chaque matrice garde son lot dans l’onglet du navigateur pour la session
+connectée. Les filtres, le tri, le passage par l’autre matrice et la
+consultation d’une fiche conservent les opérations préparées. Pour
+prévisualiser un lot partiellement masqué, cliquer sur **Afficher toutes
+les lignes et colonnes**. Une cellule qui a changé doit être préparée à
+nouveau. La prévisualisation enregistre un brouillon temporaire côté serveur.
+
+Sans JavaScript, le formulaire collectif permet de prévisualiser une
+action sur une compétence. Lors d’une modification de dates dans ce mode,
+les champs laissés vides effacent les dates correspondantes.
+
+Dans une fiche, ouvrir une catégorie de **Qualifications** pour préparer
+directement les changements autorisés et accéder aux dates. Les
+qualifications actives non détenues sont signalées par un tiret et le
+libellé **Non attribuée**. Les catégories peuvent être ouvertes ou
+repliées pendant la préparation. **Prévisualiser le lot** ouvre la
+confirmation et **Annuler** revient à l’état enregistré. En lecture
+seule, seules les qualifications détenues apparaissent.
 
 ## Prévisualiser et confirmer
 
@@ -144,29 +161,6 @@ node app/planning/tests_js/qualifications_collectives.test.js
 Les missions 02, 02 bis et 02 ter ont été réalisées avec la collaboration de
 ChatGPT (OpenAI) et Codex.
 
-## Ameliorations ergonomiques reportees apres la v0.2.0
-
-Decision du responsable du projet du 29 novembre 2026.
-
-La matrice interactive est fonctionnellement satisfaisante.
-La presentation de la previsualisation est validee.
-
-Une amelioration ulterieure de la presentation des cellules
-est souhaitee :
-
-- Supprimer les fonds colores des modifications en attente.
-- Supprimer la juxtaposition des symboles additionnels.
-- Privilegier une coche verte pour une attribution.
-- Privilegier une croix rouge pour un retrait prevu.
-- Privilegier une coche orange pour une modification de dates.
-- Conserver une distinction explicite entre les etats reels
-  et les modifications en attente.
-- Ne pas dependre uniquement des couleurs.
-- Conserver les protections et confirmations existantes.
-
-Cette evolution est exclusivement ergonomique et ne bloque
-pas la mise en service de la version v0.2.0.
-
 ## Mode Fonctions
 
 La page **Fonctions et qualifications** propose les deux modes selon les
@@ -188,7 +182,6 @@ expire en 30 minutes, et sa consommation, les écritures et le journal
 partagent une transaction. La purge périodique traite aussi les brouillons
 de fonctions expirés.
 
-Le changement de mode avertit si un lot est préparé dans l’onglet.
 Pratiquer une recette avec une attribution et un retrait d’une fonction
 archivée, revenir à la matrice, confirmer puis comparer les fiches. Rejouer
 la confirmation et provoquer un conflit depuis un deuxième onglet.

@@ -118,15 +118,57 @@
 .fiche-etat-qualification {
     padding: .15rem .42rem;
     border-radius: .35rem;
-    background: var(--surface-hover);
-    color: var(--text);
     margin-inline-start: .2rem;
 }
-.fiche-etat-qualification.etat-valide { color: var(--success); background: var(--success-bg); }
-.fiche-etat-qualification.etat-future { color: var(--warning); background: var(--warning-bg); }
-.fiche-etat-qualification.etat-expiree { color: var(--danger); background: var(--danger-bg); }
 .fiche-qualification dl { margin-bottom: 0; }
 .fiche-qualification dd { margin: .1rem 0 0; }
+
+.fiche-qualification-edit .fiche-choix-qualification {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    font-weight: 650;
+}
+.fiche-infos-qualification {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem 1rem;
+    font-size: .88rem;
+    padding-inline-start: 1.65rem;
+}
+.fiche-infos-qualification dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    margin: 0;
+}
+.fiche-infos-qualification dl div { display: flex; flex-wrap: wrap; gap: .25rem; }
+.fiche-infos-qualification dd { margin: 0; }
+.etat-fiche-non_attribuee, .fiche-operation-qualification { color: var(--text-muted); }
+.fiche-operation-qualification { font-weight: 650; }
+.fiche-dates-qualification { padding-inline-start: 1.65rem; }
+.fiche-dates-qualification summary { color: var(--primary-text); }
+.fiche-dates-qualification:not([open]) summary { width: fit-content; }
+.fiche-choix-qualification .symbole-qualification { width: 1.1rem; text-align: center; flex: none; }
+[data-qualification-active] .fiche-choix-qualification input {
+    position: absolute;
+    opacity: 0;
+    inline-size: 1px;
+    block-size: 1px;
+}
+[data-qualification-active] label.fiche-choix-qualification:hover { color: var(--primary-text); }
+[data-qualification-active] label.fiche-choix-qualification:has(input:focus-visible) {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+}
+.barre-qualifications-fiche {
+    position: sticky;
+    bottom: .25rem;
+    padding-block: .4rem;
+    background: var(--surface);
+}
 
 .fiche-commandes { margin-top: .8rem; }
 .fiche-actions { display: grid; gap: .35rem; margin-block: .4rem; }

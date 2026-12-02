@@ -84,7 +84,8 @@ def edition_fiche(request, profil, *, rubrique, personnel=False, telephone=None)
         initial = None
     else:
         formulaire = QualificationsAgentForm(profil=profil, validateur=request.user, droits=droits)
-        initial = empreinte_qualifications(profil)
+        initial = empreinte_qualifications(profil, catalogue=formulaire.catalogue,
+                                           attributions=formulaire.attributions.values())
     return afficher_fiche(request, profil, personnel=personnel, droits=droits,
                           rubrique=rubrique, formulaire=formulaire, empreinte=initial,
                           edition_telephone=personnel and rubrique == "identite", telephone=telephone)

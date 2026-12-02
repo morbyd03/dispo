@@ -17,7 +17,7 @@ function cible(proprietes = {}) {
     };
 }
 
-function monter() {
+function monter({matrice = false} = {}) {
     const requetes = [];
     const recherche = cible({name: "recherche", value: "", type: "search"});
     const etat = {textContent: ""};
@@ -27,12 +27,14 @@ function monter() {
         setAttribute() {},
         removeAttribute() {},
         querySelector() { return null; },
+        dispatchEvent(evenement) { this.declencher(evenement.type, evenement); },
     });
     const validation = {};
     const formulaire = cible({
         action: "https://dispo.exemple.test/agents/",
         elements: Object.assign([recherche], {recherche}),
         dataset: {rechercheDynamique: "resultats"},
+        hasAttribute: nom => matrice && nom === "data-recherche-matrice",
         parentElement: {querySelector: () => etat},
         querySelector: selecteur => selecteur === "[data-valider-recherche]" ? validation : null,
         querySelectorAll: () => [],
@@ -45,7 +47,7 @@ function monter() {
     const historique = [];
     let minuteur;
     runInNewContext(script, {
-        document: {getElementById: () => resultats, querySelectorAll: () => [formulaire]},
+        document: {getElementById: id => id === "resultats" ? resultats : null, querySelectorAll: () => [formulaire]},
         window: fenetre,
         matchMedia: () => cible({matches: false}),
         setTimeout(action, delai) {
@@ -60,7 +62,7 @@ function monter() {
         fetch(url, options) {
             return new Promise((resoudre, rejeter) => requetes.push({url, options, resoudre, rejeter}));
         },
-        AbortController, URL, location,
+        AbortController, Event, URL, location,
         history: {pushState(_etat, _titre, url) {
             location.href = url.href;
             historique.push(url.searchParams.get("recherche"));
@@ -133,4 +135,24 @@ test("le bouton précédent resynchronise le champ sans créer d’entrée d’h
 
     assert.equal(page.resultats.innerHTML, "Baron");
     assert.deepEqual(page.historique, []);
+});
+
+test("la matrice cache ses anciennes lignes pendant une recherche et après une erreur", async () => {
+    const page = monter({matrice: true});
+    let remplacements = 0;
+    page.resultats.addEventListener("dispo:matrice-chargee", () => remplacements++);
+    page.saisir("Marie");
+    assert.equal(page.resultats.hidden, true);
+    const echec = page.attendreLaFrappe();
+    page.requetes[0].rejeter(new TypeError("hors ligne"));
+    await echec;
+    assert.equal(page.resultats.hidden, true);
+    assert.equal(remplacements, 0);
+    page.saisir("Éric");
+    const succes = page.attendreLaFrappe();
+    page.requetes[1].resoudre(fragment("Éric"));
+    await succes;
+    assert.equal(page.resultats.hidden, false);
+    assert.equal(page.resultats.innerHTML, "Éric");
+    assert.equal(remplacements, 1);
 });

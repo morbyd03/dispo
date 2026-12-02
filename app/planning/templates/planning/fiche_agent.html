@@ -5,12 +5,15 @@
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/profil.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/fiche_agent.css' %}">
+{% if profil %}<link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">{% endif %}
 <script defer src="{% static 'planning/js/fiche_agent.js' %}"></script>
 <script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>
+{% if formulaire_qualifications %}<script defer src="{% static 'planning/js/qualifications_collectives.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content %}
 <main class="interface-agents profil-container fiche-agent" data-fiche data-rubrique="{{ rubrique }}">
-    {% if retour_annuaire %}{% include "planning/_retour_fiche.html" with url=retour_annuaire libelle="Retour à l’annuaire" only %}{% endif %}
+    {% if retour_matrice %}{% include "planning/_retour_fiche.html" with url=retour_matrice libelle="Retour à la matrice" only %}
+    {% elif retour_annuaire %}{% include "planning/_retour_fiche.html" with url=retour_annuaire libelle="Retour à l’annuaire" only %}{% endif %}
     <header class="profil-card entete-fiche-agent">
         {% include "planning/_avatar_agent.html" with taille=80 paresseux=True %}
         <div class="identite-entete">

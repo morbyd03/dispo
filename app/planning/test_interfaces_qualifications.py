@@ -1,9 +1,10 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase, Client
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import (
     Grade,
@@ -12,6 +13,7 @@ from .models import (
     CompetenceAgent,
     JournalAction,
 )
+from .qualifications import possede_competence
 from .services.competences import empreinte_qualifications
 
 
@@ -119,6 +121,39 @@ class InterfacesQualificationsTests(TestCase):
         fiche = reverse("modifier_agent", args=[self.profil.pk])
         self.assertContains(reponse, fiche)
         self.assertContains(self.client.get(fiche, secure=True), self.url + "#qualifications")
+
+    def test_gestion_directe_et_lecture_seule_des_qualifications(self):
+        attribuee = self.attribuer()
+        attribuee.date_validation = None
+        attribuee.date_expiration = timezone.localdate() + timedelta(days=2)
+        attribuee.save(update_fields=["date_validation", "date_expiration"])
+        nouvelle = Competence.objects.create(nom="Qualification non détenue fictive", code="nouvelle-fictive")
+        archivee = Competence.objects.create(nom="Qualification archivée non détenue", code="inactive-fictive", active=False)
+        fiche = reverse("modifier_agent", args=[self.profil.pk])
+        self.autoriser("add_competenceagent")
+        self.client.force_login(self.validateur)
+        page = self.client.get(fiche, secure=True)
+        self.assertNotContains(page, "Gérer les qualifications")
+        self.assertContains(page, f'name="competence_{nouvelle.pk}"')
+        self.assertNotContains(page, f'name="competence_{self.pk}"')
+        self.assertNotContains(page, archivee.nom)
+        self.assertContains(page, "Expire bientôt")
+        self.assertContains(page, "Non attribuée")
+        apercu = self.soumettre({f"competence_{nouvelle.pk}": "on"},
+                               empreinte=page.context["empreinte_qualifications"], confirmer=False)
+        self.assertContains(apercu, "Confirmer les modifications")
+        self.assertFalse(possede_competence(self.profil, nouvelle.code))
+        self.assertEqual(self.confirmer(apercu).status_code, 302)
+        self.assertTrue(possede_competence(self.profil, nouvelle.code))
+        attribuee.refresh_from_db()
+        self.assertEqual(attribuee.date_expiration, timezone.localdate() + timedelta(days=2))
+
+        self.client.force_login(self.agent)
+        page = self.client.get(reverse("mon_profil"), secure=True)
+        self.assertContains(page, nouvelle.nom)
+        self.assertNotContains(page, 'data-qualifications-fiche')
+        self.assertNotContains(page, "Non attribuée")
+        self.assertNotContains(page, archivee.nom)
 
     def test_attribution(self):
         reponse = self.soumettre({

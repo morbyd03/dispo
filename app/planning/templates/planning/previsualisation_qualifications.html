@@ -53,7 +53,7 @@
                     <th scope="row">{{ ligne.profil }} <small>{{ ligne.profil.utilisateur.username }}</small></th>
                     <td>{{ ligne.competence.nom }}{% if not mode_fonctions %}<br><small>{{ ligne.competence.libelle_categorie }}</small>{% endif %}</td>
                     <td><span class="changement-qualification changement-{{ ligne.code_changement }}">
-                        <b aria-hidden="true">{% if ligne.code_changement == "attributions" %}+{% elif ligne.code_changement == "modifications" %}↔{% elif ligne.code_changement == "retraits" %}−{% endif %}</b>
+                        <b aria-hidden="true">{% if ligne.code_changement == "attributions" or ligne.code_changement == "modifications" %}✓{% elif ligne.code_changement == "retraits" %}×{% endif %}</b>
                         {{ ligne.changement }}
                     </span></td>
                     <td>{% if mode_fonctions %}{{ ligne.avant|yesno:"Attribuée,Sans attribution" }}{% else %}{% include "planning/dates_qualification.html" with dates=ligne.avant only %}{% endif %}</td>
@@ -70,7 +70,7 @@
     <form method="post" id="annuler-apercu-qualifications" action="{% url route_annuler identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
         {% csrf_token %}
     </form>
-    <form method="post" id="confirmer-apercu-qualifications" class="carte-interface-agents confirmation-qualifications" action="{% url route_confirmer identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+    <form method="post" id="confirmer-apercu-qualifications" class="carte-interface-agents confirmation-qualifications" data-brouillon="{{ cle_brouillon }}" action="{% url route_confirmer identifiant %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
         {% csrf_token %}
         <fieldset>
             <legend>Confirmations obligatoires</legend>
