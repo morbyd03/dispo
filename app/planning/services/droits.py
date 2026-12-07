@@ -110,26 +110,32 @@ def verifier_profil_attribuable(profil):
         raise ValidationError("Ce groupe contient des droits ou des comptes techniques.")
 
 
-def droits_des_titulaires(titulaires):
-    attributions = charger_attributions(titulaires)
-    return {u.pk: set(attributions[u.pk].provenance(u)) for u in titulaires}
+def origines_heritees(attributions, code):
+    sources = attributions.sources.get(code, [])
+    profils = sources[1:] if code in attributions.delegations else list(sources)
+    return sorted(profils) + ([GROUPE_ADMINISTRATEURS] if attributions.administrateur else [])
 
 
 def calculer_consequences(cibles, avant):
-    droits_apres = droits_des_titulaires(cibles)
+    apres = charger_attributions(cibles)
     consequences = []
     a_revoquer, nouveaux_sensibles = [], []
     for utilisateur in cibles:
-        initial = avant[utilisateur.pk]
-        apres = droits_apres[utilisateur.pk]
-        gagnes, perdus = apres - initial, initial - apres
+        debut, fin = avant[utilisateur.pk], apres[utilisateur.pk]
+        initial, final = set(debut.provenance(utilisateur)), set(fin.provenance(utilisateur))
+        gagnes, perdus = final - initial, initial - final
+        origines = []
+        for code, droit in cat.CATALOGUE.items():
+            avant_profil, apres_profil = origines_heritees(debut, code), origines_heritees(fin, code)
+            if avant_profil != apres_profil or (code in debut.delegations) != (code in fin.delegations):
+                origines.append((droit.libelle, avant_profil, apres_profil))
         if gagnes or perdus:
             a_revoquer.append(utilisateur.pk)
         if sensibilite_habilitations(gagnes):
             nouveaux_sensibles.append(utilisateur.pk)
         consequences.append({
             "utilisateur": utilisateur, "gagnes": sorted(gagnes), "perdus": sorted(perdus),
-            "conserves": sorted(initial & apres),
+            "conserves": sorted(initial & final), "provenances": origines,
         })
     changement_requis = set(SecuriteCompte.objects.filter(
         utilisateur_id__in=nouveaux_sensibles, mot_de_passe_administre=True,
@@ -140,7 +146,7 @@ def calculer_consequences(cibles, avant):
     return consequences
 
 
-def appliquer_profil(auteur, operation):
+def appliquer_profil(auteur, operation, *, consequences_differees=False):
     identifiant = operation.get("profil")
     profil = lire_profil(identifiant) if identifiant else None
     if profil:
@@ -148,10 +154,12 @@ def appliquer_profil(auteur, operation):
     mode = operation["mode"]
     avant = etat_profil(profil) if profil else None
     cibles = list(profil.groupe.user_set.order_by("pk")) if profil else []
-    droits_avant = droits_des_titulaires(cibles)
+    droits_avant = {} if consequences_differees else charger_attributions(cibles)
     if mode == "supprimer":
         if not profil or cibles or not profil.archive:
             raise ValidationError("Seul un profil archivé sans titulaire peut être supprimé.")
+        if profil.fonctions_associees.exists():
+            raise ValidationError("Une fonction propose encore ce profil.")
         groupe = profil.groupe
         journaliser(auteur=auteur, action="habilitation.profil.supprimer", objet=profil, details={"avant": avant})
         profil.delete()
@@ -183,7 +191,7 @@ def appliquer_profil(auteur, operation):
     if avant != apres:
         profil.revision = uuid4()
         profil.save()
-    consequences = calculer_consequences(cibles, droits_avant)
+    consequences = [] if consequences_differees else calculer_consequences(cibles, droits_avant)
     if avant != apres:
         journaliser(auteur=auteur, action=f"habilitation.profil.{mode}", objet=profil, details={
             "avant": avant, "apres": apres, "titulaires": [u.pk for u in cibles],
@@ -220,7 +228,6 @@ def appliquer_agent(auteur, operation):
         groupes_ajoutes.append(groupe.pk)
     droits_ajoutes = set(apres["delegations"]) - set(avant["delegations"])
     droits_retires = set(avant["delegations"]) - set(apres["delegations"])
-    droits_avant = {utilisateur.pk: set(attributions.provenance(utilisateur))}
     groupes_retires = list(ProfilHabilitation.objects.filter(
         pk__in=set(avant["profils"]) - set(apres["profils"]),
     ).values_list("groupe_id", flat=True))
@@ -230,7 +237,7 @@ def appliquer_agent(auteur, operation):
     utilisateur.groups.remove(*groupes_retires)
     utilisateur.user_permissions.add(*(permissions[droit] for droit in droits_ajoutes))
     utilisateur.user_permissions.remove(*(permissions[droit] for droit in droits_retires))
-    consequences = calculer_consequences([utilisateur], droits_avant)
+    consequences = calculer_consequences([utilisateur], {utilisateur.pk: attributions})
     if avant != apres:
         journaliser(auteur=auteur, action="agent.modifier_droits", objet=profil, details={"avant": avant, "apres": apres})
     return consequences, avant, apres
@@ -248,6 +255,9 @@ def lire_agents(identifiants):
 
 @sensitive_variables("operation")
 def calculer_empreinte(auteur, operation, *, initialiser=False):
+    if operation["type"] == "lot":
+        from .lots_habilitations import empreinte_lot
+        return empreinte_lot(auteur, operation, initialiser)
     if operation["type"] == "agent":
         agent = lire_agent(operation["agent"])
         profil_ids = set(operation["profils"])
@@ -292,7 +302,6 @@ def appliquer_attributions(auteur, operation):
     agents = lire_agents(operation["agents"])
     cibles = [p.utilisateur for p in agents]
     attributions = charger_attributions(cibles)
-    droits_avant = {u.pk: set(attributions[u.pk].provenance(u)) for u in cibles}
     if assigner:
         verifier_profil_attribuable(profil)
         if profil.archive:
@@ -319,7 +328,7 @@ def appliquer_attributions(auteur, operation):
                 details={"avant": avant, "apres": {**avant, "profils": sorted(profils)}},
             )))
         JournalAction.objects.bulk_create(actions)
-    consequences = calculer_consequences(cibles, droits_avant)
+    consequences = calculer_consequences(cibles, attributions)
     return consequences, None, {"compte": profil.nom, "operation": "Attribuer" if assigner else "Retirer"}
 
 
@@ -353,7 +362,10 @@ def appliquer_operation(auteur, operation, *, request=None):
 
     exiger_administrateur_dispo(auteur)
     configure = administrateurs_actifs().exists()
-    if type_operation == "agent":
+    if type_operation == "lot":
+        from .lots_habilitations import appliquer_lot
+        resultat = appliquer_lot(auteur, operation)
+    elif type_operation == "agent":
         resultat = appliquer_agent(auteur, operation)
     elif type_operation == "attributions":
         resultat = appliquer_attributions(auteur, operation)
@@ -394,7 +406,7 @@ def preparer_courriel(auteur, profil, *, request):
 def preparer_operation(*, auteur_id, operation):
     auteur = charger_auteur(auteur_id)
     verifier_protection_confirmations()
-    if operation["type"] in {"profil", "agent", "attributions"}:
+    if operation["type"] in {"profil", "agent", "attributions", "lot"}:
         exiger_administrateur_dispo(auteur)
     initial = calculer_empreinte(auteur, operation, initialiser=True)
     # La même écriture sert à calculer l’aperçu, sous un point de sauvegarde

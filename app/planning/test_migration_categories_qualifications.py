@@ -94,7 +94,8 @@ class MigrationCategoriesQualificationsTests(TransactionTestCase):
                 type_objet="planning.competence", objet_id=anciennes[0].pk, details=details,
             )
         finally:
-            MigrationExecutor(connection).migrate([MIGRATION_0029])
+            executant = MigrationExecutor(connection)
+            executant.migrate(executant.loader.graph.leaf_nodes("planning"))
 
         categorie = CategorieQualification.objects.get(nom="Équipe mobile")
         self.assertEqual((categorie.ordre, categorie.active), (0, True))

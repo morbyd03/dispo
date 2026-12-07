@@ -158,3 +158,35 @@ function protegerModifications(fiche) {
 }
 
 for (const zone of document.querySelectorAll("[data-fiche], [data-protection-saisie]")) protegerModifications(zone);
+
+const projectionHabilitations = document.querySelector("#projection-habilitations");
+if (projectionHabilitations) {
+    const fiche = projectionHabilitations.closest("form");
+    const config = JSON.parse(projectionHabilitations.textContent);
+    const panneau = fiche.querySelector("[data-projection]");
+    panneau.hidden = false;
+    function projeter() {
+        const choix = new FormData(fiche);
+        const directs = new Set(choix.getAll("delegations"));
+        const profils = choix.getAll("profils").flatMap(pk => config.profils[pk] || []);
+        const effectifs = new Set();
+        const liste = panneau.querySelector("ul");
+        liste.replaceChildren();
+        for (const [code, [libelle, dependances]] of Object.entries(config.droits)) {
+            if (config.actif && (choix.has("administrateur_dispo") || directs.has(code) || profils.includes(code))
+                    && dependances.every(d => effectifs.has(d))) {
+                effectifs.add(code);
+                const li = document.createElement("li");
+                li.textContent = libelle;
+                liste.append(li);
+            }
+        }
+        if (!effectifs.size) {
+            const li = document.createElement("li");
+            li.textContent = "Aucun droit supplémentaire";
+            liste.append(li);
+        }
+    }
+    fiche.addEventListener("change", projeter);
+    projeter();
+}

@@ -180,19 +180,21 @@ def objet_json_sans_doublons(paires):
     return objet
 
 
-def presenter_previsualisation(request, identifiant, apercu):
+def presenter_previsualisation(request, identifiant, apercu, *, fonctions=None):
+    fonctions = mode_fonctions(request) if fonctions is None else fonctions
+    route = "fonctions_collectives" if fonctions else "qualifications_collectives"
     return render(request, "planning/previsualisation_qualifications.html", {
-        **apercu, "identifiant": identifiant, "mode_fonctions": mode_fonctions(request),
-        "route_confirmer": route_matrice(request, "confirmer_"),
-        "route_reprendre": route_matrice(request, "reprendre_"),
-        "route_annuler": route_matrice(request, "annuler_"),
-        "cle_brouillon": cle_brouillon(request),
+        **apercu, "identifiant": identifiant, "mode_fonctions": fonctions,
+        "route_confirmer": "confirmer_" + route,
+        "route_reprendre": "reprendre_" + route,
+        "route_annuler": "annuler_" + route,
+        "cle_brouillon": cle_brouillon(request, route),
     })
 
 
-def cle_brouillon(request):
+def cle_brouillon(request, route=None):
     return salted_hmac(
-        "dispo.brouillon.matrice", f"{request.session.session_key}:{route_matrice(request)}",
+        "dispo.brouillon.matrice", f"{request.session.session_key}:{route or route_matrice(request)}",
     ).hexdigest()
 
 

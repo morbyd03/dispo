@@ -251,3 +251,17 @@ unique d’e-mail gardent leur définition. Le retour à 0028 remet le libellé
 courant dans le champ texte et perd les variantes déjà regroupées ainsi
 que les métadonnées propres au référentiel.
 [Rapport du lot B](LIVRAISON_MISSION_04_QUINQUIES_B.md)
+
+## Fonction et profil d’habilitations proposé
+
+La migration `0030_fonction_profil_propose` ajoute à `FonctionAgent` la clé
+étrangère facultative `profil_habilitation` vers `ProfilHabilitation`.
+La relation inverse `fonctions_associees` sert à présenter les associations.
+`PROTECT` protège un profil encore référencé, même par une fonction archivée.
+Toutes les fonctions antérieures commencent avec une valeur nulle.
+
+L’appartenance au groupe du profil reste l’attribution de référence pour
+l’agent. Accepter une proposition crée ou retire cette appartenance dans
+la même transaction que le changement de fonction. Changer la référence
+dans le catalogue conserve les fonctions détenues et les groupes des agents.
+Les lots utilisent le modèle existant `ConfirmationHabilitations`.

@@ -1,0 +1,17 @@
+{% if propositions %}
+<form class="carte-interface-agents habilitations-proposees" method="post" action="{% url 'preparer_fonctions_profils' identifiant %}{% querystring %}">
+    {% csrf_token %}
+    <fieldset class="choix-habilitations">
+        <legend>Profils proposés</legend>
+        {% for p in propositions %}
+        <label class="case-interface-agents">
+            <input type="checkbox" name="propositions" value="{{ p.cle }}">
+            <span><strong>{{ p.titulaire }}</strong> · {{ p.attribuer|yesno:"Attribuer,Retirer" }} {{ p.libelle }}</span>
+        </label>
+        {% if not p.attribuer %}<p class="texte-secondaire-agents">Fonctions associées détenues · {{ p.fonctions|join:", " }}</p>{% endif %}
+        {% endfor %}
+        <label class="case-interface-agents"><input type="checkbox" name="toutes" value="oui"> Accepter toutes les propositions affichées</label>
+    </fieldset>
+    <div class="actions-interface-agents"><button class="bouton-agents" type="submit">Prévisualiser ensemble fonctions et profils</button></div>
+</form>
+{% endif %}

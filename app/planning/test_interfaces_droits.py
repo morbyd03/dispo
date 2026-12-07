@@ -15,8 +15,11 @@ class InterfacesDroitsTests(BaseHabilitations, TestCase):
 
     def test_apercu_et_confirmation_ne_reprennent_pas_le_post(self):
         profil = self.creer_profil("Profil de recette", cat.CONSULTER)
-        self.assertContains(self.client.get(self.url, secure=True), profil.nom)
-        reponse = self.client.post(self.url, {"profils": [profil.pk], "delegations": [cat.MODIFIER]}, secure=True)
+        fiche = self.client.get(self.url, secure=True)
+        self.assertContains(fiche, profil.nom)
+        reponse = self.client.post(self.url, {
+            "profils": [profil.pk], "delegations": [cat.MODIFIER], "revision_fiche": fiche.context["revision_fiche"],
+        }, secure=True)
         self.assertContains(reponse, "Habilitations gagnées")
         self.assertFalse(a_habilitation(self.cible.utilisateur, cat.MODIFIER))
         url = reverse("confirmer_habilitations", args=[reponse.context["identifiant"]])
@@ -43,7 +46,10 @@ class InterfacesDroitsTests(BaseHabilitations, TestCase):
             self.assertEqual(self.client.post(url, secure=True).status_code, 405 if nom == "liste_habilitations" else 403)
 
     def test_permission_hors_catalogue_et_cible_technique(self):
-        self.assertContains(self.client.post(self.url, {"delegations": ["auth.change_user"]}, secure=True),
+        fiche = self.client.get(self.url, secure=True)
+        self.assertContains(self.client.post(self.url, {
+            "delegations": ["auth.change_user"], "revision_fiche": fiche.context["revision_fiche"],
+        }, secure=True),
                             "Sélectionnez un choix valide")
         self.assertFalse(ConfirmationHabilitations.objects.exists())
         profil = self.creer_agent("technique-cible")
@@ -62,3 +68,35 @@ class InterfacesDroitsTests(BaseHabilitations, TestCase):
         self.assertEqual(self.client.post(confirmer, {"nom": "Autre"}, secure=True).status_code, 302)
         self.assertTrue(ProfilHabilitation.objects.filter(nom="Permanence").exists())
         self.assertContains(self.client.get(reverse("liste_habilitations"), secure=True), "Permanence")
+
+
+    def test_revision_obligatoire_sur_les_deux_parcours_de_fiche(self):
+        personnel = reverse("mon_profil") + "?edition=habilitations"
+        for url in (self.url, personnel):
+            with self.subTest(url=url):
+                self.assertContains(self.client.post(url, secure=True), "la révision du formulaire manque", status_code=409)
+                self.assertFalse(ConfirmationHabilitations.objects.exists())
+                fiche = self.client.get(url, secure=True)
+                reponse = self.client.post(url, {"revision_fiche": fiche.context["revision_fiche"],
+                                                "administrateur_dispo": "on"}, secure=True)
+                self.assertContains(reponse, "Confirmer la modification")
+                ConfirmationHabilitations.objects.all().delete()
+
+    def test_revision_du_profil_partage_avant_apercu(self):
+        profil = self.creer_profil("Suivi des agents", cat.CONSULTER)
+        profil.groupe.user_set.add(self.cible.utilisateur)
+        url = reverse("profil_habilitation", args=[profil.pk])
+        initial = self.client.get(url, secure=True).context["revision_profil"]
+        self.appliquer(self.operation_profil("Suivi modifié", cat.CONSULTER, cat.EXPORT, profil=profil))
+        for mode in ("enregistrer", "archiver"):
+            for revision in ({}, {"revision_profil": initial}):
+                with self.subTest(mode=mode, revision=revision):
+                    rep = self.client.post(url, {"mode": mode, "nom": "Suivi des agents", **revision}, secure=True)
+                    self.assertContains(rep, "Le profil a changé", status_code=409)
+                    self.assertFalse(ConfirmationHabilitations.objects.exists())
+        self.assertTrue(a_habilitation(self.cible.utilisateur, cat.EXPORT))
+        self.assertEqual(rep.context["form"].initial["nom"], "Suivi modifié")
+        courante = rep.context["revision_profil"]
+        for mode in ("enregistrer", "archiver"):
+            rep = self.client.post(url, {"mode": mode, "nom": "Suivi revu", "revision_profil": courante}, secure=True)
+            self.assertContains(rep, "Confirmer la modification")

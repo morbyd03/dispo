@@ -457,3 +457,19 @@
         padding-inline-end: 2.5rem;
     }
 }
+
+.cellule-qualification:is(.prevu-attribuer, .prevu-retirer, .prevu-modifier) .symbole-qualification,
+.cellule-qualification:is(.prevu-attribuer, .prevu-retirer, .prevu-modifier) .contenu-cellule-qualification > span[role="img"] {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+}
+
+[data-matrice-droits] .onglets-matrice { flex-wrap: wrap; }
+[data-matrice-droits] [data-symbole] { font-size: 1.2rem; }
+[data-matrice-droits] .cellule-qualification label { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; cursor: pointer; }
+[data-matrice-droits][data-interactif] input[data-cle] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+[data-matrice-droits] label:has(input[data-cle]:focus-visible) { outline: 2px solid var(--primary-text); }
+[data-matrice-droits] .cellule-qualification details { color: var(--info, LinkText); }
+[data-matrice-droits] [data-creation] input:not([type="checkbox"]) { max-width: 100%; }

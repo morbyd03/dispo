@@ -216,3 +216,36 @@ L’enrichissement des profils ordinaires demeure une attribution explicite.
 [Protection des comptes et récupération](SECURITE_COMPTES.md)
 [Import et export CSV](IMPORT_EXPORT_AGENTS.md)
 [Rapport de livraison du lot A](LIVRAISON_MISSION_04_QUINQUIES_A.md)
+
+## Administration par matrices
+
+Les administrateurs diSPo accèdent à trois onglets. **Profils attribués**
+prépare les appartenances des agents. **Habilitations individuelles**
+présente les droits directs par domaine et permet d’ouvrir le bouclier
+pour lire les profils sources. **Gestion des profils** réunit création,
+composition et consultation des titulaires. La fiche individuelle permet
+de préparer ensemble droits directs et profils. La projection tient compte
+des prérequis, de l’état du compte et des profils actifs.
+
+La prévisualisation serveur indique le bilan pour chaque titulaire.
+Retirer une source peut laisser le droit effectif via un autre profil
+ou une attribution directe. Le service calcule les gains et pertes à
+partir de l’état final de tout le lot, puis applique les révocations de
+sessions et les règles de changement de mot de passe correspondantes.
+
+Le gestionnaire du référentiel peut associer un profil à une fonction.
+Lors d’une attribution ou d’un retrait, un administrateur peut accepter
+explicitement la proposition pour certains agents ou pour toute la sélection.
+Si plusieurs fonctions du même agent proposent ce profil, leurs noms sont
+indiqués au retrait. La confirmation commune recontrôle les habilitations,
+les cibles, les appartenances, les révisions et les associations. Elle valide
+les deux catégories de changements et leur journal dans une transaction.
+
+Le navigateur conserve les cellules en préparation dans `sessionStorage`,
+par session et par matrice. Une recherche peut masquer une partie du lot. Pour ouvrir l’aperçu,
+réafficher les cellules concernées ou annuler leurs opérations masquées.
+Les formulaires de fiche et de profil existant comparent leur révision à
+l’état courant avant la préparation de cet aperçu.
+Le serveur conserve une confirmation d’habilitations active par auteur
+pendant trente minutes. Ouvrir un autre aperçu remplace le précédent.
+Une opération devenue obsolète doit être revue.

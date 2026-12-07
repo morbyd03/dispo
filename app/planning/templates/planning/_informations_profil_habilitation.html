@@ -1,0 +1,21 @@
+    <section class="carte-interface-agents" aria-label="Informations du profil">
+        {% if reserve %}
+        <h2>Profil réservé</h2>
+        <p>Il accorde toutes les habilitations métier de diSPo.</p>
+        {% else %}
+        <h2>{{ profil.archive|yesno:"Profil archivé,Profil actif" }}</h2>
+        {% if profil.description %}<p>{{ profil.description }}</p>{% endif %}
+        {% endif %}
+        <details class="carte-interface-agents">
+            <summary>Agents détenteurs ({{ titulaires|length }})</summary>
+            <ul class="liste-habilitations-compacte">{% for t in titulaires %}<li>
+                <a href="{{ t.url_habilitations }}">{{ t }}</a>
+            </li>{% empty %}<li>Aucun titulaire</li>{% endfor %}</ul>
+        </details>
+        {% if profil %}
+        <details class="carte-interface-agents" open>
+            <summary>Fonctions associées</summary>
+            <ul class="liste-habilitations-compacte">{% for f in profil.fonctions_associees.all %}<li>{{ f.nom }}{% if not f.active %} (archivée){% endif %}</li>{% empty %}<li>Aucune fonction associée</li>{% endfor %}</ul>
+        </details>
+        {% endif %}
+    </section>

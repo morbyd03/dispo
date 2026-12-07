@@ -2,18 +2,37 @@
 
 Date : 28 novembre 2026.
 
+## État de référence actuel — 7 décembre 2026
+
+- Mission 04 quinquies C3 validée.
+- Branche : `fonctionnalite/profils-agents`.
+- Version en développement : v0.2.0.
+- Migration courante : `0030_fonction_profil_propose`.
+- Prochaine mission : 04 quinquies C4.
+- Image locale active : `dispo-local-web:mission-04-quinquies-c3-final`.
+- SHA256 : `922a54326328be14d9e2c1bc6ee1426bb17dee705d139275079280f7727a886c`.
+- Django standard : 941 réussis, 33 ignorés.
+- Django sur fichier SQLite : 973 réussis, 1 ignoré.
+- JavaScript : 22 tests réussis.
+- Recette humaine finale : 18/18, smartphone physique compris.
+- Données fictives uniquement. Aucun déploiement en production.
+
+Les sections historiques ci-dessous retracent les étapes successives.
+Les validations récentes et les décisions ultérieures priment sur les
+anciens états et objectifs.
+
 ## État du projet
 
 - Version en développement : v0.2.0.
 - Branche : fonctionnalite/profils-agents.
 - Dernière version stable : v0.1.0.
-- Objectif de mise en service réelle : début janvier 2027.
+- Objectif de mise en service réelle : dès que la v0.2.0 est fonctionnellement aboutie, sécurisée et validée. Aucune échéance calendaire impérative.
 - Les données actuellement utilisées sont des données de test.
 - Aucun déploiement de cette branche en production.
 
-## Validation de référence
+## Validation historique de référence
 
-Dernière suite globale, étape 1213 :
+Suite globale du 28 novembre 2026, étape 1213 :
 
 - 738 tests recensés.
 - 734 tests réussis.
@@ -1998,4 +2017,69 @@ Appliquer cette convention aux composants mutualisés,
 sans masquer les informations distinctes de provenance
 des habilitations héritées.
 
-C3, C4 et sexies restent à réaliser.
+À la clôture de C2, C3, C4 et sexies restaient à réaliser.
+
+## Mission Codex 04 quinquies C3
+
+La livraison technique C3 complète les rubriques Habilitations et Fonctions
+à partir du commit C2 `9ce47cc2295dab9bf19e950a410fc2d7ab75b89e`.
+Les trois lots de matrice sont indépendants. Une confirmation serveur
+reste liée à son auteur. Le calcul du bilan prend en compte toutes les
+sources des droits des titulaires avant et après l’ensemble des opérations.
+
+La migration 0030 introduit l’association facultative de la fonction
+vers le profil proposé. Les associations existantes entre agents, fonctions
+et profils sont préservées. Les opérations combinées se confirment et se
+journalisent dans une même transaction. Le rapport regroupe les résultats,
+les captures Firefox et les références d’image pour la revue et la recette
+humaine sur smartphone. [Livraison C3](LIVRAISON_MISSION_04_QUINQUIES_C3.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+
+### Clôture de la mission 04 quinquies C3 — 7 décembre 2026
+
+C3 est validée techniquement, fonctionnellement et visuellement.
+La première recette humaine a validé 45/45 contrôles. Après les
+corrections ergonomiques, la recette finale valide 18/18 contrôles,
+sur ordinateur et smartphone physique, en clair et en sombre.
+
+La création de profils s'effectue directement dans la matrice.
+Le panneau intégré permet de gérer les informations du profil sans
+dupliquer l'édition de ses habilitations. Les symboles des droits
+directs et hérités et les brouillons sont conformes aux exigences.
+
+La migration reste 0030. Les contrôles Django, le démarrage Gunicorn
+et la vérification HTTP sont conformes.
+
+Sauvegarde avant déploiement final :
+`avant-quinquies-c3-final-<horodatage>`.
+
+La sauvegarde SQLite et les empreintes ont été vérifiées.
+Les deux tests automatisés de sauvegarde et restauration proviennent
+de la livraison précédente. Aucune restauration réelle n'a été nécessaire.
+
+#### Évolutions à intégrer à sexies
+
+- Harmoniser la position des boutons d'ajout, avec l'annuaire
+  comme référence.
+- Étudier la création d'un agent dans un panneau intégré.
+- Permettre la réorganisation personnelle des colonnes et catégories
+  dans toutes les matrices existantes et futures.
+- Privilégier les poignées de déplacement permanentes, avec un mode
+  Réorganiser comme solution de repli.
+- Mutualiser le mécanisme et enregistrer les préférences par utilisateur,
+  côté serveur, entre les connexions et les appareils.
+- Prévoir le rétablissement de l'ordre par défaut et une alternative
+  accessible au clavier et au toucher.
+- Préserver les brouillons, les référentiels communs et les droits.
+
+#### Suite du développement
+
+C4, puis sexies et les missions opérationnelles de la v0.2.0.
+La PWA est désormais obligatoire pour la v0.2.0.
+La mission 07 est reportée après la v0.2.0.
+Prévoir la documentation publique, la continuité des données lors
+des mises à jour et un audit final avant la mise en service réelle.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.

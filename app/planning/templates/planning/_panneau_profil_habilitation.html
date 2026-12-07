@@ -1,0 +1,6 @@
+<h2 id="titre-panneau-profil" tabindex="-1">{{ titre }}</h2>
+{% include "planning/_informations_profil_habilitation.html" %}
+{% if profil and not protege %}
+    {% include "planning/_metadonnees_profil_habilitation.html" %}
+    {% include "planning/_etat_profil_habilitation.html" %}
+{% endif %}

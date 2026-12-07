@@ -1,0 +1,10 @@
+<form method="post" action="{% url 'profil_habilitation' profil.pk %}{% querystring %}" class="carte-interface-agents formulaire-habilitations">
+    {% csrf_token %}
+    {{ form_metadonnees.non_field_errors }}
+    <input type="hidden" name="revision_profil" value="{{ revision_profil }}">
+    <div class="champ-interface-agents">{{ form_metadonnees.nom.as_field_group }}</div>
+    <div class="champ-interface-agents">{{ form_metadonnees.description.as_field_group }}</div>
+    <div class="actions-interface-agents">
+        <button type="submit" class="bouton-agents bouton-agents-principal" name="mode" value="metadonnees">Prévisualiser</button>
+    </div>
+</form>

@@ -63,6 +63,10 @@ class FonctionAgent(models.Model):
         default=True,
         verbose_name="Active",
     )
+    profil_habilitation = models.ForeignKey(
+        "ProfilHabilitation", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="fonctions_associees", verbose_name="Profil d’habilitations proposé",
+    )
 
     version = models.UUIDField(default=uuid4, editable=False)
 

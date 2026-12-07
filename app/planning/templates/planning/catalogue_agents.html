@@ -31,6 +31,7 @@
             {% if catalogue == "categories-qualifications" %}
                 <dt>Qualifications associées</dt><dd>{{ objet.nombre_qualifications }}</dd>
             {% endif %}
+            {% if catalogue == "fonctions" %}<dt>Profil proposé</dt><dd>{{ objet.profil_habilitation|default:"Aucun" }}</dd>{% endif %}
             <dt>État</dt>
             <dd>{% if catalogue == "categories-qualifications" %}{{ objet.active|yesno:"Active,Archivée" }}{% else %}{{ objet.active|yesno:"Actif,Archivé" }}{% endif %}</dd>
         </dl>

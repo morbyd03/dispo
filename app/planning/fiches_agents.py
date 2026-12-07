@@ -71,7 +71,7 @@ def chargement_fiches(profils, droits):
 
 def parametres_retour(request):
     matrice = request.GET.get("matrice")
-    if matrice in {"fonctions", "qualifications"}:
+    if matrice in {"fonctions", "qualifications", "profils", "individuelles", "gestion"}:
         return {"matrice": matrice, "retour_matrice": request.GET.get("retour_matrice", "")}
     return {"retour": request.GET["retour"]} if "retour" in request.GET else {}
 
@@ -100,7 +100,7 @@ def url_fiche(request, profil, *, rubrique=None, edition=None, navigation=None):
 
 def rubrique_matrice(request):
     rubrique = request.GET.get("rubrique")
-    if "matrice" in parametres_retour(request) and rubrique in {"fonctions", "qualifications"}:
+    if "matrice" in parametres_retour(request) and rubrique in {"fonctions", "qualifications", "habilitations"}:
         return rubrique
     return "identite"
 
@@ -108,7 +108,10 @@ def rubrique_matrice(request):
 def retour_matrice(request, profil, droits):
     parametres = parametres_retour(request)
     matrice = parametres.get("matrice")
-    if matrice == "fonctions" and peut_gerer_fonctions(request.user, droits=droits):
+    args = []
+    if matrice in {"profils", "individuelles", "gestion"} and ADMINISTRATION in droits:
+        route, args = "matrice_habilitations", [matrice]
+    elif matrice == "fonctions" and peut_gerer_fonctions(request.user, droits=droits):
         route = "fonctions_collectives"
     elif matrice == "qualifications" and peut_gerer_qualifications(request.user, droits=droits):
         route = "qualifications_collectives"
@@ -116,11 +119,13 @@ def retour_matrice(request, profil, droits):
         return ""
     criteres = QueryDict(parametres["retour_matrice"], mutable=True)
     champs = {"recherche", "grade", "fonction", "tri", "ordre", "desactives"}
+    if matrice == "gestion":
+        champs = {"recherche", "tri", "ordre", "archives"}
     if matrice == "qualifications":
         champs |= {"categorie", "qualification"}
     for champ in criteres.keys() - champs:
         del criteres[champ]
-    return reverse(route) + ("?" + criteres.urlencode() if criteres else "") + f"#agent-{profil.pk}"
+    return reverse(route, args=args) + ("?" + criteres.urlencode() if criteres else "") + (f"#agent-{profil.pk}" if matrice != "gestion" else "")
 
 
 def retour_annuaire(request, profil, droits):
@@ -342,10 +347,34 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
             ))
             donnees["lien_recuperation"] = recuperation
         if administration_habilitations:
+            from .habilitations import HabilitationsAgentForm, revision_fiche
+            from .services.droits import etat_droits_agent, origines_heritees
+            catalogue = {}
+            codes_profils = {}
+            for pk, nom, archive, revision, app, modele, code in ProfilHabilitation.objects.values_list(
+                "pk", "nom", "archive", "revision", "groupe__permissions__content_type__app_label",
+                "groupe__permissions__content_type__model", "groupe__permissions__codename",
+            ):
+                if pk not in catalogue:
+                    catalogue[pk] = ProfilHabilitation(pk=pk, nom=nom, archive=archive, revision=revision)
+                    codes_profils[pk] = []
+                identifiant = f"{app}.{code}"
+                attendu = "competenceagent" if identifiant in cat.PERMISSIONS_QUALIFICATIONS else "profilhabilitation"
+                if not archive and identifiant in cat.CATALOGUE and modele == attendu:
+                    codes_profils[pk].append(identifiant)
+            catalogue = list(catalogue.values())
+            form_droits = formulaire if rubrique == "habilitations" and formulaire is not None else HabilitationsAgentForm(
+                agent=profil, initial=etat_droits_agent(agent, attributions=attributions), catalogue=catalogue,
+            )
+            form_droits.origines = {code: origines_heritees(attributions, code) for code in cat.CATALOGUE}
             donnees.update({
+                "revision_fiche": revision_fiche(profil, attributions, [(p.pk, p.revision) for p in catalogue]),
+                "form_droits": form_droits,
+                "projection": {"profils": codes_profils, "actif": agent.is_active,
+                               "droits": {c: [d.libelle, d.dependances] for c, d in cat.CATALOGUE.items()}},
                 "administration_habilitations": True,
                 "statut_administrateur": attributions.administrateur,
-                "profils_habilitations": ProfilHabilitation.objects.filter(pk__in=attributions.profils),
+                "profils_habilitations": [p for p in catalogue if p.pk in attributions.profils],
                 "habilitations": habilitations_fiche(agent, attributions),
             })
     if personnel and administratif and cat.STATUT in droits:

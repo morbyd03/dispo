@@ -13,7 +13,7 @@ from .statuts_disponibilite import OPERATIONS_STATUT
 
 REFERENTIELS = {
     "grades": (Grade, ("code", "nom", "ordre", "galon"), "Grades"),
-    "fonctions": (FonctionAgent, ("nom", "description"), "Fonctions"),
+    "fonctions": (FonctionAgent, ("nom", "description", "profil_habilitation"), "Fonctions"),
     "qualifications": (Competence, ("code", "nom", "categorie", "description"), "Qualifications"),
     "categories-qualifications": (
         CategorieQualification, ("ordre", "nom", "description"), "Catégories de qualifications",
@@ -74,6 +74,14 @@ def valider_catalogue(objet, avant):
             or Competence.objects.filter(code__iexact=objet.code).exists()
         ):
             raise ValidationError({"code": "Ce code est déjà utilisé ou réservé dans les CSV."})
+    if isinstance(objet, FonctionAgent) and objet.profil_habilitation_id != avant.get("profil_habilitation"):
+        if objet.profil_habilitation_id:
+            from .droits import lire_profil, verifier_profil_attribuable
+
+            profil = lire_profil(objet.profil_habilitation_id)
+            verifier_profil_attribuable(profil)
+            if profil.archive or not objet.active:
+                raise ValidationError("Associez uniquement une fonction et un profil actifs.")
     if isinstance(objet, FonctionAgent) and objet.nom != avant.get("nom"):
         noms = FonctionAgent.objects.exclude(pk=objet.pk).values_list("nom", flat=True)
         if any(nom.strip().casefold() == objet.nom.strip().casefold() for nom in noms):

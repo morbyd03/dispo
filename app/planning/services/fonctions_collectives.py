@@ -1,3 +1,4 @@
+from collections import defaultdict
 import hashlib
 import json
 
@@ -5,10 +6,12 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from ..autorisations import provenance_habilitations
-from ..models import FonctionAgent, PrevisualisationFonctions, ProfilAgent
+from ..autorisations import ADMINISTRATION, charger_attributions, provenance_habilitations
+from ..models import FonctionAgent, JournalAction, PrevisualisationFonctions, ProfilAgent
+from . import droits as service_droits
 from .agents import charger_auteur
 from .fonctions import appliquer_fonction, verifier_attribution_fonctions
+from .journal import valeurs_action
 from .qualifications_collectives import (
     LIBELLES_LIGNES, charger_previsualisation, consommer_previsualisation,
     enregistrer_previsualisation, normaliser_operations, verifier_previsualisation,
@@ -17,6 +20,45 @@ from .securite import verifier_protection_confirmations
 
 
 LIBELLES = {"attributions": "Attributions", "retraits": "Retraits", "inchanges": "Fonctions inchangées"}
+
+
+def proposer_profils(operations):
+    par_agent = defaultdict(dict)
+    for op in operations:
+        fonction = op["fonction"]
+        if fonction.profil_habilitation_id:
+            par_agent[op["profil"]].setdefault(fonction.profil_habilitation_id, set()).add(op["attribuer"])
+    if not par_agent:
+        return [], []
+    attributions = charger_attributions([p.utilisateur for p in par_agent])
+    utilisees = defaultdict(list)
+    for agent, profil, nom in FonctionAgent.objects.filter(agents__in=par_agent).values_list(
+        "agents", "profil_habilitation_id", "nom",
+    ).order_by("pk"):
+        utilisees[agent, profil].append(nom)
+    propositions, etats = [], []
+    profils = {}
+    for agent, associations in par_agent.items():
+        attr = attributions[agent.utilisateur_id]
+        for pk, demandes in associations.items():
+            if pk not in profils:
+                profil = service_droits.lire_profil(pk)
+                try:
+                    service_droits.verifier_profil_attribuable(profil)
+                    permis = True
+                except ValidationError:
+                    permis = False
+                profils[pk] = profil, permis
+            profil, permis = profils[pk]
+            autres = utilisees[agent.pk, pk]
+            etats.append((agent.pk, pk, str(profil.revision), pk in attr.profils, autres))
+            ajouter = pk not in attr.profils
+            if ajouter not in demandes or profil.archive or not permis:
+                continue
+            propositions.append({"agent": agent.pk, "profil": pk, "libelle": profil.nom,
+                "titulaire": str(agent), "attribuer": ajouter, "fonctions": autres,
+                "cle": f"{agent.pk}/{pk}/{int(ajouter)}"})
+    return propositions, etats
 
 
 def analyser_selection(*, auteur, lot):
@@ -56,9 +98,11 @@ def analyser_selection(*, auteur, lot):
             "profil": profil, "competence": fonction, "avant": avant, "apres": apres,
             "changement": LIBELLES_LIGNES[changement], "code_changement": changement,
         })
+    propositions, liens = proposer_profils(operations) if ADMINISTRATION in droits else ([], [])
+    etats.append(liens)
     empreinte = hashlib.sha256(json.dumps(etats, ensure_ascii=False).encode()).hexdigest()
     return {
-        "lignes": lignes, "bilan": bilan, "operations": operations, "empreinte": empreinte,
+        "propositions": propositions, "lignes": lignes, "bilan": bilan, "operations": operations, "empreinte": empreinte,
         "nombre_agents": len(profils), "nombre_modifications": len(operations),
     }
 
@@ -101,3 +145,19 @@ def annuler_previsualisation(*, auteur_id, identifiant):
 
 def purger_previsualisations_fonctions():
     return PrevisualisationFonctions.objects.filter(expire_le__lte=timezone.now()).delete()[0]
+
+
+def appliquer_operations_verifiees(auteur, operations):
+    """Lot analysé dans la transaction courante, avant tout changement de droits."""
+    groupes = defaultdict(list)
+    traces = []
+    for op in operations:
+        fonction, agent, ajouter = op["fonction"], op["profil"], op["attribuer"]
+        groupes[fonction, ajouter].append(agent.pk)
+        traces.append(JournalAction(**valeurs_action(
+            auteur=auteur, action="fonction.attribuer" if ajouter else "fonction.retirer", objet=agent,
+            details={"fonction_id": fonction.pk, **({"modification_personnelle": True} if auteur.pk == agent.utilisateur_id else {})},
+        )))
+    for (fonction, ajouter), ids in groupes.items():
+        (fonction.agents.add if ajouter else fonction.agents.remove)(*ids)
+    JournalAction.objects.bulk_create(traces)

@@ -2,6 +2,15 @@
 
 ## En développement — Unreleased
 
+- Mission 04 quinquies C3. Trois matrices permettent de préparer les profils
+  attribués, les droits individuels et le contenu des profils partagés.
+  La fiche distingue les droits détenus et projetés. Une fonction peut
+  proposer un profil configurable, soumis à une confirmation commune et
+  atomique. La migration 0030 conserve les attributions existantes.
+  Création dynamique des profils dans la matrice, panneau intégré,
+  symboles harmonisés et améliorations mobiles. Recette humaine
+  définitive validée le 7 décembre 2026.
+
 - Mission 04 quinquies C2. Matrices harmonisées, recherche et filtres
   dynamiques, en-têtes fixes et conservation des lots entre les
   contextes. Préparation des qualifications directement dans la fiche.

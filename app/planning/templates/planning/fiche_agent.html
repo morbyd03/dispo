@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/profil.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/fiche_agent.css' %}">
+{% if administration_habilitations %}<link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">{% endif %}
 {% if profil %}<link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">{% endif %}
 <script defer src="{% static 'planning/js/fiche_agent.js' %}"></script>
 <script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>

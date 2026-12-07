@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import views, demandes_profil
-from . import gestion_agents, habilitations
+from . import gestion_agents, habilitations, matrices_habilitations
 from . import import_export_agents
 from . import profil
 from . import qualifications_collectives
@@ -93,6 +93,9 @@ urlpatterns = [
     ),
     path("agents/<int:pk>/securite/<str:action>/", gestion_agents.securite_agent, name="securite_agent"),
     path("habilitation/", habilitations.liste_habilitations, name="liste_habilitations"),
+    path("habilitation/fonctions/<uuid:identifiant>/", habilitations.preparer_fonctions_profils, name="preparer_fonctions_profils"),
+    path("habilitation/matrice/<str:mode>/", matrices_habilitations.matrice, name="matrice_habilitations"),
+    path("habilitation/administrateur/", habilitations.profil_administrateur_reserve, name="profil_administrateur_reserve"),
     path("habilitation/ajouter/", habilitations.profil_habilitation, name="ajouter_profil_habilitation"),
     path("habilitation/<int:pk>/titulaires/", habilitations.titulaires_profil, name="titulaires_profil"),
     path("habilitation/<int:pk>/", habilitations.profil_habilitation, name="profil_habilitation"),

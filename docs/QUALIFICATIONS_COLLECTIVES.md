@@ -188,3 +188,16 @@ la confirmation et provoquer un conflit depuis un deuxième onglet.
 Vérifier le refus du lot entier. Sans JavaScript, l’action sur les agents
 cochés reste disponible. Sur écran tactile, vérifier le défilement dans la
 zone de matrice et la barre d’action sous le tableau.
+
+## Propositions de profils depuis les fonctions
+
+Depuis C3, le référentiel des fonctions permet de choisir un profil
+d’habilitations proposé. Dans la matrice Fonctions et sur la fiche,
+la prévisualisation peut présenter une proposition par agent aux personnes
+autorisées à administrer les droits. Les cases sont initialement vides.
+Le parcours habituel confirme les seules fonctions. Pour inclure des
+profils, sélectionner les propositions et ouvrir l’aperçu commun. Il
+détaille les conséquences avant de confirmer l’ensemble.
+
+Dans les matrices Fonctions et Qualifications, le symbole préparé
+remplace visuellement le symbole enregistré. L’annulation le rétablit.

@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from .autorisations import exiger_gestion_referentiel, habilitations_requete
 from .galons import GALONS
-from .models import CategorieQualification, Competence, Grade, normaliser_nom_categorie
+from .models import CategorieQualification, Competence, FonctionAgent, Grade, ProfilHabilitation, normaliser_nom_categorie
 from .referentiels import ConfirmationStatutForm, filtrer_catalogue
 from .services.referentiels_agents import (
     REFERENTIELS, ConflitReferentiel, appliquer_operation, enregistrer_element, references, suppression_protegee,
@@ -54,6 +54,13 @@ def fabriquer_formulaire(modele, champs, objet, donnees):
 
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
+            if modele is FonctionAgent:
+                eligibles = Q(archive=False)
+                if objet:
+                    eligibles |= Q(pk=objet.profil_habilitation_id)
+                self.fields["profil_habilitation"].queryset = ProfilHabilitation.objects.filter(eligibles)
+                self.fields["profil_habilitation"].help_text = "Proposition facultative lors d’un changement de fonction. Les attributions existantes sont conservées."
+                self.fields["profil_habilitation"].empty_label = "Aucun profil proposé"
             if modele is Grade:
                 self.fields["galon"] = forms.ChoiceField(
                     choices=[("", "Aucun galon"), *GALONS.items()], required=False,
@@ -121,6 +128,8 @@ def liste(request, catalogue):
     else:
         objets = modele.objects.annotate(utilise=Exists(references(modele, OuterRef("pk"))))
     recherche = tuple(champ for champ in ("code", "nom", "description") if champ in champs)
+    if modele is FonctionAgent:
+        objets = objets.select_related("profil_habilitation")
     if modele is Competence:
         objets = objets.select_related("categorie")
         recherche += ("categorie__nom",)

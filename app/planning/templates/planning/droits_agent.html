@@ -1,34 +1,55 @@
 {% extends "planning/base.html" %}
 {% block title %}{{ titre }}{% endblock %}
 {% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">
+{% endblock %}
 {% block content %}
 <main class="interface-agents">
-    <p><a href="{% url 'liste_habilitations' %}">Habilitations</a></p>
-    <h1>{{ titre }}</h1>
-    {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
-    {% if agent %}
-    <h2>Habilitations effectives</h2>
-    <dl>{% for libelle, origines in sources %}
-        <dt>{{ libelle }}</dt><dd>{{ origines|join:", " }}</dd>
-    {% empty %}<dt>Aucune habilitation supplémentaire.</dt>{% endfor %}</dl>
+    {% include "planning/_retour_fiche.html" with url=retour libelle=libelle_retour|default:"Retour à la gestion des profils" only %}
+    <header class="entete-interface-agents"><h1>{{ titre }}</h1></header>
+    {% for message in messages %}<p class="carte-interface-agents{% if message.level_tag == 'error' %} message-habilitations{% endif %}" role="status">{{ message }}</p>{% endfor %}
+    {% if profil or reserve %}
+    {% include "planning/_informations_profil_habilitation.html" %}
+    {% if profil and not protege %}
+    <div class="actions-interface-agents"><a class="bouton-agents" href="{% url 'titulaires_profil' profil.pk %}{% querystring %}">Gérer les titulaires</a></div>
     {% endif %}
-    <form method="post">
+    {% endif %}
+    {% if metadonnees_seules and not protege %}
+    {% include "planning/_metadonnees_profil_habilitation.html" %}
+    {% elif form and not protege %}
+    <form method="post" class="carte-interface-agents formulaire-habilitations">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button name="mode" value="enregistrer">Prévisualiser</button>
-    </form>
-    {% if profil %}
-    <p><a href="{% url 'titulaires_profil' profil.pk %}">Attribuer ou retirer le profil à des agents</a></p>
-    <form method="post">
-        {% csrf_token %}
-        {% if profil.archive %}
-        <button name="mode" value="reactiver">Prévisualiser la réactivation</button>
-        <button name="mode" value="supprimer">Prévisualiser la suppression</button>
+        {{ form.non_field_errors }}
+        {% if profil %}<h2>Modifier le profil</h2><input type="hidden" name="revision_profil" value="{{ revision_profil }}">{% endif %}
+        {% if form.droits %}
+        <div class="champ-interface-agents">{{ form.nom.as_field_group }}</div>
+        <div class="champ-interface-agents">{{ form.description.as_field_group }}</div>
+        {{ form.droits.errors }}
+        <div class="grille-habilitations">
+            {% for domaine, droits in form.groupes_droits %}
+            <fieldset class="carte-interface-agents choix-habilitations">
+                <legend>{{ domaine }}</legend>
+                {% for droit in droits %}<label class="case-interface-agents" for="{{ droit.id_for_label }}">{{ droit.tag }} {{ droit.choice_label }}</label>{% endfor %}
+            </fieldset>
+            {% endfor %}
+        </div>
         {% else %}
-        <button name="mode" value="archiver">Prévisualiser l’archivage</button>
+        <div class="champ-interface-agents">{{ form.action.as_field_group }}</div>
+        {{ form.agents.errors }}
+        <fieldset class="carte-interface-agents choix-habilitations">
+            <legend>Agents</legend>
+            {% for choix in form.agents %}<label class="case-interface-agents" for="{{ choix.id_for_label }}">{{ choix.tag }} {{ choix.choice_label }}</label>{% endfor %}
+        </fieldset>
         {% endif %}
+        <div class="actions-interface-agents">
+            <button type="submit" class="bouton-agents bouton-agents-principal" name="mode" value="enregistrer">Prévisualiser</button>
+        </div>
     </form>
+    {% endif %}
+    {% if profil and not protege %}
+    {% include "planning/_etat_profil_habilitation.html" %}
     {% endif %}
 </main>
 {% endblock %}

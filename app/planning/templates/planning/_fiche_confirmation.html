@@ -25,6 +25,7 @@
             {% endfor %}
         </ul>
     {% endif %}
+{% include "planning/_proposer_profils.html" with identifiant=apercu.identifiant propositions=apercu.propositions %}
     <form method="post" class="fiche-edition" data-previsualisation>
         {% csrf_token %}
         <input type="hidden" name="confirmation_lot" value="{{ apercu.preuve }}">

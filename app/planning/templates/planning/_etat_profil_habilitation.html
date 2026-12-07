@@ -1,0 +1,13 @@
+    <form method="post" action="{% url 'profil_habilitation' profil.pk %}{% querystring %}" class="carte-interface-agents">
+        {% csrf_token %}
+        <input type="hidden" name="revision_profil" value="{{ revision_profil }}">
+        <h2>État du profil</h2>
+        <div class="actions-interface-agents">
+            {% if profil.archive %}
+            <button class="bouton-agents" name="mode" value="reactiver">Prévisualiser la réactivation</button>
+            {% if suppression_possible %}<button class="bouton-agents action-supprimer" name="mode" value="supprimer">Prévisualiser la suppression</button>{% endif %}
+            {% else %}
+            <button class="bouton-agents" name="mode" value="archiver">Prévisualiser l’archivage</button>
+            {% endif %}
+        </div>
+    </form>

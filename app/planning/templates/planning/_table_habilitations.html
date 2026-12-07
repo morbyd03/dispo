@@ -1,0 +1,37 @@
+{% load l10n %}
+<form method="post" id="lot-droits" class="zone-matrice" action="{{ url_filtres }}{% querystring %}">
+{% csrf_token %}
+<p class="compteur-matrice" data-compteur>{{ lignes|length }} ligne{{ lignes|length|pluralize }} affichée{{ lignes|length|pluralize }} <output data-selection></output></p>
+<details data-collectif class="carte-interface-agents actions-qualifications habilitations-collectif">
+    <summary>Action sur la sélection</summary>
+    <div class="champs-interface-agents">
+        <label class="champ-interface-agents">{% if mode == "profils" %}Profil{% else %}Habilitation{% endif %}
+            <select name="colonne">{% for domaine, cols in groupes %}<optgroup label="{{ domaine }}">{% for cle, nom in cols %}<option value="{{ cle|unlocalize }}">{{ nom }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+        </label>
+    </div>
+    <div class="actions-interface-agents">
+        <noscript><button class="bouton-agents" name="action_selection" value="attribuer">Prévisualiser les attributions</button>
+        <button class="bouton-agents" name="action_selection" value="retirer">Prévisualiser les retraits</button></noscript>
+        <button class="bouton-agents" type="button" data-action="oui" hidden>Attribuer</button>
+        <button class="bouton-agents" type="button" data-action="non" hidden>Retirer</button>
+    </div>
+</details>
+<div tabindex="0" role="region" aria-label="Matrice des habilitations" class="conteneur-matrice conteneur-tableau-agents">
+<table class="tableau-agents matrice-qualifications"><thead><tr>
+<th class="selection-matrice" rowspan="2"><input hidden type="checkbox" data-tous aria-label="Sélectionner toutes les lignes affichées"></th>
+{% include "planning/entete_tri_agents.html" with critere="nom" libelle="Nom" classe="nom-matrice" deux_lignes=True recherche_dynamique=True %}
+{% if mode != 'gestion' %}
+{% include "planning/entete_tri_agents.html" with critere="prenom" libelle="Prénom" classe="prenom-matrice" deux_lignes=True recherche_dynamique=True %}
+{% include "planning/entete_tri_agents.html" with critere="matricule" libelle="Matricule" classe="matricule-matrice" deux_lignes=True recherche_dynamique=True %}
+{% include "planning/entete_tri_agents.html" with critere="grade" libelle="Grade" deux_lignes=True recherche_dynamique=True %}
+{% include "planning/entete_tri_agents.html" with critere="statut" libelle="Statut" deux_lignes=True recherche_dynamique=True %}
+{% else %}{% include "planning/entete_tri_agents.html" with critere="nombre" libelle="Titulaires" classe="titulaires-matrice" deux_lignes=True recherche_dynamique=True %}{% endif %}
+{% for domaine, cols in groupes %}<th colspan="{{ cols|length }}" scope="colgroup">{{ domaine }}</th>{% endfor %}</tr>
+<tr>{% for col, nom in colonnes %}<th scope="col" data-code-droit="{{ col|unlocalize }}">{{ nom }}</th>{% endfor %}</tr></thead><tbody>
+{% for l in lignes %}<tr id="agent-{{ l.id|unlocalize }}"><td class="selection-matrice">{% if not l.reserve %}<input type="checkbox" data-ligne name="selection" value="{{ l.id|unlocalize }}|{{ l.revision_selection }}" aria-label="Sélectionner {{ l.nom }}">{% endif %}</td>
+<th scope="row" class="nom-matrice">{% if l.url %}<a title="{{ l.nom }}" {% if mode == "gestion" %}data-ouvrir-profil aria-haspopup="dialog"{% endif %} href="{{ l.url }}{% if mode == 'gestion' %}{% querystring %}{% endif %}">{{ l.nom }}</a>{% else %}{{ l.nom }}{% endif %}{% if l.archive %} · Archivé{% endif %}</th>
+{% if l.agent %}<td class="prenom-matrice"><a href="{{ l.url }}{% if mode == 'gestion' %}{% querystring %}{% endif %}" title="{{ l.prenom }}">{{ l.prenom|default:"—" }}</a></td><td>{{ l.agent.utilisateur.username }}</td><td>{{ l.agent.grade.nom }}</td><td>{% include "planning/statut_agent.html" with utilisateur=l.agent.utilisateur %}</td>{% else %}<td>{{ l.nombre }}</td>{% endif %}
+{% for c in l.cellules %}<td class="cellule-qualification"><div class="symboles-habilitations">
+{% if c.modifiable %}<label title="{{ l.nom }} · {{ c.nom }}"><input type="checkbox" name="cellule" {% if c.preparee %}checked{% endif %} value="{{ c.cle }}|{{ c.revision }}" data-cle="{{ c.cle }}" data-revision="{{ c.revision }}" data-present="{{ c.presente|yesno:'1,0' }}" data-herite="{{ c.sources|yesno:'1,0' }}" aria-label="{{ c.presente|yesno:'Attribué,Absent' }} · Préparer ou annuler · {{ l.nom }} · {{ c.nom }}"> <b data-symbole>{% if c.presente %}✓{% elif not c.sources %}–{% endif %}</b></label>{% else %}{{ c.presente|yesno:"✓,–" }}{% endif %}
+{% if c.sources %}<details class="sources-habilitation"><summary aria-label="Sources du droit hérité · {{ l.nom }} · {{ c.nom }}"><svg aria-hidden="true" focusable="false" width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2 17 5v6q0 5-7 9-7-4-7-9V5z"/></svg></summary><span class="provenance-habilitations">{{ c.sources|join:", " }}</span></details>{% endif %}
+</div></td>{% endfor %}</tr>{% empty %}<tr data-aucune-ligne><td colspan="3">Aucun résultat.</td></tr>{% endfor %}</tbody></table></div></form>

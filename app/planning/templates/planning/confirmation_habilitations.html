@@ -1,31 +1,70 @@
 {% extends "planning/base.html" %}
 {% block title %}Confirmer la modification{% endblock %}
 {% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">
+<script defer src="{% static 'planning/js/matrices_habilitations.js' %}"></script>
+{% endblock %}
 {% block content %}
 <main class="interface-agents">
-    <h1>Confirmer la modification</h1>
-    {% if avant %}<h2>État actuel</h2><dl>{% for champ, valeur in avant %}<dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd>{% endfor %}</dl>{% endif %}
-    {% if apres %}<h2>État proposé</h2><dl>{% for champ, valeur in apres %}<dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd>{% endfor %}</dl>
-    {% else %}<p>Le profil sera supprimé.</p>{% endif %}
+    <header class="entete-interface-agents">
+        <h1>Confirmer la modification</h1>
+        {% if mode_lot or edition_agent %}<p class="texte-secondaire-agents">Prévisualisation valable 30 minutes</p>{% endif %}
+    </header>
+    <div class="grille-habilitations">
+        {% if avant %}
+        <section class="carte-interface-agents">
+            <h2>État actuel</h2>
+            <dl class="etat-habilitations">{% for champ, valeur in avant %}<div><dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd></div>{% endfor %}</dl>
+        </section>
+        {% endif %}
+        <section class="carte-interface-agents">
+            {% if apres %}
+            <h2>{% if mode_lot %}Modifications proposées{% else %}État proposé{% endif %}</h2>
+            <dl class="etat-habilitations">{% for champ, valeur in apres %}<div><dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd></div>{% endfor %}</dl>
+            {% else %}<p>Le profil sera supprimé.</p>{% endif %}
+        </section>
+    </div>
     {% if consequences %}
-    <h2>Conséquences pour les titulaires</h2>
-    <ul>{% for cible in consequences %}
-        <li>
-            <strong>{{ cible.utilisateur.get_full_name }} · {{ cible.utilisateur.username }}</strong>
-            <dl>
-                <dt>Habilitations gagnées</dt><dd>{{ cible.gagnes|join:", "|default:"Aucune" }}</dd>
-                <dt>Habilitations perdues</dt><dd>{{ cible.perdus|join:", "|default:"Aucune" }}</dd>
-                <dt>Habilitations conservées</dt><dd>{{ cible.conserves|join:", "|default:"Aucune" }}</dd>
+    <section>
+        <h2>Conséquences pour les titulaires</h2>
+        {% for cible in consequences %}
+        <details class="carte-interface-agents" {% if consequences|length == 1 %}open{% endif %}>
+            <summary><strong>{{ cible.utilisateur.get_full_name|default:cible.utilisateur.username }}</strong> · {{ cible.utilisateur.username }}
+                {% if cible.gagnes or cible.perdus %}
+                <span class="habilitations-gagnees">+{{ cible.gagnes|length }}</span> · <span class="habilitations-perdues">−{{ cible.perdus|length }}</span>
+                {% endif %}
+            </summary>
+            <dl class="etat-habilitations">
+                <div><dt class="habilitations-gagnees">Habilitations gagnées</dt><dd>{{ cible.gagnes|join:", "|default:"Aucune" }}</dd></div>
+                <div><dt class="habilitations-perdues">Habilitations perdues</dt><dd>{{ cible.perdus|join:", "|default:"Aucune" }}</dd></div>
+                <div><dt>Habilitations conservées</dt><dd>{{ cible.conserves|join:", "|default:"Aucune" }}</dd></div>
+                {% for libelle, initial, projet in cible.provenances %}
+                <div><dt class="provenance-habilitations">{{ libelle }} · Héritage</dt><dd>{{ initial|join:", "|default:"Aucun" }} → {{ projet|join:", "|default:"Aucun" }}</dd></div>
+                {% endfor %}
             </dl>
             {% if cible.gagnes or cible.perdus %}<p>Les sessions du compte seront révoquées.</p>{% endif %}
             {% if cible.changement_mot_de_passe_requis %}<p>Le titulaire devra changer son mot de passe à la connexion.</p>{% endif %}
-        </li>
-    {% endfor %}</ul>
+        </details>
+        {% endfor %}
+    </section>
     {% endif %}
-    <form method="post" action="{% url 'confirmer_habilitations' identifiant %}{% querystring %}">
-        {% csrf_token %}<button type="submit">Confirmer</button>
+    <form class="carte-interface-agents" {% if mode_lot %}data-apercu-droits="{{ mode_lot }}" data-identifiant="{{ identifiant }}" data-stockage="{{ stockage }}"{% endif %} method="post" action="{% url 'confirmer_habilitations' identifiant %}{% querystring %}">
+        {% csrf_token %}
+        {% if cases_combinees %}
+        <fieldset class="choix-habilitations">
+            <legend>Confirmations obligatoires</legend>
+            {% for cle, texte in cases_combinees.items %}<label class="case-interface-agents"><input required type="checkbox" name="{{ cle }}" value="oui"> {{ texte }}</label>{% endfor %}
+        </fieldset>
+        {% endif %}
+        <div class="actions-interface-agents">
+            {% if mode_lot or edition_agent %}
+            <button type="submit" class="bouton-agents" formnovalidate name="action" value="corriger">Corriger</button>
+            <button type="submit" class="bouton-agents" formnovalidate name="action" value="annuler">Abandonner le lot</button>
+            {% else %}<a class="bouton-agents" href="{{ retour }}">Retour</a>{% endif %}
+            <button class="bouton-agents bouton-agents-principal" type="submit">Confirmer</button>
+        </div>
     </form>
-    <p><a href="{{ retour }}">Retour</a></p>
 </main>
 {% endblock %}

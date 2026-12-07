@@ -66,3 +66,27 @@ class ConcurrenceHabilitationsTests(BaseHabilitations, TransactionTestCase):
         )
         self.assertCountEqual(resultats, ["refuse", "applique"])
         self.assertEqual(administrateurs_actifs().count(), 1)
+
+    def test_deux_administrateurs_confirment_le_meme_lot_combine(self):
+        from . import catalogue_habilitations as cat
+        from django.contrib.auth.models import Permission
+        from django.contrib.contenttypes.models import ContentType
+        from .models import FonctionAgent, ProfilHabilitation
+        from .services.lots_habilitations import normaliser
+        self.autre.utilisateur.groups.add(self.groupe)
+        # Le flush des TransactionTestCase efface les permissions créées par migration de données.
+        Permission.objects.get_or_create(content_type=ContentType.objects.get_for_model(ProfilHabilitation),
+                                         codename="consulter_agents", defaults={"name": "Consulter les fiches agents"})
+        profil = self.creer_profil("Astreinte fictive", cat.CONSULTER)
+        fonction = FonctionAgent.objects.create(nom="Responsabilité fictive", profil_habilitation=profil)
+        lot = normaliser("combine", [[self.cible.pk, profil.pk, True]], [])
+        lot["fonctions"] = [{"action": "attribuer", "profil_id": self.cible.pk, "competence_id": fonction.pk}]
+        premier, _ = self.preparer(lot)
+        second, _ = self.preparer(lot, auteur=self.autre.utilisateur)
+        self.assertCountEqual(self.realiser_concurremment(
+            lambda: self.confirmer(premier), lambda: self.confirmer(second, auteur=self.autre.utilisateur),
+        ), ["applique", "refuse"])
+        self.assertTrue(self.cible.fonctions.filter(pk=fonction.pk).exists())
+        self.assertTrue(self.cible.utilisateur.groups.filter(pk=profil.groupe_id).exists())
+        for action in ("fonction.attribuer", "agent.modifier_droits"):
+            self.assertEqual(JournalAction.objects.filter(action=action).count(), 1)

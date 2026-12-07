@@ -7,6 +7,8 @@
         {% empty %}{% if not statut_administrateur %}<li>Aucun profil attribué.</li>{% endif %}{% endfor %}
     </ul>
 </details>
+<details class="fiche-groupe">
+    <summary>Droits effectifs actuels</summary>
 {% for domaine, droits in habilitations.items %}
     <details class="fiche-groupe">
         <summary>{{ domaine }}</summary>
@@ -23,32 +25,36 @@
 {% empty %}
     {% if not statut_administrateur %}<p>Aucune habilitation supplémentaire.</p>{% endif %}
 {% endfor %}
-{% if rubrique == "habilitations" and formulaire %}
+</details>
+{% with formulaire=form_droits %}
     <h3>Modifier les profils et les habilitations individuelles</h3>
-    <form method="post" class="fiche-edition" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
+    <form action="{{ edition_habilitations }}" method="post" class="fiche-edition habilitations-fiche" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
         {% csrf_token %}
+        <input type="hidden" name="revision_fiche" value="{{ revision_fiche }}">
         {{ formulaire.non_field_errors }}
-        {{ formulaire.administrateur_dispo.as_field_group }}
+        <label class="fiche-case">{{ formulaire.administrateur_dispo }} {{ formulaire.administrateur_dispo.label }}</label>
+        {{ formulaire.administrateur_dispo.errors }}
         <details class="fiche-groupe"{% if formulaire.profils.errors %} open{% endif %}>
             <summary>Profils d’habilitations</summary>
-            <fieldset>
-                <legend>Profils à attribuer</legend>
-                {{ formulaire.profils.errors }}{{ formulaire.profils }}
-            </fieldset>
+            {{ formulaire.profils.errors }}
+            {% for choix in formulaire.profils %}<label class="fiche-case" for="{{ choix.id_for_label }}">{{ choix.tag }} {{ choix.choice_label }}</label>{% empty %}<p>Aucun profil disponible.</p>{% endfor %}
         </details>
-        <p>Habilitations individuelles par domaine</p>
+        <h4>Habilitations individuelles</h4>
         {{ formulaire.delegations.errors }}
         {% for domaine, widgets in formulaire.groupes_delegations %}
         <details class="fiche-groupe">
             <summary>{{ domaine }}</summary>
-            <fieldset>
-                <legend>{{ domaine }}</legend>
-                {% for widget in widgets %}{{ widget }}{% endfor %}
-            </fieldset>
+            <div class="choix-habilitations">
+                {% for widget, sources in widgets %}<div>
+                    <label class="fiche-case" for="{{ widget.id_for_label }}">{{ widget.tag }} {{ widget.choice_label }}</label>
+                    {% if sources %}<span class="provenance-habilitations">Hérité · {{ sources|join:", " }}</span>{% endif %}
+                </div>{% endfor %}
+            </div>
         </details>
         {% endfor %}
-        <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser</button>
+        {{ projection|json_script:"projection-habilitations" }}
+        <details class="fiche-groupe" data-projection hidden><summary>Droits effectifs projetés</summary>
+        <p>Après confirmation des choix ci-dessus</p><ul class="liste-habilitations-compacte" aria-live="polite"></ul></details>
+        <div class="profil-actions"><button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser</button></div>
     </form>
-{% else %}
-<div class="fiche-commandes"><a class="bouton-agents" href="{{ edition_habilitations }}">Modifier les profils et les habilitations individuelles</a></div>
-{% endif %}
+{% endwith %}

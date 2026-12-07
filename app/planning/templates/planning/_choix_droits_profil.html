@@ -1,0 +1,13 @@
+<div class="grille-habilitations">
+    {% for domaine, droits in groupes %}
+    <fieldset class="carte-interface-agents choix-habilitations">
+        <legend>{{ domaine }}</legend>
+        {% for code, libelle in droits %}
+        <label class="case-interface-agents">
+            <input form="lot-droits" type="checkbox" name="{{ nom_champ }}" value="{{ code }}" {% if code in coches %}checked{% endif %}>
+            {{ libelle }}
+        </label>
+        {% endfor %}
+    </fieldset>
+    {% endfor %}
+</div>

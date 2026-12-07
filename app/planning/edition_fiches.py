@@ -151,6 +151,7 @@ def traiter_edition(request, profil, rubrique, personnel, droits):
                 messages.info(request, "Aucune modification à enregistrer.")
                 return redirect(retour)
             identifiant, apercu = service.preparer_lot(auteur_id=request.user.pk, operations=operations)
+            apercu["identifiant"] = identifiant
             apercu["preuve"] = signing.dumps([*cible, str(identifiant)], salt=SEL_LOT)
             return afficher_fiche(request, profil, **contexte, apercu=apercu)
     except ValidationError as erreur:

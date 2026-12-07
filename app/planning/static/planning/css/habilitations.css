@@ -1,0 +1,159 @@
+.grille-habilitations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    align-items: start;
+    gap: .75rem;
+    margin-block: .75rem;
+}
+
+.choix-habilitations {
+    padding: .5rem .75rem;
+    margin: 0;
+    min-inline-size: 0;
+}
+
+.choix-habilitations legend { font-weight: 650; }
+
+.choix-habilitations .case-interface-agents {
+    align-items: start;
+    padding-block: .35rem;
+}
+
+.choix-habilitations input[type="checkbox"] {
+    flex: none;
+    margin-block-start: .2em;
+}
+
+.formulaire-habilitations {
+    display: grid;
+    gap: .8rem;
+}
+
+.formulaire-habilitations > .champ-interface-agents { max-inline-size: 40rem; }
+
+.formulaire-habilitations textarea {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    resize: vertical;
+    padding: .5rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: .4rem;
+}
+
+.interface-agents .message-habilitations {
+    margin-block: .65rem;
+    border-inline-start: .25rem solid var(--danger);
+}
+
+.etat-habilitations { margin: .25rem 0; overflow-wrap: anywhere; }
+.etat-habilitations > div { padding-block: .45rem; border-block-end: 1px solid var(--border); }
+.etat-habilitations > div:last-child { border-block-end: 0; }
+.etat-habilitations dt { font-weight: 650; }
+.etat-habilitations dd { margin: .15rem 0 0; }
+.habilitations-gagnees { color: var(--success); }
+.habilitations-perdues { color: var(--danger); }
+.provenance-habilitations { color: var(--info, LinkText); }
+.liste-habilitations-compacte { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+.habilitations-proposees { margin-block: .75rem; }
+.habilitations-proposees p { margin-inline-start: 1.5rem; }
+.habilitations-proposees .actions-interface-agents { margin-block-start: .65rem; }
+.habilitations-fiche .profil-actions { margin-block-start: .55rem; }
+.habilitations-fiche .provenance-habilitations { display: block; padding-inline-start: 1.4rem; }
+.habilitations-collectif .champs-interface-agents { margin-block: .5rem; }
+.habilitations-collectif .actions-interface-agents { margin-block-start: .5rem; }
+.habilitations-creation { margin-block: .65rem; }
+.habilitations-creation input[type="text"] { width: min(100%, 26rem); }
+[data-matrice-droits] [data-creation] input:not([type="checkbox"]) { inline-size: 100%; }
+[data-matrice-droits] [data-creation] td:first-child { text-align: center; }
+[data-matrice-droits] .cellule-qualification details summary { cursor: pointer; min-block-size: 1.55rem; }
+
+[data-matrice-droits] [data-creation] td { background: var(--surface-alt); }
+[data-matrice-droits] [data-creation] td:first-child .bouton-agents { min-inline-size: 0; padding-inline: .35rem; }
+
+@media (max-width: 520px) {
+    [data-matrice-droits] .onglets-matrice {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-matrice-droits] .onglets-matrice .bouton-agents { text-align: center; }
+}
+
+[data-matrice-droits] .symboles-habilitations {
+    position: relative;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    gap: .15rem;
+    min-block-size: 2.75rem;
+}
+
+[data-interactif] .symboles-habilitations label:has([data-herite="1"] + [data-symbole]:empty) {
+    position: absolute;
+    inset: 0;
+}
+
+[data-matrice-droits] .sources-habilitation summary {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.15rem;
+    min-block-size: 2.75rem;
+    list-style: none;
+}
+
+[data-matrice-droits] .sources-habilitation summary::-webkit-details-marker { display: none; }
+
+[data-matrice-droits] .sources-habilitation {
+    position: relative;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+[data-matrice-droits] .sources-habilitation[open] { flex: 1 1 6rem; }
+[data-matrice-droits] .sources-habilitation span { overflow-wrap: anywhere; }
+
+[data-matrice-droits] .droit-nouveau-profil {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding: 0 .45rem;
+}
+
+[data-matrice-droits] .nom-matrice,
+[data-matrice-droits] .prenom-matrice,
+[data-matrice-droits] .matricule-matrice,
+[data-matrice-droits] .titulaires-matrice {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+}
+
+[data-matrice-droits] .colonne-triable a { white-space: nowrap; }
+[data-matrice-droits] .matricule-matrice { min-inline-size: 6.6rem; }
+[data-matrice-droits] .titulaires-matrice { min-inline-size: 6.4rem; }
+[data-matrice-droits] tbody :is(.nom-matrice, .prenom-matrice) a {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-block: .55rem;
+}
+[data-matrice-droits="gestion"] .zone-matrice { --largeur-nom: clamp(8.2rem, 17vw, 14rem); }
+
+.panneau-profil-habilitation {
+    inline-size: min(42rem, calc(100vw - 1.5rem));
+    max-inline-size: calc(100vw - 1.5rem);
+    max-block-size: min(90dvh, 52rem);
+    overflow: auto;
+}
+.panneau-profil-habilitation > form { justify-content: end; }
+
+@media (max-width: 800px), (pointer: coarse) {
+    [data-matrice-droits]:not([data-matrice-droits="gestion"]) .zone-matrice {
+        --largeur-nom: clamp(6.5rem, 24vw, 8rem);
+        --largeur-prenom: clamp(5.2rem, 19vw, 7rem);
+    }
+}

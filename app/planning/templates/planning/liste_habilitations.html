@@ -1,26 +1,73 @@
-{% extends "planning/base.html" %}
+{% extends "planning/base.html" %}{% load static %}
 {% block title %}Habilitations{% endblock %}
-{% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">{% endblock %}
-{% block content %}
-<main class="interface-agents">
-    <h1>Habilitations</h1>
-    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-    <h2>Profils</h2>
-    <p><a href="{% url 'ajouter_profil_habilitation' %}">Créer un profil d’habilitations</a></p>
-    <ul>{% for profil in profils %}
-        <li><a href="{% url 'profil_habilitation' profil.pk %}">{{ profil.nom }}</a>{% if profil.archive %} · Archivé{% endif %}</li>
-    {% empty %}<li>Aucun profil.</li>{% endfor %}</ul>
-    <h2>Agents</h2>
-    <ul>{% for agent in agents %}
-        <li><a href="{% url 'droits_agent' agent.pk %}">{{ agent.utilisateur.get_full_name }} · {{ agent.utilisateur.username }}</a></li>
-    {% empty %}<li>Aucun agent.</li>{% endfor %}</ul>
-    <details>
-        <summary>Catalogue et conditions d’exercice</summary>
-        <ul>{% for droit, dependances in catalogue %}
-            <li>{{ droit.domaine }} · {{ droit.libelle }}{% if dependances %} (exige {{ dependances|join:", " }}){% endif %}</li>
-        {% endfor %}</ul>
-        <p>Pour traiter une demande de fonction ou de qualification, il faut aussi l’habilitation correspondant à l’opération demandée.</p>
-    </details>
-</main>
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">
+<script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
+<script defer src="{% static 'planning/js/matrices_habilitations.js' %}"></script>
 {% endblock %}
+{% block content %}
+<main class="interface-agents qualifications-collectives" data-matrice-droits="{{ mode }}" data-stockage="{{ stockage }}" data-termine="{{ lot_termine|default:'' }}">
+{{ restauration|json_script:"restauration-lot" }}
+<h1>Habilitations</h1>
+{% for message in messages %}<p class="carte-interface-agents" role="status">{{ message }}</p>{% endfor %}
+{% if erreur %}<p class="carte-interface-agents message-habilitations" role="alert">{{ erreur }}</p>{% endif %}
+<nav class="onglets-matrice" aria-label="Habilitations">{% for cle, titre in onglets %}
+<a class="bouton-agents" href="{% url 'matrice_habilitations' cle %}" data-onglet="{{ cle }}" {% if mode == cle %}aria-current="page"{% endif %}>{{ titre }} <span></span></a>
+{% endfor %}</nav>
+{% if mode == "gestion" %}
+<form class="recherche-annuaire filtres-agents filtres-matrice" action="{{ url_filtres }}" method="get"
+      data-recherche-dynamique="resultats-matrice" data-recherche-matrice>
+    <div class="recherche-annuaire-champ">
+        <label class="texte-accessible" for="recherche-profils">Rechercher un profil</label>
+        <input id="recherche-profils" name="recherche" type="search" placeholder="Rechercher un profil…" value="{{ request.GET.recherche }}">
+    </div>
+    <details class="recherche-annuaire-filtres" data-panneau-filtres>
+        <summary>Filtres <span data-nombre-filtres></span></summary>
+        <label class="case-interface-agents"><input name="archives" type="checkbox" {% if request.GET.archives %}checked{% endif %}> Inclure les profils archivés</label>
+    </details>
+    <input name="tri" type="hidden" value="{{ filtres.critere_tri }}" data-defaut="nom">
+    <input name="ordre" type="hidden" value="{{ filtres.ordre_tri }}" data-defaut="asc">
+    <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
+    <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+</form>
+{% else %}{% include "planning/_recherche_matrice.html" %}{% endif %}
+<p data-etat-recherche role="status"></p>
+<p class="legende-qualifications carte-interface-agents"><span>✓ Attribué · – Absent</span> {% if mode == "individuelles" %}<span>🛡 Hérité (ouvrir pour voir les sources)</span>{% endif %} <span class="changement-attributions">✓ Attribution prévue</span> <span class="changement-retraits">× Retrait prévu</span></p>
+{% if mode == "gestion" %}
+<div class="habilitations-creation">
+    <button type="button" class="bouton-agents" data-ajouter hidden>Ajouter un profil</button>
+</div>
+{% endif %}
+<div id="resultats-matrice">{% include "planning/_table_habilitations.html" %}</div>
+{% if mode == "gestion" %}
+<noscript>
+    <details id="ajout-profil" class="carte-interface-agents habilitations-creation">
+        <summary>Ajouter un profil</summary>
+        <label class="champ-interface-agents">Nom du profil <input form="lot-droits" name="nouveau_nom" type="text" maxlength="150"></label>
+        {% include "planning/_choix_droits_profil.html" with nom_champ="nouveau_droit" %}
+        <button form="lot-droits" class="bouton-agents" name="continuer" value="oui">Préparer et ajouter une autre ligne</button>
+    </details>
+    {% for nouveau in restauration.creations %}
+    <fieldset class="carte-interface-agents habilitations-creation">
+        <legend>Profil en préparation</legend>
+        <label class="champ-interface-agents">Nom du profil <input form="lot-droits" name="creation_nom" type="text" value="{{ nouveau.nom }}" maxlength="150"></label>
+        {% with index=forloop.counter0|stringformat:"s" %}{% include "planning/_choix_droits_profil.html" with nom_champ="creation_droit_"|add:index coches=nouveau.droits %}{% endwith %}
+    </fieldset>
+    {% endfor %}
+</noscript>
+{% endif %}
+<div class="barre-lot-qualifications carte-interface-agents"><output role="status" data-bilan></output>
+<details data-masquees hidden><summary>Opérations masquées</summary><ul></ul></details>
+<a class="bouton-agents" id="montrer-lot" hidden href="{{ url_filtres }}?desactives=on&amp;archives=on">Réafficher tout le lot</a>
+<button data-abandon hidden type="button" class="bouton-agents">Annuler le lot</button>
+<button type="submit" form="lot-droits" class="bouton-agents bouton-agents-principal">Prévisualiser le lot</button></div>
+{% if mode == "gestion" %}
+<dialog class="dialogue-qualification panneau-profil-habilitation" data-panneau-profil aria-label="Profil d’habilitations">
+    <form method="dialog" class="actions-interface-agents"><button class="bouton-agents">Fermer le panneau</button></form>
+    <div data-contenu-panneau></div>
+</dialog>
+{% endif %}
+</main>{% endblock %}
