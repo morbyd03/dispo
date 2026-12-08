@@ -180,15 +180,15 @@ class AutoEditionTests(BaseMissionQuater, TestCase):
         self.assertFalse(fichier.exists())
 
     def test_menu_planning_profils_et_retour_qualifications(self):
-        self.assertContains(self.ouvrir("mon_profil"), "Mon planning")
+        self.assertContains(self.ouvrir("mon_profil"), 'data-destination="mes_disponibilites"')
         self.client.force_login(self.admin)
-        self.assertNotContains(self.ouvrir("mon_profil"), "Mon planning")
-        self.assertContains(self.ouvrir("mon_profil"), "Planning de l&#x27;équipe")
+        self.assertNotContains(self.ouvrir("mon_profil"), 'data-destination="mes_disponibilites"')
+        self.assertContains(self.ouvrir("mon_profil"), 'data-destination="planning_hebdomadaire"')
         self.assertEqual(self.ouvrir("ajouter_disponibilite").status_code, 403)
         self.assertRedirects(self.ouvrir("mes_disponibilites"), reverse("planning_hebdomadaire"),
                              fetch_redirect_response=False)
         ProfilAgent.objects.create(utilisateur=self.admin)
-        self.assertContains(self.ouvrir("mon_profil"), "Mon planning")
+        self.assertContains(self.ouvrir("mon_profil"), 'data-destination="mes_disponibilites"')
         reponse = self.ouvrir("qualifications_agent", self.profil.pk)
         self.assertContains(reponse, "Retour à l’annuaire")
         self.assertNotContains(reponse, "Retour au planning")

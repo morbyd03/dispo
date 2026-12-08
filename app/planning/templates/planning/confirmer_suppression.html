@@ -1,14 +1,8 @@
+{% extends "planning/base.html" %}
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    {% include "planning/_theme_head.html" %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Supprimer une disponibilité</title>
+{% block title %}Supprimer une disponibilité · {{ dispo_name }}{% endblock %}
 
-</head>
-<body>
+{% block content %}
 <main class="dispo-page dispo-formulaire">
     <h1>Supprimer une disponibilité</h1>
 
@@ -31,5 +25,4 @@
         </a>
     </p>
 </main>
-</body>
-</html>
+{% endblock %}

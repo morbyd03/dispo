@@ -1,0 +1,31 @@
+<header class="dispo-entete">
+    <nav class="dispo-fil" aria-label="Fil d’Ariane">
+        {% if emplacement.parent and emplacement.retour %}
+            <a href="{{ emplacement.retour }}">{{ emplacement.parent.titre }}</a>
+            {% include "planning/_icone.html" with nom="chevron-right" only %}
+        {% endif %}
+        <span aria-current="page">{{ emplacement.titre }}</span>
+    </nav>
+    <div class="dispo-titre-mobile">
+        {% if dispo_navigation.arrivee %}
+            {% include "planning/_marque.html" %}
+        {% else %}
+            {% if emplacement.parent and emplacement.retour %}
+                <a class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" href="{{ emplacement.retour }}"
+                   aria-label="Retour · {{ emplacement.parent.titre }}">
+                    {% include "planning/_icone.html" with nom="arrow-left" only %}
+                </a>
+            {% endif %}
+            <span>{{ emplacement.titre }}</span>
+        {% endif %}
+    </div>
+    {% if dispo_navigation.destinations.demandes_a_traiter.attention %}
+        <a class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone dispo-attention"
+           href="{{ dispo_navigation.destinations.demandes_a_traiter.url }}"
+           aria-label="Demandes en attente de traitement" title="Demandes en attente de traitement">
+            {% include "planning/_icone.html" with nom="clipboard-list" only %}
+            {% include "planning/_indicateur_navigation.html" with indicateur="attente" only %}
+        </a>
+    {% endif %}
+    {% include "planning/_menu_personnel.html" %}
+</header>

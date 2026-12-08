@@ -1,0 +1,8 @@
+<a class="dispo-nav-lien" href="{{ lien.url }}" data-destination="{{ lien.cle }}"
+   title="{{ titre }}{% if lien.attention %} · Demandes en attente{% endif %}"{% if lien.cle == actif %} aria-current="page"{% endif %}>
+    {% include "planning/_icone.html" with nom=lien.icone only %}
+    <span class="dispo-nav-texte">{{ titre }}</span>
+    {% if lien.attention %}
+        {% include "planning/_indicateur_navigation.html" with indicateur="attente" only %}
+    {% endif %}
+</a>

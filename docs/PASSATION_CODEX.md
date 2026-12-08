@@ -1,6 +1,50 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Clôture de sexies C1
+## Référence actuelle · Clôture de sexies C2
+
+Branche `fonctionnalite/profils-agents`, HEAD de référence
+`cc82ecbb1fbbb48c48be8d002dba0a3eb840834d`. C2 intègre le menu
+latéral rétractable, la barre mobile permanente, la page Menu, les
+en-têtes et le menu personnel. Les droits effectifs alimentent un
+catalogue commun et les routes Django déterminent le parcours actif.
+La barre mobile utilise **Planning / Mes dispos / Menu** selon les
+accès. La racine continue de servir les disponibilités.
+
+Le responsable a validé C2 le **8 décembre 2026** avec **19/19**
+contrôles conformes. Navigation PC 6/6, navigation sur smartphone
+physique 7/7, permissions et protections 6/6. Aucune remarque ni
+anomalie. Aucun correctif nécessaire. La barre transitoire est
+acceptée jusqu’à l’arrivée d’Accueil et de Couverture.
+
+La mise en recette locale de C2 a réussi. Le conteneur
+`dispo-local-web-1`, le tag `dispo-local-web:mission-04-sexies-c2`
+et `dispo-local-web:latest` utilisent l’image standard
+`sha256:57655cec489b9ab35d67b0833eade17ad2ac96d50581fccdd5cd0216a1dc8906`.
+L’inspection en lecture seule relève le volume existant
+`dispo-local_dispo_data` sur `/data` en lecture et écriture, et le
+montage `/branding` en lecture seule.
+
+L’image standard compte 981 réussites et 35 tests ignorés sur
+1 016 en 66,926 s, sans échec. `check`, `collectstatic` et le
+contrôle des migrations ont réussi. La validation isolée avait
+également obtenu 27 réussites JavaScript et 120 rendus Firefox
+conformes.
+
+La sauvegarde préventive vérifiée est
+`<sauvegardes-locales>/avant-sexies-c2-<horodatage>`.
+Intégrité SQLite conforme, 33 tables, 51 migrations, archive des
+données complémentaires et empreintes SHA256 conformes.
+
+**Point de reprise.** C2 est clôturée. Ses fichiers validés sont
+dans l’arbre de travail, avec un index vide et le HEAD indiqué
+ci-dessus. Toute opération Git concernant C2 requiert une
+autorisation distincte. C3 reste à engager sur demande explicite.
+
+[Rapport C2, vérifications et recette](LIVRAISON_MISSION_04_SEXIES_C2.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique · Clôture de sexies C1
 
 Branche `fonctionnalite/profils-agents`, HEAD de départ et de livraison
 `0fb991dd2ef1fcf2fffc6d825a4df41c95c5348f`. C1 intègre P2/C2 dans
@@ -14,8 +58,8 @@ contrôles conformes. Apparence sur PC 6/6, interfaces existantes 5/5,
 smartphone physique 4/4. Aucune remarque ni anomalie. Aucun correctif
 nécessaire.
 
-La mise en recette locale est terminée. L’image standard
-`dispo-local-web:mission-04-sexies-c1` est active dans
+À la clôture de C1, l’image standard
+`dispo-local-web:mission-04-sexies-c1` était active dans
 `dispo-local-web-1` et associée au tag `latest`, ID
 `sha256:0ede6359c066777cb7a11b3ad3a4d8be4f3270c3ea52c6bc64465f6ebb5a213e`.
 Le volume `dispo-local_dispo_data` est préservé. La sauvegarde
@@ -29,7 +73,7 @@ contrôle des migrations ont réussi. La validation isolée avait
 également obtenu 27 réussites JavaScript et 104 rendus Firefox
 conformes aux quatre formats.
 
-C2 reste à engager sur demande explicite du responsable.
+À cette étape, C2 restait à engager.
 
 [Rapport C1, réutilisation et recette](LIVRAISON_MISSION_04_SEXIES_C1.md)
 

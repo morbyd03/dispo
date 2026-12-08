@@ -1,0 +1,12 @@
+{% extends "planning/base.html" %}
+
+{% block title %}Menu · {{ dispo_name }}{% endblock %}
+
+{% block content %}
+<main class="dispo-page dispo-page-menu">
+    <h1>Menu</h1>
+    <nav class="dispo-surface" aria-label="Rubriques du centre">
+        {% include "planning/_navigation.html" with page_menu=True %}
+    </nav>
+</main>
+{% endblock %}

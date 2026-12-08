@@ -59,10 +59,13 @@ de protection des données.
       physique après correctif reste à effectuer.
 - [x] Sexies C1 · fondations graphiques intégrées à l’application.
       Recette humaine du 8 décembre 2026 validée sur PC et smartphone
-      physique, 15/15. Image standard active en recette locale.
+      physique, 15/15. Mise en recette locale effectuée.
       Aucun correctif nécessaire. [Rapport C1](docs/LIVRAISON_MISSION_04_SEXIES_C1.md)
-- [ ] Sexies C2 et C3 · intégrer la navigation et les composants
-      interactifs communs.
+- [x] Sexies C2 · navigation et structure commune intégrées.
+      Recette humaine du 8 décembre 2026 validée sur PC et smartphone
+      physique, 19/19. Image standard active en recette locale.
+      Aucun correctif nécessaire. [Rapport C2](docs/LIVRAISON_MISSION_04_SEXIES_C2.md)
+- [ ] Sexies C3 · intégrer les composants interactifs communs.
 - [ ] Sexies D · harmoniser les interfaces existantes.
 - [ ] Sexies E · effectuer la recette finale de l’harmonisation.
 

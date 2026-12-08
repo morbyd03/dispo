@@ -1,0 +1,11 @@
+{% load static %}
+{% with accueil=dispo_navigation.destinations.mes_disponibilites %}
+    {% if accueil %}<a class="dispo-marque" href="{{ accueil.url }}" aria-label="{{ dispo_name }} · {{ dispo_centre }} · {{ accueil.titre }}" title="{{ dispo_centre }}">
+    {% else %}<div class="dispo-marque">{% endif %}
+        <img src="{% static dispo_logo %}" width="40" height="40" alt="">
+        <span class="dispo-marque-texte">
+            <strong>{{ dispo_name }}</strong>
+            <small>{{ dispo_centre }}</small>
+        </span>
+    {% if accueil %}</a>{% else %}</div>{% endif %}
+{% endwith %}

@@ -30,7 +30,7 @@ def personnalisation(request):
     }
     return {
         **acces,
-        "dispo_navigation": navigation(request, habilitations, acces, compteur) if utilisateur else (),
+        "dispo_navigation": navigation(request, habilitations, acces, compteur) if utilisateur_actif(utilisateur) else {},
         "dispo_preproduction": settings.DISPO_PREPRODUCTION,
         "dispo_name": settings.DISPO_NAME,
         "dispo_centre": settings.DISPO_CENTRE,

@@ -1,19 +1,12 @@
-{% for groupe in dispo_navigation %}
-    {% if groupe.repliable %}
-        {% if groupe.cle == "configuration" %}<div class="dispo-nav-label">Configuration</div>{% endif %}
-        <details class="dispo-nav-groupe" data-groupe-navigation="{{ groupe.cle }}"{% if groupe.lien_actif %} open{% endif %}>
-            <summary>
-                {{ groupe.titre }}
-                {% if groupe.lien_actif %}<span class="dispo-nav-page"> · {{ groupe.lien_actif.titre }}</span>{% endif %}
-                {% include "planning/_indicateur_navigation.html" with indicateur=groupe.indicateur %}
-            </summary>
-    {% else %}
-        <div class="dispo-nav-label">{{ groupe.titre }}</div>
+{% for groupe in dispo_navigation.groupes %}
+    {% if not page_menu or groupe.cle != "quotidien" %}
+    <section class="dispo-nav-groupe">
+        <h2>{{ groupe.titre }}</h2>
+        <ul>
+        {% for lien in groupe.liens %}
+            <li>{% include "planning/_lien_navigation.html" with lien=lien actif=actif titre=lien.titre only %}</li>
+        {% endfor %}
+        </ul>
+    </section>
     {% endif %}
-    {% for lien in groupe.liens %}
-        <a href="{{ lien.url }}"{% if lien.actif %} class="active" aria-current="page"{% endif %}>{{ lien.titre }}
-            {% include "planning/_indicateur_navigation.html" with indicateur=lien.indicateur %}
-        </a>
-    {% endfor %}
-    {% if groupe.repliable %}</details>{% endif %}
 {% endfor %}

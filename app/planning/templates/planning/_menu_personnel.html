@@ -1,0 +1,26 @@
+<details class="dispo-compte" id="dispo-compte">
+    <summary class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone"
+             aria-label="Menu personnel" title="Menu personnel">
+        {% include "planning/_icone.html" with nom="user-round" only %}
+    </summary>
+    <div class="dispo-compte-contenu dispo-surface">
+        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+        {% if not dispo_navigation.changement_requis %}
+        <nav aria-label="Compte personnel">
+            <a href="{% url 'mon_profil' %}">{% include "planning/_icone.html" with nom="user-round" only %} Mon profil</a>
+            {% if dispo_navigation.demandes_personnelles %}
+                <a href="{% url 'mon_profil' %}?rubrique=mes-demandes#mes-demandes">{% include "planning/_icone.html" with nom="clipboard-list" only %} Mes demandes</a>
+            {% endif %}
+            <a href="{% url 'mon_profil' %}?rubrique=compte-securite#compte-securite">{% include "planning/_icone.html" with nom="lock-keyhole" only %} Sécurité du compte</a>
+        </nav>
+        {% endif %}
+        {% include "planning/_bouton_theme.html" with libelle_theme="Apparence" only %}
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dispo-bouton dispo-bouton-neutre">
+                {% include "planning/_icone.html" with nom="log-out" only %}
+                Déconnexion
+            </button>
+        </form>
+    </div>
+</details>

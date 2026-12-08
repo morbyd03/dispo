@@ -139,7 +139,7 @@
         <div class="carte">
             <h1>Ajouter un agent</h1>
 
-            <form method="post">
+            <form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
                 {% csrf_token %}
 
                 {% for champ in formulaire %}

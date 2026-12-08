@@ -1,7 +1,7 @@
 <div class="dispo-theme-row" data-controle-theme hidden>
     <label for="{{ identifiant|default:'dispo-theme-toggle' }}">
         {% include "planning/_icone.html" with nom="monitor" only %}
-        {{ libelle|default:"Thème" }}
+        {{ libelle_theme|default:"Thème" }}
     </label>
     <select id="{{ identifiant|default:'dispo-theme-toggle' }}" data-preference-theme>
         <option value="system">Système</option>

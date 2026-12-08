@@ -287,11 +287,11 @@ a accès à cette demande. La destination vérifie de nouveau ses propres
 droits. Un retrait du droit bloque les accès suivants lorsque la session
 n’a plus de source active, directe, héritée ou globale.
 
-Les deux présentations du menu latéral partagent les mêmes entrées.
-Le groupe **Gestion du personnel** signale les demandes en attente
-correspondant aux habilitations effectives de la session. Leur
-consultation ne change pas la pastille, qui disparaît quand la dernière
-demande traitable quitte l’attente. Le groupe replié reprend la pastille
-et la préférence de réduction des animations s’applique. Le dépôt,
-la décision et la consultation directe continuent d’appliquer leurs
-propres contrôles côté serveur.
+Le menu latéral, la barre mobile et la page Menu partagent le
+catalogue des destinations filtrées selon les habilitations effectives.
+L’entrée **Demandes à traiter** signale les dossiers en attente
+correspondant aux habilitations de la session. Le signal est repris
+dans l’en-tête et sur **Menu** en mobile. La consultation conserve le
+signal, qui disparaît quand la dernière demande traitable quitte
+l’attente. Le dépôt, la décision et la consultation directe continuent
+d’appliquer leurs contrôles côté serveur.

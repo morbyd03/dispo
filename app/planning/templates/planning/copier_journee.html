@@ -1,18 +1,13 @@
+{% extends gabarit_copie %}
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    {% include "planning/_theme_head.html" %}
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <title>Copier une journée</title>
+{% block title %}Copier une journée · {{ dispo_name }}{% endblock %}
 
-    <style>
-        body {
+{% block extra_head %}
+<style>
+        .dispo-copie {
             font-family: var(--font-interface);
             max-width: 720px;
-            margin: 30px auto;
+            margin: 0 auto;
             padding: 15px;
         }
 
@@ -74,43 +69,43 @@
     </style>
 
     <style>
-        body {
+        .dispo-copie {
             background: var(--bg);
             color: var(--text);
         }
 
-        input:not([type="checkbox"]):not([type="radio"]),
-        select,
-        textarea {
+        .dispo-copie input:not([type="checkbox"]):not([type="radio"]),
+        .dispo-copie select,
+        .dispo-copie textarea {
             background: var(--input-bg);
             color: var(--text);
             border: 1px solid var(--border);
         }
 
-        input[type="checkbox"],
-        input[type="radio"] {
+        .dispo-copie input[type="checkbox"],
+        .dispo-copie input[type="radio"] {
             accent-color: var(--primary);
         }
 
-        a {
+        .dispo-copie a {
             color: var(--primary-text);
         }
 
-        button {
+        .dispo-copie button {
             background: var(--surface-alt);
             color: var(--text);
             border: 1px solid var(--border);
         }
 
-        button[type="submit"] {
+        .dispo-copie button[type="submit"] {
             background: var(--primary);
             color: white;
         }
     </style>
+{% endblock %}
 
-</head>
-
-<body>
+{% block content %}
+<main class="dispo-copie">
     <h1>Copier une journée</h1>
 
     <p>
@@ -118,7 +113,7 @@
         sur toutes les dates où copier ses disponibilités.
     </p>
 
-    <form method="post">
+    <form method="post" id="formulaire-copie" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
         {% csrf_token %}
 
         {{ formulaire.non_field_errors }}
@@ -205,7 +200,11 @@
         function actualiserSelection() {
             const dates = [...selection].sort();
 
-            champDates.value = dates.join(",");
+            const valeur = dates.join(",");
+            if (champDates.value !== valeur) {
+                champDates.value = valeur;
+                champDates.dispatchEvent(new Event("change", {bubbles: true}));
+            }
             datesChoisies.textContent = dates.length
                 ? dates.join(", ")
                 : "Aucune";
@@ -324,7 +323,7 @@
 
 <script>
 (function () {
-    const formulaire = document.querySelector("form");
+    const formulaire = document.getElementById("formulaire-copie");
 
     if (!formulaire || window.parent === window) return;
 
@@ -358,6 +357,7 @@
                     throw new Error(resultat.message || "Erreur de copie.");
                 }
 
+                protectionsSaisie.get(formulaire)?.arreter();
                 window.parent.postMessage(
                     "copie-journee-terminee",
                     window.location.origin
@@ -379,7 +379,5 @@
         }
     });
 })();
-</script>
-
-</body>
-</html>
+</script></main>
+{% endblock %}

@@ -690,7 +690,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.getElementById("ouvrir-copie-journee")
         .addEventListener("click", function () {
-            iframe.src = "{% url 'copier_journee' %}";
+            iframe.src = "{% url 'copier_journee' %}?integree=1";
             modal.hidden = false;
         });
 

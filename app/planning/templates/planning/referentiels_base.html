@@ -13,6 +13,13 @@
     {% for message in messages %}
         <p role="status" class="carte-interface-agents">{{ message }}</p>
     {% endfor %}
+    {% if dispo_navigation.onglets_referentiels|length > 1 %}
+    <nav class="dispo-onglets-referentiels" aria-label="Catalogues">
+        {% for onglet in dispo_navigation.onglets_referentiels %}
+            <a href="{{ onglet.url }}"{% if onglet.actif %} class="active" aria-current="page"{% endif %}>{{ onglet.titre }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
     {% block referentiel %}{% endblock %}
 </main>
 {% endblock %}

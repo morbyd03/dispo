@@ -307,7 +307,7 @@
 
 .barre-lot-qualifications {
     position: sticky;
-    bottom: .25rem;
+    bottom: calc(.25rem + var(--dispo-reserve-bas, 0px));
     z-index: 5;
     display: flex;
     flex: none;

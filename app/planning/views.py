@@ -296,6 +296,9 @@ def copier_journee_disponibilites(request):
     profil = profil_operationnel(request.user)
     modal = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
+    gabarit = ("planning/base_copie_integree.html" if request.GET.get("integree") == "1"
+               else "planning/base.html")
+
     if request.method == "POST":
         formulaire = CopieJourneeForm(request.POST)
 
@@ -323,7 +326,7 @@ def copier_journee_disponibilites(request):
                 return render(
                     request,
                     "planning/copier_journee.html",
-                    {"formulaire": formulaire},
+                    {"formulaire": formulaire, "gabarit_copie": gabarit},
                     status=400 if modal else 200,
                 )
 
@@ -359,7 +362,7 @@ def copier_journee_disponibilites(request):
     return render(
         request,
         template,
-        {"formulaire": formulaire},
+        {"formulaire": formulaire, "gabarit_copie": gabarit},
         status=400 if modal and request.method == "POST" else 200,
     )
 

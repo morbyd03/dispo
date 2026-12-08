@@ -1,14 +1,8 @@
+{% extends "planning/base.html" %}
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    {% include "planning/_theme_head.html" %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ajouter une disponibilité</title>
+{% block title %}{% if modification %}Modifier une disponibilité{% else %}Ajouter une disponibilité{% endif %} · {{ dispo_name }}{% endblock %}
 
-</head>
-<body>
+{% block content %}
 <main class="dispo-page dispo-formulaire">
     <h1>
         {% if modification %}
@@ -18,7 +12,7 @@
         {% endif %}
     </h1>
 
-    <form method="post">
+    <form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
         {% csrf_token %}
 
         {{ formulaire.as_p }}
@@ -34,5 +28,4 @@
         </a>
     </p>
 </main>
-</body>
-</html>
+{% endblock %}

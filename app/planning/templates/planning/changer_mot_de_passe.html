@@ -136,7 +136,7 @@
         </p>
         {% endblock %}
 
-        <form method="post">
+        <form method="post" data-protection-saisie data-modifications>
             {% csrf_token %}
 
             {{ form.non_field_errors }}
