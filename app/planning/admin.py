@@ -19,7 +19,6 @@ from .models import (
     CompetenceAgent,
     JournalAction,
 )
-from .journal_actions import peut_consulter_journal
 from .services.journal import journaliser
 from .services.securite import revoquer_acces_compte
 
@@ -120,7 +119,7 @@ class CompetenceAgentAdmin(AdministrationLectureSeule):
 @admin.register(JournalAction)
 class JournalActionAdmin(AdministrationLectureSeule):
     def has_view_permission(self, request, obj=None):
-        return peut_consulter_journal(request.user)
+        return request.user.is_active and request.user.is_staff and request.user.is_superuser
 
     def changelist_view(self, request, extra_context=None):
         if request.method not in {"GET", "HEAD"} or not self.has_view_permission(request):

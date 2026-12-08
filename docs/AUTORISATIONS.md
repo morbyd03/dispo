@@ -77,7 +77,6 @@ sont des droits à attribuer explicitement.
 | Qualifications | `add_competenceagent` | Attribuer une qualification | Consulter les qualifications |
 | Qualifications | `change_competenceagent` | Modifier les dates | Consulter les qualifications |
 | Qualifications | `delete_competenceagent` | Retirer une qualification | Consulter les qualifications |
-| Demandes | `traiter_demande_identite` | Traiter les demandes d’identité | Modifier les informations |
 | Demandes | `traiter_demande_grade` | Traiter les demandes de changement de grade | Modifier les informations |
 | Demandes | `traiter_demande_fonction` | Traiter les demandes de fonctions | Consulter les fiches et droit d’attribution ou de retrait concerné |
 | Demandes | `traiter_demande_qualification` | Traiter les demandes de qualifications | Consulter les qualifications et droit correspondant à l’opération |
@@ -87,13 +86,14 @@ sont des droits à attribuer explicitement.
 | Assistance | `revoquer_sessions` | Révoquer les sessions | Consulter les fiches |
 | CSV | `importer_agents` | Préparer et confirmer l’import | Consulter les fiches et droits liés aux opérations demandées |
 | CSV | `exporter_agents` | Télécharger le CSV | Consulter les fiches |
+| Journal | `consulter_journal_actions` | Consulter le journal des actions | — |
 | Référentiels | `administrer_grades` | Administrer les grades | — |
 | Référentiels | `administrer_fonctions` | Administrer les fonctions | — |
 | Référentiels | `administrer_qualifications` | Administrer les qualifications | — |
 | Référentiels | `administrer_categories_qualifications` | Administrer les catégories de qualifications | — |
 | Référentiels | `administrer_statuts` | Administrer les statuts de disponibilité | — |
 
-Le catalogue comporte 25 habilitations depuis la migration 0029. Le droit
+Le catalogue comporte 25 habilitations depuis la migration 0033. Le droit
 d’administration des catégories est sensible et disponible automatiquement
 pour les administrateurs diSPo. Les profils ordinaires le reçoivent par
 délégation explicite. Ce droit couvre la consultation et les opérations
@@ -107,8 +107,13 @@ utilisent les mêmes critères. Les responsables traitent les demandes
 des agents opérationnels, y compris les administrateurs. Pour traiter
 sa propre demande, le responsable doit détenir à la fois l’habilitation
 de traitement et celle qui permet d’appliquer la modification considérée.
-Le formulaire exige une confirmation supplémentaire et la décision porte
-une mention d’auto-traitement dans le journal. Le refus exige un motif.
+Le formulaire exige une confirmation explicite et la décision porte
+une mention d’auto-traitement dans le journal. Pour une demande groupée,
+la délégation doit couvrir les opérations de tous ses éléments pour que le
+dossier soit visible et traitable par la session. Le refus exige un motif
+pour chaque élément refusé. Les services qui appliquent les éléments acceptés
+contrôlent à nouveau leurs droits métier dans la transaction. L’attribution
+d’une fonction depuis une demande n’attribue aucun profil d’habilitation.
 Les demandes personnelles peuvent être suivies par leur auteur. Une modification directe
 autorise la gestion de ses propres fonctions, informations administratives
 et qualifications depuis **Mon profil**. La confirmation présente les
@@ -128,10 +133,17 @@ comme toute autre modification effective de l’identité.
 
 Le changement d’adresse e-mail appartient aux parcours personnels.
 L’agent, y compris un administrateur opérationnel, confirme son mot de
-passe puis vérifie la nouvelle adresse. Le traitement des demandes
-d’identité concerne le nom, le prénom et le matricule. Une modification
-directe du matricule révoque les accès existants comme le fait une demande
-acceptée.
+passe puis vérifie la nouvelle adresse. Une modification administrative
+du matricule depuis la fiche révoque les accès existants.
+
+La migration 0032 retire uniquement `traiter_demande_identite` de
+`planning.profilhabilitation`, y compris ses attributions individuelles
+et les associations de groupes. La modification administrative du nom,
+du prénom, du matricule et du grade conserve `modifier_agent`. Les
+administrateurs Dispo peuvent consulter les anciens dossiers d’identité.
+Leur auteur les retrouve dans l’historique personnel, qui donne également
+accès à ses dossiers d’adresse e-mail. Les membres du groupe réservé
+gardent leur statut et les protections du groupe restent applicables.
 
 ### Profils initiaux
 
@@ -139,7 +151,7 @@ acceptée.
   d’assistance. Les cibles d’authentification restent soumises aux protections.
 - **Gestionnaire personnel**. Consultations administrative et opérationnelle,
   création, modification administrative, fonctions, qualifications et
-  traitement des quatre familles de demandes.
+  traitement des demandes de grade, de fonctions et de qualifications.
 - **Gestionnaire qualifications**. Consultation du contexte opérationnel,
   gestion des qualifications et demandes correspondantes.
 
@@ -257,12 +269,23 @@ Une opération devenue obsolète doit être revue.
 
 ## Journal et navigation
 
-L’entrée **Journal des actions** conserve le périmètre de consultation
-de Django Admin. Elle est réservée au compte actif qui cumule
-`is_staff` et `is_superuser`. Les anciennes entrées de consultation
-de Django Admin redirigent vers cette vue. Le journal présente les
-événements et les précisions autorisées en lecture seule. La recherche
-porte sur les libellés, les auteurs et les cibles présentés.
+L’entrée **Journal des actions** est visible avec l’habilitation
+indépendante `planning.consulter_journal_actions`. Un compte opérationnel
+peut la recevoir directement ou par un profil actif. Les matrices
+d’habilitation et les confirmations habituelles gèrent ses attributions.
+Le droit est sensible. Le superutilisateur et l’administrateur Dispo
+disposent de cet accès au titre de leurs habilitations globales.
+Le groupe réservé garde sa fonction de statut. Les entrées techniques de
+Django Admin conservent leurs contrôles et redirigent vers le journal.
+
+Le journal présente toutes les natures d’événements normalement
+consultables. Les détails et filtres existants restent en lecture seule.
+La recherche porte sur les libellés, les auteurs et les cibles présentés.
+Les motifs et commentaires des dossiers restent dans leurs parcours
+protégés. La vue ne présente un lien vers une demande que si la session
+a accès à cette demande. La destination vérifie de nouveau ses propres
+droits. Un retrait du droit bloque les accès suivants lorsque la session
+n’a plus de source active, directe, héritée ou globale.
 
 Les deux présentations du menu latéral partagent les mêmes entrées.
 Le groupe **Gestion du personnel** signale les demandes en attente

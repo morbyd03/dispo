@@ -451,29 +451,14 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif):
     return True
 
 
-def appliquer_identite_demandee(*, auteur, profil, nature, valeur):
-    """Applique un seul champ officiel dans la transaction de décision."""
-    from .securite import revoquer_acces_compte
-
-    utilisateur = profil.utilisateur
-    exiger_cible_operationnelle(utilisateur)
+def appliquer_grade_demande(*, auteur, profil, valeur, element_demande_id):
+    """Applique le grade dans la transaction de décision."""
+    exiger_cible_operationnelle(profil.utilisateur)
     exiger_permission(auteur, cat.MODIFIER)
-    if nature == "email":
-        raise PermissionDenied("L’adresse e-mail se modifie depuis le parcours personnel dédié.")
-    if nature == "grade":
-        grade = Grade.objects.filter(pk=valeur, active=True).first()
-        if grade is None:
-            raise ValidationError("Ce grade est archivé ou introuvable.")
-        profil.grade = grade
-        profil.save(update_fields=["grade"])
-    else:
-        champ, valider = {
-            "nom": ("last_name", normaliser_nom),
-            "prenom": ("first_name", normaliser_prenom),
-            "matricule": ("username", lambda v: verifier_matricule_unique(v, utilisateur.pk)),
-        }[nature]
-        setattr(utilisateur, champ, valider(valeur))
-        utilisateur.save(update_fields=[champ])
-        if nature == "matricule":
-            revoquer_acces_compte(utilisateur.pk)
-    journaliser(auteur=auteur, action="agent.identite_validee", objet=profil, details={"champ": nature})
+    grade = Grade.objects.filter(pk=valeur, active=True).first()
+    if grade is None:
+        raise ValidationError("Ce grade est archivé ou introuvable.")
+    profil.grade = grade
+    profil.save(update_fields=["grade"])
+    journaliser(auteur=auteur, action="agent.identite_validee", objet=profil, details={"champ": "grade"},
+                element_demande_id=element_demande_id)

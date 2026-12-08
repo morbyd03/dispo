@@ -1,0 +1,11 @@
+<span class="demande-cible-nom">
+    <strong>{{ ligne.cible.nom }}</strong>{% if ligne.cible.code %} <span class="texte-secondaire-agents">{{ ligne.cible.code }}</span>{% endif %}
+</span>
+<span data-situation-demande class="demande-cible-situation">
+    {% if ligne.etat %}{{ ligne.etat }}{% elif ligne.detention %}Attribuée{% else %}Sans attribution{% endif %}
+    {% if ligne.detention and ligne.etat %}
+        · Validation {{ ligne.detention.date_validation|date:"d/m/Y"|default:"non renseignée" }}
+        · Expiration {{ ligne.detention.date_expiration|date:"d/m/Y"|default:"non renseignée" }}
+    {% endif %}
+    {% if not ligne.cible.active and not ligne.etat %} · Référence archivée{% endif %}
+</span>

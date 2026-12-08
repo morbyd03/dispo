@@ -1,1 +1,1 @@
-<span class="etat-demande{% if demande.etat == 'acceptee' %} etat-demande-acceptee{% elif demande.etat == 'refusee' %} etat-demande-refusee{% endif %}">{{ demande.get_etat_display }}</span>
+<span class="etat-demande etat-demande-{{ demande.etat }}">{{ demande.get_etat_display }}</span>

@@ -13,10 +13,9 @@ from PIL import Image
 
 from .autorisations import GROUPE_ADMINISTRATEURS
 from .models import (
-    CategorieQualification, Competence, CompetenceAgent, FonctionAgent, Grade, JournalAction,
+    CategorieQualification, Competence, CompetenceAgent, DemandeProfil, FonctionAgent, Grade, JournalAction,
     ProfilAgent, SecuriteCompte,
 )
-from .services.demandes_profil import creer_demande
 from .services.profil import modifier_photo
 
 
@@ -57,8 +56,10 @@ class AnnuaireFichesTests(TestCase):
         ))
 
     def test_annuaire_public_interne_et_fiche_sans_donnees_administratives(self):
-        creer_demande(auteur_id=self.collegue.utilisateur_id, nature="nom", operation="modifier",
-                      valeur="Nom demandé privé")
+        DemandeProfil.objects.create(
+            demandeur=self.collegue.utilisateur, profil_origine=self.collegue.pk, nature="nom",
+            operation="modifier", etat="refusee", proposee="Nom demandé privé",
+        )
         reponse = self.get(self.annuaire, {"recherche": "leger"})
         self.assertEqual(reponse.context["profils"], [self.collegue])
         self.assertContains(reponse, "1 résultat")
@@ -177,8 +178,8 @@ class AnnuaireFichesTests(TestCase):
         self.assertTemplateUsed(mon_profil, "planning/fiche_agent.html")
         self.assertNotContains(mon_profil, 'id="fonctions"')
         self.assertContains(mon_profil, reverse("nouvelle_demande_profil"))
-        self.assertContains(mon_profil, reverse("demander_profil", args=["email"]))
-        for nature in ("nom", "prenom", "matricule", "grade", "fonction", "qualification"):
+        self.assertContains(mon_profil, reverse("changer_email_profil"))
+        for nature in ("grade", "fonction", "qualification"):
             reponse = self.get(reverse("nouvelle_demande_profil"), {"nature": nature})
             self.assertRedirects(reponse, reverse("demander_profil", args=[nature]), fetch_redirect_response=False)
             self.assertEqual(self.get(reponse.url).status_code, 200)

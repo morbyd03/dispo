@@ -4,7 +4,6 @@ from datetime import datetime, time
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import BigIntegerField, Case, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.fields.json import KeyTextTransform
@@ -17,7 +16,10 @@ from django.utils.cache import patch_vary_headers
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from .models import Competence, DemandeProfil, FonctionAgent, JournalAction, ProfilAgent
+from . import catalogue_habilitations as cat
+from .autorisations import exiger_permission, habilitations_requete
+from .models import Competence, DemandeProfil, ElementDemandeProfil, FonctionAgent, JournalAction, ProfilAgent
+from .services.demandes_profil import demandes_visibles, droits_demandes
 
 CATEGORIES = {
     "agents": "Agents", "fonctions": "Fonctions", "qualifications": "Qualifications",
@@ -48,6 +50,7 @@ ACTIONS = {
     "demandes": {
         "demande_profil.creer": "Déposer une demande",
         "demande_profil.acceptee": "Valider une demande",
+        "demande_profil.partielle": "Accepter partiellement une demande",
         "demande_profil.refusee": "Refuser une demande",
         "demande_profil.annulee": "Annuler une demande",
         "demande_profil.obsolete": "Clôturer une demande obsolète",
@@ -84,6 +87,7 @@ LIBELLES = {code: libelle for actions in ACTIONS.values() for code, libelle in a
 RESULTATS = {
     "demande_profil.creer": ("attente", "Mise en attente"),
     "demande_profil.acceptee": ("valide", "Validation"),
+    "demande_profil.partielle": ("attente", "Acceptation partielle"),
     "demande_profil.refusee": ("refuse", "Refus"),
 }
 COLONNES = {
@@ -91,10 +95,6 @@ COLONNES = {
     "action": ("Action", "action_lisible"), "agent": ("Agent cible", "agent_lisible"),
     "auteur": ("Auteur", "auteur_lisible"), "resultat": ("Résultat", "resultat_lisible"),
 }
-
-
-def peut_consulter_journal(utilisateur):
-    return bool(utilisateur and utilisateur.is_active and utilisateur.is_superuser and utilisateur.is_staff)
 
 
 class FiltresJournal(forms.Form):
@@ -213,8 +213,16 @@ def dates_qualification(etat):
 def presenter_details(evenement, fonctions, qualifications):
     # Le JSON historique n’est jamais rendu ni indexé en texte libre.
     details = etat_detail(evenement, "")
-    if evenement.action in ACTIONS["demandes"] and details.get("auto_traitement") is True:
-        return ("Décision sur sa propre demande",)
+    if evenement.action in ACTIONS["demandes"]:
+        libelles = []
+        if details.get("auto_traitement") is True:
+            libelles.append("Décision sur sa propre demande")
+        decisions = details.get("elements", [])
+        if isinstance(decisions, list) and decisions and all(isinstance(d, dict) for d in decisions):
+            acceptes = sum(d.get("decision") == "accepte" for d in decisions)
+            refuses = sum(d.get("decision") == "refuse" for d in decisions)
+            libelles.append(f"{acceptes} accepté(s) · {refuses} refusé(s)")
+        return libelles
     champs = {
         "nom": "Nom", "prenom": "Prénom", "matricule": "Matricule", "grade": "Grade",
         "grade_id": "Grade", "telephone": "Téléphone", "fonctions_ids": "Fonctions",
@@ -253,8 +261,8 @@ def presenter_details(evenement, fonctions, qualifications):
 @never_cache
 @require_safe
 def consulter_journal(request):
-    if not peut_consulter_journal(request.user):
-        raise PermissionDenied
+    droits = habilitations_requete(request)
+    exiger_permission(request.user, cat.JOURNAL, droits=droits)
     tri = request.GET.get("tri", "date")
     if tri not in COLONNES:
         tri = "date"
@@ -270,12 +278,25 @@ def consulter_journal(request):
     departage = ("-pk",) if tri == "date" else ("-date_action", "-pk")
     page = Paginator(journal.order_by(principal, *departage), 25).get_page(request.GET.get("page"))
     fonctions, qualifications = references_details(page)
+    actions_liees = ACTIONS["fonctions"] | ACTIONS["qualifications"] | {"agent.identite_validee": ""}
+    elements_lies = {
+        evenement.pk: etat_detail(evenement, "").get("element_demande_id")
+        for evenement in page if evenement.action in actions_liees
+    }
+    elements = ElementDemandeProfil.objects.in_bulk({pk for pk in elements_lies.values() if type(pk) is int})
+    demandes_accessibles = set(demandes_visibles(droits_demandes(request.user, droits=droits)).filter(
+        pk__in={element.demande_id for element in elements.values()},
+    ).values_list("pk", flat=True))
     for evenement in page:
         evenement.informations = presenter_details(evenement, fonctions, qualifications)
         evenement.etat_visuel = RESULTATS.get(evenement.action, ("neutre", ""))[0]
         evenement.couleur_categorie = next(
             (code for code, libelle in CATEGORIES.items() if libelle == evenement.categorie), "autres",
         )
+        element_id = elements_lies.get(evenement.pk)
+        element = elements.get(element_id) if type(element_id) is int else None
+        if element and element.demande_id in demandes_accessibles:
+            evenement.url_demande = reverse("traiter_demande_profil", args=[element.demande_id])
     parametres = request.GET.copy()
     parametres.pop("page", None)
     colonnes = []

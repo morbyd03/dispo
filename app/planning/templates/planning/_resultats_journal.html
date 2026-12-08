@@ -26,6 +26,7 @@
                             {% if evenement.informations %}
                                 <details><summary>Détails</summary><ul>{% for info in evenement.informations %}<li>{{ info }}</li>{% endfor %}</ul></details>
                             {% endif %}
+                            {% if evenement.url_demande %}<a href="{{ evenement.url_demande }}">Voir la demande associée</a>{% endif %}
                         </td>
                         <td>{{ evenement.agent_lisible|default:"—" }}</td>
                         <td>{{ evenement.auteur_lisible|default:"—" }}</td>

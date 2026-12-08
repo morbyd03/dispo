@@ -26,7 +26,7 @@ from .models import (
 from .qualifications import LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS, etat_affiche_qualification
 from .services.agents import verifier_gestion_statut
 from .services.competences import empreinte_qualifications
-from .services.demandes_profil import droits_demandes
+from .services.demandes_profil import demandes_avec_elements, droits_demandes
 
 
 def lire_fiche(request, pk, *, droits):
@@ -197,7 +197,6 @@ def actions_compte(auteur, agent, droits, cible_protegee, recuperation):
 def responsabilites(auteur, droits):
     demandes = droits_demandes(auteur, droits=droits)
     domaines_demandes = {
-        cat.DEMANDE_IDENTITE: {Nature.NOM, Nature.PRENOM, Nature.MATRICULE},
         cat.DEMANDE_GRADE: {Nature.GRADE},
         cat.DEMANDE_FONCTION: {Nature.FONCTION},
         cat.DEMANDE_QUALIFICATION: {Nature.QUALIFICATION},
@@ -209,6 +208,7 @@ def responsabilites(auteur, droits):
         cat.ACTIVATION: "liste_agents", cat.RECUPERATION: "liste_agents",
         cat.MOT_DE_PASSE: "liste_agents", cat.REVOCATION: "liste_agents",
         cat.IMPORT: "import_agents", cat.EXPORT: "export_agents",
+        cat.JOURNAL: "journal_actions",
     }
     outils.update(dict.fromkeys(cat.PERMISSIONS_QUALIFICATIONS, "qualifications_collectives"))
     references = {
@@ -317,7 +317,14 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
                 request, profil, rubrique="identite", edition="identite" if gerer_identite else "telephone",
             )
     if personnel:
-        demandes = presenter_demandes(DemandeProfil.objects.filter(demandeur=auteur))
+        demandes_personnelles = demandes_avec_elements(DemandeProfil.objects.filter(demandeur=auteur))
+        nature_historique = request.GET.get("nature_historique", "")
+        etat_historique = request.GET.get("etat_historique", "")
+        if nature_historique in Nature.values:
+            demandes_personnelles = demandes_personnelles.filter(nature=nature_historique)
+        if etat_historique in Etat.values:
+            demandes_personnelles = demandes_personnelles.filter(etat=etat_historique)
+        demandes = presenter_demandes(demandes_personnelles)
         compte = compte or {}
         mot_de_passe = compte.get("mot_de_passe") or ChangementMotDePasseForm(auteur)
         mot_de_passe.fields["old_password"].widget.attrs.pop("autofocus", None)
@@ -325,6 +332,8 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
             compte["email"] = ChangementEmailForm()
         donnees.update({
             "compte": {**compte, "mot_de_passe": mot_de_passe},
+            "natures_historiques": Nature.choices, "etats_historiques": Etat.choices,
+            "nature_historique": nature_historique, "etat_historique": etat_historique,
             "retour_compte": url_profil(request, rubrique="compte-securite"),
             "responsabilites": responsabilites(auteur, droits) if droits else {},
             "photo_form": photo if photo is not None else PhotoPersonnelleForm(),

@@ -201,16 +201,36 @@ sessions Django portent la version du compte et leur échéance absolue.
 La migration 0027 ajoute `ProfilAgent.photo`, un nom de JPEG privé ou
 une chaîne vide. Elle introduit `DemandeProfil` et
 `PrevisualisationFonctions` à côté des brouillons de qualifications.
-Les demandes conservent l’auteur, la cible, la nature et l’opération,
-la valeur officielle au dépôt, la proposition, l’état et la décision
-datée, ainsi que les commentaires et le décideur. Un index partiel garantit
-l’unicité des demandes ouvertes pour un demandeur, une nature et une
-référence. L’identifiant du profil au dépôt permet de détecter un
-rattachement devenu obsolète. La vérification d’adresse enregistre une
-empreinte, une échéance et un contexte de sécurité. La vérification
-personnelle réutilise ces champs et renseigne l’état final et la date
-sans validateur administratif. La migration 0028 clôt les anciennes
-vérifications et demandes d’adresse encore ouvertes.
+La migration 0032 ajoute `ElementDemandeProfil` et
+`RevisionSituationDemande`. Le dossier `DemandeProfil` porte une seule
+nature, le profil d’origine, les auteurs, les dates, les commentaires et
+l’état global. Chaque élément porte une seule cible et une opération,
+les valeurs au dépôt, une proposition, la décision et le motif éventuel.
+Le bilan de traitement contient les valeurs officielles avant et après,
+la révision et l’existence d’une écriture. Les libellés historiques sont
+copiés lors du dépôt. Les dossiers C4 conservent leurs données scalaires
+et reçoivent un élément pour le grade, la fonction ou la qualification.
+Les dossiers d’identité et d’adresse e-mail restent dans leur format
+historique. Les informations jamais enregistrées par C4 restent
+indisponibles.
+
+L’index partiel `element_demande_reserve_unique` réserve une cible par
+demandeur et nature jusqu’à la clôture. L’unicité interne lie une cible
+à un seul élément du dossier. L’index partiel du dossier protège toujours
+la vérification personnelle d’adresse et le grade en attente. La
+vérification d’adresse enregistre une empreinte, une échéance et un
+contexte de sécurité. Elle renseigne l’état final et la date sans
+validateur administratif.
+
+Sept déclencheurs SQLite incrémentent les révisions pour le grade ou pour
+le couple profil–référence. Ils couvrent les insertions, mises à jour et
+retraits des attributions, y compris les écritures en bloc. La clé de
+révision survit à la suppression de l’attribution. Toute migration
+future qui reconstruit ces tables doit réinstaller les déclencheurs.
+La décision vérifie leur présence avant de confirmer. Les références
+aux éléments dans les traces métier relient les effets enregistrés au
+dossier et à sa décision. L’annulation administrative des décisions
+traitées est reportée.
 
 Les brouillons de fonctions conservent la sélection, l’empreinte,
 l’échéance et l’auteur, avec un identifiant à usage unique. L’attribution
@@ -280,3 +300,11 @@ La confirmation d’identité administrative utilise la dernière clé du
 journal parmi les mutations pertinentes de la cible. Cet ordre
 d’écriture est indépendant de l’ordre de consultation choisi par le
 lecteur. Voir l’audit dans le [rapport C4](LIVRAISON_MISSION_04_QUINQUIES_C4.md).
+
+
+La migration `0033_consulter_journal_actions` ajoute une permission
+Django sur le ContentType `planning.profilhabilitation`. Elle
+n’ajoute aucune ligne dans les associations avec les groupes et les
+utilisateurs. Elle ne modifie ni les données du journal, ni ses index,
+ni les déclencheurs SQLite existants. Un octroi ou un retrait ultérieur
+utilise les services d’habilitation et leurs protections de sécurité.

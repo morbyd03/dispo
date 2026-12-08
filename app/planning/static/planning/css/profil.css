@@ -115,5 +115,96 @@
 }
 .etat-demande-acceptee { color: var(--success); background: var(--surface); }
 .etat-demande-refusee { color: var(--danger); background: var(--surface); }
+.etat-demande-attente, .etat-demande-partielle { color: var(--warning); background: var(--warning-bg); }
+.demande-element { min-inline-size: 0; overflow-wrap: anywhere; }
+.demande-element legend { max-inline-size: 100%; }
+[data-elements-prepares] { padding-inline-start: 1.25rem; }
+[data-elements-prepares] li + li { margin-block-start: .5rem; }
+[data-elements-prepares] button { margin-block-start: .25rem; }
+[data-envoi-demande] [data-compteur-preparation] { align-self: center; font-weight: 600; }
+@media (max-width: 700px) {
+    :is(.demandes-administratives, .fiche-agent) :is(.demande-attente, .profil-demande) { scroll-margin-block-start: 4rem; }
+    .demande-element :is(input, select), [data-filtres-elements] :is(input, select) { min-height: 2.75rem; }
+    .fiche-agent:has(.demande-envoi-fixe) { padding-block-end: 7rem; }
+    .demande-envoi-fixe {
+        position: fixed;
+        z-index: 4;
+        inset: auto 0 0;
+        padding: .6rem max(.75rem, env(safe-area-inset-right)) max(.6rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+        background: var(--surface);
+        border-block-start: 1px solid var(--border);
+    }
+}
 [data-nouvelle-demande] [hidden] { display: none; }
 [data-etat-demande]:empty { display: none; }
+
+.demande-filtres { align-items: end; }
+.demande-catalogue { min-width: 0; }
+.demande-catalogue > h4 { margin: .75rem 0 .35rem; }
+.demande-cible { border: 1px solid var(--border); border-radius: .45rem; }
+.demande-cible + .demande-cible { margin-block-start: .25rem; }
+.demande-cible-entete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.1fr);
+    gap: .15rem .65rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .45rem .65rem;
+    overflow-wrap: anywhere;
+}
+summary.demande-cible-entete { cursor: pointer; border-radius: .45rem; }
+summary.demande-cible-entete:hover { background: var(--surface-hover); }
+.demande-cible-entete:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.demande-cible-commande { color: var(--link, var(--text)); font-weight: 600; }
+.demande-cible-commande, .demande-cible-reservee { justify-self: end; }
+.demande-cible-commande::after { content: " ▸"; }
+details[open] > summary .demande-cible-commande::after { content: " ▾"; }
+.demande-cible-preparee, .demande-cible-reservee {
+    color: var(--warning);
+    background: var(--warning-bg);
+    padding: .15rem .35rem;
+    border-radius: .3rem;
+}
+.demande-cible-preparee { grid-column: 1 / -1; justify-self: start; }
+.demande-cible-champs {
+    min-width: 0;
+    padding: .55rem .65rem;
+    border-block-start: 1px solid var(--border);
+}
+.demande-cible-champs select, .demande-cible-champs input { max-width: 100%; }
+.demande-cible-champs:has(select option:is([value="retirer"], [value=""]):checked) [data-dates-demande]:not(:has(.errorlist)) {
+    display: none;
+}
+.demande-actions-collectives {
+    min-width: 0;
+    padding: .5rem .65rem;
+    border: 1px solid var(--border);
+    border-radius: .45rem;
+}
+.demande-actions-collectives legend { font-weight: 600; }
+.interface-agents .demande-actions-collectives button {
+    min-height: 2.75rem;
+    border-color: currentColor;
+    font-weight: 600;
+}
+.interface-agents .demande-actions-collectives [data-decider-tout="accepte"] {
+    color: var(--success);
+    background: var(--success-bg);
+}
+.interface-agents .demande-actions-collectives [data-decider-tout="refuse"] {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+.interface-agents .demande-actions-collectives button:not(:disabled):hover { background: var(--surface); }
+.interface-agents .demande-actions-collectives button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.interface-agents .demande-actions-collectives button:disabled {
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border-color: var(--border);
+    cursor: not-allowed;
+}
+@media (max-width: 700px) {
+    .demande-cible-entete { grid-template-columns: minmax(0, 1fr); }
+    .demande-cible-commande, .demande-cible-reservee { justify-self: start; }
+    .demande-cible-champs :is(input, select) { min-height: 2.75rem; }
+}

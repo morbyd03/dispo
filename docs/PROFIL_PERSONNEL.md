@@ -25,60 +25,65 @@ une ancre telle que `#fonctions` ou `#qualifications` ouvre la
 rubrique correspondante. **Préférences** permet de choisir le thème clair,
 sombre ou système pour ce navigateur. La bascule rapide reste dans le menu.
 
-Dans **Mes demandes**, choisir l’information à modifier dans le
-formulaire **Nouvelle demande**. Les champs correspondants s’affichent
-à la sélection. Sans JavaScript, utiliser **Continuer**. Le formulaire présente la valeur officielle lorsqu’elle est
-disponible. Le nom, le prénom, le matricule, le grade, les fonctions et
-les qualifications font chacun l’objet de demandes ciblées. Une
-sélection de plusieurs fonctions ou qualifications crée une demande par
-élément. Pour les qualifications, les dates servent à l’attribution, au
-renouvellement ou à la correction. La sélection des références archivées
-déjà détenues permet de demander leur retrait. Les attributions officielles
-seules servent aux calculs de couverture.
+Dans **Mes demandes**, choisir **Grade**, **Fonctions** ou
+**Qualifications**. Sans JavaScript, utiliser **Continuer**. Le grade
+fait l’objet d’une demande individuelle. Pour les fonctions et les
+qualifications, ouvrir la ligne avec **Modifier** ou **Préparer
+l’attribution**. Les lignes fermées montrent la situation officielle,
+les éventuelles réservations et les modifications préparées. Les
+qualifications sont regroupées par catégorie. Replier une ligne
+conserve sa saisie. Sans JavaScript, **Filtrer les éléments** applique
+la recherche ou la catégorie et réaffiche le récapitulatif sans
+enregistrer de demande. On peut associer attributions, corrections et retraits
+applicables de la même nature. Chaque qualification garde ses propres
+dates. Une référence archivée déjà attribuée peut faire l’objet d’un
+retrait. Les valeurs au dépôt et souhaitées apparaissent dans le
+dossier. Sur téléphone, dès que plusieurs modifications sont préparées,
+une barre fixe garde le compteur et l’envoi à portée du doigt. Les filtres
+de préparation conservent les valeurs des éléments qu’ils masquent.
 
-**Mes demandes** réunit le formulaire et l’historique, du plus récent au
-plus ancien. Chaque ligne affiche le type, la date et l’état. Le détail
-replié présente la proposition, la valeur officielle à l’origine et les
-commentaires disponibles. Une demande ouverte peut être annulée.
-Une demande ouverte par champ ou par attribution empêche les propositions
-contradictoires simultanées. Les commentaires sont facultatifs lors du dépôt.
-Les justificatifs de qualifications suivent le canal du SDIS.
+L’agent peut demander des changements sur des cibles distinctes en
+parallèle. Pour modifier une proposition déposée, annuler la demande
+entière puis déposer une nouvelle demande. La fiche de détail est repliée
+par défaut dans l’historique. Le nom, le prénom et le matricule restent
+en lecture pour un agent sans habilitation administrative. Pour demander
+une correction de ces informations, s’adresser à l’administration du centre
+par un autre canal. Les justificatifs suivent le canal du SDIS.
 
 ## Décisions
 
-**Gestion du personnel → Demandes à traiter** présente les demandes relevant
-des droits du responsable. Les cartes en attente commencent par les plus
-anciennes. Elles réunissent la comparaison, les commentaires et la décision.
-Les filtres par agent, nature et état s’appliquent aussi à l’historique.
-Avec JavaScript, ils s’appliquent à la saisie et au changement de choix.
-Une décision en cours de rédaction garde ses champs et bloque le
-remplacement des résultats. L’historique conserve les états textuels
-et distingue visuellement l’acceptation, le refus et l’annulation.
-Pour chaque décision, le service relit les droits, la protection de la cible,
-l’état du compte, le référentiel et l’attribution concernés.
+**Gestion du personnel → Demandes à traiter** affiche les dossiers
+accessibles à la session. La liste en attente est ordonnée du plus ancien
+au plus récent. Les compteurs distinguent les dossiers et les éléments
+pour les filtres affichés. La pastille du menu se rapporte à l’ensemble
+des demandes en attente traitables. Les filtres portent sur l’agent,
+le matricule, les éléments, la nature et l’état. Avec JavaScript, une
+saisie en cours protège la carte du remplacement des résultats.
 
-- Une demande compatible peut être acceptée. Le commentaire est facultatif.
-- Un refus exige un motif, affiché à l’agent.
-- Une décision sur sa propre demande exige aussi le droit d’appliquer
-  la modification, une confirmation explicite et une trace dédiée.
-- Une modification concurrente incompatible permet une clôture **Obsolète**.
-- Une proposition déjà réalisée permet une clôture **Déjà satisfaite**.
-  Une clôture ne réapplique aucune écriture officielle.
+Choisir **Accepter** ou **Refuser** pour chaque élément. Les boutons
+**Tout accepter** et **Tout refuser** se trouvent dans le groupe
+**Décisions pour le dossier entier**. Chaque choix reste modifiable.
+Un refus exige un motif individuel. **Voir l’aperçu** présente l’ensemble
+des décisions et de leurs conséquences. **Corriger** reprend les choix
+et commentaires. **Confirmer la décision** enregistre l’ensemble dans
+une transaction. Une demande partiellement acceptée est clôturée. Pour
+sa propre demande, le responsable confirme explicitement ce traitement
+et dispose des habilitations requises.
 
-La décision, la mise à jour et les entrées de journal sont dans la même
-transaction. Le traitement d’une demande fermée est refusé. Une erreur de
-verrouillage est signalée à l’utilisateur et permet de recharger avant
-une nouvelle tentative. Les règles d’accès s’appliquent également à
-l’historique. [Autorisations](AUTORISATIONS.md)
+Une modification officielle survenue depuis le dépôt apparaît dans la
+comparaison. La demande peut être examinée à partir des valeurs actuelles.
+Une proposition déjà satisfaite exige aussi une décision explicite et son
+acceptation ne réécrit pas la donnée officielle. Une modification qui
+rend l’aperçu périmé impose un nouvel aperçu. Une interruption réseau
+peut empêcher de recevoir le résultat. Rouvrir la demande pour retrouver
+son état avant toute nouvelle tentative. Fermer l’onglet ou perdre la
+connexion peut faire perdre une saisie non enregistrée.
 
-Le journal des demandes et des modifications personnelles identifie les
-acteurs et le cycle de vie. Il omet les propositions, les commentaires,
-les photos et les codes de vérification. La modification administrative
-directe conserve les différences dans le journal réservé à l’administration.
-Le journal de qualification conserve ses références et dates.
-Les propositions et les commentaires restent dans les demandes
-protégées. Ils figurent donc dans les sauvegardes SQLite.
-[Traitement des sauvegardes](SAUVEGARDES.md)
+L’historique conserve les décisions individuelles, les motifs et les
+libellés connus. Les écritures et les traces du journal sont liées à la
+décision. Les commentaires et les propositions restent dans les dossiers
+protégés et figurent donc dans les sauvegardes. [Autorisations](AUTORISATIONS.md)
+· [Sauvegardes](SAUVEGARDES.md)
 
 ## Modification de l’adresse e-mail
 
@@ -139,8 +144,9 @@ Conserver toujours SQLite et les photos ensemble.
    la pastille, les détails autorisés et les liens de retour. Vérifier le
    refus d’auto-traitement sans le droit d’appliquer, puis la décision avec
    les deux droits et la confirmation explicite.
-4. Simuler une modification officielle avant la décision. Vérifier les
-   clôtures **Obsolète** et **Déjà satisfaite** sans écriture métier répétée.
+4. Modifier une valeur officielle avant la préparation, puis après un
+   aperçu. Vérifier la comparaison et le rejet de l’aperçu périmé.
+   Accepter un élément déjà satisfait et vérifier le bilan sans réécriture.
 5. Tester une nouvelle adresse fictive, un code expiré puis renvoyé et une
    adresse devenue indisponible. Comparer les possibilités de connexion avant
    et après vérification, puis contrôler la révocation des anciennes sessions

@@ -2,6 +2,25 @@
 
 ## En développement — Unreleased
 
+- Correctif de recette 04 quinquies C4-bis. Les demandes de fonctions et
+  de qualifications utilisent une liste compacte dépliable. Les actions
+  collectives de décision sont regroupées et plus faciles à distinguer.
+  La migration 0033 ajoute l’habilitation indépendante de consultation
+  du journal complet, attribuable directement ou via un profil. Déployé
+  en recette locale à l’étape 1735. Recette complémentaire 46/46
+  (R01 16/16, R02 14/14, R04 16/16), soit 197/197 avec la recette
+  initiale sur ordinateur et smartphone physique. R03 reste reporté
+  à sexies et R10 de C4 après v0.2.
+
+- Mission 04 quinquies C4-bis. Les nouvelles demandes concernent le grade,
+  les fonctions ou les qualifications. Les demandes de fonctions et
+  qualifications peuvent regrouper plusieurs éléments, avec une décision
+  pour chacun, un aperçu et une confirmation atomique. Les historiques
+  C4 restent disponibles et la migration 0032 bloque tant que des demandes
+  administratives sont en attente. Migration validée sur une copie de
+  la base de recette avant application locale. Recette initiale
+  conforme à 151/151 aux étapes 1713 à 1722.
+
 - Correctif de recette 04 quinquies C4. Menu latéral sans icônes
   provisoires, filtres dynamiques et cartes élargies pour les demandes
   à traiter, états d’historique repérables en clair et en sombre. Les

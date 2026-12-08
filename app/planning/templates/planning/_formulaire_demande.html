@@ -1,29 +1,78 @@
 <p data-resume-type><strong>{{ demande.nature.label }}</strong></p>
-{% if demande.nature.value == "qualification" %}
-<p>Les dates indiquées s’appliquent à chaque qualification sélectionnée. Laissez-les vides si elles sont inconnues ou pour un retrait.</p>
-{% endif %}
-{% if demande.afficher_actuelle %}
-    <dl class="identite-bloc"><dt>Valeur actuelle</dt><dd>{{ demande.actuelle|default:"Non renseignée" }}</dd></dl>
-{% elif demande.formations %}
-    <details class="fiche-groupe">
-        <summary>Qualifications actuelles</summary>
-        {% include "planning/_qualifications_detenues.html" with formations=demande.formations %}
-    </details>
-{% endif %}
-    {% csrf_token %}
-    {{ demande.formulaire.non_field_errors }}
-    {% for champ in demande.formulaire %}
-        {% if champ.widget_type == "checkboxselectmultiple" %}
-            <fieldset class="fiche-groupe">
-                <legend>{{ champ.label }}</legend>
-                <label hidden>Rechercher <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
-                {{ champ.errors }}{{ champ }}
-            </fieldset>
-        {% else %}
-            <div class="champ-parcours-fiche">{{ champ.as_field_group }}</div>
+{% csrf_token %}
+{{ demande.formulaire.non_field_errors }}
+{% if demande.nature.value == "grade" %}
+    <dl class="identite-bloc"><dt>Grade officiel</dt><dd>{{ demande.actuelle|default:"Non renseigné" }}</dd></dl>
+    <div>{{ demande.formulaire.valeur.as_field_group }}</div>
+{% else %}
+    <div class="champs-interface-agents demande-filtres" data-filtres-elements>
+        <label>Rechercher <input type="search" name="recherche_elements" value="{{ demande.selection.recherche }}" maxlength="150" data-recherche-elements data-hors-saisie></label>
+        {% if demande.selection.categories %}
+            <label>Catégorie
+                <select name="categorie_elements" data-categorie-elements data-hors-saisie>
+                    <option value="">Toutes les catégories</option>
+                    {% for code, libelle in demande.selection.categories.items %}
+                        <option value="{{ code }}"{% if code == demande.selection.categorie %} selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                </select>
+            </label>
         {% endif %}
-    {% endfor %}
-    <div class="profil-actions fiche-commandes">
-        <button class="bouton-agents bouton-agents-principal" type="submit">Envoyer la demande</button>
-        {% if demande.choix_type %}<a class="bouton-agents" href="{{ demande.choix_type }}" data-changer-type>Changer de type</a>{% endif %}
+        <button class="bouton-agents" type="submit" name="action" value="filtrer" formnovalidate data-filtrer-elements>Filtrer les éléments</button>
     </div>
+    {% for groupe in demande.selection.groupes %}
+        <section class="demande-catalogue" data-groupe-cibles{% if groupe.masque %} hidden{% endif %}>
+            {% if groupe.libelle %}<h4>{{ groupe.libelle }}</h4>{% endif %}
+            {% for ligne in groupe.lignes %}
+                <div class="demande-cible" data-cible-demande data-nom="{{ ligne.cible.nom }}" data-code="{{ ligne.cible.code|default:'' }}"
+                     data-categorie="{{ ligne.categorie_id }}"{% if ligne.masquee %} hidden{% endif %}>
+                    {% if ligne.reservee %}
+                        <div class="demande-cible-entete">
+                            {% include "planning/_situation_selection_demande.html" %}
+                            <span class="demande-cible-reservee">Une demande concernant cet élément est déjà en attente.</span>
+                        </div>
+                    {% else %}
+                        <details{% if ligne.ouverte %} open{% endif %}>
+                            <summary class="demande-cible-entete">
+                                {% include "planning/_situation_selection_demande.html" %}
+                                <span class="demande-cible-commande">{% if ligne.detention %}Modifier{% else %}Préparer l’attribution{% endif %}</span>
+                                <span class="demande-cible-preparee" data-proposition-ligne{% if not ligne.preparee %} hidden{% endif %}>
+                                    {% if ligne.preparee %}Préparé · {{ ligne.preparee }}{% if ligne.date_visible %} · Validation {{ ligne.debut.value|default:"non renseignée" }} · Expiration {{ ligne.fin.value|default:"non renseignée" }}{% endif %}{% endif %}
+                                </span>
+                            </summary>
+                            <div class="demande-cible-champs">
+                                {{ ligne.operation.as_field_group }}
+                                {% if ligne.debut %}
+                                    <div class="champs-interface-agents" data-dates-demande>
+                                        {{ ligne.debut.as_field_group }}
+                                        {{ ligne.fin.as_field_group }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </details>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+    {% empty %}
+        <p>Aucun élément disponible dans le référentiel.</p>
+    {% endfor %}
+    <p data-aucune-cible{% if not demande.selection.groupes or not demande.selection.vide %} hidden{% endif %}>Aucun élément pour ces filtres.</p>
+    <section class="fiche-groupe" data-recapitulatif-demande{% if not demande.selection.preparees %} hidden{% endif %}>
+        <h4>Modifications préparées</h4>
+        <ul data-elements-prepares>
+            {% for ligne in demande.selection.preparees %}
+                <li>
+                    {% include "planning/_situation_selection_demande.html" %}
+                    <div>Demandé · {{ ligne.preparee }}{% if ligne.date_visible %} · Validation {{ ligne.debut.value|default:"non renseignée" }} · Expiration {{ ligne.fin.value|default:"non renseignée" }}{% endif %}</div>
+                    <button class="bouton-agents" type="submit" name="retirer_element" value="{{ ligne.cible.pk }}" formnovalidate>Retirer la modification de {{ ligne.cible.nom }}</button>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+<div class="champ-parcours-fiche">{{ demande.formulaire.commentaire.as_field_group }}</div>
+<div class="profil-actions fiche-commandes" data-envoi-demande>
+    <span data-compteur-preparation role="status"{% if not demande.selection.preparees %} hidden{% endif %}>{{ demande.selection.preparees|length }} modification(s)</span>
+    <button class="bouton-agents bouton-agents-principal" type="submit" name="action" value="deposer">Envoyer la demande</button>
+    {% if demande.choix_type %}<a class="bouton-agents" href="{{ demande.choix_type }}" data-changer-type>Changer de type</a>{% endif %}
+</div>

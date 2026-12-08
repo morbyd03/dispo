@@ -195,3 +195,40 @@ copie du répertoire des photos pour compléter ce fichier.
 Une copie à froid du volume entier pendant que les écritures sont arrêtées
 est également possible. L’assainissement de SQLite effectué par le script
 reste préférable pour la copie de base utilisée en restauration.
+
+## Transition des demandes C4 vers C4-bis
+
+Avant d’appliquer la migration 0032, traiter ou faire annuler dans C4
+toutes les demandes administratives en attente. Vérifier le résultat en
+exécutant `python manage.py verifier_transition_c4bis` avec le code
+C4-bis sur une copie de la base. Cette commande lit le nombre d’attentes
+sans modifier les dossiers. La migration vérifie de nouveau dans la
+base à migrer et s’arrête si une attente subsiste. Les vérifications
+personnelles d’adresse e-mail suivent leur cycle habituel.
+
+Prendre une sauvegarde cohérente de la base et des photos après cette
+vérification, avant la migration. Pour revenir à C4-final, restaurer la
+sauvegarde antérieure à C4-bis avec l’image correspondante. Conserver
+aussi une sauvegarde de la base C4-bis avant un éventuel retour. Les
+dossiers créés après la transition restent dans cette sauvegarde C4-bis.
+
+
+## Correctif de recette C4-bis
+
+La migration 0033 ajoute uniquement la permission de lecture du journal.
+Prendre une sauvegarde de la base et des photos avant de déployer le
+correctif. Pour revenir à l’image C4-bis initiale avec le schéma 0032,
+arrêter les écritures et conserver d’abord une sauvegarde du correctif.
+Un retour ciblé de 0033 à 0032 retire le droit du journal et ses
+attributions. Les dossiers et événements sont conservés. Une
+restauration de la sauvegarde prémigration remet l’intégralité de
+l’état sauvegardé, y compris les permissions de cette date.
+
+
+### Contrôles de sauvegarde sur la recette locale C4-bis
+
+Le responsable a vérifié la base SQLite, l’archive des photos et les
+empreintes SHA256 dans les sauvegardes avant 0032 et avant 0033.
+Les migrations ont été répétées sur des copies des bases. Ces
+sauvegardes n’ont pas été restaurées sur l’instance active.
+[Emplacements et contrôles](LIVRAISON_MISSION_04_QUINQUIES_C4BIS_CORRECTIF.md#migration-0033-et-déploiement-local)

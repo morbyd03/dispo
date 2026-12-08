@@ -21,7 +21,6 @@ FONCTION_RETRAIT = "planning.retirer_fonction"
 QUALIFICATION_AJOUT = "planning.add_competenceagent"
 QUALIFICATION_DATES = "planning.change_competenceagent"
 QUALIFICATION_RETRAIT = "planning.delete_competenceagent"
-DEMANDE_IDENTITE = "planning.traiter_demande_identite"
 DEMANDE_GRADE = "planning.traiter_demande_grade"
 DEMANDE_FONCTION = "planning.traiter_demande_fonction"
 DEMANDE_QUALIFICATION = "planning.traiter_demande_qualification"
@@ -31,6 +30,7 @@ MOT_DE_PASSE = "planning.definir_mot_de_passe"
 REVOCATION = "planning.revoquer_sessions"
 IMPORT = "planning.importer_agents"
 EXPORT = "planning.exporter_agents"
+JOURNAL = "planning.consulter_journal_actions"
 REFERENTIELS = {
     "grade": "planning.administrer_grades",
     "fonctionagent": "planning.administrer_fonctions",
@@ -52,7 +52,6 @@ CATALOGUE = {
     QUALIFICATION_AJOUT: Habilitation("Qualifications", "Attribuer une qualification", (CONSULTER_QUALIFICATIONS,)),
     QUALIFICATION_DATES: Habilitation("Qualifications", "Modifier les dates de validité", (CONSULTER_QUALIFICATIONS,)),
     QUALIFICATION_RETRAIT: Habilitation("Qualifications", "Retirer une qualification", (CONSULTER_QUALIFICATIONS,)),
-    DEMANDE_IDENTITE: Habilitation("Demandes", "Traiter les demandes d’identité", (MODIFIER,)),
     DEMANDE_GRADE: Habilitation("Demandes", "Traiter les demandes de changement de grade", (MODIFIER,)),
     DEMANDE_FONCTION: Habilitation("Demandes", "Traiter les demandes de fonctions", (CONSULTER,)),
     DEMANDE_QUALIFICATION: Habilitation("Demandes", "Traiter les demandes de qualifications", (CONSULTER_QUALIFICATIONS,)),
@@ -62,6 +61,7 @@ CATALOGUE = {
     REVOCATION: Habilitation("Assistance aux comptes", "Révoquer les sessions", (CONSULTER,)),
     IMPORT: Habilitation("CSV", "Importer les agents", (CONSULTER,)),
     EXPORT: Habilitation("CSV", "Exporter les agents", (CONSULTER,)),
+    JOURNAL: Habilitation("Journal", "Consulter le journal des actions"),
     REFERENTIELS["grade"]: Habilitation("Référentiels", "Administrer les grades"),
     REFERENTIELS["fonctionagent"]: Habilitation("Référentiels", "Administrer les fonctions"),
     REFERENTIELS["competence"]: Habilitation("Référentiels", "Administrer les qualifications"),

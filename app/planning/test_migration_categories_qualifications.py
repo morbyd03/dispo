@@ -93,60 +93,65 @@ class MigrationCategoriesQualificationsTests(TransactionTestCase):
                 auteur=admin, action="referentiel.qualifications.modifier",
                 type_objet="planning.competence", objet_id=anciennes[0].pk, details=details,
             )
+            MigrationExecutor(connection).migrate([MIGRATION_0029])
+
+            categorie = CategorieQualification.objects.get(nom="Équipe mobile")
+            self.assertEqual((categorie.ordre, categorie.active), (0, True))
+            self.assertEqual(categorie.qualifications.count(), 2)
+            for ancienne, libelle in zip(
+                anciennes, ("Équipe mobile", "Équipe mobile", "Equipe mobile", "Équipe mobile terrain", None, None),
+            ):
+                with self.subTest(qualification=ancienne.code):
+                    nouvelle = Competence.objects.select_related("categorie").get(pk=ancienne.pk)
+                    self.assertEqual(
+                        (nouvelle.code, nouvelle.nom, nouvelle.description, nouvelle.active, nouvelle.version),
+                        (ancienne.code, ancienne.nom, ancienne.description, ancienne.active, ancienne.version),
+                    )
+                    self.assertEqual(nouvelle.categorie.nom if nouvelle.categorie else None, libelle)
+
+            for ancienne in attributions:
+                nouvelle = CompetenceAgent.objects.get(pk=ancienne.pk)
+                self.assertEqual(
+                    (nouvelle.competence_id, nouvelle.profil_id, nouvelle.valide_par_id,
+                     nouvelle.date_validation, nouvelle.date_expiration),
+                    (ancienne.competence_id, ancienne.profil_id, ancienne.valide_par_id,
+                     ancienne.date_validation, ancienne.date_expiration),
+                )
+            for ancienne in demandes:
+                nouvelle = DemandeProfil.objects.get(pk=ancienne.pk)
+                self.assertEqual(
+                    (nouvelle.reference, nouvelle.libelle_reference, nouvelle.etat, nouvelle.validateur_id,
+                     nouvelle.officielle, nouvelle.proposee),
+                    (ancienne.reference, ancienne.libelle_reference, ancienne.etat, ancienne.validateur_id,
+                     ancienne.officielle, ancienne.proposee),
+                )
+
+            profil_courant = ProfilAgent.objects.get(pk=profil.pk)
+            self.assertEqual((profil_courant.utilisateur.username, profil_courant.telephone), ("00142", "0102030405"))
+            self.assertEqual(JournalAction.objects.get(pk=trace.pk).details, details)
+            self.assertEqual(ProfilHabilitation.objects.get(pk=profil_droits.pk).revision, profil_droits.revision)
+            self.assertTrue(a_habilitation(profil_courant.utilisateur, "planning.administrer_qualifications"))
+            self.assertFalse(a_habilitation(profil_courant.utilisateur, cat.REFERENTIELS["categoriequalification"]))
+            self.assertTrue(a_habilitation(
+                type(profil_courant.utilisateur).objects.get(pk=admin.pk), cat.REFERENTIELS["categoriequalification"],
+            ))
+
+            self.assertEqual(lire_protections_sql(), protections)
+            self.assertIn("dispo_unique_email", protections)
+            declencheurs = _declencheurs_import_0020.lire_declencheurs(connection)
+            matricules = _declencheurs_matricules_0023.lire_declencheurs(connection)
+            self.assertEqual(len(declencheurs) + len(matricules), 9)
+            self.assertFalse(_declencheurs_import_0020.controles(declencheurs))
+            self.assertFalse(_declencheurs_matricules_0023.anomalies(matricules))
+            with connection.cursor() as curseur:
+                curseur.execute("PRAGMA integrity_check")
+                self.assertEqual(curseur.fetchall(), [("ok",)])
+                curseur.execute("PRAGMA foreign_key_check")
+                self.assertEqual(curseur.fetchall(), [])
         finally:
+            # L’attente doit survivre à 0029. La transition 0032 exige
+            # qu’elle soit clôturée, même dans cette base de test.
+            Demande = applications.get_model("planning", "DemandeProfil")
+            Demande.objects.filter(demandeur__username="00142", etat="attente").update(etat="annulee")
             executant = MigrationExecutor(connection)
             executant.migrate(executant.loader.graph.leaf_nodes("planning"))
-
-        categorie = CategorieQualification.objects.get(nom="Équipe mobile")
-        self.assertEqual((categorie.ordre, categorie.active), (0, True))
-        self.assertEqual(categorie.qualifications.count(), 2)
-        for ancienne, libelle in zip(
-            anciennes, ("Équipe mobile", "Équipe mobile", "Equipe mobile", "Équipe mobile terrain", None, None),
-        ):
-            with self.subTest(qualification=ancienne.code):
-                nouvelle = Competence.objects.select_related("categorie").get(pk=ancienne.pk)
-                self.assertEqual(
-                    (nouvelle.code, nouvelle.nom, nouvelle.description, nouvelle.active, nouvelle.version),
-                    (ancienne.code, ancienne.nom, ancienne.description, ancienne.active, ancienne.version),
-                )
-                self.assertEqual(nouvelle.categorie.nom if nouvelle.categorie else None, libelle)
-
-        for ancienne in attributions:
-            nouvelle = CompetenceAgent.objects.get(pk=ancienne.pk)
-            self.assertEqual(
-                (nouvelle.competence_id, nouvelle.profil_id, nouvelle.valide_par_id,
-                 nouvelle.date_validation, nouvelle.date_expiration),
-                (ancienne.competence_id, ancienne.profil_id, ancienne.valide_par_id,
-                 ancienne.date_validation, ancienne.date_expiration),
-            )
-        for ancienne in demandes:
-            nouvelle = DemandeProfil.objects.get(pk=ancienne.pk)
-            self.assertEqual(
-                (nouvelle.reference, nouvelle.libelle_reference, nouvelle.etat, nouvelle.validateur_id,
-                 nouvelle.officielle, nouvelle.proposee),
-                (ancienne.reference, ancienne.libelle_reference, ancienne.etat, ancienne.validateur_id,
-                 ancienne.officielle, ancienne.proposee),
-            )
-
-        profil_courant = ProfilAgent.objects.get(pk=profil.pk)
-        self.assertEqual((profil_courant.utilisateur.username, profil_courant.telephone), ("00142", "0102030405"))
-        self.assertEqual(JournalAction.objects.get(pk=trace.pk).details, details)
-        self.assertEqual(ProfilHabilitation.objects.get(pk=profil_droits.pk).revision, profil_droits.revision)
-        self.assertTrue(a_habilitation(profil_courant.utilisateur, "planning.administrer_qualifications"))
-        self.assertFalse(a_habilitation(profil_courant.utilisateur, cat.REFERENTIELS["categoriequalification"]))
-        self.assertTrue(a_habilitation(
-            type(profil_courant.utilisateur).objects.get(pk=admin.pk), cat.REFERENTIELS["categoriequalification"],
-        ))
-
-        self.assertEqual(lire_protections_sql(), protections)
-        self.assertIn("dispo_unique_email", protections)
-        declencheurs = _declencheurs_import_0020.lire_declencheurs(connection)
-        matricules = _declencheurs_matricules_0023.lire_declencheurs(connection)
-        self.assertEqual(len(declencheurs) + len(matricules), 9)
-        self.assertFalse(_declencheurs_import_0020.controles(declencheurs))
-        self.assertFalse(_declencheurs_matricules_0023.anomalies(matricules))
-        with connection.cursor() as curseur:
-            curseur.execute("PRAGMA integrity_check")
-            self.assertEqual(curseur.fetchall(), [("ok",)])
-            curseur.execute("PRAGMA foreign_key_check")
-            self.assertEqual(curseur.fetchall(), [])

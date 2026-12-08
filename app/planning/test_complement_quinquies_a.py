@@ -38,7 +38,7 @@ class ChangementEmailAutonomeTests(BaseHabilitations, TestCase):
         self.cible.utilisateur.set_password(ANCIEN)
         self.cible.utilisateur.save(update_fields=["password"])
         self.client.force_login(self.cible.utilisateur)
-        self.route = reverse("demander_profil", args=["email"])
+        self.route = reverse("changer_email_profil")
 
     def soumettre(self, *, mot_de_passe=ANCIEN, valeur=ADRESSE):
         return self.client.post(self.route, {"valeur": valeur, "mot_de_passe": mot_de_passe}, secure=True)

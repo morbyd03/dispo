@@ -561,6 +561,7 @@ class DemandeProfil(models.Model):
         VERIFICATION = "verification", "Nouvelle adresse à vérifier"
         ATTENTE = "attente", "En attente"
         ACCEPTEE = "acceptee", "Acceptée"
+        PARTIELLE = "partielle", "Partiellement acceptée"
         REFUSEE = "refusee", "Refusée"
         ANNULEE = "annulee", "Annulée"
         OBSOLETE = "obsolete", "Obsolète"
@@ -579,7 +580,8 @@ class DemandeProfil(models.Model):
         related_name="decisions_profil",
     )
     nature = models.CharField(max_length=16, choices=Nature.choices)
-    operation = models.CharField(max_length=16, choices=Operation.choices)
+    # Valeurs scalaires des dossiers C4 et de la vérification d’adresse.
+    operation = models.CharField(max_length=16, choices=Operation.choices, blank=True)
     reference = models.PositiveBigIntegerField(default=0)
     libelle_reference = models.CharField(max_length=200, blank=True)
     libelle_officielle_origine = models.CharField(max_length=200, blank=True)
@@ -604,9 +606,53 @@ class DemandeProfil(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["demandeur", "nature", "reference"],
-                condition=models.Q(etat__in=("verification", "attente")),
+                condition=models.Q(etat="verification") | models.Q(etat="attente", nature="grade"),
                 name="dispo_demande_profil_ouverte_unique",
             ),
+        ]
+
+
+class ElementDemandeProfil(models.Model):
+    class Decision(models.TextChoices):
+        ACCEPTE = "accepte", "Accepté"
+        REFUSE = "refuse", "Refusé"
+
+    demande = models.ForeignKey(DemandeProfil, on_delete=models.CASCADE, related_name="elements")
+    nature = models.CharField(max_length=16, choices=DemandeProfil.Nature.choices)
+    reference = models.PositiveBigIntegerField(default=0)
+    operation = models.CharField(max_length=16, choices=DemandeProfil.Operation.choices)
+    libelle_reference = models.CharField(max_length=200)
+    libelle_categorie = models.CharField(max_length=150, blank=True)
+    libelle_officielle_origine = models.CharField(max_length=200, blank=True)
+    officielle = models.JSONField(null=True)
+    proposee = models.JSONField(null=True)
+    # La clé de réservation est le demandeur. Elle est libérée à la clôture.
+    reserve_pour = models.PositiveBigIntegerField(null=True)
+    decision = models.CharField(max_length=8, choices=Decision.choices, blank=True)
+    motif = models.CharField(max_length=1000, blank=True)
+    bilan = models.JSONField(null=True)
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["demande", "reference"], name="element_demande_cible_unique"),
+            models.UniqueConstraint(
+                fields=["reserve_pour", "nature", "reference"],
+                condition=models.Q(reserve_pour__isnull=False), name="element_demande_reserve_unique",
+            ),
+        ]
+
+
+class RevisionSituationDemande(models.Model):
+    # Clé durable, même lorsque l’attribution a été supprimée.
+    nature = models.CharField(max_length=16)
+    profil = models.PositiveBigIntegerField()
+    reference = models.PositiveBigIntegerField()
+    revision = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["nature", "profil", "reference"], name="revision_situation_demande_unique"),
         ]
 
 

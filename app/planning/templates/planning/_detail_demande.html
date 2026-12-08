@@ -1,0 +1,27 @@
+{% if demande.elements_presentes %}
+    {% for element in demande.elements_presentes %}
+        <section class="fiche-groupe demande-element">
+            <h4>{{ element.libelle_reference }} · {{ element.get_operation_display }}</h4>
+            {% if element.libelle_categorie %}<p>{{ element.libelle_categorie }}</p>{% endif %}
+            {% include "planning/_element_demande.html" %}
+            {% if element.decision %}<p><strong>{{ element.get_decision_display }}</strong></p>{% endif %}
+            {% if element.motif %}<p>Motif du refus<br>{{ element.motif|linebreaksbr }}</p>{% endif %}
+            {% if element.bilan %}
+                {% if element.bilan.applique %}<p>Modification appliquée.</p>
+                {% elif element.bilan.deja_satisfait %}<p>Situation déjà satisfaite, sans écriture métier.</p>
+                {% else %}<p>Situation officielle conservée.</p>{% endif %}
+            {% elif demande.traite_le and demande.etat != "annulee" %}
+                <p>Situation au traitement et détail des écritures non disponibles pour ce dossier historique.</p>
+            {% endif %}
+        </section>
+    {% endfor %}
+    {% if demande.commentaire %}<p><strong>Commentaire de l’agent</strong><br>{{ demande.commentaire|linebreaksbr }}</p>{% endif %}
+    {% if demande.commentaire_decision %}<p><strong>Commentaire du responsable</strong><br>{{ demande.commentaire_decision|linebreaksbr }}</p>{% endif %}
+{% else %}
+    {% include "planning/_valeurs_demande.html" %}
+{% endif %}
+{% if demande.traite_le %}
+    <p>Clôture le {{ demande.traite_le|date:"d/m/Y à H:i" }}{% if demande.validateur %}
+        · {{ demande.validateur.get_full_name|default:demande.validateur.username }}{% if demande.validateur_id == demande.demandeur_id %} (agent demandeur){% endif %}
+    {% endif %}</p>
+{% endif %}

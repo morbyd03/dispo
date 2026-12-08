@@ -22,7 +22,8 @@ from .models import (
     JournalAction, ProfilAgent, ProfilHabilitation,
 )
 from .services.competences import empreinte_qualifications, verifier_empreinte_qualifications
-from .services.demandes_profil import creer_demande, decider_demande
+from .services.demandes_profil import creer_demande
+from .test_demandes_groupees import decision_unitaire
 from .services.droits import confirmer_operation, etat_droits_agent, preparer_operation
 from .services.import_agents import executer_import_agents, preparer_confirmation_import
 from .services.qualifications_collectives import confirmer_previsualisation, preparer_lot
@@ -237,7 +238,7 @@ class CategoriesQualificationsTests(TestCase):
         demande.refresh_from_db()
         self.assertEqual(demande.etat, DemandeProfil.Etat.ATTENTE)
         self.assertContains(self.client.get(reverse("traiter_demande_profil", args=[demande.pk]), secure=True), "SSUAP (archivée)")
-        decidee = decider_demande(auteur_id=self.admin.pk, identifiant=demande.pk, decision="acceptee", commentaire="")
+        decidee = decision_unitaire(demande, self.admin)
         self.assertEqual(decidee.etat, DemandeProfil.Etat.ACCEPTEE)
         self.client.force_login(self.profil.utilisateur)
         self.assertContains(self.client.get(reverse("mon_profil"), secure=True), "SSUAP (archivée)")

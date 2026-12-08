@@ -23,16 +23,35 @@
     </form>
 {% endif %}
 <h3>Historique</h3>
+<form method="get" action="{% url 'mon_profil' %}#mes-demandes" class="profil-actions">
+    <input type="hidden" name="rubrique" value="mes-demandes">
+    {% for cle, valeur in retour_demande.items %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+    <label>Nature
+        <select name="nature_historique"><option value="">Toutes les natures</option>
+            {% for code, libelle in natures_historiques %}<option value="{{ code }}"{% if nature_historique == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>État
+        <select name="etat_historique"><option value="">Tous les états</option>
+            {% for code, libelle in etats_historiques %}<option value="{{ code }}"{% if etat_historique == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+    </label>
+    <button class="bouton-agents" type="submit">Filtrer l’historique</button>
+    {% if nature_historique or etat_historique %}<a class="bouton-agents" href="{% url 'mon_profil' %}?rubrique=mes-demandes#mes-demandes">Réinitialiser</a>{% endif %}
+</form>
 {% for demande in demandes %}
     <details class="profil-demande">
-        <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {% include "planning/_etat_demande.html" %} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
-        {% if demande.libelle_categorie %}<p>Catégorie actuelle · {{ demande.libelle_categorie }}</p>{% endif %}
-        {% include "planning/_valeurs_demande.html" %}
-        {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}
+        <summary>{{ demande.get_nature_display }} · {{ demande.nombre_elements }} élément(s) · {% include "planning/_etat_demande.html" %} · {{ demande.cree_le|date:"d/m/Y à H:i" }}</summary>
+        {% include "planning/_detail_demande.html" %}
         {% if demande.annulable %}
-            <form method="post" action="{% url 'annuler_demande_profil' demande.pk %}{{ parametres_annuaire }}">
-                {% csrf_token %}<button class="bouton-agents" type="submit">Annuler cette demande</button>
-            </form>
+            <details class="fiche-groupe">
+                <summary>Annuler cette demande</summary>
+                <form method="post" action="{% url 'annuler_demande_profil' demande.pk %}{{ parametres_annuaire }}" data-soumission-unique>
+                    {% csrf_token %}
+                    <p>Cette action annule la demande entière.</p>
+                    <button class="bouton-agents bouton-agents-danger" name="confirmation" value="oui" type="submit">Confirmer l’annulation</button>
+                </form>
+            </details>
         {% endif %}
     </details>
-{% empty %}<p>Aucune demande enregistrée.</p>{% endfor %}
+{% empty %}<p>Aucune demande pour ces filtres.</p>{% endfor %}

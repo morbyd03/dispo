@@ -11,7 +11,9 @@ def valeurs_action(*, auteur, action, objet, details=None):
     }
 
 
-def journaliser(*, auteur, action, objet, details=None):
+def journaliser(*, auteur, action, objet, details=None, element_demande_id=None):
+    if element_demande_id is not None:
+        details = {**(details or {}), "element_demande_id": element_demande_id}
     return JournalAction.objects.create(**valeurs_action(auteur=auteur, action=action, objet=objet, details=details))
 
 

@@ -2,7 +2,38 @@
 
 Date : 28 novembre 2026.
 
-## État de référence actuel — 8 décembre 2026
+## État de référence actuel — clôture de C4-bis
+
+Branche `fonctionnalite/profils-agents`, HEAD
+`6e61ccc21786012e82485fbcd163e0faf403e19c`. Depuis l’étape 1735,
+la recette locale et `latest` utilisent
+`dispo-local-web:mission-04-quinquies-c4bis-correctif`, SHA256
+`a6a337c33a5f5266a0461c1d01c42e3cb03049154671f14af3e13b769604156d`.
+Le volume de recette est `dispo-local_dispo_data` et la migration
+active est `0033_consulter_journal_actions`.
+
+La recette humaine est clôturée avec **197/197 contrôles conformes**
+sur ordinateur et smartphone physique. La recette initiale des
+étapes 1713 à 1722 a obtenu 151/151. La recette complémentaire a obtenu
+16/16 pour R01 à l’étape 1737, 14/14 pour R02 à l’étape 1738 et 16/16
+pour R04 à l’étape 1739. Le périmètre validé ne présente plus d’anomalie.
+
+Les migrations 0032 et 0033 ont été répétées sur des copies de la
+véritable base avant leur application locale. Les sauvegardes
+prémigration SQLite et photos ainsi que les empreintes ont été
+vérifiées. Le bilan de conservation et les emplacements figurent dans
+les rapports de [C4-bis initiale](LIVRAISON_MISSION_04_QUINQUIES_C4BIS.md)
+et du [correctif](LIVRAISON_MISSION_04_QUINQUIES_C4BIS_CORRECTIF.md).
+
+R03 de C4-bis, le double surlignage du menu, est reporté à sexies.
+Le responsable ne l’a pas constaté en recette. R10 de C4, l’annulation
+administrative d’une décision, reste reportée après v0.2.
+Le tag final et le commit seront réalisés ultérieurement sous le contrôle
+du responsable.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique — clôture de C4 le 8 décembre 2026
 
 Branche `fonctionnalite/profils-agents`, version v0.2.0 en développement.
 Django standard 950 réussis, 33 ignorés. SQLite sur fichier 982 réussis,
@@ -2141,5 +2172,36 @@ d’indisponibilité continuent de fonctionner indépendamment de la base.
 Consulter l’[étude R10 et le contrôle réseau P07](LIVRAISON_MISSION_04_QUINQUIES_C4.md).
 La pastille reflète les demandes encore traitables. L’étude d’annulation
 d’une décision recommande un chantier après la v0.2.0.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+
+## Mission Codex 04 quinquies C4-bis
+
+Travail à partir du commit C4 validé
+`6e61ccc21786012e82485fbcd163e0faf403e19c`. La migration 0032 conserve
+les historiques et bloque tant que des demandes administratives sont en
+attente. Les décisions groupées réutilisent les habilitations et les
+services métier. Le rapport tient l’état de reprise et recense les
+validations. Le responsable a déployé l’image initiale après vérification
+de la migration et clôturé cette recette à 151/151.
+[Rapport C4-bis](LIVRAISON_MISSION_04_QUINQUIES_C4BIS.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+
+## Correctif de recette 04 quinquies C4-bis
+
+La recette humaine de C4-bis initiale a validé 151 contrôles sur 151.
+La migration 0032 a été vérifiée sur une copie de la base de recette
+puis appliquée sur l’instance active par le responsable. Le correctif
+traite la sélection compacte dépliable (R01), la lisibilité des actions
+collectives (R02) et la délégation indépendante du journal (R04). Le double
+surlignage de l’adresse directe d’une demande est reporté à sexies (R03).
+L’annulation administrative d’une décision (R10) reste après v0.2.
+Le responsable a déployé le correctif à l’étape 1735 et clôturé la
+recette complémentaire à 46/46. Les réserves ergonomiques sont levées
+et l’habilitation indépendante est validée.
+[Rapport du correctif](LIVRAISON_MISSION_04_QUINQUIES_C4BIS_CORRECTIF.md)
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.

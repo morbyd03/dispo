@@ -24,7 +24,8 @@ class DemandesC4Tests(TestCase):
         cls.technique = utilisateurs.create(username="fictif-tech", is_staff=True, is_superuser=True)
         cls.profil = ProfilAgent.objects.create(utilisateur=cls.agent)
         ProfilAgent.objects.create(utilisateur=cls.responsable)
-        cls.permettre(cls.responsable, cat.CONSULTER, cat.MODIFIER, cat.DEMANDE_IDENTITE)
+        cls.grade = Grade.objects.create(nom="Grade demandé", code="GD")
+        cls.permettre(cls.responsable, cat.CONSULTER, cat.MODIFIER, cat.DEMANDE_GRADE)
 
     @staticmethod
     def permettre(utilisateur, *droits):
@@ -33,7 +34,22 @@ class DemandesC4Tests(TestCase):
         ))
 
     def creer(self, **kwargs):
-        return creer_demande(auteur_id=self.agent.pk, nature="nom", operation="modifier", valeur="Nom Nouveau", **kwargs)
+        return creer_demande(auteur_id=self.agent.pk, nature="grade", operation="modifier", valeur=self.grade.pk, **kwargs)
+
+    def preparer(self, demande, choix, *, motif="", commentaire="", personnelle=False):
+        url = reverse("traiter_demande_profil", args=[demande.pk])
+        preuve = self.client.get(url, secure=True).context["demandes"][0].preuve
+        element = demande.elements.get()
+        return self.client.post(url, {
+            "action": "preparer", "preuve": preuve, f"decision_{element.pk}": choix,
+            f"motif_{element.pk}": motif, "commentaire": commentaire,
+            "confirmer_personnel": "on" if personnelle else "",
+        }, secure=True)
+
+    def confirmer(self, demande, apercu, **options):
+        return self.client.post(reverse("traiter_demande_profil", args=[demande.pk]), {
+            "action": "confirmer", "confirmation": "oui", "preuve": apercu.context["preuve"],
+        }, secure=True, **options)
 
     def test_decision_dans_la_liste_erreur_reprise_et_compteur(self):
         demande = self.creer(commentaire="Rectification fictive")
@@ -43,25 +59,26 @@ class DemandesC4Tests(TestCase):
         page = self.client.get(liste, secure=True)
         self.assertContains(page, f'action="{decision}#demande-{demande.pk}"')
         self.assertContains(page, "Des demandes sont en attente de traitement")
-        refus = self.client.post(decision, {"decision": "refusee", "commentaire": " "}, secure=True)
+        refus = self.preparer(demande, "refuse", motif=" ")
         self.assertContains(refus, "Indiquez le motif du refus")
+        apercu = self.preparer(demande, "accepte", commentaire="Saisie à conserver")
         with patch("planning.services.demandes_profil.journaliser", side_effect=OperationalError):
-            erreur = self.client.post(decision, {"decision": "acceptee", "commentaire": "Saisie à conserver"}, secure=True)
+            erreur = self.confirmer(demande, apercu)
         self.assertContains(erreur, "Saisie à conserver", status_code=409)
         demande.refresh_from_db()
         self.agent.refresh_from_db()
         self.assertEqual(demande.etat, DemandeProfil.Etat.ATTENTE)
         self.assertEqual(self.agent.last_name, "Fictive")
-        succes = self.client.post(decision, {"decision": "refusee", "commentaire": "Motif fictif"}, secure=True, follow=True)
+        succes = self.confirmer(demande, self.preparer(demande, "refuse", motif="Motif fictif"), follow=True)
         self.assertContains(succes, "Motif fictif")
         self.assertNotContains(succes, "Des demandes sont en attente de traitement")
-        self.assertEqual(self.client.post(decision, {"decision": "acceptee"}, secure=True).status_code, 409)
+        self.assertEqual(self.confirmer(demande, apercu).status_code, 409)
 
     def test_fragment_demande_filtre_et_reste_prive(self):
         demande = self.creer(commentaire="Saisie fictive autorisée")
         url = reverse("demandes_a_traiter")
         self.client.force_login(self.responsable)
-        parametres = {"agent": "fictive iris", "nature": "nom", "etat": "attente"}
+        parametres = {"agent": "fictive iris", "nature": "grade", "etat": "attente"}
         fragment = self.client.get(url, parametres, secure=True, HTTP_X_DISPO_RESULTATS="1")
         self.assertEqual(fragment.headers["X-Dispo-Resultats"], "1")
         self.assertIn("X-Dispo-Resultats", fragment.headers["Vary"])
@@ -76,29 +93,28 @@ class DemandesC4Tests(TestCase):
         self.assertNotContains(interdit, demande.commentaire, status_code=403)
 
     def test_fragment_de_creation_et_secours_html(self):
-        url = reverse("demander_profil", args=["prenom"])
+        url = reverse("demander_profil", args=["grade"])
         self.client.force_login(self.agent)
         fragment = self.client.get(url, secure=True, HTTP_X_DISPO_FORMULAIRE_DEMANDE="1")
         self.assertEqual(fragment.headers["X-Dispo-Formulaire-Demande"], "1")
         self.assertIn("X-Dispo-Formulaire-Demande", fragment.headers["Vary"])
-        self.assertContains(fragment, "Prénom proposé")
+        self.assertContains(fragment, "Grade proposé")
         self.assertContains(fragment, 'name="csrfmiddlewaretoken"')
         self.assertNotContains(fragment, "<form ")
         incomplet = self.client.post(url, {"commentaire": "À conserver"}, secure=True,
                                       HTTP_X_DISPO_FORMULAIRE_DEMANDE="1")
         self.assertTemplateUsed(incomplet, "planning/fiche_agent.html")
         self.assertContains(incomplet, "À conserver")
-        self.assertContains(incomplet, '<option value="prenom"')
+        self.assertContains(incomplet, '<option value="grade"')
         self.assertNotIn("X-Dispo-Formulaire-Demande", incomplet.headers)
 
     def test_libelles_et_couleurs_de_l_historique(self):
         demande = self.creer()
         self.client.force_login(self.responsable)
-        url = reverse("traiter_demande_profil", args=[demande.pk])
-        self.client.post(url, {"decision": "acceptee"}, secure=True)
+        self.confirmer(demande, self.preparer(demande, "accepte"))
         for etat, attendu in (("acceptee", 'etat-demande-acceptee">Acceptée'),
                              ("refusee", 'etat-demande-refusee">Refusée'),
-                             ("annulee", 'etat-demande">Annulée')):
+                             ("annulee", 'etat-demande-annulee">Annulée')):
             with self.subTest(etat=etat):
                 DemandeProfil.objects.filter(pk=demande.pk).update(etat=etat)
                 self.client.force_login(self.responsable)
@@ -113,29 +129,26 @@ class DemandesC4Tests(TestCase):
         self.client.force_login(self.agent)
         self.permettre(self.agent, cat.CONSULTER, cat.MODIFIER)
         self.assertEqual(self.client.get(liste, secure=True).status_code, 403)
-        self.permettre(self.agent, cat.DEMANDE_IDENTITE)
+        self.permettre(self.agent, cat.DEMANDE_GRADE)
         self.assertContains(self.client.get(liste, secure=True), "Je confirme la décision sur ma propre demande")
-        self.assertContains(self.client.post(decision, {"decision": "acceptee"}, secure=True),
+        self.assertContains(self.preparer(demande, "accepte"),
                             "La décision n’a pas été enregistrée.")
         client_csrf = Client(enforce_csrf_checks=True)
         client_csrf.force_login(self.agent)
         self.assertEqual(client_csrf.post(decision, {"decision": "acceptee", "confirmer_personnel": "on"},
                                           secure=True).status_code, 403)
-        self.assertEqual(self.client.post(decision, {"decision": "acceptee", "confirmer_personnel": "on"},
-                                          secure=True).status_code, 302)
-        self.assertEqual(JournalAction.objects.get(action="demande_profil.acceptee").details,
-                         {"auto_traitement": True})
+        self.assertEqual(self.confirmer(demande, self.preparer(demande, "accepte", personnelle=True)).status_code, 302)
+        self.assertTrue(JournalAction.objects.get(action="demande_profil.acceptee").details["auto_traitement"])
 
-    def test_six_formulaires_integres(self):
+    def test_trois_formulaires_integres(self):
         self.client.force_login(self.agent)
         qualification = Competence.objects.create(nom="Radio fictive", code="fictive")
         fonction = FonctionAgent.objects.create(nom="Fonction fictive")
         grade = Grade.objects.filter(active=True).first()
         for nature, saisie in (
-            ("nom", {"valeur": "Nouveau"}), ("prenom", {"valeur": "Clara"}),
-            ("matricule", {"valeur": "00803"}), ("grade", {"valeur": grade.pk}),
-            ("fonction", {"operation": "attribuer", "valeur": [fonction.pk]}),
-            ("qualification", {"operation": "attribuer", "valeur": [qualification.pk]}),
+            ("grade", {"valeur": grade.pk}),
+            ("fonction", {f"operation_{fonction.pk}": "attribuer"}),
+            ("qualification", {f"operation_{qualification.pk}": "attribuer"}),
         ):
             with self.subTest(nature=nature):
                 url = reverse("demander_profil", args=[nature])
@@ -144,12 +157,10 @@ class DemandesC4Tests(TestCase):
                 self.assertContains(page, 'id="mes-demandes" class="profil-card fiche-rubrique" data-rubrique-fiche open')
                 self.assertEqual(self.client.post(url, saisie, secure=True).status_code, 302)
         self.assertCountEqual(DemandeProfil.objects.values_list("nature", flat=True),
-                              ["nom", "prenom", "matricule", "grade", "fonction", "qualification"])
-        get_user_model().objects.create(username="803")
+                              ["grade", "fonction", "qualification"])
         self.client.force_login(self.technique)
         liste = self.client.get(reverse("demandes_a_traiter"), secure=True)
-        self.assertEqual(len(liste.context["demandes"]), 6)
-        self.assertContains(liste, "Ce matricule est déjà utilisé, avec ou sans ses zéros initiaux.")
+        self.assertEqual(len(liste.context["demandes"]), 3)
         self.assertContains(liste, "Radio fictive")
         self.assertContains(liste, "Fonction fictive")
 

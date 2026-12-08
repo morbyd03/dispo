@@ -99,6 +99,7 @@ function activerRecherche(formulaire) {
             if (controleur.signal.aborted || conserverSaisie()) return;
             resultats.innerHTML = html;
             protection?.actualiser();
+            resultats.dispatchEvent(new Event("dispo:resultats-charges"));
             adresseAffichee = url.href;
             resultats.hidden = false;
             etat.textContent = "";

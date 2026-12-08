@@ -1,9 +1,10 @@
-    <h2>En attente <span class="profil-total">({{ page_attente.paginator.count }})</span></h2>
+    <h2>En attente</h2>
+    <p data-compteur>{{ page_attente.paginator.count }} demande(s) · {{ nombre_elements_attente }} élément(s) pour ces filtres.</p>
     {% for demande in demandes %}
         <article class="profil-card demande-attente" id="demande-{{ demande.pk }}">
             <h3>{% include "planning/_resume_demande.html" %}</h3>
             <p>{{ demande.cree_le|date:"d/m/Y à H:i" }}{% if demande.libelle_categorie %} · {{ demande.libelle_categorie }}{% endif %}</p>
-            {% include "planning/_valeurs_demande.html" %}
+            {% include "planning/_detail_demande.html" %}
             {% include "planning/_decision_demande.html" %}
         </article>
     {% empty %}<p>Aucune demande en attente pour ces filtres.</p>{% endfor %}
@@ -12,8 +13,7 @@
     {% for demande in historique %}
         <details class="profil-demande" id="demande-{{ demande.pk }}"{% if demande_selectionnee == demande.pk %} open{% endif %}>
             <summary>{{ demande.cree_le|date:"d/m/Y" }} · {% include "planning/_resume_demande.html" %} · {% include "planning/_etat_demande.html" %}</summary>
-            {% include "planning/_valeurs_demande.html" %}
-            {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}{% if demande.validateur_id == demande.demandeur_id %} · Traitée par l’agent lui-même{% endif %}</p>{% endif %}
+            {% include "planning/_detail_demande.html" %}
         </details>
     {% empty %}<p>Aucune décision dans l’historique pour ces filtres.</p>{% endfor %}
     {% include "planning/_pagination.html" with cle_page="page" libelle="Pagination de l’historique" %}

@@ -6,7 +6,8 @@ from django.urls import reverse
 from . import catalogue_habilitations as cat
 from .autorisations import a_habilitation, compte_privilegie
 from .models import CompetenceAgent, Grade, JournalAction, SecuriteCompte
-from .services.demandes_profil import creer_demande, decider_demande
+from .services.demandes_profil import creer_demande
+from .test_demandes_groupees import decision_unitaire
 from .services.export_agents import exporter_agents_csv
 from .services.import_agents import executer_import_agents, preparer_confirmation_import
 from .test_services_droits import BaseHabilitations
@@ -164,19 +165,20 @@ class MissionQuinquiesTests(BaseHabilitations, TestCase):
         self.assertEqual(self.client.get(url, secure=True).status_code, 403)
 
     def test_demandes_droits_cumules_et_compte_administrateur_operationnel(self):
-        self.accorder(self.cible, cat.MODIFIER, cat.DEMANDE_IDENTITE)
+        self.accorder(self.cible, cat.MODIFIER, cat.DEMANDE_GRADE)
+        grade = Grade.objects.create(nom="Grade demandé", code="GD")
         demande = creer_demande(
-            auteur_id=self.admin.utilisateur_id, nature="nom", operation="modifier", valeur="Martin",
+            auteur_id=self.admin.utilisateur_id, nature="grade", operation="modifier", valeur=grade.pk,
         )
         self.client.force_login(self.cible.utilisateur)
         reponse = self.client.get(reverse("demandes_a_traiter"), secure=True)
-        self.assertContains(reponse, "Martin")
+        self.assertContains(reponse, grade.nom)
         self.assertEqual(reponse.context["dispo_compteur_demandes"], 1)
         with self.assertRaisesMessage(ValidationError, "propre demande"):
-            decider_demande(auteur_id=self.admin.utilisateur_id, identifiant=demande.pk, decision="acceptee")
-        decider_demande(auteur_id=self.cible.utilisateur_id, identifiant=demande.pk, decision="acceptee")
-        self.admin.utilisateur.refresh_from_db()
-        self.assertEqual(self.admin.utilisateur.last_name, "Martin")
+            decision_unitaire(demande, self.admin.utilisateur)
+        decision_unitaire(demande, self.cible.utilisateur)
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.grade, grade)
 
     def test_groupes_reserves_proteges_dans_django_admin(self):
         self.client.force_login(self.technique)

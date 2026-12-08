@@ -10,7 +10,7 @@ def verifier_attribution_fonctions(auteur, profil, attribuer, *, droits=None):
     exiger_permission(auteur, cat.FONCTION_AJOUT if attribuer else cat.FONCTION_RETRAIT, droits=droits)
 
 
-def appliquer_fonction(*, auteur, profil, fonction, attribuer):
+def appliquer_fonction(*, auteur, profil, fonction, attribuer, element_demande_id=None):
     """Applique une opération ciblée dans la transaction du parcours appelant."""
     verifier_attribution_fonctions(auteur, profil, attribuer)
     if attribuer and not fonction.active:
@@ -24,7 +24,7 @@ def appliquer_fonction(*, auteur, profil, fonction, attribuer):
         profil.fonctions.remove(fonction)
     journaliser(
         auteur=auteur, action="fonction.attribuer" if attribuer else "fonction.retirer",
-        objet=profil, details={
+        objet=profil, element_demande_id=element_demande_id, details={
             "fonction_id": fonction.pk,
             **({"modification_personnelle": True} if auteur.pk == profil.utilisateur_id else {}),
         },

@@ -23,7 +23,9 @@ from .models import (
 )
 from .qualifications import possede_competence
 from .services import fonctions_collectives
-from .services.demandes_profil import creer_demande, decider_demande
+from .services.demandes_profil import creer_demande
+from .services.agents import modifier_agent
+from .test_demandes_groupees import decision_unitaire
 from .services.profil import encoder_photo, modifier_photo
 from .services.securite import version_securite_compte
 
@@ -200,14 +202,15 @@ class AutoEditionTests(BaseMissionQuater, TestCase):
 class DemandesProfilTests(BaseMissionQuater, TestCase):
     def setUp(self):
         self.preparer_agents()
+        self.grade_propose = Grade.objects.create(code="GDF", nom="Grade demandé fictif")
 
-    def creer(self, nature="nom", valeur="Martin", operation="modifier", **dates):
+    def creer(self, nature="grade", valeur=None, operation="modifier", **dates):
+        if valeur is None:
+            valeur = self.grade_propose.pk
         return creer_demande(auteur_id=self.agent.pk, nature=nature, valeur=valeur, operation=operation, **dates)
 
-    def decider(self, demande, decision="acceptee", auteur=None, commentaire=""):
-        return decider_demande(
-            auteur_id=(auteur or self.admin).pk, identifiant=demande.pk, decision=decision, commentaire=commentaire,
-        )
+    def decider(self, demande, decision="accepte", auteur=None, commentaire=""):
+        return decision_unitaire(demande, auteur or self.admin, decision=decision, motif=commentaire)
 
     def definir_mot_de_passe_email(self):
         mot_de_passe = "Fictif-test-confirmation-Iris!372"
@@ -217,7 +220,7 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         return mot_de_passe
 
     def email(self, valeur="nouvelle@example.test"):
-        reponse = self.poster("demander_profil", "email", donnees={
+        reponse = self.poster("changer_email_profil", donnees={
             "valeur": valeur, "mot_de_passe": self.definir_mot_de_passe_email(),
         }, HTTP_HOST="testserver")
         self.assertEqual(reponse.status_code, 302)
@@ -232,17 +235,17 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         return self.poster("verifier_email_profil", demande.pk, donnees={"code": code})
 
     def test_creation_suivi_isolation_annulation_et_rejeu(self):
-        self.assertEqual(self.poster("demander_profil", "nom", donnees={"valeur": "Martin"}).status_code, 302)
+        self.assertEqual(self.poster("demander_profil", "grade", donnees={"valeur": self.grade_propose.pk}).status_code, 302)
         demande = DemandeProfil.objects.get()
-        self.assertContains(self.ouvrir("mon_profil"), "Martin")
+        self.assertContains(self.ouvrir("mon_profil"), self.grade_propose.nom)
         self.assertEqual(self.agent.last_name, "")
-        self.assertContains(self.poster("demander_profil", "nom", donnees={"valeur": "Autre"}), "déjà ouverte")
+        self.assertContains(self.poster("demander_profil", "grade", donnees={"valeur": self.grade_propose.pk}), "déjà ouverte")
         self.client.force_login(self.autre)
-        self.assertNotContains(self.ouvrir("mon_profil"), "Martin")
-        self.assertEqual(self.poster("annuler_demande_profil", demande.pk).status_code, 404)
+        self.assertNotContains(self.ouvrir("mon_profil"), self.grade_propose.nom)
+        self.assertEqual(self.poster("annuler_demande_profil", demande.pk, donnees={"confirmation": "oui"}).status_code, 404)
         self.assertEqual(self.ouvrir("demandes_a_traiter").status_code, 403)
         self.client.force_login(self.agent)
-        self.assertEqual(self.poster("annuler_demande_profil", demande.pk).status_code, 302)
+        self.assertEqual(self.poster("annuler_demande_profil", demande.pk, donnees={"confirmation": "oui"}).status_code, 302)
         demande.refresh_from_db()
         self.assertEqual(demande.etat, "annulee")
         with self.assertRaises(ValidationError):
@@ -252,44 +255,53 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
     def test_decision_motif_et_donnees_sensibles_non_dupliquees(self):
         demande = self.creer()
         with self.assertRaisesMessage(ValidationError, "motif"):
-            self.decider(demande, "refusee", commentaire=" ")
-        self.decider(demande, "refusee", commentaire="À préciser")
+            self.decider(demande, "refuse", commentaire=" ")
+        self.decider(demande, "refuse", commentaire="À préciser")
         self.assertContains(self.ouvrir("mon_profil"), "À préciser")
         self.assertFalse(JournalAction.objects.filter(details__icontains="À préciser").exists())
         demande = self.creer()
         self.client.force_login(self.admin)
         reponse = self.ouvrir("demandes_a_traiter")
-        self.assertContains(reponse, "Martin")
+        self.assertContains(reponse, self.grade_propose.nom)
         self.assertEqual(reponse.context["dispo_compteur_demandes"], 1)
-        self.assertEqual(self.poster("traiter_demande_profil", demande.pk, donnees={"decision": "acceptee"}).status_code, 302)
-        self.assertEqual(self.poster("traiter_demande_profil", demande.pk, donnees={"decision": "acceptee"}).status_code, 409)
-        self.agent.refresh_from_db()
-        self.assertEqual(self.agent.last_name, "Martin")
+        carte = self.ouvrir("traiter_demande_profil", demande.pk).context["demandes"][0]
+        apercu = self.poster("traiter_demande_profil", demande.pk, donnees={
+            "action": "preparer", "preuve": carte.preuve, f"decision_{demande.elements.get().pk}": "accepte",
+        })
+        confirmation = {"action": "confirmer", "confirmation": "oui", "preuve": apercu.context["preuve"]}
+        self.assertEqual(self.poster("traiter_demande_profil", demande.pk, donnees=confirmation).status_code, 302)
+        self.assertEqual(self.poster("traiter_demande_profil", demande.pk, donnees=confirmation).status_code, 409)
+        self.profil.refresh_from_db()
+        self.assertEqual(self.profil.grade, self.grade_propose)
 
     def test_modifications_sans_rapport_et_clotures_explicites(self):
         demande = self.creer()
         get_user_model().objects.filter(pk=self.agent.pk).update(first_name="Jeanne")
         self.assertEqual(self.decider(demande).etat, "acceptee")
-        demande = self.creer(valeur="Nouveau")
-        get_user_model().objects.filter(pk=self.agent.pk).update(last_name="Conflit")
-        with self.assertRaisesMessage(ValidationError, "changé"):
-            self.decider(demande)
-        self.assertEqual(self.decider(demande, "obsolete").etat, "obsolete")
-        demande = self.creer(valeur="Nouveau")
-        get_user_model().objects.filter(pk=self.agent.pk).update(last_name="Nouveau")
-        self.assertEqual(self.decider(demande, "satisfaite").etat, "satisfaite")
-        self.assertEqual(JournalAction.objects.filter(action="agent.identite_validee").count(), 1)
+        demande = self.creer(valeur=self.grade.pk)
+        ProfilAgent.objects.filter(pk=self.profil.pk).update(grade=None)
+        self.client.force_login(self.admin)
+        self.assertContains(self.ouvrir("traiter_demande_profil", demande.pk), "a changé depuis le dépôt")
+        self.assertEqual(self.decider(demande).etat, "acceptee")
+        demande = self.creer()
+        ProfilAgent.objects.filter(pk=self.profil.pk).update(grade=self.grade_propose)
+        self.assertEqual(self.decider(demande).etat, "acceptee")
+        self.assertEqual(JournalAction.objects.filter(action="agent.identite_validee").count(), 2)
 
     def test_compte_desactive_et_grade_archive(self):
-        grade = Grade.objects.exclude(pk=self.grade.pk).filter(active=True).first()
+        grade = Grade.objects.exclude(pk__in=[self.grade.pk, self.grade_propose.pk]).filter(active=True).first()
         demande = self.creer("grade", grade.pk)
         Grade.objects.filter(pk=grade.pk).update(active=False)
-        self.assertEqual(self.decider(demande, "obsolete").etat, "obsolete")
+        with self.assertRaisesMessage(ValidationError, "archivée"):
+            self.decider(demande)
+        self.assertEqual(self.decider(demande, "refuse", commentaire="Grade archivé").etat, "refusee")
         demande = self.creer()
         get_user_model().objects.filter(pk=self.agent.pk).update(is_active=False)
         self.client.force_login(self.admin)
         self.assertEqual(self.ouvrir("demandes_a_traiter").context["dispo_compteur_demandes"], 0)
-        self.assertEqual(self.decider(demande, "obsolete").etat, "obsolete")
+        with self.assertRaisesMessage(ValidationError, "désactivé"):
+            self.decider(demande)
+        self.assertEqual(self.decider(demande, "refuse", commentaire="Compte désactivé").etat, "refusee")
         self.profil.refresh_from_db()
         self.assertEqual(self.profil.grade, self.grade)
 
@@ -302,7 +314,7 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         self.client.force_login(self.autre)
         liste = self.ouvrir("demandes_a_traiter")
         self.assertContains(liste, qual.nom)
-        self.assertNotContains(liste, "Martin")
+        self.assertNotContains(liste, self.grade_propose.nom)
         self.assertEqual(liste.context["dispo_compteur_demandes"], 1)
         self.assertEqual(self.ouvrir("traiter_demande_profil", autre_demande.pk).status_code, 404)
         self.autre.user_permissions.clear()
@@ -336,21 +348,23 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         self.client.force_login(self.autre)
         self.assertEqual(self.ouvrir("traiter_demande_profil", demande.pk).status_code, 404)
         self.assertEqual(self.ouvrir("demandes_a_traiter").context["dispo_compteur_demandes"], 1)
-        decider_demande(auteur_id=self.agent.pk, identifiant=demande_qual.pk,
-                        decision="acceptee", confirmer_personnel=True)
+        decision_unitaire(demande_qual, self.agent, confirmer_personnel=True)
         self.assertTrue(CompetenceAgent.objects.filter(profil=self.profil, competence=qual).exists())
         self.decider(demande)
         self.assertTrue(self.profil.fonctions.filter(pk=fonction.pk).exists())
 
     def test_matricule_normalisation_concurrence_et_revocation(self):
+        options = {
+            "auteur_id": self.admin.pk, "profil_id": self.profil.pk, "nom": "Fictif", "prenom": "Iris",
+            "grade_id": self.grade.pk, "telephone": self.profil.telephone,
+        }
         with self.assertRaisesMessage(ValidationError, "déjà utilisé"):
-            self.creer("matricule", "00990")
-        demande = self.creer("matricule", " 00888 ")
+            modifier_agent(matricule="00990", **options)
         get_user_model().objects.create_user(username="888")
-        self.assertEqual(self.decider(demande, "obsolete").etat, "obsolete")
-        demande = self.creer("matricule", "00666")
+        with self.assertRaisesMessage(ValidationError, "déjà utilisé"):
+            modifier_agent(matricule=" 00888 ", **options)
         ancienne_version = version_securite_compte(self.agent.pk)
-        self.decider(demande)
+        modifier_agent(matricule="00666", **options)
         self.agent.refresh_from_db()
         self.assertEqual(self.agent.username, "00666")
         self.assertGreater(version_securite_compte(self.agent.pk), ancienne_version)
@@ -395,7 +409,7 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
     def test_email_simule_sans_code_dans_la_console(self):
         with TemporaryDirectory() as dossier, redirect_stdout(StringIO()) as sortie:
             with override_settings(DISPO_PHOTOS_DIR=Path(dossier) / "photos"):
-                reponse = self.poster("demander_profil", "email", donnees={
+                reponse = self.poster("changer_email_profil", donnees={
                     "valeur": "nouvelle@example.test", "mot_de_passe": self.definir_mot_de_passe_email(),
                 })
                 self.assertEqual(reponse.status_code, 302)
@@ -417,9 +431,9 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         with patch("planning.services.demandes_profil.journaliser", side_effect=IntegrityError):
             with self.assertRaises(IntegrityError):
                 self.decider(demande)
-        self.agent.refresh_from_db()
+        self.profil.refresh_from_db()
         demande.refresh_from_db()
-        self.assertEqual(self.agent.last_name, "")
+        self.assertEqual(self.profil.grade, self.grade)
         self.assertEqual(demande.etat, "attente")
         self.assertFalse(JournalAction.objects.filter(action="agent.identite_validee").exists())
 
@@ -429,9 +443,9 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         self.profil.fonctions.add(archive)
         self.assertContains(self.ouvrir("demander_profil", "fonction"), "Rechercher")
         reponse = self.poster("demander_profil", "fonction", donnees={
-            "operation": "attribuer", "valeur": [active.pk, archive.pk],
+            f"operation_{active.pk}": "attribuer", f"operation_{archive.pk}": "attribuer",
         })
-        self.assertContains(reponse, "archivée")
+        self.assertContains(reponse, "Sélectionnez un choix valide")
         self.assertFalse(DemandeProfil.objects.exists())
         self.assertEqual(self.ouvrir("demander_profil", "qualification").status_code, 200)
 

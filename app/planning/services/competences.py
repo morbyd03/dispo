@@ -49,6 +49,7 @@ def attribuer_competence(
     date_validation=None,
     date_expiration=None,
     confirmation_personnelle=False,
+    element_demande_id=None,
 ):
     try:
         with transaction.atomic():
@@ -104,6 +105,7 @@ def attribuer_competence(
                 auteur=validateur,
                 action="competence.attribuer",
                 objet=attribution,
+                element_demande_id=element_demande_id,
                 details={**etat_attribution(attribution), **personnel},
             )
 
@@ -150,6 +152,7 @@ def modifier_competence(
     date_expiration,
     retourner_changement=False,
     confirmation_personnelle=False,
+    element_demande_id=None,
 ):
     try:
         with transaction.atomic():
@@ -199,6 +202,7 @@ def modifier_competence(
                 auteur=validateur,
                 action="competence.modifier",
                 objet=attribution,
+                element_demande_id=element_demande_id,
                 details={
                     **personnel,
                     "avant": avant,
@@ -230,7 +234,7 @@ def etat_attribution(attribution):
     }
 
 
-def retirer_competence(*, attribution_id, validateur_id, confirmation_personnelle=False):
+def retirer_competence(*, attribution_id, validateur_id, confirmation_personnelle=False, element_demande_id=None):
     try:
         with transaction.atomic():
             validateur = verifier_validateur(
@@ -257,6 +261,7 @@ def retirer_competence(*, attribution_id, validateur_id, confirmation_personnell
                 auteur=validateur,
                 action="competence.retirer",
                 objet=attribution,
+                element_demande_id=element_demande_id,
                 details={**etat_attribution(attribution), **personnel},
             )
 

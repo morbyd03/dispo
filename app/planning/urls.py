@@ -15,6 +15,7 @@ urlpatterns = [
     path("profil/telephone/", profil.telephone_personnel, name="telephone_personnel"),
     path("profil/photo/", profil.photo_personnelle, name="photo_personnelle"),
     path("profil/photo/image/", profil.consulter_photo, name="consulter_photo_personnelle"),
+    path("profil/compte/adresse-e-mail/", demandes_profil.changer_email, name="changer_email_profil"),
     path("agents/<int:pk>/photo/", profil.consulter_photo, name="consulter_photo_agent"),
     path("profil/demander/", demandes_profil.nouvelle_demande, name="nouvelle_demande_profil"),
     path("profil/demander/<str:nature>/", demandes_profil.demander_modification, name="demander_profil"),

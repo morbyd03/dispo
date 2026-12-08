@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
 {% endblock %}
 {% block extra_scripts %}
+    <script defer src="{% static 'planning/js/demandes_groupees.js' %}"></script>
     <script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
 {% endblock %}
 {% block title %}Demandes à traiter · {{ dispo_name }}{% endblock %}
@@ -20,9 +21,9 @@
         <form class="recherche-annuaire" method="get" action="{% url 'demandes_a_traiter' %}"
               data-recherche-dynamique="resultats-demandes" data-champ-recherche="agent">
             <div class="recherche-annuaire-champ">
-                <label class="texte-accessible" for="recherche-demandes">Rechercher un agent</label>
+                <label class="texte-accessible" for="recherche-demandes">Rechercher un agent ou un élément</label>
                 <input id="recherche-demandes" type="search" name="agent" value="{{ agent_filtre }}"
-                       placeholder="Rechercher un agent" maxlength="150">
+                       placeholder="Rechercher un agent ou un élément" maxlength="150">
             </div>
             <details class="recherche-annuaire-filtres" data-panneau-filtres>
                 <summary>Filtres <span data-nombre-filtres></span></summary>

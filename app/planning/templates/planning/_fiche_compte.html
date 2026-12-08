@@ -1,7 +1,7 @@
 {% if personnel %}
     <div class="fiche-actions">
         {% if compte.email or compte.verification or compte.verification_obsolete %}
-        {% url 'demander_profil' 'email' as adresse %}
+        {% url 'changer_email_profil' as adresse %}
         <details class="fiche-action-compte" name="securite-personnelle"{% if compte.actif == "email" %} open{% endif %}>
             <summary class="fiche-action">
                 <span>Adresse e-mail<small>{{ courriel_visible }}</small></span>

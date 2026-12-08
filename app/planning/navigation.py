@@ -2,7 +2,6 @@
 from django.urls import reverse
 
 from . import catalogue_habilitations as cat
-from .journal_actions import peut_consulter_journal
 
 REFERENTIELS = (
     ("statuts", "Statuts de disponibilité", "statutdisponibilite"),
@@ -47,7 +46,7 @@ def navigation(request, droits, acces, compteur):
         "liste_habilitations": acces["dispo_acces_habilitations"],
         "import_agents": cat.IMPORT in droits,
         "export_agents": cat.EXPORT in droits,
-        "journal_actions": peut_consulter_journal(request.user),
+        "journal_actions": cat.JOURNAL in droits,
     }
     groupes = []
     for cle, titre, icone, definitions in MENU:

@@ -1,22 +1,22 @@
-from collections import defaultdict
+from dataclasses import dataclass
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from .. import catalogue_habilitations as cat
-from ..autorisations import provenance_habilitations
-from ..identites import (
-    cle_matricule, comptes_par_matricules, normaliser_matricule,
-    normaliser_nom, normaliser_prenom, verifier_matricule_unique,
+from ..autorisations import ADMINISTRATION, exiger_cible_operationnelle, provenance_habilitations
+from ..migrations import _declencheurs_demandes_0032
+from ..models import (
+    Competence, CompetenceAgent, DemandeProfil, ElementDemandeProfil, FonctionAgent, Grade, ProfilAgent,
+    RevisionSituationDemande,
 )
-from ..models import Competence, CompetenceAgent, DemandeProfil, FonctionAgent, Grade, ProfilAgent
-from .agents import appliquer_identite_demandee, charger_auteur, verifier_identifiant
+from .agents import appliquer_grade_demande, charger_auteur, verifier_identifiant
 from .competences import (
-    attribuer_competence, modifier_competence, retirer_competence,
-    verifier_dates_validite,
+    attribuer_competence, etat_attribution, modifier_competence, retirer_competence, verifier_dates_validite,
 )
+from .droits import empreinte
 from .fonctions import appliquer_fonction
 from .journal import journaliser
 from .profil import charger_profil_personnel
@@ -25,48 +25,64 @@ from .profil import charger_profil_personnel
 Nature = DemandeProfil.Nature
 Etat = DemandeProfil.Etat
 Operation = DemandeProfil.Operation
+Decision = ElementDemandeProfil.Decision
+NATURES_ADMINISTRATIVES = (Nature.GRADE, Nature.FONCTION, Nature.QUALIFICATION)
+NATURES_IDENTITE = (Nature.NOM, Nature.PRENOM, Nature.MATRICULE)
 PERMISSIONS_QUALIFICATION = {
-    Operation.ATTRIBUER: "planning.add_competenceagent",
-    Operation.MODIFIER: "planning.change_competenceagent",
-    Operation.RENOUVELER: "planning.change_competenceagent",
-    Operation.RETIRER: "planning.delete_competenceagent",
+    Operation.ATTRIBUER: cat.QUALIFICATION_AJOUT,
+    Operation.MODIFIER: cat.QUALIFICATION_DATES,
+    Operation.RENOUVELER: cat.QUALIFICATION_DATES,
+    Operation.RETIRER: cat.QUALIFICATION_RETRAIT,
 }
-CHAMPS_COMPTE = {
-    Nature.NOM: "last_name", Nature.PRENOM: "first_name",
-    Nature.MATRICULE: "username",
+PERMISSIONS_FONCTION = {
+    Operation.ATTRIBUER: cat.FONCTION_AJOUT,
+    Operation.RETIRER: cat.FONCTION_RETRAIT,
 }
+OPERATIONS = {
+    Nature.GRADE: (Operation.MODIFIER,),
+    Nature.FONCTION: tuple(PERMISSIONS_FONCTION),
+    Nature.QUALIFICATION: tuple(PERMISSIONS_QUALIFICATION),
+}
+CONFLIT_APERCU = "La situation a changé. Vérifiez les valeurs actualisées et préparez un nouvel aperçu."
+
+
+@dataclass(frozen=True)
+class Situation:
+    actuelle: object
+    avant: dict
+    revision: int
+    reference: tuple
+    raison: str = ""
+    blocage: str = ""
+    satisfaite: bool = False
 
 
 def droits_demandes(auteur, *, droits=None):
     if droits is None:
         droits = provenance_habilitations(auteur)
     types = {}
-    if cat.DEMANDE_IDENTITE in droits and cat.MODIFIER in droits:
-        for nature in CHAMPS_COMPTE:
-            types[nature] = (Operation.MODIFIER,)
+    if ADMINISTRATION in droits:
+        types.update(dict.fromkeys(NATURES_IDENTITE, (Operation.MODIFIER,)))
     if cat.DEMANDE_GRADE in droits and cat.MODIFIER in droits:
-        types[Nature.GRADE] = (Operation.MODIFIER,)
+        types[Nature.GRADE] = OPERATIONS[Nature.GRADE]
     if cat.DEMANDE_FONCTION in droits:
-        types[Nature.FONCTION] = tuple(
-            operation for operation, droit in (
-                (Operation.ATTRIBUER, cat.FONCTION_AJOUT), (Operation.RETIRER, cat.FONCTION_RETRAIT),
-            ) if droit in droits
-        )
+        types[Nature.FONCTION] = tuple(op for op, droit in PERMISSIONS_FONCTION.items() if droit in droits)
     if cat.DEMANDE_QUALIFICATION in droits:
-        types[Nature.QUALIFICATION] = tuple(
-            operation for operation, droit in PERMISSIONS_QUALIFICATION.items() if droit in droits
-        )
+        types[Nature.QUALIFICATION] = tuple(op for op, droit in PERMISSIONS_QUALIFICATION.items() if droit in droits)
     return {nature: operations for nature, operations in types.items() if operations}
 
 
 def demandes_visibles(droits):
     types = Q(pk__in=[])
+    elements = ElementDemandeProfil.objects.filter(demande_id=OuterRef("pk")).order_by()
     for nature, operations in droits.items():
-        types |= Q(nature=nature, operation__in=operations)
-    demandes = DemandeProfil.objects.filter(
+        if nature in NATURES_IDENTITE:
+            types |= Q(nature=nature) & ~Q(etat=Etat.ATTENTE)
+        else:
+            types |= Q(nature=nature) & Q(Exists(elements)) & ~Q(Exists(elements.exclude(operation__in=operations)))
+    return DemandeProfil.objects.filter(
         types, demandeur__is_staff=False, demandeur__is_superuser=False,
     ).exclude(etat=Etat.VERIFICATION)
-    return demandes
 
 
 def compter_demandes(droits):
@@ -79,28 +95,8 @@ def compter_demandes(droits):
     ))).count()
 
 
-def verifier_validateur(auteur, demande):
-    if not demandes_visibles(droits_demandes(auteur)).filter(pk=demande.pk).exists():
-        raise PermissionDenied("Vous ne pouvez pas traiter cette demande.")
-
-
 def lire_attribution(profil, reference):
     return CompetenceAgent.objects.filter(profil=profil, competence_id=reference).first()
-
-
-def etat_officiel(profil, nature, reference, *, fonctions=None, qualifications=None):
-    if nature in CHAMPS_COMPTE:
-        return getattr(profil.utilisateur, CHAMPS_COMPTE[nature])
-    if nature == Nature.GRADE:
-        return profil.grade_id
-    if nature == Nature.FONCTION:
-        return ((profil.pk, reference) in fonctions if fonctions is not None
-                else profil.fonctions.filter(pk=reference).exists())
-    attribution = (qualifications.get((profil.pk, reference)) if qualifications is not None
-                   else lire_attribution(profil, reference))
-    if attribution is None:
-        return None
-    return dates_json(attribution.date_validation, attribution.date_expiration)
 
 
 def dates_json(debut, fin):
@@ -109,75 +105,85 @@ def dates_json(debut, fin):
 
 def obtenir_reference(modele, identifiant, *, active=False):
     cible = modele.objects.filter(pk=verifier_identifiant(identifiant)).first()
-    return verifier_reference_presente(cible, active=active)
-
-
-def verifier_reference_presente(cible, *, active):
     if cible is None or active and not cible.active:
         raise ValidationError("La valeur du référentiel est introuvable ou archivée.")
     return cible
 
 
-def normaliser_proposition(profil, nature, operation, valeur, debut, fin):
-    reference, libelle = 0, ""
-    if nature == Nature.FONCTION:
-        fonction = obtenir_reference(FonctionAgent, valeur, active=operation == Operation.ATTRIBUER)
-        reference, libelle = fonction.pk, fonction.nom
-        proposee = operation == Operation.ATTRIBUER
-    elif nature == Nature.QUALIFICATION:
-        qualification = obtenir_reference(Competence, valeur, active=operation != Operation.RETIRER)
-        reference, libelle = qualification.pk, qualification.nom
-        proposee = (None if operation == Operation.RETIRER
-                    else dates_json(*verifier_dates_validite(debut, fin)))
-    elif nature == Nature.GRADE:
-        grade = obtenir_reference(Grade, valeur, active=True)
-        proposee, libelle = grade.pk, grade.nom
-    elif nature == Nature.MATRICULE:
-        proposee = verifier_matricule_unique(valeur, profil.utilisateur_id)
-    else:
-        proposee = (normaliser_nom if nature == Nature.NOM else normaliser_prenom)(valeur)
-    return reference, libelle, proposee
-
-
-def verifier_operation(nature, operation):
-    if nature not in Nature.values:
-        raise ValidationError("Nature de demande inconnue.")
-    operations = {
-        Nature.FONCTION: (Operation.ATTRIBUER, Operation.RETIRER),
-        Nature.QUALIFICATION: Operation.values,
-    }
-    if operation not in operations.get(nature, (Operation.MODIFIER,)):
+def preparer_element(profil, nature, proposition):
+    operation = proposition.get("operation")
+    if operation not in OPERATIONS[nature]:
         raise ValidationError("Cette opération ne correspond pas à la demande.")
+    valeur = proposition.get("valeur")
+    debut, fin = proposition.get("debut"), proposition.get("fin")
+    if (debut or fin) and (nature != Nature.QUALIFICATION or operation == Operation.RETIRER):
+        raise ValidationError("Cette opération n’utilise pas de dates.")
+
+    categorie, libelle_officielle = "", ""
+    if nature == Nature.GRADE:
+        cible = obtenir_reference(Grade, valeur, active=True)
+        reference, officielle, proposee = 0, profil.grade_id, cible.pk
+        libelle_officielle = profil.grade.nom if profil.grade_id else "Non renseigné"
+    elif nature == Nature.FONCTION:
+        cible = obtenir_reference(FonctionAgent, valeur, active=operation == Operation.ATTRIBUER)
+        reference = cible.pk
+        officielle = profil.fonctions.filter(pk=reference).exists()
+        proposee = operation == Operation.ATTRIBUER
+    else:
+        cible = obtenir_reference(Competence, valeur, active=operation != Operation.RETIRER)
+        reference, categorie = cible.pk, cible.libelle_categorie
+        attribution = lire_attribution(profil, reference)
+        officielle = dates_json(attribution.date_validation, attribution.date_expiration) if attribution else None
+        proposee = None if operation == Operation.RETIRER else dates_json(*verifier_dates_validite(debut, fin))
+        if (attribution is None) != (operation == Operation.ATTRIBUER):
+            raise ValidationError(f"{cible.nom} : l’opération ne correspond plus à l’attribution actuelle.")
+
+    if officielle == proposee:
+        raise ValidationError(f"{cible.nom} : la valeur proposée est déjà officielle.")
+    return ElementDemandeProfil(
+        nature=nature, operation=operation, reference=reference, officielle=officielle, proposee=proposee,
+        libelle_reference=cible.nom, libelle_categorie=categorie, libelle_officielle_origine=libelle_officielle,
+        reserve_pour=profil.utilisateur_id,
+    )
 
 
 @transaction.atomic
-def creer_demande(*, auteur_id, nature, operation, valeur, debut=None, fin=None, commentaire=""):
-    if nature == Nature.EMAIL:
-        raise ValidationError("L’adresse e-mail se modifie depuis le parcours personnel dédié.")
-    verifier_operation(nature, operation)
+def creer_demande_groupee(*, auteur_id, nature, propositions, commentaire=""):
+    if nature not in NATURES_ADMINISTRATIVES:
+        raise ValidationError("Choisissez une demande de grade, de fonctions ou de qualifications.")
+    if not propositions or (nature == Nature.GRADE and len(propositions) != 1):
+        raise ValidationError("Sélectionnez les modifications à demander. Le grade se demande seul.")
     auteur, profil = charger_profil_personnel(auteur_id)
-    if auteur.is_staff or auteur.is_superuser:
-        raise PermissionDenied("Les comptes techniques sont protégés.")
-    reference, libelle, proposee = normaliser_proposition(profil, nature, operation, valeur, debut, fin)
-    officielle = etat_officiel(profil, nature, reference)
-    if officielle == proposee:
-        raise ValidationError("La valeur proposée est déjà officielle.")
-    if nature == Nature.QUALIFICATION and (officielle is None) != (operation == Operation.ATTRIBUER):
-        raise ValidationError("Cette opération ne correspond plus à l’attribution actuelle.")
-    if DemandeProfil.objects.filter(
-        demandeur=auteur, nature=nature, reference=reference, etat__in=DemandeProfil.EN_COURS,
-    ).exists():
-        raise ValidationError("Une demande est déjà ouverte pour cette information.")
-    demande = DemandeProfil(
-        demandeur=auteur, profil_origine=profil.pk, nature=nature, operation=operation,
-        reference=reference, libelle_reference=libelle, officielle=officielle, proposee=proposee,
-        libelle_officielle_origine=profil.grade.nom if nature == Nature.GRADE and profil.grade_id else "",
-        commentaire=valider_commentaire(commentaire),
-        etat=Etat.ATTENTE,
-    )
-    demande.save()
-    journaliser(auteur=auteur, action="demande_profil.creer", objet=demande)
+    exiger_cible_operationnelle(auteur)
+    elements = [preparer_element(profil, nature, proposition) for proposition in propositions]
+    references = {element.reference for element in elements}
+    if len(references) != len(elements):
+        raise ValidationError("Une même information figure plusieurs fois dans la demande.")
+    if ElementDemandeProfil.objects.filter(reserve_pour=auteur.pk, nature=nature, reference__in=references).exists():
+        raise ValidationError("Une demande est déjà ouverte pour une information sélectionnée.")
+
+    try:
+        # Le savepoint transforme un conflit de réservation en erreur métier.
+        with transaction.atomic():
+            demande = DemandeProfil.objects.create(
+                demandeur=auteur, profil_origine=profil.pk, nature=nature,
+                commentaire=valider_commentaire(commentaire), etat=Etat.ATTENTE,
+            )
+            for element in elements:
+                element.demande = demande
+            ElementDemandeProfil.objects.bulk_create(elements)
+    except IntegrityError as erreur:
+        raise ValidationError("Une demande est déjà ouverte pour une information sélectionnée.") from erreur
+    journaliser(auteur=auteur, action="demande_profil.creer", objet=demande,
+                details={"elements": [element.pk for element in elements]})
     return demande
+
+
+def creer_demande(*, auteur_id, nature, operation, valeur, debut=None, fin=None, commentaire=""):
+    return creer_demande_groupee(
+        auteur_id=auteur_id, nature=nature, commentaire=commentaire,
+        propositions=[{"operation": operation, "valeur": valeur, "debut": debut, "fin": fin}],
+    )
 
 
 def valider_commentaire(commentaire):
@@ -187,7 +193,7 @@ def valider_commentaire(commentaire):
     return commentaire
 
 
-def terminer(demande, etat, *, auteur, commentaire=""):
+def terminer(demande, etat, *, auteur, commentaire="", details=None):
     demande.etat = etat
     demande.traite_le = timezone.now()
     demande.validateur = auteur if etat != Etat.ANNULEE and demande.nature != Nature.EMAIL else None
@@ -198,9 +204,12 @@ def terminer(demande, etat, *, auteur, commentaire=""):
         "etat", "traite_le", "validateur", "commentaire_decision",
         "preuve_email", "preuve_expire_le", "contexte_email",
     ])
-    auto_traitement = demande.validateur_id == demande.demandeur_id
-    journaliser(auteur=auteur, action=f"demande_profil.{etat}", objet=demande,
-                details={"auto_traitement": True} if auto_traitement else None)
+    if demande.nature in NATURES_ADMINISTRATIVES:
+        demande.elements.filter(reserve_pour__isnull=False).update(reserve_pour=None)
+    details = dict(details or {})
+    if demande.validateur_id == demande.demandeur_id:
+        details["auto_traitement"] = True
+    journaliser(auteur=auteur, action=f"demande_profil.{etat}", objet=demande, details=details)
 
 
 @transaction.atomic
@@ -212,124 +221,182 @@ def annuler_demande(*, auteur_id, identifiant):
     terminer(demande, Etat.ANNULEE, auteur=auteur)
 
 
-def situation_demande(demande, profil, actuelle, *, reference_courante=obtenir_reference,
-                      matricule_disponible=verifier_matricule_unique):
-    if profil is None or profil.pk != demande.profil_origine:
-        return Etat.OBSOLETE, "Le profil opérationnel a changé."
-    if not profil.utilisateur.is_active:
-        return Etat.OBSOLETE, "Le compte est désactivé."
-    if actuelle == demande.proposee:
-        return Etat.SATISFAITE, "La valeur officielle correspond déjà à la proposition."
-    if actuelle != demande.officielle:
-        return Etat.OBSOLETE, "La valeur officielle a changé depuis la demande."
-
-    try:
-        if demande.nature == Nature.MATRICULE:
-            matricule_disponible(demande.proposee, profil.utilisateur_id)
-        elif demande.nature == Nature.GRADE:
-            reference_courante(Grade, demande.proposee, active=True)
-        elif demande.nature == Nature.FONCTION:
-            reference_courante(FonctionAgent, demande.reference, active=demande.proposee)
-        elif demande.nature == Nature.QUALIFICATION:
-            reference_courante(Competence, demande.reference, active=demande.proposee is not None)
-            if demande.proposee is not None:
-                verifier_dates_validite(*demande.proposee)
-    except ValidationError as erreur:
-        return Etat.OBSOLETE, " ".join(erreur.messages)
-    return None, ""
-
-
 def charger_situations_demandes(demandes):
-    """Charge les comparaisons d’une page. La décision refait les lectures en transaction."""
-    en_attente = [demande for demande in demandes if demande.etat == Etat.ATTENTE]
-    fonctions_ids = {d.reference for d in en_attente if d.nature == Nature.FONCTION}
-    qualifications_ids = {d.reference for d in en_attente if d.nature == Nature.QUALIFICATION}
-    references = {
-        FonctionAgent: FonctionAgent.objects.in_bulk(fonctions_ids),
-        Competence: Competence.objects.in_bulk(qualifications_ids),
-        Grade: Grade.objects.in_bulk({d.proposee for d in en_attente if d.nature == Nature.GRADE}),
-    }
-    profils = {d.pk: getattr(d.demandeur, "profil_agent", None) for d in en_attente}
-    profils_ids = {profil.pk for profil in profils.values() if profil is not None}
-    fonctions = set(ProfilAgent.fonctions.through.objects.filter(
+    """Charge les comparaisons d’une page ou d’un lot, sans lecture par élément."""
+    attente = [demande for demande in demandes if demande.etat == Etat.ATTENTE]
+    elements = [(demande, element) for demande in attente for element in demande.elements.all()]
+    fonctions_ids = {e.reference for d, e in elements if d.nature == Nature.FONCTION}
+    qualifications_ids = {e.reference for d, e in elements if d.nature == Nature.QUALIFICATION}
+    profils = {d.pk: getattr(d.demandeur, "profil_agent", None) for d in attente}
+    profils_ids = {p.pk for p in profils.values() if p is not None}
+    grades = Grade.objects.in_bulk(
+        {e.proposee for d, e in elements if d.nature == Nature.GRADE}
+        | {p.grade_id for p in profils.values() if p and p.grade_id}
+    )
+    fonctions = FonctionAgent.objects.in_bulk(fonctions_ids)
+    qualifications = Competence.objects.select_related("categorie").in_bulk(qualifications_ids)
+    attributions_fonctions = set(ProfilAgent.fonctions.through.objects.filter(
         profilagent_id__in=profils_ids, fonctionagent_id__in=fonctions_ids,
     ).values_list("profilagent_id", "fonctionagent_id"))
-    qualifications = {(a.profil_id, a.competence_id): a for a in CompetenceAgent.objects.filter(
+    attributions_qualifications = {(a.profil_id, a.competence_id): a for a in CompetenceAgent.objects.filter(
         profil_id__in=profils_ids, competence_id__in=qualifications_ids,
-    )}
-    cles_matricules = {cle_matricule(d.proposee.strip()) for d in en_attente if d.nature == Nature.MATRICULE}
-    comptes = defaultdict(set)
-    for identifiant, matricule in comptes_par_matricules(cles_matricules - {None}).values_list("pk", "username"):
-        comptes[cle_matricule(matricule)].add(identifiant)
-
-    def reference_courante(modele, identifiant, *, active=False):
-        return verifier_reference_presente(references[modele].get(identifiant), active=active)
-
-    def matricule_disponible(valeur, utilisateur_id):
-        matricule = normaliser_matricule(valeur)
-        if comptes[cle_matricule(matricule)] - {utilisateur_id}:
-            raise ValidationError("Ce matricule est déjà utilisé, avec ou sans ses zéros initiaux.")
-
+    ).order_by()}
+    revisions = {
+        (nature, profil, reference): revision
+        for nature, profil, reference, revision in RevisionSituationDemande.objects.filter(
+            profil__in=profils_ids, reference__in={0, *fonctions_ids, *qualifications_ids},
+        ).values_list("nature", "profil", "reference", "revision")
+    }
     situations = {}
-    for demande in en_attente:
+    for demande, element in elements:
         profil = profils[demande.pk]
-        actuelle = etat_officiel(
-            profil, demande.nature, demande.reference, fonctions=fonctions, qualifications=qualifications,
-        ) if profil else None
-        situation, raison = situation_demande(
-            demande, profil, actuelle, reference_courante=reference_courante, matricule_disponible=matricule_disponible,
+        profil_id = profil.pk if profil else None
+        if demande.nature == Nature.GRADE:
+            actuelle = profil.grade_id if profil else None
+            cible = grades.get(element.proposee)
+            grade = grades.get(actuelle)
+            avant = {"grade": actuelle, "libelle": grade.nom if grade else "Non renseigné"}
+        elif demande.nature == Nature.FONCTION:
+            cible = fonctions.get(element.reference)
+            actuelle = (profil_id, element.reference) in attributions_fonctions
+            avant = {"attribuee": actuelle}
+        else:
+            cible = qualifications.get(element.reference)
+            attribution = attributions_qualifications.get((profil_id, element.reference))
+            actuelle = dates_json(attribution.date_validation, attribution.date_expiration) if attribution else None
+            avant = {"attribution": attribution.pk, **etat_attribution(attribution)} if attribution else {}
+        raison, blocage, satisfaite = comparer(demande, element, profil, actuelle, cible)
+        reference = (cible.pk, cible.nom, cible.active, str(cible.version)) if cible else ()
+        if isinstance(cible, Competence):
+            reference += (cible.libelle_categorie, cible.etat_categorie)
+        situations[element.pk] = Situation(
+            actuelle, avant, revisions.get((demande.nature, profil_id, element.reference), 0),
+            reference, raison, blocage, satisfaite,
         )
-        situations[demande.pk] = (actuelle, situation, raison)
     return situations
 
 
-def appliquer_proposition(auteur, demande, profil, *, confirmer_personnel):
-    if demande.nature == Nature.FONCTION:
-        fonction = obtenir_reference(FonctionAgent, demande.reference, active=demande.proposee)
-        appliquer_fonction(auteur=auteur, profil=profil, fonction=fonction, attribuer=demande.proposee)
-    elif demande.nature == Nature.QUALIFICATION:
-        arguments = {"validateur_id": auteur.pk, "confirmation_personnelle": confirmer_personnel}
-        if demande.proposee is not None:
-            arguments.update(zip(("date_validation", "date_expiration"), demande.proposee))
-        if demande.operation == Operation.ATTRIBUER:
-            attribuer_competence(profil_id=profil.pk, competence_id=demande.reference, **arguments)
+def comparer(demande, element, profil, actuelle, cible):
+    if profil is None or profil.pk != demande.profil_origine:
+        return "", "Le profil opérationnel a changé.", False
+    if not demande.demandeur.is_active:
+        return "", "Le compte est désactivé.", False
+    if actuelle == element.proposee:
+        return "La situation demandée est déjà officielle.", "", True
+    raison = "La situation officielle a changé depuis le dépôt." if actuelle != element.officielle else ""
+    if cible is None:
+        return raison, "La référence est introuvable.", False
+    if not cible.active and element.operation != Operation.RETIRER:
+        return raison, "La référence est archivée.", False
+    if demande.nature == Nature.QUALIFICATION and (actuelle is None) != (element.operation == Operation.ATTRIBUER):
+        return raison, "L’opération ne correspond plus à l’attribution actuelle.", False
+    return raison, "", False
+
+
+def demandes_avec_elements(demandes):
+    return demandes.select_related(
+        "demandeur", "demandeur__profil_agent", "validateur",
+    ).prefetch_related("elements")
+
+
+def contexte_decision(demande, droits, situations):
+    profil = getattr(demande.demandeur, "profil_agent", None)
+    return empreinte([
+        demande.pk, demande.etat, demande.demandeur_id, demande.demandeur.is_active,
+        profil.pk if profil else None, droits.get(demande.nature),
+        [(e.pk, e.operation, e.reference, e.officielle, e.proposee,
+          s.actuelle, s.avant, s.revision, s.reference, s.blocage, s.satisfaite)
+         for e in demande.elements.all() for s in (situations[e.pk],)],
+    ])
+
+
+def verifier_decisions(demande, situations, decisions, commentaire, confirmer_personnel, auteur):
+    elements = list(demande.elements.all())
+    if not elements or set(decisions) != {element.pk for element in elements}:
+        raise ValidationError("Décidez chaque élément de la demande.")
+    if auteur.pk == demande.demandeur_id and confirmer_personnel is not True:
+        raise ValidationError("Confirmez explicitement la décision sur votre propre demande.")
+    valider_commentaire(commentaire)
+    for element in elements:
+        decision, motif = decisions[element.pk]
+        if decision not in Decision.values:
+            raise ValidationError("Choisissez une décision explicite pour chaque élément.")
+        if decision == Decision.REFUSE and not valider_commentaire(motif):
+            raise ValidationError("Indiquez un motif pour chaque refus.")
+        if decision == Decision.ACCEPTE and situations[element.pk].blocage:
+            raise ValidationError(f"{element.libelle_reference} : {situations[element.pk].blocage}")
+
+
+def appliquer_proposition(auteur, element, profil, *, confirmer_personnel):
+    if element.nature == Nature.FONCTION:
+        fonction = obtenir_reference(FonctionAgent, element.reference, active=element.proposee)
+        appliquer_fonction(auteur=auteur, profil=profil, fonction=fonction, attribuer=element.proposee,
+                          element_demande_id=element.pk)
+    elif element.nature == Nature.QUALIFICATION:
+        arguments = {
+            "validateur_id": auteur.pk, "confirmation_personnelle": confirmer_personnel,
+            "element_demande_id": element.pk,
+        }
+        if element.proposee is not None:
+            arguments.update(zip(("date_validation", "date_expiration"), element.proposee))
+        if element.operation == Operation.ATTRIBUER:
+            attribuer_competence(profil_id=profil.pk, competence_id=element.reference, **arguments)
         else:
-            attribution = lire_attribution(profil, demande.reference)
-            service = retirer_competence if demande.operation == Operation.RETIRER else modifier_competence
+            attribution = lire_attribution(profil, element.reference)
+            service = retirer_competence if element.operation == Operation.RETIRER else modifier_competence
             service(attribution_id=attribution.pk, **arguments)
     else:
-        appliquer_identite_demandee(auteur=auteur, profil=profil, nature=demande.nature, valeur=demande.proposee)
+        appliquer_grade_demande(auteur=auteur, profil=profil, valeur=element.proposee, element_demande_id=element.pk)
 
 
 @transaction.atomic
-def decider_demande(*, auteur_id, identifiant, decision, commentaire="", confirmer_personnel=False):
+def decider_demande(*, auteur_id, identifiant, decisions, revision, commentaire="", confirmer_personnel=False):
     auteur = charger_auteur(auteur_id)
-    demande = DemandeProfil.objects.select_related("demandeur").filter(pk=identifiant).first()
+    droits = droits_demandes(auteur)
+    demande = demandes_avec_elements(demandes_visibles(droits)).filter(pk=identifiant).first()
     if demande is None:
-        raise ValidationError("Demande introuvable.")
-    profil = ProfilAgent.objects.filter(utilisateur=demande.demandeur).first()
-    # Les protections s’appliquent aussi à la clôture si le profil a disparu.
-    verifier_validateur(auteur, demande)
+        raise PermissionDenied("Vous ne pouvez plus traiter cette demande.")
     if demande.etat != Etat.ATTENTE:
         raise ValidationError("Cette demande n’est plus en attente.")
+    if _declencheurs_demandes_0032.anomalies(connection):
+        raise ValidationError("La protection des révisions est indisponible. Contactez l’administrateur.")
 
-    if auteur.pk == demande.demandeur_id and confirmer_personnel is not True:
-        raise ValidationError("Confirmez explicitement la décision sur votre propre demande.")
+    situations = charger_situations_demandes([demande])
+    if contexte_decision(demande, droits, situations) != revision:
+        raise ValidationError(CONFLIT_APERCU)
+    verifier_decisions(demande, situations, decisions, commentaire, confirmer_personnel, auteur)
 
-    commentaire = valider_commentaire(commentaire)
-    actuelle = etat_officiel(profil, demande.nature, demande.reference) if profil else None
-    situation, raison = situation_demande(demande, profil, actuelle)
-    if decision == Etat.REFUSEE:
-        if not commentaire:
-            raise ValidationError("Indiquez le motif du refus.")
-    elif decision == Etat.ACCEPTEE:
-        if situation is not None:
-            raise ValidationError(raison)
-        appliquer_proposition(auteur, demande, profil, confirmer_personnel=confirmer_personnel)
-    elif not situation or decision != situation:
-        raise ValidationError("L’état officiel ne permet pas cette décision.")
+    elements = list(demande.elements.all())
+    profil = getattr(demande.demandeur, "profil_agent", None)
+    appliques = set()
+    for element in elements:
+        decision, motif = decisions[element.pk]
+        element.decision = decision
+        element.motif = valider_commentaire(motif) if decision == Decision.REFUSE else ""
+        if decision == Decision.ACCEPTE and not situations[element.pk].satisfaite:
+            appliquer_proposition(auteur, element, profil, confirmer_personnel=confirmer_personnel)
+            appliques.add(element.pk)
 
-    if decision in {Etat.OBSOLETE, Etat.SATISFAITE} and not commentaire:
-        commentaire = raison
-    terminer(demande, decision, auteur=auteur, commentaire=commentaire)
+    # Recharger le grade en mémoire et relire le lot après les opérations.
+    if profil and demande.nature == Nature.GRADE:
+        profil.refresh_from_db(fields=["grade"])
+    apres = charger_situations_demandes([demande]) if appliques else situations
+    for element in elements:
+        situation = situations[element.pk]
+        element.bilan = {
+            "avant": situation.avant, "apres": apres[element.pk].avant,
+            "valeur_au_traitement": situation.actuelle,
+            "valeur_a_la_cloture": apres[element.pk].actuelle,
+            "reference_au_traitement": situation.reference[:3],
+            "applique": element.pk in appliques, "deja_satisfait": situation.satisfaite,
+            "revision_avant": situation.revision, "revision_apres": apres[element.pk].revision,
+        }
+    ElementDemandeProfil.objects.bulk_update(elements, ["decision", "motif", "bilan"])
+    nombre_acceptes = sum(element.decision == Decision.ACCEPTE for element in elements)
+    etat = Etat.REFUSEE if not nombre_acceptes else Etat.ACCEPTEE if nombre_acceptes == len(elements) else Etat.PARTIELLE
+    terminer(demande, etat, auteur=auteur, commentaire=valider_commentaire(commentaire), details={
+        "elements": [{"id": element.pk, "decision": element.decision,
+                      "applique": element.pk in appliques, "deja_satisfait": situations[element.pk].satisfaite}
+                     for element in elements],
+    })
     return demande

@@ -24,7 +24,7 @@ for (const formulaire of document.querySelectorAll("[data-nouvelle-demande]")) {
         typeAffiche = type;
         formulaire.dataset.modifications = "";
         afficherSelecteur();
-        activerFiltresChoix(champs);
+        activerElementsDemande(champs);
         protection?.actualiser(formulaire);
     }
 
