@@ -71,10 +71,22 @@
             font-size: 14px;
         }
 
-        .dispo-compteur {
-            padding: .1rem .45rem;
-            border: 1px solid currentColor;
-            border-radius: 1rem;
+        .dispo-indicateur {
+            display: inline-block;
+            width: .55rem;
+            height: .55rem;
+            margin-inline-start: .25rem;
+            border-radius: 50%;
+            background: currentColor;
+            vertical-align: middle;
+        }
+
+        .dispo-indicateur-attente { color: #ffae49; animation: dispo-attente 2.8s ease-in-out infinite; }
+        @keyframes dispo-attente {
+            50% { box-shadow: 0 0 0 .25rem #ffae4940; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .dispo-indicateur { animation: none; }
         }
 
         .dispo-nav a:hover,
@@ -83,15 +95,20 @@
             color: white;
         }
 
-        .dispo-nav-referentiels summary {
+        .dispo-nav-groupe summary {
             padding: 12px;
             font-size: 14px;
             cursor: pointer;
         }
 
-        .dispo-nav-referentiels a {
+        .dispo-nav-groupe a {
             margin-left: 12px;
         }
+
+        .dispo-nav-groupe summary { color: var(--sidebar-text); }
+        .dispo-nav-groupe[open] summary .dispo-indicateur,
+        .dispo-nav-groupe[open] .dispo-nav-page { display: none; }
+        .dispo-nav-page { color: var(--sidebar-muted); font-size: .8rem; }
 
         .dispo-account {
             margin-top: auto;
@@ -209,35 +226,8 @@
                 <div class="dispo-centre">{{ dispo_centre }}</div>
             </div>
 
-            <nav class="dispo-nav">
-                <div class="dispo-nav-label">Mon espace</div>
-
-                {% if dispo_profil_operationnel %}
-                <a href="{% url 'mes_disponibilites' %}"
-                   class="{% if request.resolver_match.url_name == 'mes_disponibilites' %}active{% endif %}"{% if request.resolver_match.url_name == 'mes_disponibilites' %} aria-current="page"{% endif %}>
-                    Mon planning
-                </a>
-                {% endif %}
-
-                {% if dispo_acces_planning_collectif %}
-                <a href="{% url 'planning_hebdomadaire' %}"
-                   class="{% if request.resolver_match.url_name == 'planning_hebdomadaire' %}active{% endif %}"{% if request.resolver_match.url_name == 'planning_hebdomadaire' %} aria-current="page"{% endif %}>
-                    Planning de l'équipe
-                </a>
-                {% endif %}
-
-                <a href="{% url 'mon_profil' %}"
-                   class="{% if request.resolver_match.url_name == 'mon_profil' %}active{% endif %}"{% if request.resolver_match.url_name == 'mon_profil' %} aria-current="page"{% endif %}>
-                    Mon profil
-                </a>
-
-                {% if dispo_acces_annuaire %}
-                {% with route=request.resolver_match.url_name %}
-                <a href="{% url 'liste_agents' %}"{% if route == 'liste_agents' or route == 'modifier_agent' or route == 'ajouter_agent' or route == 'qualifications_agent' %} class="active" aria-current="page"{% endif %}>Annuaire</a>
-                {% endwith %}
-                {% endif %}
-
-                {% include "planning/_navigation_administration.html" %}
+            <nav class="dispo-nav" aria-label="Navigation principale">
+                {% include "planning/_navigation.html" %}
             </nav>
 
             <div class="dispo-account">
@@ -267,7 +257,15 @@
     </div>
 
     <script defer src="{% static 'planning/js/menu_lateral.js' %}"></script>
+    <script defer src="{% static 'planning/js/protection_saisie.js' %}"></script>
 
+    <noscript><style>
+        @media (max-width: 800px) {
+            .dispo-menu-toggle { display: none; }
+            .dispo-sidebar { display: flex; position: static; height: auto; width: 100%; max-width: none; }
+            .dispo-logo { display: none; }
+        }
+    </style></noscript>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

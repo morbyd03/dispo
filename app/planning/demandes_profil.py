@@ -4,21 +4,26 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, OperationalError, transaction
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
+from django.utils import formats
+from django.utils.dateparse import parse_date
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
+from django.utils.cache import patch_vary_headers
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
+from .filtres_agents import CleAlphabetique
 from .formulaires_profil import ChangementEmailForm, DecisionProfilForm, DemandeProfilForm, VerificationEmailForm
 from .autorisations import exiger_cible_operationnelle, habilitations_requete
 from .securite_sessions import actualiser_utilisateur_session
 from .models import Competence, DemandeProfil, Grade, ProfilAgent
 from .services.demandes_profil import (
-    Etat, Nature, Operation, annuler_demande, creer_demande, decider_demande,
+    Etat, Nature, Operation, annuler_demande, charger_situations_demandes, creer_demande, decider_demande,
     demandes_visibles, droits_demandes, etat_officiel, situation_demande,
 )
 from .services.profil import charger_profil_personnel
@@ -39,16 +44,18 @@ def libelle_valeur(demande, valeur, grades):
         grade = grades.get(valeur)
         return str(grade) if grade else "Grade supprimé"
     if demande.nature == Nature.QUALIFICATION:
-        debut, fin = valeur
-        return f"Validation : {debut or 'non renseignée'} · Expiration : {fin or 'non renseignée'}"
+        debut, fin = (formats.date_format(parse_date(date), "d/m/Y") if date else "non renseignée"
+                      for date in valeur)
+        return f"Validation : {debut} · Expiration : {fin}"
     return valeur
 
 
-def presenter_demandes(demandes, *, actuelle=None, avec_actuelle=False):
+def presenter_demandes(demandes, *, valeurs_actuelles=None):
+    valeurs_actuelles = valeurs_actuelles or {}
     demandes = list(demandes)
     grades = Grade.objects.in_bulk({
         valeur for demande in demandes if demande.nature == Nature.GRADE
-        for valeur in (demande.officielle, demande.proposee, actuelle) if valeur is not None
+        for valeur in (demande.officielle, demande.proposee, valeurs_actuelles.get(demande.pk)) if valeur is not None
     })
     qualifications = Competence.objects.select_related("categorie").in_bulk({
         demande.reference for demande in demandes if demande.nature == Nature.QUALIFICATION
@@ -60,7 +67,8 @@ def presenter_demandes(demandes, *, actuelle=None, avec_actuelle=False):
             demande, demande.officielle, grades,
         )
         demande.libelle_proposee = libelle_valeur(demande, demande.proposee, grades)
-        if avec_actuelle:
+        if demande.pk in valeurs_actuelles:
+            actuelle = valeurs_actuelles[demande.pk]
             demande.officielle_comparee = actuelle == demande.officielle
             if not demande.officielle_comparee:
                 demande.libelle_actuelle = libelle_valeur(demande, actuelle, grades)
@@ -88,10 +96,7 @@ def nouvelle_demande(request):
         parametres = parametres_retour(request)
         return redirect(reverse("demander_profil", args=[nature])
                         + ("?" + urlencode(parametres) if parametres else ""))
-    return render(request, "planning/demander_profil.html", {
-        "types": TYPES_DEMANDE, "retour_annuaire": parametres_retour(request).get("retour"),
-        "retour_fiche": url_profil(request, rubrique="mes-demandes"),
-    })
+    return redirect(url_profil(request, rubrique="mes-demandes"))
 
 
 @login_required
@@ -144,12 +149,21 @@ def demander_modification(request, nature):
 
         formations = qualifications_detenues(profil)
     parametres = parametres_retour(request)
-    return render(request, "planning/demander_profil.html", {
+    demande = {
         "formulaire": formulaire, "nature": Nature(nature), "actuelle": actuelle,
         "afficher_actuelle": nature != Nature.QUALIFICATION, "formations": formations,
-        "retour_fiche": url_profil(request, rubrique="mes-demandes"),
-        "choix_type": reverse("nouvelle_demande_profil") + ("?" + urlencode(parametres) if parametres else ""),
-    })
+        "action": reverse("demander_profil", args=[nature]) + ("?" + urlencode(parametres) if parametres else ""),
+        "choix_type": url_profil(request, rubrique="mes-demandes"),
+    }
+    if request.method == "GET" and request.headers.get("X-Dispo-Formulaire-Demande") == "1":
+        reponse = render(request, "planning/_formulaire_demande.html", {"demande": demande})
+        reponse["X-Dispo-Formulaire-Demande"] = "1"
+    else:
+        from .profil import afficher_profil
+
+        reponse = afficher_profil(request, nouvelle_demande=demande)
+    patch_vary_headers(reponse, ["X-Dispo-Formulaire-Demande"])
+    return reponse
 
 
 def changer_email(request):
@@ -257,38 +271,86 @@ def annuler(request, identifiant):
 
 
 def liste_autorisee(request):
-    auteur = request.user
-    droits = droits_demandes(auteur, droits=habilitations_requete(request))
+    droits = droits_demandes(request.user, droits=habilitations_requete(request))
     if not any(droits):
         raise PermissionDenied("Accès interdit.")
-    return demandes_visibles(auteur, droits).select_related("demandeur")
+    return demandes_visibles(droits).select_related("demandeur", "demandeur__profil_agent")
+
+
+def preparer_cartes(request, demandes, *, formulaire_erreur=None, identifiant=None):
+    valeurs_actuelles = {}
+    situations = charger_situations_demandes(demandes)
+    for demande in demandes:
+        if demande.pk not in situations:
+            continue
+        actuelle, situation, demande.raison = situations[demande.pk]
+        valeurs_actuelles[demande.pk] = actuelle
+        demande.cloture = Etat(situation) if situation else None
+        demande.personnelle = demande.demandeur_id == request.user.pk
+        demande.formulaire = (
+            formulaire_erreur if formulaire_erreur is not None and demande.pk == identifiant else
+            DecisionProfilForm(situation=situation, personnel=demande.personnelle, auto_id=f"decision-{demande.pk}-%s")
+        )
+        demande.decision_ouverte = demande.pk == identifiant
+    return presenter_demandes(demandes, valeurs_actuelles=valeurs_actuelles)
+
+
+def afficher_demandes(request, *, formulaire_erreur=None, identifiant=None, erreur="", status=200,
+                      selection=None):
+    demandes = liste_autorisee(request)
+    if selection is not None:
+        demandes = demandes.filter(pk=selection)
+    agent = request.GET.get("agent", "").strip()[:150]
+    nature = request.GET.get("nature", "")
+    etat = request.GET.get("etat", "")
+    if agent:
+        recherche = CleAlphabetique(Value(agent))
+        demandes = demandes.alias(
+            nom_complet=CleAlphabetique(Concat("demandeur__first_name", Value(" "), "demandeur__last_name")),
+            nom_inverse=CleAlphabetique(Concat("demandeur__last_name", Value(" "), "demandeur__first_name")),
+        ).filter(
+            Q(demandeur__username__icontains=agent)
+            | Q(nom_complet__contains=recherche) | Q(nom_inverse__contains=recherche),
+        )
+    if nature in Nature.values:
+        demandes = demandes.filter(nature=nature)
+    if etat in Etat.values:
+        demandes = demandes.filter(etat=etat)
+    attente = demandes.filter(etat=Etat.ATTENTE).order_by("cree_le", "pk")
+    historique = demandes.exclude(etat=Etat.ATTENTE)
+    page_attente = Paginator(attente, 25).get_page(request.GET.get("attente"))
+    page = Paginator(historique, 25).get_page(request.GET.get("page"))
+    query = request.GET.copy()
+    query.pop("page", None)
+    requete_historique = query.urlencode()
+    query = request.GET.copy()
+    query.pop("attente", None)
+    fragment = (request.method == "GET" and selection is None
+                and request.headers.get("X-Dispo-Resultats") == "1")
+    reponse = render(
+        request, "planning/_resultats_demandes.html" if fragment else "planning/demandes_a_traiter.html", {
+        "page": page, "page_attente": page_attente,
+        "demandes": preparer_cartes(request, list(page_attente.object_list),
+                                    formulaire_erreur=formulaire_erreur, identifiant=identifiant),
+        "historique": presenter_demandes(page.object_list), "filtres": requete_historique,
+        "filtres_attente": query.urlencode(), "requete": request.GET.urlencode(),
+        "natures": [(code, nom) for code, nom in Nature.choices if code != Nature.EMAIL],
+        "etats": [(code, nom) for code, nom in Etat.choices if code != Etat.VERIFICATION],
+        "agent_filtre": agent, "nature_filtre": nature, "etat_filtre": etat,
+        "erreur_decision": erreur, "demande_selectionnee": selection,
+    }, status=status)
+
+    patch_vary_headers(reponse, ["X-Dispo-Resultats"])
+    if fragment:
+        reponse["X-Dispo-Resultats"] = "1"
+    return reponse
 
 
 @login_required
 @never_cache
 @require_http_methods(["GET"])
 def demandes_a_traiter(request):
-    demandes = liste_autorisee(request)
-    agent = request.GET.get("agent", "").strip()[:150]
-    nature = request.GET.get("nature", "")
-    etat = request.GET.get("etat", "")
-    if agent:
-        demandes = demandes.filter(
-            Q(demandeur__username__icontains=agent) | Q(demandeur__first_name__icontains=agent)
-            | Q(demandeur__last_name__icontains=agent),
-        )
-    if nature in Nature.values:
-        demandes = demandes.filter(nature=nature)
-    if etat in Etat.values:
-        demandes = demandes.filter(etat=etat)
-    page = Paginator(demandes, 25).get_page(request.GET.get("page"))
-    query = request.GET.copy()
-    query.pop("page", None)
-    return render(request, "planning/demandes_a_traiter.html", {
-        "page": page, "demandes": presenter_demandes(page.object_list), "filtres": query.urlencode(),
-        "natures": [(code, nom) for code, nom in Nature.choices if code != Nature.EMAIL], "etats": [(code, nom) for code, nom in Etat.choices if code != Etat.VERIFICATION],
-        "agent_filtre": agent, "nature_filtre": nature, "etat_filtre": etat,
-    })
+    return afficher_demandes(request)
 
 
 @login_required
@@ -297,37 +359,41 @@ def demandes_a_traiter(request):
 @require_http_methods(["GET", "POST"])
 def traiter_demande(request, identifiant):
     demande = get_object_or_404(liste_autorisee(request), pk=identifiant)
-    profil = ProfilAgent.objects.filter(utilisateur=demande.demandeur).first()
-    if profil:
-        profil.utilisateur = demande.demandeur
+    retour = reverse("demandes_a_traiter")
+    requete = request.GET.urlencode()
+    if requete:
+        retour += "?" + requete
+    if request.method == "GET":
+        return afficher_demandes(request, identifiant=identifiant, selection=identifiant)
+    if demande.etat != Etat.ATTENTE:
+        return afficher_demandes(request, erreur="Cette demande a déjà été traitée.", status=409)
+
+    profil = getattr(demande.demandeur, "profil_agent", None)
     actuelle = etat_officiel(profil, demande.nature, demande.reference) if profil else None
-    situation, raison = situation_demande(demande, profil, actuelle) if demande.etat == Etat.ATTENTE else (None, "")
-    formulaire = None
-    if demande.etat == Etat.ATTENTE:
-        formulaire = DecisionProfilForm(
-            request.POST if request.method == "POST" else None, situation=situation,
-        )
-        if formulaire.is_valid():
-            try:
-                with transaction.atomic():
-                    if not actualiser_utilisateur_session(request):
-                        return redirect("login")
-                    resultat = decider_demande(
-                        auteur_id=request.user.pk, identifiant=demande.pk, **formulaire.cleaned_data,
-                    )
-            except ValidationError as erreur:
-                formulaire.add_error(None, erreur)
-            except (OperationalError, IntegrityError):
-                formulaire.add_error(None, CONFLIT)
-            else:
-                messages.success(request, f"Décision enregistrée. {resultat.get_etat_display()}.")
-                return redirect("traiter_demande_profil", identifiant=demande.pk)
-    elif request.method == "POST":
-        return render(request, "planning/traiter_demande_profil.html", {
-            "demande": presenter_demandes([demande], actuelle=actuelle, avec_actuelle=True)[0],
-            "raison": "Cette demande a déjà été traitée.",
-        }, status=409)
-    return render(request, "planning/traiter_demande_profil.html", {
-        "demande": presenter_demandes([demande], actuelle=actuelle, avec_actuelle=True)[0],
-        "formulaire": formulaire, "raison": raison,
-    })
+    situation, raison = situation_demande(demande, profil, actuelle)
+    formulaire = DecisionProfilForm(request.POST, situation=situation,
+                                     personnel=demande.demandeur_id == request.user.pk, auto_id=f"decision-{demande.pk}-%s")
+    status = 200
+    if formulaire.is_valid():
+        try:
+            with transaction.atomic():
+                if not actualiser_utilisateur_session(request):
+                    return redirect("login")
+                resultat = decider_demande(
+                    auteur_id=request.user.pk, identifiant=demande.pk, **formulaire.cleaned_data,
+                )
+        except ValidationError as erreur:
+            formulaire.add_error(None, erreur)
+            status = 409
+        except (OperationalError, IntegrityError):
+            formulaire.add_error(None, CONFLIT)
+            status = 409
+        else:
+            messages.success(request, f"Décision enregistrée. {resultat.get_etat_display()}.")
+            return redirect(retour)
+    elif situation and request.POST.get("decision") == Etat.ACCEPTEE:
+        formulaire.add_error(None, raison)
+        status = 409
+
+    return afficher_demandes(request, formulaire_erreur=formulaire, identifiant=identifiant,
+                             erreur="La décision n’a pas été enregistrée.", status=status)

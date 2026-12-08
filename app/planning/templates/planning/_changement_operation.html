@@ -1,0 +1,5 @@
+<span class="changement-qualification changement-{{ ligne.code_changement }}">
+    {% if ligne.code_changement == "attributions" or ligne.code_changement == "modifications" %}<b aria-hidden="true">✓</b>
+    {% elif ligne.code_changement == "retraits" %}<b aria-hidden="true">×</b>{% endif %}
+    {{ ligne.changement }}
+</span>

@@ -28,7 +28,7 @@ class Element {
 
     emettre(nom, target = this) {
         const evenement = {
-            target, defaultPrevented: false,
+            target, button: 0, defaultPrevented: false,
             preventDefault() { this.defaultPrevented = true; },
         };
         this.ecouteurs.get(nom)?.(evenement);
@@ -107,7 +107,7 @@ function monterMatrice(lotInitial = [], {modeFonctions = false, brouillons} = {}
         "dates-cellule": dialogue, "formulaire-dates-cellule": formulaireDates,
         "lot-initial-qualifications": {textContent: JSON.stringify(lotInitial)},
     });
-    const changementMode = new Element();
+    const changementMode = new Element({closest: selecteur => selecteur === "[data-conserver-lot]" ? changementMode : null});
     if (modeFonctions) {
         delete elements["dates-cellule"];
         delete elements["formulaire-dates-cellule"];
@@ -115,10 +115,10 @@ function monterMatrice(lotInitial = [], {modeFonctions = false, brouillons} = {}
         delete formulaire.elements.date_validation;
         delete formulaire.elements.date_expiration;
     }
-    const document = {
+    const document = new Element({
         getElementById: id => elements[id],
-        querySelectorAll: selecteur => selecteur === "[data-changer-mode]" ? [changementMode] : [],
-    };
+        querySelectorAll: () => [],
+    });
     const window = new Element({confirmer: false, confirm() { return this.confirmer; }});
     if (brouillons) {
         window.sessionStorage = {
@@ -129,7 +129,7 @@ function monterMatrice(lotInitial = [], {modeFonctions = false, brouillons} = {}
     }
     runInNewContext(script, {document, window});
     return {
-        elements, formulaire, formulaireLot, formulaireDates, window, dialogue, agents, changementMode,
+        elements, formulaire, formulaireLot, formulaireDates, window, dialogue, agents, changementMode, document,
         premiere, seconde, troisieme, lectureSeule,
         filtrer(selection, visibles) {
             agentsAffiches = selection;
@@ -293,7 +293,7 @@ test("le brouillon revient en revenant d’une fiche et une cellule modifiée ex
     const brouillons = new Map();
     const avant = monterMatrice([], {brouillons});
     avant.formulaire.emettre("click", avant.seconde.basculer);
-    assert.equal(avant.changementMode.emettre("click").defaultPrevented, false);
+    assert.equal(avant.document.emettre("click", avant.changementMode).defaultPrevented, false);
     const retour = monterMatrice([], {brouillons});
     assert.equal(retour.elements["total-lot"].textContent, 1);
     assert.equal(retour.seconde.basculer.attributs["aria-pressed"], "true");
@@ -308,14 +308,14 @@ test("le brouillon revient en revenant d’une fiche et une cellule modifiée ex
 
 test("le mode fonctions prépare un lot sans dates et protège le changement de mode", () => {
     const matrice = monterMatrice([], {modeFonctions: true});
-    const {agents, formulaire, elements, changementMode, window} = matrice;
+    const {agents, formulaire, elements, changementMode, window, document} = matrice;
     agents[0].checked = true;
     formulaire.emettre("submit");
     assert.equal(elements["total-attribuer"].textContent, 1);
-    assert.equal(changementMode.emettre("click").defaultPrevented, true);
+    assert.equal(document.emettre("click", changementMode).defaultPrevented, true);
     assert.equal(window.emettre("beforeunload").defaultPrevented, true);
     window.confirmer = true;
-    assert.equal(changementMode.emettre("click").defaultPrevented, false);
+    assert.equal(document.emettre("click", changementMode).defaultPrevented, false);
     assert.deepEqual(lireLot(matrice), [{
         profil_id: "9007199254740993", competence_id: "1", action: "attribuer",
         date_validation: "", date_expiration: "",

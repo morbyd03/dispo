@@ -102,7 +102,7 @@
     <div class="carte" style="padding: 24px;">
         <h2>Sélectionner un fichier</h2>
 
-        <form method="post" enctype="multipart/form-data">
+        <form method="post" enctype="multipart/form-data" data-modifications data-protection-saisie data-soumission-unique>
             {% csrf_token %}
 
             {{ formulaire.non_field_errors }}
@@ -212,10 +212,5 @@
         </p>
     </div>
 
-    <p style="margin-top: 20px;">
-        <a href="{% url 'liste_agents' %}">
-            Retour à la gestion des agents
-        </a>
-    </p>
 </main>
 {% endblock %}

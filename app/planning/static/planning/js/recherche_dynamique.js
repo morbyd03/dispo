@@ -3,17 +3,20 @@
 function activerRecherche(formulaire) {
     const resultats = document.getElementById(formulaire.dataset.rechercheDynamique);
     const etat = formulaire.parentElement.querySelector("[data-etat-recherche]");
-    const recherche = formulaire.elements.recherche;
+    const nomRecherche = formulaire.dataset.champRecherche || "recherche";
+    const recherche = formulaire.elements[nomRecherche];
     const tri = formulaire.elements.tri;
     const ordre = formulaire.elements.ordre;
     const compteurFiltres = formulaire.querySelector("[data-nombre-filtres]");
     const indicationTri = formulaire.querySelector("[data-indication-tri]");
     const matrice = formulaire.hasAttribute?.("data-recherche-matrice");
+    const protection = typeof protectionsSaisie === "undefined" ? null : protectionsSaisie.get(resultats);
+    let adresseAffichee = location.href;
     let temporisation;
     let requete;
 
     function adresse() {
-        const url = new URL(formulaire.action);
+        const url = new URL(formulaire.getAttribute("action"), document.baseURI);
         for (const [nom, valeur] of new FormData(formulaire)) {
             if (valeur) url.searchParams.append(nom, valeur);
         }
@@ -22,7 +25,7 @@ function activerRecherche(formulaire) {
 
     function actualiserIndications() {
         const filtres = [...new FormData(formulaire)].filter(
-            ([nom, valeur]) => valeur && !["recherche", "tri", "ordre"].includes(nom),
+            ([nom, valeur]) => valeur && ![nomRecherche, "tri", "ordre"].includes(nom),
         ).length;
         if (compteurFiltres) compteurFiltres.textContent = filtres ? `(${filtres})` : "";
         if (indicationTri && tri && ordre) {
@@ -57,8 +60,20 @@ function activerRecherche(formulaire) {
         actualiserIndications();
     }
 
+    function conserverSaisie() {
+        if (!protection?.modifie()) return false;
+        synchroniserChamps(adresseAffichee);
+        if (location.href !== adresseAffichee) history.pushState(null, "", adresseAffichee);
+        etat.textContent = "La saisie a été conservée. Terminez votre décision ou effacez votre saisie avant de changer les filtres.";
+        return true;
+    }
+
     async function charger(url, historique = true, focusTri = null) {
         interrompre();
+        if (conserverSaisie()) {
+            resultats.removeAttribute("aria-busy");
+            return;
+        }
         mettreEnAttente();
         const controleur = new AbortController();
         requete = controleur;
@@ -71,7 +86,7 @@ function activerRecherche(formulaire) {
                 redirect: "manual",
                 signal: controleur.signal,
             });
-            if (controleur.signal.aborted) return;
+            if (controleur.signal.aborted || conserverSaisie()) return;
             if (reponse.type === "opaqueredirect" || [401, 403, 404].includes(reponse.status)) {
                 resultats.replaceChildren();
                 location.assign(url);
@@ -81,8 +96,10 @@ function activerRecherche(formulaire) {
                 throw new Error("Résultats indisponibles");
             }
             const html = await reponse.text();
-            if (controleur.signal.aborted) return;
+            if (controleur.signal.aborted || conserverSaisie()) return;
             resultats.innerHTML = html;
+            protection?.actualiser();
+            adresseAffichee = url.href;
             resultats.hidden = false;
             etat.textContent = "";
             if (matrice) {
@@ -166,7 +183,7 @@ function activerRecherche(formulaire) {
     });
     window.addEventListener("pagehide", evenement => {
         interrompre();
-        if (evenement.persisted) resultats.hidden = true;
+        if (evenement.persisted && !protection) resultats.hidden = true;
     });
     window.addEventListener("pageshow", evenement => {
         if (evenement.persisted) {

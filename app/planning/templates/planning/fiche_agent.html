@@ -76,3 +76,6 @@
     </div>
 </main>
 {% endblock %}
+{% block extra_scripts %}
+{% if edition_demandes %}<script defer src="{% static 'planning/js/nouvelle_demande.js' %}"></script>{% endif %}
+{% endblock %}

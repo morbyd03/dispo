@@ -1,4 +1,4 @@
-<form method="post" action="{% url 'profil_habilitation' profil.pk %}{% querystring %}" class="carte-interface-agents formulaire-habilitations">
+<form method="post" data-modifications="{{ form_metadonnees.is_bound|yesno:'en-cours,' }}" data-soumission-unique action="{% url 'profil_habilitation' profil.pk %}{% querystring %}" class="carte-interface-agents formulaire-habilitations">
     {% csrf_token %}
     {{ form_metadonnees.non_field_errors }}
     <input type="hidden" name="revision_profil" value="{{ revision_profil }}">

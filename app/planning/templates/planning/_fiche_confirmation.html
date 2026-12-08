@@ -1,24 +1,33 @@
 <section aria-labelledby="titre-confirmation">
-    <h3 id="titre-confirmation">Confirmer les modifications</h3>
+    <h3 id="titre-confirmation">Confirmer les modifications · {% if rubrique == "identite" %}Identité{% else %}{{ rubrique|capfirst }}{% endif %}</h3>
+    <p>1 agent concerné · {{ agent.get_full_name|default:agent.username }}</p>
     {% if apercu.identite != None %}
         <dl class="fiche-comparaison">
             {% for champ, avant, apres in apercu.identite %}
             <div>
-                <dt>{{ champ }}</dt>
+                <dt><span class="confirmation-modification" aria-hidden="true">✓</span> {{ champ }}</dt>
                 <dd>Avant · {{ avant|default_if_none:"—" }}</dd>
                 <dd>Après · {{ apres|default_if_none:"—" }}</dd>
             </div>
             {% empty %}<div><dt>Aucun changement à enregistrer.</dt></div>{% endfor %}
         </dl>
+        {% if apercu.revoquer_sessions %}
+            <p class="profil-message">Le changement de matricule fermera les sessions du compte concerné.</p>
+        {% endif %}
     {% else %}
         <ul class="fiche-liste">
             {% for ligne in apercu.lignes %}
             <li class="fiche-qualification">
-                <strong>{{ ligne.competence.nom }}</strong> · {{ ligne.changement }}
+                <strong>{{ ligne.competence.nom }}</strong> · {% include "planning/_changement_operation.html" %}
                 {% if rubrique == "qualifications" %}
                 <dl>
                     <div><dt>Avant</dt><dd>{% include "planning/dates_qualification.html" with dates=ligne.avant only %}</dd></div>
                     <div><dt>Après</dt><dd>{% include "planning/dates_qualification.html" with dates=ligne.apres only %}</dd></div>
+                </dl>
+                {% else %}
+                <dl>
+                    <div><dt>Avant</dt><dd>{{ ligne.avant|yesno:"Attribuée,Sans attribution" }}</dd></div>
+                    <div><dt>Après</dt><dd>{{ ligne.apres|yesno:"Attribuée,Sans attribution" }}</dd></div>
                 </dl>
                 {% endif %}
             </li>
@@ -26,7 +35,7 @@
         </ul>
     {% endif %}
 {% include "planning/_proposer_profils.html" with identifiant=apercu.identifiant propositions=apercu.propositions %}
-    <form method="post" class="fiche-edition" data-previsualisation>
+    <form data-soumission-unique method="post" class="fiche-edition" data-previsualisation>
         {% csrf_token %}
         <input type="hidden" name="confirmation_lot" value="{{ apercu.preuve }}">
         {% if rubrique == "identite" %}

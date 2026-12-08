@@ -27,12 +27,15 @@ def mon_profil(request):
     return afficher_profil(request)
 
 
-def afficher_profil(request, *, telephone=None, photo=None, compte=None):
+def afficher_profil(request, *, telephone=None, photo=None, compte=None, nouvelle_demande=None):
     agent = request.user
     droits = habilitations_requete(request)
     profil = None
     if not agent.is_staff and not agent.is_superuser:
         profil = chargement_fiches(ProfilAgent.objects.filter(utilisateur=agent), droits).first()
+    if nouvelle_demande is not None:
+        return afficher_fiche(request, profil, personnel=True, droits=droits, rubrique="mes-demandes",
+                             nouvelle_demande=nouvelle_demande)
     if compte is not None:
         return afficher_fiche(request, profil, personnel=True, droits=droits, rubrique="compte-securite", compte=compte)
     if telephone is not None or photo is not None:
@@ -57,7 +60,7 @@ def afficher_profil(request, *, telephone=None, photo=None, compte=None):
         if cat.MODIFIER in droits:
             return redirect(url_profil(request, rubrique="identite", edition="identite"))
         return afficher_fiche(request, profil, personnel=True, droits=droits, edition_telephone=True)
-    rubrique = "compte-securite" if request.GET.get("rubrique") == "compte-securite" else rubrique_matrice(request)
+    rubrique = request.GET.get("rubrique") if request.GET.get("rubrique") in {"compte-securite", "mes-demandes"} else rubrique_matrice(request)
     return afficher_fiche(request, profil, personnel=True, droits=droits, rubrique=rubrique)
 
 

@@ -417,6 +417,7 @@ class JournalAction(models.Model):
                 fields=["type_objet", "objet_id"],
                 name="journal_objet_idx",
             ),
+            models.Index(fields=["-date_action", "-id"], name="journal_date_idx"),
         ]
 
     def __str__(self):

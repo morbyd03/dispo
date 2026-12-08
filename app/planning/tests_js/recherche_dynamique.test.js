@@ -17,7 +17,7 @@ function cible(proprietes = {}) {
     };
 }
 
-function monter({matrice = false} = {}) {
+function monter({matrice = false, protection = null} = {}) {
     const requetes = [];
     const recherche = cible({name: "recherche", value: "", type: "search"});
     const etat = {textContent: ""};
@@ -31,7 +31,9 @@ function monter({matrice = false} = {}) {
     });
     const validation = {};
     const formulaire = cible({
-        action: "https://dispo.exemple.test/agents/",
+        // Un filtre nommé "action" masque la propriété DOM formulaire.action.
+        action: {value: "agent.modifier"},
+        getAttribute: nom => nom === "action" ? "/agents/" : null,
         elements: Object.assign([recherche], {recherche}),
         dataset: {rechercheDynamique: "resultats"},
         hasAttribute: nom => matrice && nom === "data-recherche-matrice",
@@ -41,14 +43,15 @@ function monter({matrice = false} = {}) {
     });
     const fenetre = cible();
     const location = {
-        href: formulaire.action,
+        href: "https://dispo.exemple.test/agents/",
         assign(url) { this.destination = url.href; },
     };
     const historique = [];
     let minuteur;
     runInNewContext(script, {
-        document: {getElementById: id => id === "resultats" ? resultats : null, querySelectorAll: () => [formulaire]},
+        document: {baseURI: location.href, getElementById: id => id === "resultats" ? resultats : null, querySelectorAll: () => [formulaire]},
         window: fenetre,
+        protectionsSaisie: new Map([[resultats, protection]]),
         matchMedia: () => cible({matches: false}),
         setTimeout(action, delai) {
             assert.equal(delai, 300);
@@ -155,4 +158,31 @@ test("la matrice cache ses anciennes lignes pendant une recherche et après une 
     assert.equal(page.resultats.hidden, false);
     assert.equal(page.resultats.innerHTML, "Éric");
     assert.equal(remplacements, 1);
+});
+
+
+test("une décision en préparation bloque le filtrage, y compris si la réponse arrive tard", async () => {
+    let aUneSaisie = false;
+    let misesAJour = 0;
+    const page = monter({
+        protection: {modifie: () => aUneSaisie, actualiser: () => misesAJour++},
+    });
+    page.saisir("Marie");
+    const enCours = page.attendreLaFrappe();
+    aUneSaisie = true;
+    page.requetes[0].resoudre(fragment("Marie"));
+    await enCours;
+    assert.equal(page.resultats.innerHTML, "Résultats affichés");
+    assert.equal(page.recherche.value, "");
+    assert.match(page.etat.textContent, /saisie a été conservée/);
+    page.saisir("Paul");
+    await page.attendreLaFrappe();
+    assert.equal(page.requetes.length, 1);
+    aUneSaisie = false;
+    page.saisir("Paul");
+    const termine = page.attendreLaFrappe();
+    page.requetes[1].resoudre(fragment("Paul"));
+    await termine;
+    assert.equal(page.resultats.innerHTML, "Paul");
+    assert.equal(misesAJour, 1);
 });

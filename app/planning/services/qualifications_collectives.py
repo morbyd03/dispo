@@ -16,6 +16,7 @@ from .competences import (
     verifier_cible_qualification,
     verifier_dates_validite,
 )
+from .messages_confirmation import CONFIRMATION_INDISPONIBLE
 from .securite import verifier_protection_confirmations
 
 
@@ -209,7 +210,7 @@ def charger_previsualisation(auteur_id, identifiant, modele=PrevisualisationQual
         auteur=auteur, identifiant=identifiant, expire_le__gt=timezone.now(),
     ).first()
     if brouillon is None:
-        raise ValidationError("Cette prévisualisation est expirée, annulée ou déjà utilisée.")
+        raise ValidationError(CONFIRMATION_INDISPONIBLE)
     return auteur, brouillon
 
 

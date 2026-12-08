@@ -100,16 +100,25 @@ class VerificationEmailForm(forms.Form):
 
 
 class DecisionProfilForm(forms.Form):
-    decision = forms.ChoiceField(label="Décision", widget=forms.RadioSelect)
+    decision = forms.ChoiceField()
     commentaire = forms.CharField(
-        label="Commentaire (obligatoire en cas de refus)", max_length=1000, required=False,
+        label="Commentaire de décision", max_length=1000, required=False,
         widget=forms.Textarea(attrs={"rows": 3}),
     )
+    confirmer_personnel = forms.BooleanField(
+        label="Je confirme la décision sur ma propre demande", required=False,
+    )
 
-    def __init__(self, *args, situation, **kwargs):
+    def __init__(self, *args, situation, personnel, **kwargs):
         super().__init__(*args, **kwargs)
         etats = DemandeProfil.Etat
         self.fields["decision"].choices = (
-            [(situation, f"Clôturer — {etats(situation).label}"), (etats.REFUSEE, "Refuser")]
-            if situation else [(etats.ACCEPTEE, "Accepter"), (etats.REFUSEE, "Refuser")]
+            (situation or etats.ACCEPTEE, "Valider"), (etats.REFUSEE, "Refuser"),
         )
+        self.fields["confirmer_personnel"].required = personnel
+
+    def clean(self):
+        donnees = super().clean()
+        if donnees.get("decision") == DemandeProfil.Etat.REFUSEE and not donnees.get("commentaire"):
+            self.add_error("commentaire", "Indiquez le motif du refus.")
+        return donnees

@@ -50,3 +50,70 @@
 @media (pointer: coarse) {
     .profil-container fieldset [id^="id_valeur"] label:not([hidden]) { min-height: 2.75rem; }
 }
+
+.demande-attente {
+    border-inline-start: .3rem solid #dd821a;
+    scroll-margin-top: 4.5rem;
+}
+.demande-attente h3 { margin-top: 0; }
+.interface-agents .bouton-agents.bouton-agents-danger { color: var(--danger); border-color: var(--danger); }
+.profil-total { font-size: .85em; font-weight: normal; color: var(--text-muted); }
+.journal-filtres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem;
+    margin-block-end: 1rem;
+}
+.journal-filtres :is(input, select), .journal-recherche input { width: 100%; }
+.journal-table { min-width: 49rem; }
+.journal-table :is(th, td) { padding: .6rem; vertical-align: top; }
+.journal-table td:first-child { white-space: nowrap; }
+.journal-table th { background: var(--surface-alt); }
+.journal-table tbody tr:nth-child(even) { background: var(--surface-alt); }
+.journal-table [data-tri-actif] { font-weight: 750; }
+.journal-etiquette {
+    display: inline-block; padding: .15rem .5rem; border-radius: .4rem;
+    border: 1px solid var(--border); background: var(--surface);
+}
+.journal-categorie-agents, .journal-categorie-configuration { color: var(--primary-text); }
+.journal-categorie-fonctions, .journal-categorie-qualifications { color: var(--success); }
+.journal-categorie-habilitations, .journal-categorie-securite { border-color: var(--primary); }
+.journal-categorie-demandes, .journal-resultat-attente { color: var(--warning); background: var(--warning-bg); }
+.journal-categorie-csv, .journal-categorie-maintenance { border-style: dashed; }
+.journal-resultat-valide { color: var(--success); background: var(--success-bg); }
+.journal-resultat-refuse { color: var(--danger); background: var(--danger-bg); }
+.pagination { margin-block: 1rem; }
+
+.fiche-agent .changement-attributions { color: var(--success); }
+.fiche-agent .changement-modifications, .confirmation-modification { color: var(--warning); }
+.fiche-agent .changement-retraits { color: var(--danger); }
+.demande-attente summary { scroll-margin-top: 4.5rem; }
+.journal-actions .journal-table :is(th,td) { padding-block: .5rem; }
+
+.journal-aide-defilement { display: none; }
+@media (max-width: 900px) {
+    .journal-aide-defilement { display: block; font-size: .85rem; color: var(--text-muted); }
+}
+
+.profil-container .demande-attente label.fiche-case { display: flex; align-items: flex-start; }
+.journal-actions [hidden] { display: none; }
+.journal-table { overflow-wrap: normal; }
+.journal-table :is(th,td):nth-child(2) { white-space: nowrap; }
+.journal-table th { white-space: nowrap; }
+
+.profil-container.demandes-administratives { max-width: 90rem; }
+.demandes-administratives .demande-attente > p { max-width: 75ch; }
+.demandes-administratives .recherche-annuaire select { width: 100%; }
+.etat-demande {
+    display: inline-block;
+    padding: .1rem .45rem;
+    color: var(--text);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: .4rem;
+    font-weight: 600;
+}
+.etat-demande-acceptee { color: var(--success); background: var(--surface); }
+.etat-demande-refusee { color: var(--danger); background: var(--surface); }
+[data-nouvelle-demande] [hidden] { display: none; }
+[data-etat-demande]:empty { display: none; }

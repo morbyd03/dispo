@@ -377,9 +377,10 @@ function activerMatrice() {
         window.removeEventListener("beforeunload", avertirAvantDepart);
     }
 
-    for (const lien of document.querySelectorAll("[data-changer-mode]")) {
-        lien.addEventListener("click", protegerNavigation);
-    }
+    document.addEventListener("click", evenement => {
+        if (evenement.defaultPrevented || evenement.button !== 0) return;
+        if (evenement.target.closest?.("[data-conserver-lot]")) protegerNavigation(evenement);
+    });
     resultats?.addEventListener("dispo:matrice-en-attente", actualiserBilan);
     resultats?.addEventListener("dispo:matrice-chargee", () => {
         monterResultats();

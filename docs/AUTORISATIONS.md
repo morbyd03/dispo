@@ -104,8 +104,12 @@ parcours existant.
 
 La liste, le compteur, le détail, l’historique administratif et la décision
 utilisent les mêmes critères. Les responsables traitent les demandes
-d’autres agents opérationnels, y compris les administrateurs. Les demandes
-personnelles peuvent être suivies par leur auteur. Une modification directe
+des agents opérationnels, y compris les administrateurs. Pour traiter
+sa propre demande, le responsable doit détenir à la fois l’habilitation
+de traitement et celle qui permet d’appliquer la modification considérée.
+Le formulaire exige une confirmation supplémentaire et la décision porte
+une mention d’auto-traitement dans le journal. Le refus exige un motif.
+Les demandes personnelles peuvent être suivies par leur auteur. Une modification directe
 autorise la gestion de ses propres fonctions, informations administratives
 et qualifications depuis **Mon profil**. La confirmation présente les
 changements et la portée personnelle de l’opération. Le journal enregistre
@@ -127,7 +131,7 @@ L’agent, y compris un administrateur opérationnel, confirme son mot de
 passe puis vérifie la nouvelle adresse. Le traitement des demandes
 d’identité concerne le nom, le prénom et le matricule. Une modification
 directe du matricule révoque les accès existants comme le fait une demande
-acceptée. Le traitement de ses propres demandes relève du lot C4.
+acceptée.
 
 ### Profils initiaux
 
@@ -249,3 +253,22 @@ l’état courant avant la préparation de cet aperçu.
 Le serveur conserve une confirmation d’habilitations active par auteur
 pendant trente minutes. Ouvrir un autre aperçu remplace le précédent.
 Une opération devenue obsolète doit être revue.
+
+
+## Journal et navigation
+
+L’entrée **Journal des actions** conserve le périmètre de consultation
+de Django Admin. Elle est réservée au compte actif qui cumule
+`is_staff` et `is_superuser`. Les anciennes entrées de consultation
+de Django Admin redirigent vers cette vue. Le journal présente les
+événements et les précisions autorisées en lecture seule. La recherche
+porte sur les libellés, les auteurs et les cibles présentés.
+
+Les deux présentations du menu latéral partagent les mêmes entrées.
+Le groupe **Gestion du personnel** signale les demandes en attente
+correspondant aux habilitations effectives de la session. Leur
+consultation ne change pas la pastille, qui disparaît quand la dernière
+demande traitable quitte l’attente. Le groupe replié reprend la pastille
+et la préférence de réduction des animations s’applique. Le dépôt,
+la décision et la consultation directe continuent d’appliquer leurs
+propres contrôles côté serveur.

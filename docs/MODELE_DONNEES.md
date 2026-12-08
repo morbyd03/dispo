@@ -21,6 +21,7 @@ sont indépendants.
 | Competence | Référentiel des compétences |
 | CategorieQualification | Classement configurable des qualifications |
 | CompetenceAgent | Attribution des compétences aux agents |
+| JournalAction | Événements datés et révision des confirmations d’identité |
 | PrevisualisationQualifications | Brouillon à usage unique d’une modification de qualifications |
 | StatutDisponibilite | Catalogue des statuts de déclaration |
 | Disponibilite | Créneaux de disponibilité |
@@ -265,3 +266,17 @@ l’agent. Accepter une proposition crée ou retire cette appartenance dans
 la même transaction que le changement de fonction. Changer la référence
 dans le catalogue conserve les fonctions détenues et les groupes des agents.
 Les lots utilisent le modèle existant `ConfirmationHabilitations`.
+
+
+## Consultation du journal
+
+La migration `0031_journal_date_idx` ajoute un index SQLite sur la date
+et la clé du journal, en ordre décroissant. Les événements, leurs clés
+et l’index par type et objet sont conservés. Les catégories et résultats
+sont des libellés calculés en lecture selon le type d’action. La
+pagination et les filtres sont appliqués par SQLite.
+
+La confirmation d’identité administrative utilise la dernière clé du
+journal parmi les mutations pertinentes de la cible. Cet ordre
+d’écriture est indépendant de l’ordre de consultation choisi par le
+lecteur. Voir l’audit dans le [rapport C4](LIVRAISON_MISSION_04_QUINQUIES_C4.md).

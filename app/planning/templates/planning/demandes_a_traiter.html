@@ -1,31 +1,52 @@
 {% extends "planning/profil_base.html" %}
+{% load static %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
+{% endblock %}
+{% block extra_scripts %}
+    <script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
+{% endblock %}
 {% block title %}Demandes à traiter · {{ dispo_name }}{% endblock %}
 {% block content %}
-<main class="profil-container">
+<main class="interface-agents profil-container demandes-administratives parcours-fiche">
     <h1>Demandes à traiter</h1>
-    <form class="profil-actions" method="get">
-        <label>Agent <input type="search" name="agent" value="{{ agent_filtre }}" maxlength="150"></label>
-        <label>Nature <select name="nature"><option value="">Toutes</option>
-            {% for code, libelle in natures %}<option value="{{ code }}"{% if nature_filtre == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
-        </select></label>
-        <label>État <select name="etat"><option value="">Tous</option>
-            {% for code, libelle in etats %}<option value="{{ code }}"{% if etat_filtre == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
-        </select></label>
-        <button class="bouton-agents" type="submit">Filtrer</button>
-    </form>
-    {% for demande in demandes %}
-        <article class="profil-card">
-            <h2><a href="{% url 'traiter_demande_profil' demande.pk %}">{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · {{ demande.get_nature_display }}</a></h2>
-            <p>{{ demande.cree_le|date:"d/m/Y à H:i" }} · {{ demande.get_etat_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %}{% if demande.libelle_categorie %} · {{ demande.libelle_categorie }}{% endif %}</p>
-            {% include "planning/_valeurs_demande.html" %}
-        </article>
-    {% empty %}<p>Aucune demande pour ces filtres.</p>{% endfor %}
-    {% if page.has_other_pages %}
-        <nav class="profil-actions" aria-label="Pagination">
-            {% if page.has_previous %}<a href="?{{ filtres }}&amp;page={{ page.previous_page_number }}">Précédente</a>{% endif %}
-            <span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
-            {% if page.has_next %}<a href="?{{ filtres }}&amp;page={{ page.next_page_number }}">Suivante</a>{% endif %}
-        </nav>
+    {% include "planning/_messages_profil.html" %}
+    {% if erreur_decision %}<p class="profil-message" role="alert">{{ erreur_decision }}</p>{% endif %}
+    {% if demande_selectionnee %}
+        <p><a class="bouton-agents" href="{% url 'demandes_a_traiter' %}">Voir toutes les demandes</a></p>
+    {% else %}
+    <div>
+        <form class="recherche-annuaire" method="get" action="{% url 'demandes_a_traiter' %}"
+              data-recherche-dynamique="resultats-demandes" data-champ-recherche="agent">
+            <div class="recherche-annuaire-champ">
+                <label class="texte-accessible" for="recherche-demandes">Rechercher un agent</label>
+                <input id="recherche-demandes" type="search" name="agent" value="{{ agent_filtre }}"
+                       placeholder="Rechercher un agent" maxlength="150">
+            </div>
+            <details class="recherche-annuaire-filtres" data-panneau-filtres>
+                <summary>Filtres <span data-nombre-filtres></span></summary>
+                <div class="champs-interface-agents">
+                    <label><span class="texte-accessible">Nature</span>
+                        <select name="nature"><option value="">Toutes les natures</option>
+                            {% for code, libelle in natures %}<option value="{{ code }}"{% if nature_filtre == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <label><span class="texte-accessible">État</span>
+                        <select name="etat"><option value="">Tous les états</option>
+                            {% for code, libelle in etats %}<option value="{{ code }}"{% if etat_filtre == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+                        </select>
+                    </label>
+                </div>
+            </details>
+            <a class="bouton-agents" href="{% url 'demandes_a_traiter' %}" data-reinitialiser>Réinitialiser</a>
+            <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+        </form>
+        <p class="etat-recherche" data-etat-recherche role="status"></p>
     {% endif %}
+    <div id="resultats-demandes" data-protection-saisie>
+        {% include "planning/_resultats_demandes.html" %}
+    </div>
+    {% if not demande_selectionnee %}</div>{% endif %}
 </main>
 {% endblock %}

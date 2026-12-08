@@ -6,6 +6,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 
+from .messages_confirmation import CONFIRMATION_INDISPONIBLE
 from ..models import ImportAgentTemporaire
 
 from .import_agents import (
@@ -126,19 +127,19 @@ def obtenir_import_temporaire(
 
     if temporaire is None:
         raise ValidationError(
-            "Import temporaire introuvable."
+            CONFIRMATION_INDISPONIBLE
         )
 
     if temporaire.expire_le <= timezone.now():
         raise ValidationError(
-            "Cette previsualisation a expire."
+            CONFIRMATION_INDISPONIBLE
         )
 
     if temporaire.version_securite != version_securite_compte(
         utilisateur.pk
     ):
         raise ValidationError(
-            "Cette previsualisation a ete revoquee."
+            CONFIRMATION_INDISPONIBLE
         )
 
     return temporaire

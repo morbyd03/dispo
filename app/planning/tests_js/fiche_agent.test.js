@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 const {runInNewContext} = require("node:vm");
 
-const script = readFileSync(path.join(__dirname, "../static/planning/js/fiche_agent.js"), "utf8");
+const script = readFileSync(path.join(__dirname, "../static/planning/js/protection_saisie.js"), "utf8");
 
 function monterFiche(...formulaires) {
     const fenetre = new EventTarget();
@@ -72,4 +72,29 @@ test("une saisie reprise ou un aperçu reste protégé si un autre formulaire es
         fiche.revenir();
         assert.equal(fiche.avertissement(), true);
     }
+});
+
+test("une soumission répétée est arrêtée jusqu’au retour sur la page", () => {
+    const fenetre = new EventTarget();
+    const document = new EventTarget();
+    document.querySelectorAll = () => [];
+    const attributs = new Map();
+    const formulaire = {
+        matches: selecteur => selecteur === "[data-soumission-unique]",
+        setAttribute: (nom, valeur) => attributs.set(nom, valeur),
+        removeAttribute: nom => attributs.delete(nom),
+    };
+    runInNewContext(script, {window: fenetre, document});
+    function envoyer() {
+        const evenement = new Event("submit", {cancelable: true});
+        Object.defineProperty(evenement, "target", {value: formulaire});
+        document.dispatchEvent(evenement);
+        return evenement.defaultPrevented;
+    }
+    assert.equal(envoyer(), false);
+    assert.equal(attributs.get("aria-busy"), "true");
+    assert.equal(envoyer(), true);
+    fenetre.dispatchEvent(new Event("pageshow"));
+    assert.equal(attributs.has("aria-busy"), false);
+    assert.equal(envoyer(), false);
 });

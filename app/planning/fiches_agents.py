@@ -15,7 +15,7 @@ from .autorisations import (
     peut_consulter_annuaire, peut_gerer_fonctions, peut_gerer_qualifications,
     profils_visibles_annuaire, sensibilite_habilitations,
 )
-from .demandes_profil import Etat, Nature, presenter_demandes
+from .demandes_profil import Etat, Nature, TYPES_DEMANDE, presenter_demandes
 from .filtres_agents import FiltresAnnuaireForm, TRIS_AGENTS
 from .formulaires_profil import ChangementEmailForm, PhotoPersonnelleForm, TelephonePersonnelForm
 from .formulaires_securite import ChangementMotDePasseForm
@@ -78,7 +78,7 @@ def parametres_retour(request):
 
 def url_profil(request, *, rubrique=None, edition=None, navigation=None):
     parametres = navigation.copy() if navigation is not None else parametres_retour(request)
-    if rubrique and ("matrice" in parametres or rubrique == "compte-securite"):
+    if rubrique and ("matrice" in parametres or rubrique in {"compte-securite", "mes-demandes"}):
         parametres["rubrique"] = rubrique
     if edition:
         parametres["edition"] = edition
@@ -247,7 +247,7 @@ def habilitations_fiche(agent, attributions):
 
 def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="identite",
                   formulaire=None, empreinte=None, edition_telephone=False, telephone=None,
-                  photo=None, apercu=None, compte=None):
+                  photo=None, apercu=None, compte=None, nouvelle_demande=None):
     auteur = request.user
     agent = auteur if personnel else profil.utilisateur
     if droits is None:
@@ -329,6 +329,10 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
             "responsabilites": responsabilites(auteur, droits) if droits else {},
             "photo_form": photo if photo is not None else PhotoPersonnelleForm(),
             "edition_demandes": profil is not None,
+            "types_demande": TYPES_DEMANDE,
+            "nouvelle_demande": nouvelle_demande,
+            "retour_demande": parametres,
+
             "demandes": [demande for demande in demandes if demande.nature != Nature.EMAIL or demande.etat != Etat.VERIFICATION],
             "verifications_email": [demande for demande in demandes if demande.nature == Nature.EMAIL and demande.etat == Etat.VERIFICATION],
         })

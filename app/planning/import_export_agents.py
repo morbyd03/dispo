@@ -9,6 +9,7 @@ from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from .erreurs import service_indisponible
 from . import catalogue_habilitations as cat
 from .autorisations import exiger_permission
 from .securite_sessions import actualiser_utilisateur_session
@@ -242,16 +243,7 @@ from .services.imports_temporaires import (
 
 
 def erreur_transaction_import():
-    reponse = HttpResponse(
-        "Import temporairement indisponible. "
-        "Veuillez reessayer.",
-        status=503,
-        content_type="text/plain; charset=utf-8",
-    )
-
-    reponse["Retry-After"] = "5"
-
-    return reponse
+    return service_indisponible()
 
 
 @login_required

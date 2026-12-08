@@ -75,3 +75,7 @@ urlpatterns = [
 
     path("", include("planning.urls")),
 ]
+
+handler403 = "planning.erreurs.acces_interdit"
+handler404 = "planning.erreurs.page_introuvable"
+handler500 = "planning.erreurs.erreur_interne"

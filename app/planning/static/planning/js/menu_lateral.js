@@ -48,3 +48,17 @@ petitEcran.addEventListener("change", () => {
     afficherMenu(false, petitEcran.matches && menuLateral.contains(document.activeElement));
 });
 window.addEventListener("pagehide", () => afficherMenu(false));
+
+for (const groupe of document.querySelectorAll("[data-groupe-navigation]")) {
+    const cle = "dispo-navigation-" + groupe.dataset.groupeNavigation;
+    try {
+        const preference = localStorage.getItem(cle);
+        if (preference !== null) groupe.open = preference === "true";
+    } catch { /* L’état HTML reste utilisable. */ }
+    let ouvert = groupe.open;
+    groupe.addEventListener("toggle", () => {
+        if (ouvert === groupe.open) return;
+        ouvert = groupe.open;
+        try { localStorage.setItem(cle, String(ouvert)); } catch {}
+    });
+}

@@ -1,0 +1,29 @@
+<p data-resume-type><strong>{{ demande.nature.label }}</strong></p>
+{% if demande.nature.value == "qualification" %}
+<p>Les dates indiquées s’appliquent à chaque qualification sélectionnée. Laissez-les vides si elles sont inconnues ou pour un retrait.</p>
+{% endif %}
+{% if demande.afficher_actuelle %}
+    <dl class="identite-bloc"><dt>Valeur actuelle</dt><dd>{{ demande.actuelle|default:"Non renseignée" }}</dd></dl>
+{% elif demande.formations %}
+    <details class="fiche-groupe">
+        <summary>Qualifications actuelles</summary>
+        {% include "planning/_qualifications_detenues.html" with formations=demande.formations %}
+    </details>
+{% endif %}
+    {% csrf_token %}
+    {{ demande.formulaire.non_field_errors }}
+    {% for champ in demande.formulaire %}
+        {% if champ.widget_type == "checkboxselectmultiple" %}
+            <fieldset class="fiche-groupe">
+                <legend>{{ champ.label }}</legend>
+                <label hidden>Rechercher <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
+                {{ champ.errors }}{{ champ }}
+            </fieldset>
+        {% else %}
+            <div class="champ-parcours-fiche">{{ champ.as_field_group }}</div>
+        {% endif %}
+    {% endfor %}
+    <div class="profil-actions fiche-commandes">
+        <button class="bouton-agents bouton-agents-principal" type="submit">Envoyer la demande</button>
+        {% if demande.choix_type %}<a class="bouton-agents" href="{{ demande.choix_type }}" data-changer-type>Changer de type</a>{% endif %}
+    </div>

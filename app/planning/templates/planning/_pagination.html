@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+    <nav class="profil-actions pagination" aria-label="{{ libelle }}">
+        {% if page.has_previous %}<a class="bouton-agents" href="?{% if filtres %}{{ filtres }}&amp;{% endif %}{{ cle_page }}={{ page.previous_page_number }}">Précédente</a>{% endif %}
+        <span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="bouton-agents" href="?{% if filtres %}{{ filtres }}&amp;{% endif %}{{ cle_page }}={{ page.next_page_number }}">Suivante</a>{% endif %}
+    </nav>
+{% endif %}

@@ -105,6 +105,9 @@ def traiter_edition(request, profil, rubrique, personnel, droits):
         if mode == "corriger":
             return afficher_fiche(request, profil, **contexte, formulaire=formulaire, empreinte=initial)
         if formulaire.is_valid():
+            if mode == "preparer" and not formulaire.has_changed():
+                messages.info(request, "Aucune modification à enregistrer.")
+                return redirect(retour)
             try:
                 resultat = traiter_identite(request, profil, formulaire, mode)
             except ValidationError as erreur:
@@ -175,6 +178,7 @@ def traiter_identite(request, profil, formulaire, mode):
     if mode == "preparer":
         return {
             "preuve": signing.dumps(signature, salt=SEL_IDENTITE),
+            "revoquer_sessions": "matricule" in formulaire.changed_data,
             "identite": [(champ.label, champ.initial, formulaire.cleaned_data[champ.name])
                          for champ in formulaire if champ.name in formulaire.changed_data],
         }

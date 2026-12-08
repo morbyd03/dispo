@@ -3,6 +3,7 @@ from django.urls import path
 from . import views, demandes_profil
 from . import gestion_agents, habilitations, matrices_habilitations
 from . import import_export_agents
+from .journal_actions import consulter_journal
 from . import profil
 from . import qualifications_collectives
 from . import referentiels
@@ -10,6 +11,7 @@ from . import referentiels_agents
 from .securite_vues import deconnecter_toutes_sessions
 
 urlpatterns = [
+    path("journal/", consulter_journal, name="journal_actions"),
     path("profil/telephone/", profil.telephone_personnel, name="telephone_personnel"),
     path("profil/photo/", profil.photo_personnelle, name="photo_personnelle"),
     path("profil/photo/image/", profil.consulter_photo, name="consulter_photo_personnelle"),

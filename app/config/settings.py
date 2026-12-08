@@ -88,6 +88,8 @@ if not SECRET_KEY.strip():
         "DJANGO_SECRET_KEY doit etre renseignee."
     )
 # SECURITY WARNING: don't run with debug turned on in production!
+CSRF_FAILURE_VIEW = "planning.erreurs.formulaire_interdit"
+
 DEBUG = env_bool("DJANGO_DEBUG", False)
 
 LOGGING = deepcopy(DEFAULT_LOGGING)

@@ -1,0 +1,31 @@
+{% if demande.raison %}<p class="profil-message">{{ demande.raison }}</p>{% endif %}
+<details class="fiche-groupe"{% if demande.decision_ouverte %} open{% endif %}>
+    <summary>Valider ou refuser</summary>
+    <form method="post" class="fiche-edition champs-fiche" data-modifications="{% if demande.formulaire.is_bound and demande.formulaire.commentaire.value or demande.formulaire.is_bound and demande.formulaire.confirmer_personnel.value %}en-cours{% endif %}" data-soumission-unique
+          action="{% url 'traiter_demande_profil' demande.pk %}{% if requete %}?{{ requete }}{% endif %}#demande-{{ demande.pk }}">
+        {% csrf_token %}
+        {{ demande.formulaire.non_field_errors }}
+        {{ demande.formulaire.decision.errors }}
+        <div>
+            {{ demande.formulaire.commentaire.as_field_group }}
+            <small>Facultatif pour une validation. Obligatoire pour un refus.</small>
+        </div>
+        {% if demande.personnelle %}
+            <div>
+                {{ demande.formulaire.confirmer_personnel.errors }}
+                <label class="fiche-case">{{ demande.formulaire.confirmer_personnel }} {{ demande.formulaire.confirmer_personnel.label }}</label>
+            </div>
+        {% endif %}
+        {% if demande.nature == "matricule" and not demande.cloture %}
+            <p class="profil-message">La validation ferme les sessions du compte concerné.</p>
+        {% endif %}
+        <div class="profil-actions fiche-commandes">
+            {% if demande.cloture %}
+                <button class="bouton-agents" type="submit" name="decision" value="{{ demande.cloture.value }}">Clôturer · {{ demande.cloture.label }}</button>
+            {% else %}
+                <button class="bouton-agents bouton-agents-principal" type="submit" name="decision" value="acceptee">Valider la demande</button>
+            {% endif %}
+            <button class="bouton-agents bouton-agents-danger" type="submit" name="decision" value="refusee">Refuser la demande</button>
+        </div>
+    </form>
+</details>

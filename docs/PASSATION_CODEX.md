@@ -2,20 +2,42 @@
 
 Date : 28 novembre 2026.
 
-## État de référence actuel — 7 décembre 2026
+## État de référence actuel — 8 décembre 2026
 
-- Mission 04 quinquies C3 validée.
-- Branche : `fonctionnalite/profils-agents`.
-- Version en développement : v0.2.0.
-- Migration courante : `0030_fonction_profil_propose`.
-- Prochaine mission : 04 quinquies C4.
-- Image locale active : `dispo-local-web:mission-04-quinquies-c3-final`.
-- SHA256 : `922a54326328be14d9e2c1bc6ee1426bb17dee705d139275079280f7727a886c`.
-- Django standard : 941 réussis, 33 ignorés.
-- Django sur fichier SQLite : 973 réussis, 1 ignoré.
-- JavaScript : 22 tests réussis.
-- Recette humaine finale : 18/18, smartphone physique compris.
-- Données fictives uniquement. Aucun déploiement en production.
+Branche `fonctionnalite/profils-agents`, version v0.2.0 en développement.
+Django standard 950 réussis, 33 ignorés. SQLite sur fichier 982 réussis,
+1 ignoré. JavaScript 24 réussis.
+
+La recette humaine 1695 du 8 décembre 2026 a validé les **17 contrôles
+sur 17**, sur ordinateur et smartphone physique, en clair et en sombre.
+Aucune anomalie ni remarque supplémentaire.
+
+L’image active et le tag `latest` correspondent à
+`dispo-local-web:mission-04-quinquies-c4-correctif`, SHA256
+`a8cb018f6405faa77e0cfabb5164b034a385a40aa9f8099b4e3526ece4c4b123`.
+Le volume `dispo-local_dispo_data` est préservé et la migration 0031
+est appliquée. Les accès via localhost et le réseau local ont renvoyé
+HTTP 302. Le contrôle Django est conforme et `makemigrations` a renvoyé
+`No changes detected`.
+
+La sauvegarde avant correctif se trouve dans
+`<sauvegardes-locales>/avant-quinquies-c4-correctif-<horodatage>`.
+La base `dispo_<horodatage>.sqlite3` et l’archive des photos
+ont été vérifiées. Leurs empreintes SHA256 sont conformes. Aucune
+restauration effective n’a été effectuée.
+
+R01 à R08 sont validées. R09, l’harmonisation graphique des pages
+d’erreur, est reportée à sexies. R10, l’annulation administrative d’une
+décision, est reportée après la v0.2.0 conformément à l’étude.
+Le contrôle P07 est validé, avec la limite documentée de perte
+éventuelle du commentaire lors d’une coupure réseau.
+
+C4 est validée et prête à être commitée. C4-bis sera définie séparément
+avec le responsable avant sexies.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+[Rapport de livraison C4](LIVRAISON_MISSION_04_QUINQUIES_C4.md#validation-humaine-finale)
 
 Les sections historiques ci-dessous retracent les étapes successives.
 Les validations récentes et les décisions ultérieures priment sur les
@@ -2081,5 +2103,43 @@ La PWA est désormais obligatoire pour la v0.2.0.
 La mission 07 est reportée après la v0.2.0.
 Prévoir la documentation publique, la continuité des données lors
 des mises à jour et un audit final avant la mise en service réelle.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+
+## Mission Codex 04 quinquies C4
+
+Travail à partir du commit C3 `7099bf296847500b98efa5b2b7b917a2cdb66859`.
+La migration 0031 ajoute l’index de lecture du journal. Les demandes,
+la navigation et les confirmations utilisent les contrôles métier
+existants. Le rapport détaille la revue et les validations du candidat.
+[Rapport C4](LIVRAISON_MISSION_04_QUINQUIES_C4.md)
+
+La recette humaine, le déploiement local éventuel et le commit relèvent
+du responsable du projet. C3-final constitue la référence locale active
+jusqu’à ces étapes.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+
+## Ajustements après la recette humaine de C4
+
+La recette de C4 initiale a eu lieu sur ordinateur et smartphone physique,
+en clair et en sombre. La sauvegarde avant C4 est
+`<sauvegardes-locales>/avant-quinquies-c4-<horodatage>`.
+Avant le déploiement du correctif, le tag `latest` pointait sur C4
+initiale et la migration 0031 était déjà appliquée.
+L’image isolée est `dispo-local-web:mission-04-quinquies-c4-correctif`,
+SHA256 `a8cb018f6405faa77e0cfabb5164b034a385a40aa9f8099b4e3526ece4c4b123`.
+Le correctif garde la migration 0031.
+
+L’iconographie définitive du menu et l’alignement de la palette des
+pages 403 et 404 sont reportés à 04 sexies. Les pages actuelles ont été
+validées pendant la recette de C4. Le rendu 500 et les pages
+d’indisponibilité continuent de fonctionner indépendamment de la base.
+
+Consulter l’[étude R10 et le contrôle réseau P07](LIVRAISON_MISSION_04_QUINQUIES_C4.md).
+La pastille reflète les demandes encore traitables. L’étude d’annulation
+d’une décision recommande un chantier après la v0.2.0.
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.

@@ -181,7 +181,7 @@ class AutoEditionTests(BaseMissionQuater, TestCase):
         self.assertContains(self.ouvrir("mon_profil"), "Mon planning")
         self.client.force_login(self.admin)
         self.assertNotContains(self.ouvrir("mon_profil"), "Mon planning")
-        self.assertContains(self.ouvrir("mon_profil"), "Planning de l'équipe")
+        self.assertContains(self.ouvrir("mon_profil"), "Planning de l&#x27;équipe")
         self.assertEqual(self.ouvrir("ajouter_disponibilite").status_code, 403)
         self.assertRedirects(self.ouvrir("mes_disponibilites"), reverse("planning_hebdomadaire"),
                              fetch_redirect_response=False)
@@ -322,7 +322,7 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         self.decider(demande)
         self.assertFalse(possede_competence(self.profil, qual.code))
 
-    def test_pas_auto_validation_et_pas_fuite_vers_delegation(self):
+    def test_auto_validation_explicite_et_pas_fuite_vers_delegation(self):
         fonction = FonctionAgent.objects.create(nom="Fonction fictive")
         demande = self.creer("fonction", fonction.pk, "attribuer")
         self.accorder(self.agent, "add_competenceagent")
@@ -331,12 +331,14 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
             self.decider(demande, auteur=self.autre)
         qual = Competence.objects.create(nom="Radio", code="radio")
         demande_qual = self.creer("qualification", qual.pk, "attribuer")
-        with self.assertRaises(PermissionDenied):
+        with self.assertRaisesMessage(ValidationError, "propre demande"):
             self.decider(demande_qual, auteur=self.agent)
         self.client.force_login(self.autre)
         self.assertEqual(self.ouvrir("traiter_demande_profil", demande.pk).status_code, 404)
         self.assertEqual(self.ouvrir("demandes_a_traiter").context["dispo_compteur_demandes"], 1)
-        self.decider(demande_qual, auteur=self.autre)
+        decider_demande(auteur_id=self.agent.pk, identifiant=demande_qual.pk,
+                        decision="acceptee", confirmer_personnel=True)
+        self.assertTrue(CompetenceAgent.objects.filter(profil=self.profil, competence=qual).exists())
         self.decider(demande)
         self.assertTrue(self.profil.fonctions.filter(pk=fonction.pk).exists())
 

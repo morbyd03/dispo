@@ -13,7 +13,6 @@
 <main class="interface-agents qualifications-collectives">
     <header class="entete-interface-agents">
         <h1>Fonctions et qualifications</h1>
-        {% if retour_agents %}<a href="{% url 'liste_agents' %}" class="bouton-agents">Retour à la liste des agents</a>{% endif %}
     </header>
     {% if erreur %}<p class="carte-interface-agents erreur-qualifications" role="alert">{{ erreur }}</p>{% endif %}
     {% for message in messages %}<p class="carte-interface-agents" role="status">{{ message }}</p>{% endfor %}

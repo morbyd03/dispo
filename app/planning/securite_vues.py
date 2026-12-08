@@ -10,13 +10,14 @@ from django.contrib.auth.views import (
 from django.contrib.auth.decorators import login_required
 from django.db import transaction, OperationalError
 from django.db.models import Q
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
+from .erreurs import service_indisponible
 from .formulaires_securite import (
     ChangementMotDePasseForm, ConnexionForm, ReinitialisationMotDePasseForm,
 )
@@ -34,16 +35,7 @@ logger = logging.getLogger(__name__)
 
 
 def reponse_conflit_securite():
-    return HttpResponse(
-        "Le service est temporairement indisponible. "
-        "Rechargez la page avant de recommencer.",
-        status=503,
-        content_type="text/plain; charset=utf-8",
-        headers={
-            "Cache-Control": "no-store",
-            "Retry-After": "5",
-        },
-    )
+    return service_indisponible()
 
 
 def abandonner_session_securite(request):

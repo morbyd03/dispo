@@ -9,7 +9,7 @@
 <main class="interface-agents">
     <h1>Confirmation indisponible</h1>
     <div class="carte-interface-agents message-habilitations">
-        <p>La confirmation a expiré, a été remplacée ou a déjà servi. Préparez un nouvel aperçu.</p>
+        <p>{{ message_confirmation }}</p>
         {% if dispo_acces_habilitations %}<a class="bouton-agents" href="{% url 'liste_habilitations' %}">Retour aux habilitations</a>{% endif %}
     </div>
 </main>

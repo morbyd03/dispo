@@ -9,8 +9,8 @@ function filtrerChoix(liste, recherche) {
     }
 }
 
-if (typeof document !== "undefined") {
-    for (const filtre of document.querySelectorAll("[data-filtrer-choix]")) {
+function activerFiltresChoix(zone) {
+    for (const filtre of zone.querySelectorAll("[data-filtrer-choix]")) {
         const liste = document.getElementById(filtre.dataset.filtrerChoix);
         if (!liste) continue;
         filtre.closest("label").hidden = false;
@@ -18,4 +18,6 @@ if (typeof document !== "undefined") {
         liste.addEventListener("change", () => filtrerChoix(liste, filtre.value));
     }
 }
+
+if (typeof document !== "undefined") activerFiltresChoix(document);
 if (typeof module !== "undefined") module.exports = {filtrerChoix};

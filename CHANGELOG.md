@@ -2,6 +2,23 @@
 
 ## En développement — Unreleased
 
+- Correctif de recette 04 quinquies C4. Menu latéral sans icônes
+  provisoires, filtres dynamiques et cartes élargies pour les demandes
+  à traiter, états d’historique repérables en clair et en sombre. Les
+  champs de **Mes demandes** suivent le type sélectionné. Les sélections
+  et filtres protègent la saisie en cours. Les retours redondants vers
+  l’annuaire ont été retirés. La pastille indique les demandes encore
+  traitables même après consultation. Recette humaine finale 1695 validée le 8 décembre 2026,
+  avec 17 contrôles conformes sur 17, smartphone physique compris.
+
+- Mission 04 quinquies C4. Les responsables décident depuis les cartes
+  de demandes. Les agents déposent et suivent leurs demandes dans
+  **Mes demandes**. Le journal technique est consultable dans diSPo avec
+  recherche, filtres, tri et pagination. Le menu indique les demandes
+  en attente et retient les groupes ouverts sur l’appareil. Les
+  confirmations, la protection de saisie et les pages d’erreur adoptent
+  des composants communs. La migration 0031 indexe la date du journal.
+
 - Mission 04 quinquies C3. Trois matrices permettent de préparer les profils
   attribués, les droits individuels et le contenu des profils partagés.
   La fiche distingue les droits détenus et projetés. Une fonction peut

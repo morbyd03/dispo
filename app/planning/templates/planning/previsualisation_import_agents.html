@@ -1,8 +1,10 @@
 {% extends "planning/base.html" %}
+{% load static %}
 
 {% block title %}Prévisualisation de l'import · {{ dispo_name }}{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
 <style>
         * { box-sizing: border-box; }
         body {
@@ -77,7 +79,7 @@
 
 
 {% block content %}
-<main>
+<main class="interface-agents">
     <h1>Prévisualisation de l'import</h1>
 
     <p class="description">
@@ -319,7 +321,7 @@
                 </div>
             {% endif %}
 
-            <form method="post"
+            <form data-soumission-unique method="post"
                   action="{% url 'confirmer_import_agents' %}">
                 {% csrf_token %}
 
@@ -344,35 +346,16 @@
                     </p>
                 {% endif %}
 
-                <button type="submit"
-                        style="background: var(--primary);
-                               color: white;
-                               padding: 12px 20px;
-                               border: 0;
-                               border-radius: 7px;
-                               font-weight: bold;
-                               cursor: pointer;">
-                    Confirmer l'import
-                </button>
+                <div class="actions-interface-agents">
+                    <button form="annuler-import" type="submit" class="bouton-agents">Annuler l’import</button>
+                    <a class="bouton-agents" href="{% url 'import_agents' %}">Analyser un autre fichier</a>
+                    <button type="submit" class="bouton-agents bouton-agents-principal">Confirmer l’import</button>
+                </div>
             </form>
 
-            <form method="post"
-                  action="{% url 'annuler_import_agents' %}"
-                  style="margin-top: 16px;">
+            <form data-soumission-unique method="post" id="annuler-import" action="{% url 'annuler_import_agents' %}">
                 {% csrf_token %}
-
                 {{ formulaire_annulation.identifiant }}
-
-                <button type="submit"
-                        style="background: var(--surface);
-                               color: var(--danger);
-                               padding: 12px 20px;
-                               border: 1px solid var(--danger);
-                               border-radius: 7px;
-                               font-weight: bold;
-                               cursor: pointer;">
-                    Annuler l'import
-                </button>
             </form>
         {% else %}
             <h2>Import bloqué</h2>
@@ -381,13 +364,9 @@
                 Corrigez le fichier CSV avant de lancer
                 une nouvelle analyse.
             </p>
+            <a class="bouton-agents" href="{% url 'import_agents' %}">Revenir à l’import</a>
         {% endif %}
 
-        <p>
-            <a href="{% url 'import_agents' %}">
-                Revenir à la page d'import
-            </a>
-        </p>
     </div>
 </main>
 {% endblock %}

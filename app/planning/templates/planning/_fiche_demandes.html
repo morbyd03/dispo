@@ -1,10 +1,31 @@
 {% if edition_demandes %}
-    <a class="bouton-agents bouton-agents-principal" href="{% url 'nouvelle_demande_profil' %}{{ parametres_annuaire }}">Nouvelle demande</a>
+    <form {% if nouvelle_demande %}method="post" action="{{ nouvelle_demande.action }}"{% else %}method="get" action="{% url 'nouvelle_demande_profil' %}"{% endif %}
+          class="fiche-edition champs-fiche" data-nouvelle-demande data-selection-url="{% url 'nouvelle_demande_profil' %}"
+          data-soumission-unique data-modifications="{% if nouvelle_demande.formulaire.is_bound and nouvelle_demande.formulaire.has_changed %}en-cours{% endif %}">
+        <h3>Nouvelle demande</h3>
+        {% for cle, valeur in retour_demande.items %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}" data-hors-saisie>{% endfor %}
+        <div data-selecteur-demande{% if nouvelle_demande %} hidden{% endif %}>
+            <label for="type-demande">Information à modifier</label>
+            <select id="type-demande" name="nature" required data-hors-saisie{% if nouvelle_demande %} disabled{% endif %}>
+                <option value="">Choisir un type de demande</option>
+                {% for code, libelle in types_demande %}
+                    <option value="{{ code }}" data-url="{% url 'demander_profil' code %}{{ parametres_annuaire }}"{% if nouvelle_demande.nature == code %} selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <p data-etat-demande role="status"></p>
+        <div data-champs-demande>
+            {% if nouvelle_demande %}{% include "planning/_formulaire_demande.html" with demande=nouvelle_demande %}{% endif %}
+        </div>
+        {% if not nouvelle_demande %}
+            <div class="fiche-commandes" data-valider-type><button class="bouton-agents bouton-agents-principal" type="submit">Continuer</button></div>
+        {% endif %}
+    </form>
 {% endif %}
 <h3>Historique</h3>
 {% for demande in demandes %}
-    <details class="profil-demande"{% if demande.nature == "email" and demande.etat == "obsolete" %} open{% endif %}>
-        <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {{ demande.get_etat_display }} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
+    <details class="profil-demande">
+        <summary>{{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %} · {% include "planning/_etat_demande.html" %} · {{ demande.cree_le|date:"d/m/Y" }}</summary>
         {% if demande.libelle_categorie %}<p>Catégorie actuelle · {{ demande.libelle_categorie }}</p>{% endif %}
         {% include "planning/_valeurs_demande.html" %}
         {% if demande.traite_le %}<p>Traitée le {{ demande.traite_le|date:"d/m/Y à H:i" }}</p>{% endif %}

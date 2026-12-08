@@ -17,6 +17,7 @@ from ..autorisations import (
 )
 from ..models import ConfirmationHabilitations, JournalAction, ProfilAgent, ProfilHabilitation, SecuriteCompte
 from .agents import charger_auteur, modifier_statut_agent, verifier_gestion_statut, verifier_identifiant
+from .messages_confirmation import CONFIRMATION_INDISPONIBLE
 from .journal import journaliser, valeurs_action
 from .securite import (
     changement_mot_de_passe_requis, revoquer_acces_compte, revoquer_acces_comptes,
@@ -434,7 +435,7 @@ def confirmer_operation(*, auteur_id, identifiant, request=None):
         auteur=auteur, identifiant=identifiant, expire_le__gt=timezone.now(),
     ).first()
     if not brouillon or brouillon.empreinte != calculer_empreinte(auteur, brouillon.operation):
-        raise ValidationError("La confirmation a expiré, a déjà été utilisée ou son état a changé.")
+        raise ValidationError(CONFIRMATION_INDISPONIBLE)
     if brouillon.operation["type"] == "courriel" and request is None:
         raise ValidationError("La demande d’envoi doit être confirmée depuis la fiche.")
     brouillon.delete()

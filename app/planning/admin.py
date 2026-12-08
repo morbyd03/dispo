@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models
+from django.shortcuts import redirect
 from .autorisations import GROUPE_ADMINISTRATEURS, permissions_catalogue
 from .identites import comptes_par_email, identifiants_par_email, verifier_identifiant_numerique_unique
 
@@ -16,7 +17,9 @@ from .models import (
     CategorieQualification,
     Competence,
     CompetenceAgent,
+    JournalAction,
 )
+from .journal_actions import peut_consulter_journal
 from .services.journal import journaliser
 from .services.securite import revoquer_acces_compte
 
@@ -114,50 +117,19 @@ class CompetenceAgentAdmin(AdministrationLectureSeule):
     readonly_fields = ("valide_par",)
 
 
-
-from .models import JournalAction
-
-
 @admin.register(JournalAction)
 class JournalActionAdmin(AdministrationLectureSeule):
-    list_display = (
-        "date_action",
-        "auteur",
-        "action",
-        "type_objet",
-        "objet_id",
-    )
-
-    list_filter = (
-        "action",
-        "type_objet",
-        "date_action",
-    )
-
-    search_fields = (
-        "auteur__username",
-        "action",
-        "type_objet",
-    )
-
-    readonly_fields = (
-        "date_action",
-        "auteur",
-        "action",
-        "type_objet",
-        "objet_id",
-        "details",
-    )
-
-    list_select_related = ("auteur",)
-    date_hierarchy = "date_action"
-    list_per_page = 50
-
     def has_view_permission(self, request, obj=None):
-        return (
-            request.user.is_active
-            and request.user.is_superuser
-        )
+        return peut_consulter_journal(request.user)
+
+    def changelist_view(self, request, extra_context=None):
+        if request.method not in {"GET", "HEAD"} or not self.has_view_permission(request):
+            raise PermissionDenied
+        return redirect("journal_actions")
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        return self.changelist_view(request)
+
 
 
 class IdentiteTechniqueMixin:

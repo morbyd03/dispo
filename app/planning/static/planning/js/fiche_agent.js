@@ -97,68 +97,6 @@ if (fiche) {
     adapter();
 }
 
-function valeurFormulaire(formulaire) {
-    return JSON.stringify([...new FormData(formulaire)].map(([nom, valeur]) => {
-        if (valeur instanceof File) return [nom, valeur.name ? [valeur.name, valeur.size, valeur.lastModified] : null];
-        return [nom, valeur];
-    }));
-}
-
-function protegerModifications(fiche) {
-    const formulaires = [...fiche.querySelectorAll("[data-modifications], [data-previsualisation]")];
-    const initiaux = new Map(formulaires.map(formulaire => [formulaire, valeurFormulaire(formulaire)]));
-    let soumission = false;
-    let ecouteActive = false;
-    const message = "Des modifications restent à enregistrer. Quitter cette fiche ?";
-    const modifie = formulaire => formulaire.hasAttribute("data-previsualisation")
-        || formulaire.dataset.modifications === "en-cours"
-        || valeurFormulaire(formulaire) !== initiaux.get(formulaire);
-
-    function avantDepart(evenement) {
-        evenement.preventDefault();
-        evenement.returnValue = "";
-    }
-
-    function surveiller() {
-        const risque = !soumission && formulaires.some(modifie);
-        if (risque === ecouteActive) return;
-        ecouteActive = risque;
-        window[risque ? "addEventListener" : "removeEventListener"]("beforeunload", avantDepart);
-    }
-
-    for (const annuler of fiche.querySelectorAll("[data-annuler-edition]")) {
-        annuler.addEventListener("click", evenement => {
-            if (evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
-            const bloc = annuler.closest("details");
-            const formulaire = annuler.closest("form");
-            if (formulaire.querySelector(".errorlist")) return;
-            evenement.preventDefault();
-            formulaire.reset();
-            bloc.open = false;
-            bloc.querySelector("summary").focus();
-            surveiller();
-        });
-    }
-    fiche.addEventListener("input", surveiller);
-    fiche.addEventListener("change", surveiller);
-    document.addEventListener("submit", evenement => {
-        if (formulaires.some(formulaire => formulaire !== evenement.target && modifie(formulaire))
-            && !window.confirm(message)) {
-            evenement.preventDefault();
-            return;
-        }
-        soumission = true;
-        surveiller();
-    });
-    window.addEventListener("pageshow", () => {
-        soumission = false;
-        surveiller();
-    });
-    surveiller();
-}
-
-for (const zone of document.querySelectorAll("[data-fiche], [data-protection-saisie]")) protegerModifications(zone);
-
 const projectionHabilitations = document.querySelector("#projection-habilitations");
 if (projectionHabilitations) {
     const fiche = projectionHabilitations.closest("form");

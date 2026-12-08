@@ -15,13 +15,13 @@
     <div class="grille-habilitations">
         {% if avant %}
         <section class="carte-interface-agents">
-            <h2>État actuel</h2>
+            <h2>Avant</h2>
             <dl class="etat-habilitations">{% for champ, valeur in avant %}<div><dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd></div>{% endfor %}</dl>
         </section>
         {% endif %}
         <section class="carte-interface-agents">
             {% if apres %}
-            <h2>{% if mode_lot %}Modifications proposées{% else %}État proposé{% endif %}</h2>
+            <h2>{% if mode_lot %}Modifications proposées{% else %}Après{% endif %}</h2>
             <dl class="etat-habilitations">{% for champ, valeur in apres %}<div><dt>{{ champ }}</dt><dd>{{ valeur|default:"—" }}</dd></div>{% endfor %}</dl>
             {% else %}<p>Le profil sera supprimé.</p>{% endif %}
         </section>
@@ -29,6 +29,7 @@
     {% if consequences %}
     <section>
         <h2>Conséquences pour les titulaires</h2>
+        <p>{{ consequences|length }} agent{{ consequences|length|pluralize }} concerné{{ consequences|length|pluralize }}</p>
         {% for cible in consequences %}
         <details class="carte-interface-agents" {% if consequences|length == 1 %}open{% endif %}>
             <summary><strong>{{ cible.utilisateur.get_full_name|default:cible.utilisateur.username }}</strong> · {{ cible.utilisateur.username }}
@@ -50,7 +51,7 @@
         {% endfor %}
     </section>
     {% endif %}
-    <form class="carte-interface-agents" {% if mode_lot %}data-apercu-droits="{{ mode_lot }}" data-identifiant="{{ identifiant }}" data-stockage="{{ stockage }}"{% endif %} method="post" action="{% url 'confirmer_habilitations' identifiant %}{% querystring %}">
+    <form data-soumission-unique class="carte-interface-agents" {% if mode_lot %}data-apercu-droits="{{ mode_lot }}" data-identifiant="{{ identifiant }}" data-stockage="{{ stockage }}"{% endif %} method="post" action="{% url 'confirmer_habilitations' identifiant %}{% querystring %}">
         {% csrf_token %}
         {% if cases_combinees %}
         <fieldset class="choix-habilitations">
@@ -60,9 +61,9 @@
         {% endif %}
         <div class="actions-interface-agents">
             {% if mode_lot or edition_agent %}
+            <button type="submit" class="bouton-agents" formnovalidate name="action" value="annuler">Annuler le lot</button>
             <button type="submit" class="bouton-agents" formnovalidate name="action" value="corriger">Corriger</button>
-            <button type="submit" class="bouton-agents" formnovalidate name="action" value="annuler">Abandonner le lot</button>
-            {% else %}<a class="bouton-agents" href="{{ retour }}">Retour</a>{% endif %}
+            {% else %}<a class="bouton-agents" href="{{ retour }}">Annuler</a>{% endif %}
             <button class="bouton-agents bouton-agents-principal" type="submit">Confirmer</button>
         </div>
     </form>

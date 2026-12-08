@@ -25,8 +25,9 @@ une ancre telle que `#fonctions` ou `#qualifications` ouvre la
 rubrique correspondante. **Préférences** permet de choisir le thème clair,
 sombre ou système pour ce navigateur. La bascule rapide reste dans le menu.
 
-Dans **Mes demandes**, ouvrir **Nouvelle demande** et choisir l’information
-à modifier. Le formulaire présente la valeur officielle lorsqu’elle est
+Dans **Mes demandes**, choisir l’information à modifier dans le
+formulaire **Nouvelle demande**. Les champs correspondants s’affichent
+à la sélection. Sans JavaScript, utiliser **Continuer**. Le formulaire présente la valeur officielle lorsqu’elle est
 disponible. Le nom, le prénom, le matricule, le grade, les fonctions et
 les qualifications font chacun l’objet de demandes ciblées. Une
 sélection de plusieurs fonctions ou qualifications crée une demande par
@@ -35,22 +36,31 @@ renouvellement ou à la correction. La sélection des références archivées
 déjà détenues permet de demander leur retrait. Les attributions officielles
 seules servent aux calculs de couverture.
 
-**Mes demandes** affiche la proposition, la valeur officielle à l’origine,
-l’état, la date et les commentaires. Une demande ouverte peut être annulée.
+**Mes demandes** réunit le formulaire et l’historique, du plus récent au
+plus ancien. Chaque ligne affiche le type, la date et l’état. Le détail
+replié présente la proposition, la valeur officielle à l’origine et les
+commentaires disponibles. Une demande ouverte peut être annulée.
 Une demande ouverte par champ ou par attribution empêche les propositions
 contradictoires simultanées. Les commentaires sont facultatifs lors du dépôt.
 Les justificatifs de qualifications suivent le canal du SDIS.
 
 ## Décisions
 
-**Administration → Demandes à traiter** présente les demandes relevant des
-droits du responsable, avec des filtres par agent, nature et état. Le détail
-compare la valeur officielle au dépôt, l’état actuel et la proposition.
+**Gestion du personnel → Demandes à traiter** présente les demandes relevant
+des droits du responsable. Les cartes en attente commencent par les plus
+anciennes. Elles réunissent la comparaison, les commentaires et la décision.
+Les filtres par agent, nature et état s’appliquent aussi à l’historique.
+Avec JavaScript, ils s’appliquent à la saisie et au changement de choix.
+Une décision en cours de rédaction garde ses champs et bloque le
+remplacement des résultats. L’historique conserve les états textuels
+et distingue visuellement l’acceptation, le refus et l’annulation.
 Pour chaque décision, le service relit les droits, la protection de la cible,
 l’état du compte, le référentiel et l’attribution concernés.
 
 - Une demande compatible peut être acceptée. Le commentaire est facultatif.
 - Un refus exige un motif, affiché à l’agent.
+- Une décision sur sa propre demande exige aussi le droit d’appliquer
+  la modification, une confirmation explicite et une trace dédiée.
 - Une modification concurrente incompatible permet une clôture **Obsolète**.
 - Une proposition déjà réalisée permet une clôture **Déjà satisfaite**.
   Une clôture ne réapplique aucune écriture officielle.
@@ -126,8 +136,9 @@ Conserver toujours SQLite et les photos ensemble.
    et après une acceptation.
 3. Utiliser un délégué limité à une opération de qualification, un
    administrateur opérationnel et un compte technique. Vérifier le menu,
-   le compteur, les détails autorisés, le refus d’auto-validation et les
-   liens de retour.
+   la pastille, les détails autorisés et les liens de retour. Vérifier le
+   refus d’auto-traitement sans le droit d’appliquer, puis la décision avec
+   les deux droits et la confirmation explicite.
 4. Simuler une modification officielle avant la décision. Vérifier les
    clôtures **Obsolète** et **Déjà satisfaite** sans écriture métier répétée.
 5. Tester une nouvelle adresse fictive, un code expiré puis renvoyé et une

@@ -16,6 +16,7 @@ from .fiches_agents import afficher_fiche, chargement_fiches, parametres_retour,
 from .models import ProfilAgent, ProfilHabilitation
 from .securite_sessions import actualiser_utilisateur_session
 from .securite_vues import reponse_conflit_securite
+from .services.messages_confirmation import CONFIRMATION_INDISPONIBLE, CONFIRMATION_OBSOLETE
 from .services import droits
 
 
@@ -375,7 +376,8 @@ def confirmer_habilitations(request, identifiant):
                 return redirect("login")
             brouillon = ConfirmationHabilitations.objects.filter(auteur=request.user, identifiant=identifiant).first()
             if brouillon is None:
-                return render(request, "planning/confirmation_indisponible.html", status=404)
+                return render(request, "planning/confirmation_indisponible.html",
+                              {"message_confirmation": CONFIRMATION_INDISPONIBLE}, status=404)
             retour = retour_operation(brouillon.operation, request)
             operation = brouillon.operation
             action = request.POST.get("action", "confirmer")
@@ -387,7 +389,7 @@ def confirmer_habilitations(request, identifiant):
                     brouillon.delete()
                     return redirect(retour)
                 if brouillon.expire_le <= timezone.now() or brouillon.empreinte != droits.calculer_empreinte(request.user, operation):
-                    raise ValidationError("Les droits ont changé ou la confirmation a expiré.")
+                    raise ValidationError(CONFIRMATION_OBSOLETE)
                 agent = get_object_or_404(chargement_fiches(ProfilAgent.objects.all(), autorisations), pk=operation["agent"])
                 form = HabilitationsAgentForm(agent=agent, initial=operation)
                 brouillon.delete()
@@ -400,7 +402,7 @@ def confirmer_habilitations(request, identifiant):
                     if action == "corriger":
                         from django.utils import timezone
                         if brouillon.expire_le <= timezone.now() or brouillon.empreinte != droits.calculer_empreinte(request.user, operation):
-                            raise ValidationError("Le lot a expiré ou son état a changé.")
+                            raise ValidationError(CONFIRMATION_OBSOLETE)
                         if mode == "combine":
                             from .qualifications_collectives import presenter_previsualisation
                             from .services import fonctions_collectives

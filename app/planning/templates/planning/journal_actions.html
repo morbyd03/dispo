@@ -1,0 +1,28 @@
+{% extends "planning/profil_base.html" %}
+{% load static %}
+{% block title %}Journal des actions · {{ dispo_name }}{% endblock %}
+{% block content %}
+<main class="interface-agents profil-container journal-actions">
+    <h1>Journal des actions</h1>
+    <div>
+        <form class="profil-card" method="get" action="{{ url_journal }}" data-recherche-dynamique="resultats-journal">
+            <input type="hidden" name="tri" value="{{ tri }}" data-defaut="date">
+            <input type="hidden" name="ordre" value="{{ ordre }}" data-defaut="desc">
+            <div class="journal-recherche">{{ formulaire.recherche.as_field_group }}</div>
+            <details data-panneau-filtres open>
+                <summary>Filtres</summary>
+                <div class="journal-filtres">
+                    {% for champ in formulaire %}{% if champ.name != "recherche" %}<div>{{ champ.as_field_group }}</div>{% endif %}{% endfor %}
+                </div>
+            </details>
+            <div class="profil-actions">
+                <button class="bouton-agents bouton-agents-principal" type="submit" data-valider-recherche>Filtrer</button>
+                <a class="bouton-agents" href="{{ url_journal }}" data-reinitialiser>Réinitialiser</a>
+            </div>
+        </form>
+        <p data-etat-recherche role="status"></p>
+        <div id="resultats-journal">{% include "planning/_resultats_journal.html" %}</div>
+    </div>
+</main>
+{% endblock %}
+{% block extra_scripts %}<script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>{% endblock %}

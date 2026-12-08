@@ -1,0 +1,1 @@
+{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · {{ demande.get_nature_display }}{% if demande.reference %} · {{ demande.libelle_reference }} · {{ demande.get_operation_display }}{% endif %}

@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
@@ -6,6 +8,7 @@ from django.utils import timezone
 from .. import catalogue_habilitations as cat
 from ..autorisations import provenance_habilitations
 from ..identites import (
+    cle_matricule, comptes_par_matricules, normaliser_matricule,
     normaliser_nom, normaliser_prenom, verifier_matricule_unique,
 )
 from ..models import Competence, CompetenceAgent, DemandeProfil, FonctionAgent, Grade, ProfilAgent
@@ -38,10 +41,10 @@ def droits_demandes(auteur, *, droits=None):
     if droits is None:
         droits = provenance_habilitations(auteur)
     types = {}
-    if cat.DEMANDE_IDENTITE in droits:
+    if cat.DEMANDE_IDENTITE in droits and cat.MODIFIER in droits:
         for nature in CHAMPS_COMPTE:
             types[nature] = (Operation.MODIFIER,)
-    if cat.DEMANDE_GRADE in droits:
+    if cat.DEMANDE_GRADE in droits and cat.MODIFIER in droits:
         types[Nature.GRADE] = (Operation.MODIFIER,)
     if cat.DEMANDE_FONCTION in droits:
         types[Nature.FONCTION] = tuple(
@@ -56,20 +59,20 @@ def droits_demandes(auteur, *, droits=None):
     return {nature: operations for nature, operations in types.items() if operations}
 
 
-def demandes_visibles(auteur, droits):
+def demandes_visibles(droits):
     types = Q(pk__in=[])
     for nature, operations in droits.items():
         types |= Q(nature=nature, operation__in=operations)
     demandes = DemandeProfil.objects.filter(
         types, demandeur__is_staff=False, demandeur__is_superuser=False,
-    ).exclude(demandeur_id=auteur.pk).exclude(etat=Etat.VERIFICATION)
+    ).exclude(etat=Etat.VERIFICATION)
     return demandes
 
 
-def compter_demandes(auteur, droits):
+def compter_demandes(droits):
     if not droits:
         return 0
-    return demandes_visibles(auteur, droits).filter(
+    return demandes_visibles(droits).filter(
         etat=Etat.ATTENTE, demandeur__is_active=True,
     ).filter(Exists(ProfilAgent.objects.filter(
         pk=OuterRef("profil_origine"), utilisateur_id=OuterRef("demandeur_id"),
@@ -77,7 +80,7 @@ def compter_demandes(auteur, droits):
 
 
 def verifier_validateur(auteur, demande):
-    if not demandes_visibles(auteur, droits_demandes(auteur)).filter(pk=demande.pk).exists():
+    if not demandes_visibles(droits_demandes(auteur)).filter(pk=demande.pk).exists():
         raise PermissionDenied("Vous ne pouvez pas traiter cette demande.")
 
 
@@ -85,14 +88,16 @@ def lire_attribution(profil, reference):
     return CompetenceAgent.objects.filter(profil=profil, competence_id=reference).first()
 
 
-def etat_officiel(profil, nature, reference):
+def etat_officiel(profil, nature, reference, *, fonctions=None, qualifications=None):
     if nature in CHAMPS_COMPTE:
         return getattr(profil.utilisateur, CHAMPS_COMPTE[nature])
     if nature == Nature.GRADE:
         return profil.grade_id
     if nature == Nature.FONCTION:
-        return profil.fonctions.filter(pk=reference).exists()
-    attribution = lire_attribution(profil, reference)
+        return ((profil.pk, reference) in fonctions if fonctions is not None
+                else profil.fonctions.filter(pk=reference).exists())
+    attribution = (qualifications.get((profil.pk, reference)) if qualifications is not None
+                   else lire_attribution(profil, reference))
     if attribution is None:
         return None
     return dates_json(attribution.date_validation, attribution.date_expiration)
@@ -104,6 +109,10 @@ def dates_json(debut, fin):
 
 def obtenir_reference(modele, identifiant, *, active=False):
     cible = modele.objects.filter(pk=verifier_identifiant(identifiant)).first()
+    return verifier_reference_presente(cible, active=active)
+
+
+def verifier_reference_presente(cible, *, active):
     if cible is None or active and not cible.active:
         raise ValidationError("La valeur du référentiel est introuvable ou archivée.")
     return cible
@@ -189,7 +198,9 @@ def terminer(demande, etat, *, auteur, commentaire=""):
         "etat", "traite_le", "validateur", "commentaire_decision",
         "preuve_email", "preuve_expire_le", "contexte_email",
     ])
-    journaliser(auteur=auteur, action=f"demande_profil.{etat}", objet=demande)
+    auto_traitement = demande.validateur_id == demande.demandeur_id
+    journaliser(auteur=auteur, action=f"demande_profil.{etat}", objet=demande,
+                details={"auto_traitement": True} if auto_traitement else None)
 
 
 @transaction.atomic
@@ -201,7 +212,8 @@ def annuler_demande(*, auteur_id, identifiant):
     terminer(demande, Etat.ANNULEE, auteur=auteur)
 
 
-def situation_demande(demande, profil, actuelle):
+def situation_demande(demande, profil, actuelle, *, reference_courante=obtenir_reference,
+                      matricule_disponible=verifier_matricule_unique):
     if profil is None or profil.pk != demande.profil_origine:
         return Etat.OBSOLETE, "Le profil opérationnel a changé."
     if not profil.utilisateur.is_active:
@@ -213,13 +225,13 @@ def situation_demande(demande, profil, actuelle):
 
     try:
         if demande.nature == Nature.MATRICULE:
-            verifier_matricule_unique(demande.proposee, profil.utilisateur_id)
+            matricule_disponible(demande.proposee, profil.utilisateur_id)
         elif demande.nature == Nature.GRADE:
-            obtenir_reference(Grade, demande.proposee, active=True)
+            reference_courante(Grade, demande.proposee, active=True)
         elif demande.nature == Nature.FONCTION:
-            obtenir_reference(FonctionAgent, demande.reference, active=demande.proposee)
+            reference_courante(FonctionAgent, demande.reference, active=demande.proposee)
         elif demande.nature == Nature.QUALIFICATION:
-            obtenir_reference(Competence, demande.reference, active=demande.proposee is not None)
+            reference_courante(Competence, demande.reference, active=demande.proposee is not None)
             if demande.proposee is not None:
                 verifier_dates_validite(*demande.proposee)
     except ValidationError as erreur:
@@ -227,12 +239,56 @@ def situation_demande(demande, profil, actuelle):
     return None, ""
 
 
-def appliquer_proposition(auteur, demande, profil):
+def charger_situations_demandes(demandes):
+    """Charge les comparaisons d’une page. La décision refait les lectures en transaction."""
+    en_attente = [demande for demande in demandes if demande.etat == Etat.ATTENTE]
+    fonctions_ids = {d.reference for d in en_attente if d.nature == Nature.FONCTION}
+    qualifications_ids = {d.reference for d in en_attente if d.nature == Nature.QUALIFICATION}
+    references = {
+        FonctionAgent: FonctionAgent.objects.in_bulk(fonctions_ids),
+        Competence: Competence.objects.in_bulk(qualifications_ids),
+        Grade: Grade.objects.in_bulk({d.proposee for d in en_attente if d.nature == Nature.GRADE}),
+    }
+    profils = {d.pk: getattr(d.demandeur, "profil_agent", None) for d in en_attente}
+    profils_ids = {profil.pk for profil in profils.values() if profil is not None}
+    fonctions = set(ProfilAgent.fonctions.through.objects.filter(
+        profilagent_id__in=profils_ids, fonctionagent_id__in=fonctions_ids,
+    ).values_list("profilagent_id", "fonctionagent_id"))
+    qualifications = {(a.profil_id, a.competence_id): a for a in CompetenceAgent.objects.filter(
+        profil_id__in=profils_ids, competence_id__in=qualifications_ids,
+    )}
+    cles_matricules = {cle_matricule(d.proposee.strip()) for d in en_attente if d.nature == Nature.MATRICULE}
+    comptes = defaultdict(set)
+    for identifiant, matricule in comptes_par_matricules(cles_matricules - {None}).values_list("pk", "username"):
+        comptes[cle_matricule(matricule)].add(identifiant)
+
+    def reference_courante(modele, identifiant, *, active=False):
+        return verifier_reference_presente(references[modele].get(identifiant), active=active)
+
+    def matricule_disponible(valeur, utilisateur_id):
+        matricule = normaliser_matricule(valeur)
+        if comptes[cle_matricule(matricule)] - {utilisateur_id}:
+            raise ValidationError("Ce matricule est déjà utilisé, avec ou sans ses zéros initiaux.")
+
+    situations = {}
+    for demande in en_attente:
+        profil = profils[demande.pk]
+        actuelle = etat_officiel(
+            profil, demande.nature, demande.reference, fonctions=fonctions, qualifications=qualifications,
+        ) if profil else None
+        situation, raison = situation_demande(
+            demande, profil, actuelle, reference_courante=reference_courante, matricule_disponible=matricule_disponible,
+        )
+        situations[demande.pk] = (actuelle, situation, raison)
+    return situations
+
+
+def appliquer_proposition(auteur, demande, profil, *, confirmer_personnel):
     if demande.nature == Nature.FONCTION:
         fonction = obtenir_reference(FonctionAgent, demande.reference, active=demande.proposee)
         appliquer_fonction(auteur=auteur, profil=profil, fonction=fonction, attribuer=demande.proposee)
     elif demande.nature == Nature.QUALIFICATION:
-        arguments = {"validateur_id": auteur.pk}
+        arguments = {"validateur_id": auteur.pk, "confirmation_personnelle": confirmer_personnel}
         if demande.proposee is not None:
             arguments.update(zip(("date_validation", "date_expiration"), demande.proposee))
         if demande.operation == Operation.ATTRIBUER:
@@ -246,7 +302,7 @@ def appliquer_proposition(auteur, demande, profil):
 
 
 @transaction.atomic
-def decider_demande(*, auteur_id, identifiant, decision, commentaire=""):
+def decider_demande(*, auteur_id, identifiant, decision, commentaire="", confirmer_personnel=False):
     auteur = charger_auteur(auteur_id)
     demande = DemandeProfil.objects.select_related("demandeur").filter(pk=identifiant).first()
     if demande is None:
@@ -257,6 +313,9 @@ def decider_demande(*, auteur_id, identifiant, decision, commentaire=""):
     if demande.etat != Etat.ATTENTE:
         raise ValidationError("Cette demande n’est plus en attente.")
 
+    if auteur.pk == demande.demandeur_id and confirmer_personnel is not True:
+        raise ValidationError("Confirmez explicitement la décision sur votre propre demande.")
+
     commentaire = valider_commentaire(commentaire)
     actuelle = etat_officiel(profil, demande.nature, demande.reference) if profil else None
     situation, raison = situation_demande(demande, profil, actuelle)
@@ -266,7 +325,7 @@ def decider_demande(*, auteur_id, identifiant, decision, commentaire=""):
     elif decision == Etat.ACCEPTEE:
         if situation is not None:
             raise ValidationError(raison)
-        appliquer_proposition(auteur, demande, profil)
+        appliquer_proposition(auteur, demande, profil, confirmer_personnel=confirmer_personnel)
     elif not situation or decision != situation:
         raise ValidationError("L’état officiel ne permet pas cette décision.")
 

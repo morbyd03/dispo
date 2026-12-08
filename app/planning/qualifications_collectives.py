@@ -314,7 +314,6 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
         "lignes": lignes, "mode_fonctions": en_fonctions, "fragment_matrice": fragment,
         "deux_lignes": not en_fonctions and bool(groupes),
         "route_matrice": route_matrice(request),
-        "retour_agents": cat.CONSULTER in droits or peut_gerer_qualifications(request.user, droits=droits),
         "legende": [
             (code, symbole, LIBELLES_ETATS_QUALIFICATION[code])
             for code, symbole in SYMBOLES_QUALIFICATIONS.items()

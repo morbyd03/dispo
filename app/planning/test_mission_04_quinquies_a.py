@@ -172,7 +172,7 @@ class MissionQuinquiesTests(BaseHabilitations, TestCase):
         reponse = self.client.get(reverse("demandes_a_traiter"), secure=True)
         self.assertContains(reponse, "Martin")
         self.assertEqual(reponse.context["dispo_compteur_demandes"], 1)
-        with self.assertRaises(PermissionDenied):
+        with self.assertRaisesMessage(ValidationError, "propre demande"):
             decider_demande(auteur_id=self.admin.utilisateur_id, identifiant=demande.pk, decision="acceptee")
         decider_demande(auteur_id=self.cible.utilisateur_id, identifiant=demande.pk, decision="acceptee")
         self.admin.utilisateur.refresh_from_db()

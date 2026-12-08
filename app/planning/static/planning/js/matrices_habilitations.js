@@ -206,7 +206,15 @@ function activerMatriceDroits(racine) {
     if (panneau?.showModal) {
         const contenu = panneau.querySelector("[data-contenu-panneau]");
         let chargement;
-        panneau.addEventListener("close", () => chargement?.abort());
+        let protection;
+        panneau.addEventListener("cancel", e => {
+            if (protection && !protection.quitter()) e.preventDefault();
+        });
+        panneau.addEventListener("close", () => {
+            chargement?.abort();
+            protection?.arreter();
+            protection = null;
+        });
         table.addEventListener("click", async e => {
             const lien = e.target.closest("[data-ouvrir-profil]");
             if (!lien || e.button !== 0 || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
@@ -226,6 +234,7 @@ function activerMatriceDroits(racine) {
                 const html = await reponse.text();
                 if (controleur.signal.aborted) return;
                 contenu.innerHTML = html;
+                protection = protegerModifications(contenu);
                 contenu.querySelector("#titre-panneau-profil").focus();
             } catch {
                 if (controleur.signal.aborted) return;

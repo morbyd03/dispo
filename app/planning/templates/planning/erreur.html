@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titre }} · {{ dispo_name }}</title>
+    <script>
+        try {
+            const theme = localStorage.getItem("dispo-theme");
+            if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+        } catch {}
+    </script>
+    <style>
+        :root { color-scheme: light; --bg: #f3f5f8; --surface: #fff; --text: #19212c; --border: #c2cbd8; }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                color-scheme: dark; --bg: #101620; --surface: #192230; --text: #f0f3f8; --border: #43516a;
+            }
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark; --bg: #101620; --surface: #192230; --text: #f0f3f8; --border: #43516a;
+        }
+        body {
+            margin: 0; min-height: 100vh; display: grid; place-items: center;
+            color: var(--text); background: var(--bg); font: 1rem/1.5 system-ui, sans-serif;
+        }
+        main {
+            box-sizing: border-box; max-width: 34rem; margin: 1rem; padding: clamp(1rem, 5vw, 2rem);
+            border: 1px solid var(--border); border-radius: 1rem; background: var(--surface);
+        }
+        h1 { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.2; }
+        a {
+            display: inline-block; padding: .65rem 1rem; border-radius: .5rem;
+            color: #fff; background: #24539a; font-weight: 600;
+        }
+        a:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+    </style>
+</head>
+<body>
+    <main>
+        <strong>{{ dispo_name }} · {{ code }}</strong>
+        <h1>{{ titre }}</h1>
+        <p>{{ description }}</p>
+        <a href="{{ retour }}">{{ libelle_retour }}</a>
+    </main>
+</body>
+</html>

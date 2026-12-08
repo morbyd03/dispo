@@ -74,7 +74,7 @@ def cle_matricule(matricule):
     return None
 
 
-def comptes_par_matricule(cle):
+def comptes_par_matricules(cles):
     from django.contrib.auth import get_user_model
     from django.db.models import Func, Value
 
@@ -82,8 +82,12 @@ def comptes_par_matricule(cle):
         matricule_sans_zeros=Func("username", Value("0"), function="LTRIM"),
     ).filter(
         username__regex=r"\A[0-9]+\Z",
-        matricule_sans_zeros="" if cle == "0" else cle,
+        matricule_sans_zeros__in=["" if cle == "0" else cle for cle in cles],
     )
+
+
+def comptes_par_matricule(cle):
+    return comptes_par_matricules([cle])
 
 
 def verifier_identifiant_numerique_unique(identifiant, utilisateur_id=None):
