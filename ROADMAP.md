@@ -29,7 +29,8 @@ Priorité : permettre l'intégration des agents d'un centre.
 - [ ] Représentations graphiques des galons.
 - [ ] Fiches agents enrichies.
 - [ ] Annuaire accessible aux agents connectés.
-- [ ] Modification des coordonnées avec validation administrative.
+- [ ] Parcours de modification des coordonnées selon le champ et les
+      habilitations, avec vérification personnelle de l’adresse e-mail.
 - [ ] Définition et documentation du format d'import CSV.
 - [ ] Import et export des agents.
 - [ ] Import et export des qualifications.
@@ -49,31 +50,44 @@ L'utilisation de données réelles nécessite une validation
 préalable des conditions d'hébergement, de sécurité et
 de protection des données.
 
-## v0.2.1 — Adoption mobile immédiate
+### Harmonisation des interfaces
 
-Priorité : faciliter l'accès quotidien à Dispo.
+- [x] Sexies A · audit ergonomique réalisé. Rapports et données d’audit
+      préparés pour Git, captures conservées dans l’archive externe.
+- [x] Sexies B · direction P2/C2, conventions et galerie réalisées.
+      Correctifs B-R01 à B-R10 livrés. La dernière recette sur Android
+      physique après correctif reste à effectuer.
+- [ ] Sexies C · intégrer la navigation et la structure commune.
+- [ ] Sexies D · harmoniser les interfaces existantes.
+- [ ] Sexies E · effectuer la recette finale de l’harmonisation.
 
-- [ ] Progressive Web App (PWA).
-- [ ] Installation sur Android et iOS.
-- [ ] Icône sur l'écran d'accueil.
-- [ ] Optimisation de l'ergonomie mobile.
-- [ ] Connexion persistante, sécurisée et révocable.
-- [ ] Guide d'installation destiné aux agents.
+[Conventions ergonomiques](docs/design/mission-04-sexies-b/CONVENTIONS.md) ·
+[Conservation de l’audit](docs/audit/CONSERVATION_SEXIES_A.md)
 
-## v0.2.2 — Anticipation collective
+### Missions opérationnelles et adoption mobile
 
-Priorité : obtenir un mois de visibilité prévisionnelle.
+- [ ] Mission 05 · disponibilités personnelles. Déclaration unifiée,
+      sélection graphique des statuts, Jour vertical par défaut et
+      semaine personnelle en colonnes sur mobile.
+- [ ] Mission 06 · planning général en jour, semaine et mois. Consultation
+      visible dès l’ouverture sur mobile, action directe sur les créneaux
+      et commandes secondaires à la demande.
+- [ ] Mission 08 · moteur générique de couverture à partir des exigences
+      configurées, des qualifications valides et des statuts mobilisables.
+- [ ] Mission 09 · configuration des règles et périodes de surveillance,
+      présentation des capacités, lacunes et alertes. Activer l’onglet
+      Couverture quand le parcours est disponible.
+- [ ] Finaliser la définition de l’accueil agent après les missions
+      opérationnelles nécessaires, notamment la mission 09.
+- [ ] Livrer la PWA et les notifications push dans la v0.2. Prévoir
+      l’installation guidée Android et iOS, le consentement aux
+      notifications et une connexion persistante, sécurisée et révocable.
 
-- [ ] Planning mensuel accessible à tous les agents.
-- [ ] Horizon de prévision glissant à un mois.
-- [ ] Indicateurs de couverture insuffisante, fragile,
-      satisfaisante et non évaluée.
-- [ ] Marge de couverture configurable.
-- [ ] Distinction entre couverture collective et
-      déclaration individuelle.
-- [ ] Confirmation individuelle des déclarations
-      jusqu'à une date choisie.
-- [ ] Suivi administratif des déclarations manquantes.
+[Références opérationnelles des missions 05, 06, 08 et 09](docs/design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md)
+
+La mission 07, consacrée à la confirmation individuelle d’une période
+renseignée, reste prévue après la v0.2. Aucune échéance calendaire
+impérative n’est fixée pour la mise en service.
 
 Une couverture satisfaisante ne dispense jamais
 un agent de renseigner ses disponibilités.
@@ -87,7 +101,6 @@ Priorité : favoriser durablement l'adoption.
 - [ ] Application Android.
 - [ ] Application iOS.
 - [ ] Configuration de l'adresse du serveur.
-- [ ] Notifications push.
 - [ ] Étude des modalités de distribution.
 - [ ] Authentification à deux facteurs des agents.
 
@@ -118,10 +131,8 @@ Le report manuel reste le fonctionnement de référence.
 
 ## v0.5.0 — Personnalisation opérationnelle
 
-- [ ] Types de disponibilité configurables.
-- [ ] Étude des statuts Garde, A1, D1, D2, Conventionné.
+- [ ] Étude de jeux d’exemples de statuts pour les installations.
 - [ ] Analyse de la couverture FDF.
-- [ ] Règles de couverture personnalisables.
 - [ ] Statistiques prévisionnelles.
 - [ ] Suivi des échéances des qualifications.
 - [ ] Étude des possibilités d'interopérabilité avec NEXSIS.
@@ -142,7 +153,8 @@ Chaque évolution significative suit un cycle comprenant :
 1. Définition du besoin.
 2. Développement sur une branche dédiée.
 3. Tests automatisés.
-4. Validation en préproduction.
+4. Recette ergonomique sur PC et smartphone pour les interfaces,
+   puis validation en préproduction.
 5. Pull Request et revue.
 6. Publication d'une version.
 7. Déploiement en production.

@@ -1,0 +1,22 @@
+Mozilla Firefox 161.0
+v22.23.1
+.....................sSystem check identified no issues (0 silenced).
+......s.......................
+----------------------------------------------------------------------
+Ran 1008 tests in 65.440s
+
+OK (skipped=35)
+Destroying test database for alias 'default'...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.414189
+Firefox · fichier · 169 fiches · recherche, filtres, comparaison, taille réelle, page entière, Échap et petit écran conformes
+Firefox · http · 169 fiches · recherche, filtres, comparaison, taille réelle, page entière, Échap et petit écran conformes
+Référence Git et Docker identique avant et après.
+Conteneurs temporaires diSPo sexies A absents après arrêt.

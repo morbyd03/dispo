@@ -1,0 +1,68 @@
+password_reset|CON-02 CON-09
+password_reset_done|CON-03
+password_reset_confirm|CON-04
+password_reset_complete|CON-05
+admin.site.urls|DJA-01 à DJA-36
+login|CON-01 CON-07
+logout|CON-06 ERR-07
+planning.urls|Racine des routes fonctionnelles ci-dessous
+journal_actions|JRN-01 JRN-02 JRN-03 NAV-02 DJA-25 DJA-33
+telephone_personnel|PRF-07 ERR-04
+photo_personnelle|PRF-08
+consulter_photo_personnelle|PRF-16
+changer_email_profil|PRF-10
+consulter_photo_agent|AGN-16
+nouvelle_demande_profil|DEM-01 DEM-11 DEM-13
+demander_profil|DEM-02 DEM-03 DEM-04 DEM-11
+annuler_demande_profil|DEM-13
+verifier_email_profil|PRF-11 PRF-12
+renvoyer_verification_profil|DEM-14 CON-09
+demandes_a_traiter|DEM-05 DEM-12
+traiter_demande_profil|DEM-06 DEM-07 DEM-08 DEM-09 DEM-10 NAV-01
+liste_statuts_disponibilite|REF-01
+ajouter_statut_disponibilite|REF-02
+modifier_statut_disponibilite|REF-03
+operation_statut_disponibilite|REF-04 REF-05 REF-06
+liste_referentiel_agents|REF-07 REF-10 REF-13 REF-16 REF-23
+ajouter_referentiel_agents|REF-08 REF-11 REF-14 REF-17
+modifier_referentiel_agents|REF-09 REF-12 REF-15 REF-18
+operation_referentiel_agents|REF-19 REF-20 REF-21 REF-22
+fonctions_collectives|MAT-02 MAT-06 MAT-07
+confirmer_fonctions_collectives|MAT-06
+reprendre_fonctions_collectives|MAT-06 MAT-07
+annuler_fonctions_collectives|MAT-06 MAT-07
+qualifications_collectives|MAT-01 MAT-03 MAT-04 MAT-05 MAT-07
+confirmer_qualifications_collectives|MAT-05
+reprendre_qualifications_collectives|MAT-05 MAT-07
+annuler_qualifications_collectives|MAT-05 MAT-07
+confirmer_import_agents|CSV-03 ERR-06
+annuler_import_agents|CSV-03
+import_agents|CSV-01 CSV-02
+export_agents|CSV-04
+telecharger_export_agents|CSV-05
+securite_agent|AGN-15
+liste_habilitations|HAB-14 HAB-03
+preparer_fonctions_profils|MAT-08 HAB-10
+matrice_habilitations|HAB-01 HAB-02 HAB-03 HAB-11 HAB-12 HAB-15
+profil_administrateur_reserve|HAB-07
+ajouter_profil_habilitation|HAB-04 HAB-10
+titulaires_profil|HAB-08
+profil_habilitation|HAB-05 HAB-06 HAB-11
+confirmer_habilitations|HAB-10 HAB-13 AGN-15
+droits_agent|HAB-09 AGN-17
+qualifications_agent|AGN-11 AGN-14
+changer_mot_de_passe|CON-07 PRF-09
+mon_profil|PRF-01 PRF-02 PRF-03 PRF-04 PRF-05 PRF-06 PRF-07 PRF-08 PRF-13 PRF-14 PRF-15 PRF-17 PRF-18 DEM-01
+reinitialiser_agent|AGN-15 CON-09
+deconnecter_toutes_sessions|CON-08
+definir_mot_de_passe|AGN-13
+modifier_agent|AGN-04 AGN-05 AGN-06 AGN-07 AGN-09 AGN-10 AGN-12 AGN-14 AGN-17
+ajouter_agent|AGN-08
+liste_agents|AGN-01 AGN-02 AGN-03
+mes_disponibilites|DIS-01 DIS-02
+ajouter_disponibilite|DIS-03 DIS-07
+modifier_disponibilite|DIS-04 DIS-07
+supprimer_disponibilite|DIS-05 DIS-07
+planning_hebdomadaire|DIS-09 DIS-10
+copier_journee|DIS-06 DIS-08
+couverture_ssuap_calendrier|DIS-11

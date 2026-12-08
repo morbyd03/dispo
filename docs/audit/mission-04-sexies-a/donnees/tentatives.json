@@ -1,0 +1,36 @@
+{
+  "ERR-04": [
+    "TypeError: can't access property \"querySelector\", f is undefined"
+  ],
+  "PRF-11": [
+    "Message fictif attendu absent du journal de la console"
+  ],
+  "DEM-10": [
+    "Écriture de la décision fictive non confirmée",
+    "Écriture de la décision fictive non confirmée"
+  ],
+  "JRN-03": [
+    "TypeError: can't access property \"click\", document.querySelector(...) is null"
+  ],
+  "AGN-15": [
+    "Condition absente · !!document.querySelector(\"form[action*=\"/habilitation/confirmer/\"]\") · Confirmer la modification"
+  ],
+  "HAB-10": [
+    "Condition absente · !!document.querySelector(\"form[action*=\"/habilitation/confirmer/\"]\") · Confirmer la modification"
+  ],
+  "PRF-07": [
+    "HTTP 405 attendu 200"
+  ],
+  "PRF-08": [
+    "HTTP 405 attendu 200"
+  ],
+  "MAT-03": [
+    "HTTP 403 attendu 200"
+  ],
+  "MAT-06": [
+    "Condition absente · !!document.querySelector(\"form[action*=\"/habilitation/confirmer/\"]\") · Confirmer la modification"
+  ],
+  "PRF-12": [
+    "Condition absente · document.body.innerText.includes(\"Adresse e-mail modifiée\") · Mon profil · Dispo"
+  ]
+}

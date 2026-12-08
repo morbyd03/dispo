@@ -1,8 +1,82 @@
 # Passation du développement vers Codex
 
-Date : 28 novembre 2026.
+## Référence actuelle · Clôture documentaire de sexies A et B
 
-## État de référence actuel — clôture de C4-bis
+Le relevé du 8 décembre 2026 a pour référence la branche
+`fonctionnalite/profils-agents` et le HEAD
+`853caa4003834c450c316a937e4e7cbaa3e32209`.
+La direction P2/C2 et les décisions B-R01 à B-R10 forment le socle
+ergonomique à reprendre. Avant tout travail d’interface, consulter
+les documents imposés par [AGENTS.md](../AGENTS.md).
+
+| Lot | État et rôle |
+| --- | --- |
+| Sexies A | Audit réalisé. 169 interfaces recensées, 116 auditées sur le périmètre défini et 53 partiellement, avec 759 captures distinctes. Sur l’environnement fictif d’audit, Django a recensé 1 008 tests, dont 973 réussis et 35 ignorés, et les 24 tests JavaScript ont réussi. |
+| Sexies B | Conventions et galerie de référence réalisées, corrections B-R01 à B-R10 livrées. 6 tests de plages réussis et 144 contrôles de rendu Firefox en non-régression après B-R01 à B-R09. B-R10 a été vérifié sur 14 routes à 1920 × 1080 avec menu déployé puis réduit, avec contrôles ciblés complémentaires à 1440 × 900 et 320 × 740. |
+| Sexies C | À engager sur demande explicite. Intégrer la navigation et la structure commune dans l’application. |
+| Sexies D | À venir. Harmoniser les interfaces existantes à partir du socle commun. |
+| Sexies E | À venir. Recette finale de l’harmonisation. |
+
+La première recette de B a été effectuée sur ordinateur et Android
+physique. Le responsable a ensuite jugé satisfaisant le résultat visuel
+du correctif B-R01 à B-R09 et a demandé l’extension de largeur B-R10.
+**La dernière recette Android physique après correctif reste à
+effectuer.** Les mesures Firefox relèvent de la validation technique.
+La clôture documentaire ne démarre pas sexies C et n’intervient pas
+sur l’application ni sur l’environnement de recette.
+
+Les huit empreintes de la sauvegarde ont été contrôlées. Avant les
+retouches documentaires, les archives correspondaient aux 810
+fichiers de A et aux 36 fichiers de B. Les 759 PNG de A ont été
+restaurés et contrôlés dans une copie temporaire, puis la galerie
+complète a été consultée dans Firefox. La galerie B08 a passé six
+tests de plages et une recette Firefox ciblée depuis une copie
+hors du dépôt. Les suites Django n’ont pas été relancées pour cette
+clôture.
+
+[Rapport de l’audit A](audit/mission-04-sexies-a/RAPPORT.md) ·
+[Conservation de l’audit A](audit/CONSERVATION_SEXIES_A.md) ·
+[Conventions](design/mission-04-sexies-b/CONVENTIONS.md) ·
+[Rapport B08](design/mission-04-sexies-b/RAPPORT.md) ·
+[Recette de la galerie](design/mission-04-sexies-b/RECETTE.md)
+
+### Références à reprendre dans les missions 05, 06, 08 et 09
+
+- **05 · Disponibilités personnelles.** Jour vertical par défaut et
+  Semaine personnelle mobile à sept colonnes ouvrant le Jour choisi.
+  Semaine en lignes sur PC. Formulaire commun, statuts configurables
+  sélectionnés graphiquement, précision à la minute et accès contextuel
+  à la déclaration.
+- **06 · Planning général.** Jour, semaine et mois. En mobile,
+  données immédiatement visibles, densité opérationnelle,
+  interaction directe sur les créneaux, filtres et autres commandes
+  secondaires à la demande. Les vues distinguent le passé et la ligne
+  personnelle sans changer les couleurs métier.
+- **08 · Moteur générique.** Maintenir la séparation entre disponibilité
+  et capacité opérationnelle. Évaluer les exigences et périodes
+  configurées à partir des qualifications valides et des statuts
+  mobilisables. Les codes, couleurs et l’ordre visuel n’indiquent
+  aucune priorité opérationnelle. Les chiffres et alertes de B08
+  illustrent l’interface.
+- **09 · Configuration et présentation de la couverture.** Prévoir
+  une vue opérationnelle compacte avec accès direct aux périodes
+  problématiques et commandes secondaires à la demande. Couverture
+  appartient à la navigation quotidienne et aux cinq onglets cibles
+  sur mobile lorsque le parcours correspondant est implémenté et
+  accessible. La définition finale de l’accueil agent suit les
+  missions opérationnelles nécessaires, notamment la 09.
+
+La PWA et les notifications push sont obligatoires pour la v0.2.
+La mission 07 reste reportée après cette version. La mise en service
+interviendra après validation fonctionnelle et de sécurité, sans
+échéance calendaire imposée.
+
+[Références opérationnelles détaillées](design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md) ·
+[Feuille de route](../ROADMAP.md)
+
+Clôture préparée avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique · Clôture de C4-bis
 
 Branche `fonctionnalite/profils-agents`, HEAD
 `6e61ccc21786012e82485fbcd163e0faf403e19c`. Depuis l’étape 1735,
@@ -102,7 +176,7 @@ configuration SQLite de concurrence spécifique.
 Les tests de concurrence exécutés séparément lors des
 étapes précédentes devront être relancés.
 
-## Dernier chantier réalisé
+## Référence historique · Import et export CSV à la transition vers Codex
 
 Import et export CSV des agents :
 
@@ -153,7 +227,7 @@ Ces tests sont inclus dans la suite globale.
 
 Un export CSV ne constitue pas une sauvegarde complète.
 
-## Prochains chantiers fonctionnels
+## Chantiers envisagés à la transition vers Codex
 
 - Gestion collective des qualifications.
 - Connexion par adresse e-mail ou matricule.
@@ -799,7 +873,10 @@ profil, en clair et en sombre, aux formats 1 440 × 900 et 390 × 844.
 
 Correctif réalisé avec la collaboration de ChatGPT (OpenAI) et Codex.
 
-## Exigences à reprendre pour la future mission 05
+## Exigences historiques pour la mission 05
+
+Les [références actuelles des missions opérationnelles](#références-à-reprendre-dans-les-missions-05-06-08-et-09)
+précisent les décisions à appliquer à la mission 05.
 
 **Découpage journalier des disponibilités.** Toute déclaration sur plusieurs
 jours doit produire des créneaux indépendants, découpés à minuit. Une journée
@@ -1925,7 +2002,11 @@ Sauvegarde couplée réalisée avant la migration 0029.
 Le répertoire des photos était vide.
 La restauration complète reste à tester.
 
-## Préparation des missions 04 quinquies C et 04 sexies
+## Préparation historique des missions 04 quinquies C et 04 sexies
+
+Ce cadrage précède les arbitrages validés de sexies B. Les
+[conventions actuelles](design/mission-04-sexies-b/CONVENTIONS.md)
+font foi pour le socle ergonomique.
 
 Avant tout lancement de Codex, reprendre et revalider
 avec le chef de centre l'ensemble des décisions fonctionnelles

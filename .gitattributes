@@ -17,3 +17,12 @@ Dockerfile text eol=lf
 *.jpg binary
 *.jpeg binary
 *.webp binary
+
+# Donnees brutes de l'audit sexies A : conserver les originaux.
+docs/audit/mission-04-sexies-a/grille.tsv whitespace=-blank-at-eol
+docs/audit/mission-04-sexies-a/interfaces.tsv whitespace=-blank-at-eol
+docs/audit/mission-04-sexies-a/donnees/reference-avant.txt whitespace=-blank-at-eol
+docs/audit/mission-04-sexies-a/donnees/reference-apres.txt whitespace=-blank-at-eol
+
+# Licence tierce conservee dans sa forme originale.
+docs/design/mission-04-sexies-b/ressources/Inter-OFL.txt whitespace=-blank-at-eol

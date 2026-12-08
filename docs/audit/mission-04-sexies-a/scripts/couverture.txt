@@ -1,0 +1,54 @@
+# identifiant|statut|limite précise ou justification
+CON-01|Partiel|Connexion réussie par matricule et accès Django technique, échec et Tab observés. Délai de blocage réel et case persistante après fermeture du navigateur non chronométrés.
+CON-07|Partiel|Écran imposé vérifié. Réussite du changement volontaire observée dans la réinitialisation. Changement imposé jusqu’au déblocage non joué dans Firefox.
+CON-09|Partiel|Réception du lien de récupération et réception du code d’adresse vérifiées côté simulation. Envoi d’activation inspecté en aperçu. Aucun rendu dans un client de messagerie.
+PRF-08|Partiel|Panneaux avec et sans photo et rejet du fichier observés. Un portrait fictif a été accepté par le service de peuplement. Retrait et changement réussis non rejoués dans Firefox.
+PRF-09|Partiel|Formulaire intégré observé. Soumission réussie du changement depuis la session déjà ouverte non réalisée.
+PRF-11|Partiel|Formulaire, mauvais code et renvoi observés. Expiration réelle et affichage obsolète non déclenchés.
+PRF-13|Partiel|Édition personnelle observée. Aperçu et soumission de sa propre identité non menés jusqu’à l’écriture.
+PRF-14|Partiel|Édition personnelle observée. L’attribution et le retrait dans un lot personnel n’ont pas été confirmés.
+PRF-15|Partiel|Édition personnelle observée. Attribution, retrait et renouvellement personnels n’ont pas tous été préparés puis confirmés.
+AGN-08|Partiel|Page autonome et erreurs observées. La création aboutie a été démontrée dans l’import, le formulaire agent n’a pas été confirmé.
+AGN-09|Partiel|Édition et aperçu observés. Conflit de révision et application finale non déclenchés.
+AGN-10|Partiel|Édition et aperçu observés. Application finale et propositions de profils liées rejouées dans la matrice, pas depuis la fiche.
+AGN-11|Partiel|Édition et aperçu observés. Retrait, modification des dates et conflits non tous confirmés individuellement.
+AGN-13|Partiel|Formulaire et option de changement requis observés. Aucun mot de passe administratif réattribué depuis cette page.
+AGN-15|Partiel|Aperçus de désactivation, révocation et courriel observés. Leurs confirmations et l’envoi d’activation pour un compte nouvellement créé n’ont pas été rejoués.
+DIS-03|Partiel|Formulaire autonome dans les six configurations et rejet CSRF dans son propre parcours. Création et validations de dates non menées jusqu’à l’écriture dans cette page.
+DIS-04|Partiel|Formulaire autonome dans les six configurations. Soumission réussie et erreurs d’horaires non rejouées.
+DIS-05|Partiel|Confirmation réelle affichée. Suppression effective non réalisée.
+DIS-06|Partiel|Sélection et enveloppe observées. Ensemble des modes de copie, conflits et confirmation effective non épuisés.
+DIS-07|Partiel|Ouverture réelle, fermeture Échap et mesures. Autres ouvertures depuis les créneaux, édition et suppression dans la même fenêtre à vérifier.
+DIS-08|Partiel|Copie dans le dialogue et présentation iframe examinées. Résultat de copie dans la fenêtre intégrée non confirmé.
+REF-02|Partiel|Formulaire, champs et aide examinés. Validation complète et création de statut non rejouées.
+REF-08|Partiel|Grille de galons examinée. Choix réalisé jusqu’à la confirmation et combinaisons d’erreur non rejoués.
+MAT-05|Partiel|Aperçu et reprise réellement effectués. Pas d’enregistrement final ni de fabrication d’un conflit concurrent de lot.
+MAT-06|Partiel|Aperçu réel et propositions examinés. Enregistrement final du lot simple non rejoué.
+MAT-08|Partiel|Aperçu combiné depuis un véritable lot fictif. L’écriture conjointe n’a pas été confirmée.
+HAB-04|Partiel|Saisie et préparation réelles, avec aperçu lié HAB-10. Le nouveau profil n’a pas été enregistré.
+HAB-05|Partiel|État, droits, fonctions associées et opérations visibles. Modification et archivage effectifs non rejoués.
+HAB-06|Partiel|Profil archivé et titulaires visibles. Restauration ou suppression effective non redéclenchées.
+HAB-08|Partiel|Liste et choix d’action observés. Confirmation effective d’un retrait ou d’une attribution non déclenchée depuis cette page.
+HAB-09|Partiel|Édition et provenance visibles. Changement de droits d’une cible depuis la fiche non confirmé.
+HAB-10|Partiel|Aperçu valide et aperçu combiné examinés. Révisions concurrentes et effets après écriture non rejoués.
+HAB-13|Partiel|Brouillon introuvable contrôlé dans Firefox. Expiration chronométrée et réutilisation d’un brouillon déjà consommé non déclenchées.
+DEM-02|Partiel|Formulaire de grade examiné dans six configurations. Un dossier simple existe dans le jeu fictif. Dépôt effectif de cette variante non rejoué dans Firefox.
+DEM-03|Partiel|Réservations et sélections observées. Parcours des variantes de dépôt complet et erreurs concurrentes non rejoués pour les fonctions.
+DEM-04|Partiel|Sélecteurs, filtres, récapitulatif et barre fixe examinés. Renouvellement daté complet et conflit lors du dépôt non rejoués.
+DEM-08|Partiel|Auto-traitement visible. Soumission de bout en bout avec journalisation non déclenchée depuis le formulaire.
+DEM-10|Partiel|Aperçu mixte, correction avec motif conservé et refus d’une confirmation sur dossier déjà traité contrôlés. La variation de la seule situation officielle entre aperçu et confirmation, sans décision concurrente, n’a pas été déclenchée.
+DEM-11|Partiel|Échange partiel, filtre, éléments préparés et barre fixe vérifiés. Le secours sans JavaScript a été observé pour les fonctions. L’abandon d’une saisie et toutes les natures en secours ne sont pas rejoués.
+DEM-14|Partiel|Renvoyer le code contrôlé, avec confirmation dans l’interface. Délai et plafond de renvoi non épuisés.
+JRN-03|Partiel|Recherche vide, défilement, détail d’une fonction et deuxième page observés. Les détails de toutes les familles d’événement ne sont pas représentés.
+CSV-02|Partiel|Un CSV invalide et un aperçu valide testés. Aucun jeu de retrait de qualification ou de dépassement de taille représenté en capture.
+CSV-03|Partiel|Annulation et bilan après création CSV contrôlés. Expiration, modification concurrente et confirmations de retraits non rejouées.
+ERR-05|Partiel|Le vrai handler500 est déclenché par une exception volontaire dans un deuxième conteneur uniquement. Pas de panne injectée dans un parcours normal de sauvegarde.
+ERR-06|Partiel|Le véritable rendu 503 et Retry-After sont observés via un déclencheur du second conteneur. Formes texte, échec réel de connexion SQLite et perte réseau non rejoués.
+DJA-06|Partiel|Formulaire technique observé. Aucune création supplémentaire de compte technique via Django Admin.
+DJA-07|Partiel|Formulaire observé. Aucune mutation technique de droits ni changement de mot de passe.
+DJA-10|Partiel|Création de groupe examinée jusqu’au formulaire. Pas d’écriture de nouveau groupe dans Django.
+DJA-12|Partiel|Formulaire examiné. Le changement de mot de passe depuis Django Admin n’a pas été soumis.
+DJA-13|Partiel|Page accessible et observée par navigation directe après connexion technique. Le chemin de confirmation ouvert par un vrai changement n’a pas été joué.
+DJA-15|Partiel|Formulaire observé. Affectation d’un nouveau mot de passe technique non soumise.
+DJA-17|Partiel|Catalogue JavaScript et refus d’autocomplétion sans cible contrôlés. Raccourci objet et autocomplétion autorisée non joués. Ces services n’ont aucun écran propre à capturer.
+DJA-35|Partiel|Confirmation Django observée sur un groupe fictif. La suppression finale n’a pas été déclenchée.

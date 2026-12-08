@@ -19,6 +19,9 @@
 *.backup
 *.log
 
+# Captures archivées de l’audit 04 sexies A
+/docs/audit/mission-04-sexies-a/captures/**/*.png
+
 # Python
 __pycache__/
 *.py[cod]

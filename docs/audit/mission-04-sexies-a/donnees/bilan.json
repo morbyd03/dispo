@@ -1,0 +1,78 @@
+{
+  "total": 169,
+  "routes": 68,
+  "gabarits": 95,
+  "familles": {
+    "Connexion": 9,
+    "Navigation": 3,
+    "Profil": 18,
+    "Annuaire et agents": 17,
+    "Disponibilités": 11,
+    "Référentiels": 23,
+    "Matrices collectives": 8,
+    "Habilitations": 15,
+    "Demandes": 14,
+    "Journal": 3,
+    "Échanges CSV": 5,
+    "Erreurs": 7,
+    "Django technique": 36
+  },
+  "couverture": {
+    "Partiel": 53,
+    "Audité": 116
+  },
+  "captures": 759,
+  "vues": 716,
+  "pages_entieres": 56,
+  "natures": {
+    "Défaut avéré": 6,
+    "Incohérence graphique": 5,
+    "Décision ergonomique à arbitrer": 4,
+    "Comportement volontaire ou contrainte métier": 8,
+    "Proposition d’amélioration": 12,
+    "Limite de l’audit": 3
+  },
+  "priorites": {
+    "P1": 5,
+    "P2": 24,
+    "P3": 9
+  },
+  "observations_par_nature_et_priorite": {
+    "Défaut avéré": {
+      "P0": 0,
+      "P1": 4,
+      "P2": 2,
+      "P3": 0
+    },
+    "Incohérence graphique": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 4,
+      "P3": 0
+    },
+    "Décision ergonomique à arbitrer": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 3,
+      "P3": 1
+    },
+    "Comportement volontaire ou contrainte métier": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 5,
+      "P3": 3
+    },
+    "Proposition d’amélioration": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 10,
+      "P3": 2
+    },
+    "Limite de l’audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 3
+    }
+  }
+}

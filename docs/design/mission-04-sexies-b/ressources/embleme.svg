@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Emblème fictif diSPo">
+  <rect width="48" height="48" rx="12" fill="#c52e3e"/>
+  <path d="M24 8c5 4 9 5 14 6v10c0 8-6 13-14 17-8-4-14-9-14-17V14c5-1 9-2 14-6Z" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M15 25h5l3-7 4 12 3-5h3" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+</svg>

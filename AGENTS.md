@@ -52,6 +52,35 @@ fonctionnelles avant de choisir une solution.
 - Priorité aux solutions simples et maintenables.
 - Ne pas introduire de nouvelle infrastructure sans accord.
 
+## Ergonomie et interfaces
+
+Avant toute intervention concernant une interface, lire les
+[conventions ergonomiques](docs/design/mission-04-sexies-b/CONVENTIONS.md)
+et les [références opérationnelles](docs/design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md).
+Consulter aussi la [galerie B08](docs/design/mission-04-sexies-b/index.html)
+pour les composants et parcours concernés. La direction P2/C2 et les
+décisions B-R01 à B-R10 s’appliquent aux futures missions. Seul un
+nouvel arbitrage explicite du responsable peut les faire évoluer.
+
+- Réutiliser systématiquement les composants communs et maintenir
+  la cohérence graphique entre les fonctionnalités.
+- Concevoir chaque interface en responsive dès le début. L’ergonomie
+  mobile est obligatoire. Sur ordinateur, exploiter la surface hors
+  navigation. Réserver les plafonds de largeur aux parcours qui
+  demandent une lecture ou une saisie ciblée.
+- Distinguer les interfaces opérationnelles des interfaces administratives.
+  Sur les écrans opérationnels, montrer d’abord les informations utiles,
+  permettre d’agir directement sur les données et rendre les commandes
+  secondaires accessibles à la demande.
+- Suivre la navigation mobile cible **Accueil, Planning, Mes dispos,
+  Couverture, Menu**. N’afficher dans la navigation réelle que les
+  rubriques implémentées et accessibles selon les habilitations effectives.
+- Une instance représente un seul centre de secours.
+- La PWA et les notifications push sont obligatoires pour la v0.2.
+- Intégrer la recette ergonomique sur ordinateur et smartphone dans
+  chaque chantier d’interface. Mettre à jour les conventions après
+  chaque nouvel arbitrage ergonomique validé.
+
 ## Principes fonctionnels
 
 Dispo doit être générique et configurable.
@@ -131,10 +160,6 @@ Morbox est réservé à l'hébergement des versions validées.
 Interdiction de se connecter à Morbox ou de modifier
 ses services.
 
-WinBoat est une application indépendante.
-Ne jamais agir sur ses conteneurs, images, volumes
-ou réseaux.
-
 ## Autonomie
 
 Après attribution explicite d'une tâche, Codex peut :
@@ -157,6 +182,7 @@ Demander une validation humaine avant :
 - Une suppression irréversible.
 - Une opération Docker nécessitant une sortie du sandbox.
 - Une installation système.
+- Un commit Git.
 - Un push Git.
 - Une fusion de branche.
 - Une publication de version.
@@ -190,13 +216,9 @@ Ne pas modifier les configurations globales de Docker.
 
 ## Tests
 
-Point de référence au commit 6f7c52b :
-
-- 738 tests recensés.
-- 734 réussis.
-- 4 ignorés.
-- Aucun échec ni erreur.
-- Durée sur AsthePC : 24,655 secondes.
+Consulter la [passation Codex](docs/PASSATION_CODEX.md) et les rapports
+de livraison concernés pour les résultats, commandes et jeux de test
+de référence.
 
 Commande de construction :
 
@@ -215,21 +237,21 @@ Commande de validation globale :
 
 Ces commandes nécessitent une autorisation Docker adaptée.
 
-Exécuter les tests ciblés pendant le développement,
-puis la suite globale avant de déclarer un chantier terminé.
+Exécuter les tests ciblés pendant le développement et la suite globale
+applicative avant de clôturer un chantier qui modifie l’application.
+Pour un chantier documentaire ou isolé, vérifier le périmètre du diff
+et tester les livrables concernés.
 
 Ne jamais supprimer, ignorer ou assouplir un test dans
 le seul but de masquer une anomalie.
 
 Distinguer les tests réussis, ignorés et non exécutés.
 
-Vérifier git diff --check avant chaque commit.
+Vérifier `git diff --check` et `git diff --cached --check` avant chaque commit.
 
 ## Git
 
 Dépôt : https://github.com/morbyd03/dispo
-
-Branche actuelle : fonctionnalite/profils-agents
 
 - Préserver l'historique existant.
 - Commits cohérents et rédigés en français.
@@ -258,18 +280,11 @@ Mettre à jour la documentation concernée.
 
 Ne pas commencer spontanément le chantier suivant.
 
-## État actuel
+## État du projet
 
-La version v0.2.0 est en développement.
+Consulter la [passation Codex](docs/PASSATION_CODEX.md), la
+[feuille de route](ROADMAP.md) et les rapports de livraison pour l’état
+de référence, les jalons et les validations restantes.
 
-Le chantier import/export des agents constitue le dernier
-chantier réalisé avant la transition vers Codex.
-
-Les travaux restant à réaliser sont décrits dans
-docs/PASSATION_CODEX.md.
-
-L'installation actuelle de Codex constitue uniquement
-une phase de configuration.
-
-Aucun développement fonctionnel ne doit commencer
-avant une demande explicite du responsable du projet.
+Commencer un nouveau chantier uniquement sur demande explicite
+du responsable du projet.

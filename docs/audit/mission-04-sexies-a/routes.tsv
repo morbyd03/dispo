@@ -1,0 +1,69 @@
+Source	Ligne	Route	Identifiant Django	Vue	Interfaces
+app/config/urls.py	29	/mot-de-passe-oublie/	password_reset	DemandeRecuperationSecurisee.as_view(template_name='registration/password_reset_form.html')	CON-02 CON-09
+app/config/urls.py	36	/mot-de-passe-oublie/email-envoye/	password_reset_done	auth_views.PasswordResetDoneView.as_view(template_name='registration/password_reset_done.html')	CON-03
+app/config/urls.py	43	/reinitialisation/<uidb64>/<token>/	password_reset_confirm	ReinitialisationMotDePasseSecurisee.as_view(template_name='registration/password_reset_confirm.html')	CON-04
+app/config/urls.py	50	/reinitialisation/terminee/	password_reset_complete	auth_views.PasswordResetCompleteView.as_view(template_name='registration/password_reset_complete.html')	CON-05
+app/config/urls.py	60	/admin/	admin.site.urls	admin.site.urls	DJA-01 à DJA-36
+app/config/urls.py	61	/connexion/	login	ConnexionSecurisee.as_view(template_name='registration/login.html', redirect_authenticated_user=True)	CON-01 CON-07
+app/config/urls.py	70	/deconnexion/	logout	auth_views.LogoutView.as_view()	CON-06 ERR-07
+app/config/urls.py	76	/	planning.urls	include('planning.urls')	Racine des routes fonctionnelles ci-dessous
+app/planning/urls.py	14	/journal/	journal_actions	consulter_journal	JRN-01 JRN-02 JRN-03 NAV-02 DJA-25 DJA-33
+app/planning/urls.py	15	/profil/telephone/	telephone_personnel	profil.telephone_personnel	PRF-07 ERR-04
+app/planning/urls.py	16	/profil/photo/	photo_personnelle	profil.photo_personnelle	PRF-08
+app/planning/urls.py	17	/profil/photo/image/	consulter_photo_personnelle	profil.consulter_photo	PRF-16
+app/planning/urls.py	18	/profil/compte/adresse-e-mail/	changer_email_profil	demandes_profil.changer_email	PRF-10
+app/planning/urls.py	19	/agents/<int:pk>/photo/	consulter_photo_agent	profil.consulter_photo	AGN-16
+app/planning/urls.py	20	/profil/demander/	nouvelle_demande_profil	demandes_profil.nouvelle_demande	DEM-01 DEM-11 DEM-13
+app/planning/urls.py	21	/profil/demander/<str:nature>/	demander_profil	demandes_profil.demander_modification	DEM-02 DEM-03 DEM-04 DEM-11
+app/planning/urls.py	22	/profil/demandes/<int:identifiant>/annuler/	annuler_demande_profil	demandes_profil.annuler	DEM-13
+app/planning/urls.py	23	/profil/demandes/<int:identifiant>/verifier/	verifier_email_profil	demandes_profil.verifier_email	PRF-11 PRF-12
+app/planning/urls.py	24	/profil/demandes/<int:identifiant>/renvoyer/	renvoyer_verification_profil	demandes_profil.renvoyer_verification	DEM-14 CON-09
+app/planning/urls.py	25	/agents/demandes/	demandes_a_traiter	demandes_profil.demandes_a_traiter	DEM-05 DEM-12
+app/planning/urls.py	26	/agents/demandes/<int:identifiant>/	traiter_demande_profil	demandes_profil.traiter_demande	DEM-06 DEM-07 DEM-08 DEM-09 DEM-10 NAV-01
+app/planning/urls.py	28	/referentiels/	liste_statuts_disponibilite	referentiels.liste_statuts_disponibilite	REF-01
+app/planning/urls.py	32	/referentiels/statuts/ajouter/	ajouter_statut_disponibilite	referentiels.formulaire_statut_disponibilite	REF-02
+app/planning/urls.py	36	/referentiels/statuts/<int:pk>/modifier/	modifier_statut_disponibilite	referentiels.formulaire_statut_disponibilite	REF-03
+app/planning/urls.py	40	/referentiels/statuts/<int:pk>/<str:operation>/	operation_statut_disponibilite	referentiels.operation_statut_disponibilite	REF-04 REF-05 REF-06
+app/planning/urls.py	44	/referentiels/<str:catalogue>/	liste_referentiel_agents	referentiels_agents.liste	REF-07 REF-10 REF-13 REF-16 REF-23
+app/planning/urls.py	45	/referentiels/<str:catalogue>/ajouter/	ajouter_referentiel_agents	referentiels_agents.formulaire	REF-08 REF-11 REF-14 REF-17
+app/planning/urls.py	46	/referentiels/<str:catalogue>/<int:pk>/modifier/	modifier_referentiel_agents	referentiels_agents.formulaire	REF-09 REF-12 REF-15 REF-18
+app/planning/urls.py	47	/referentiels/<str:catalogue>/<int:pk>/<str:operation>/	operation_referentiel_agents	referentiels_agents.operation	REF-19 REF-20 REF-21 REF-22
+app/planning/urls.py	48	/agents/fonctions/	fonctions_collectives	qualifications_collectives.qualifications_collectives	MAT-02 MAT-06 MAT-07
+app/planning/urls.py	49	/agents/fonctions/<uuid:identifiant>/confirmer/	confirmer_fonctions_collectives	qualifications_collectives.confirmer_qualifications_collectives	MAT-06
+app/planning/urls.py	50	/agents/fonctions/<uuid:identifiant>/reprendre/	reprendre_fonctions_collectives	qualifications_collectives.reprendre_qualifications_collectives	MAT-06 MAT-07
+app/planning/urls.py	51	/agents/fonctions/<uuid:identifiant>/annuler/	annuler_fonctions_collectives	qualifications_collectives.annuler_qualifications_collectives	MAT-06 MAT-07
+app/planning/urls.py	52	/agents/qualifications/	qualifications_collectives	qualifications_collectives.qualifications_collectives	MAT-01 MAT-03 MAT-04 MAT-05 MAT-07
+app/planning/urls.py	57	/agents/qualifications/<uuid:identifiant>/confirmer/	confirmer_qualifications_collectives	qualifications_collectives.confirmer_qualifications_collectives	MAT-05
+app/planning/urls.py	62	/agents/qualifications/<uuid:identifiant>/reprendre/	reprendre_qualifications_collectives	qualifications_collectives.reprendre_qualifications_collectives	MAT-05 MAT-07
+app/planning/urls.py	67	/agents/qualifications/<uuid:identifiant>/annuler/	annuler_qualifications_collectives	qualifications_collectives.annuler_qualifications_collectives	MAT-05 MAT-07
+app/planning/urls.py	72	/agents/importer/confirmer/	confirmer_import_agents	import_export_agents.confirmer_import_agents	CSV-03 ERR-06
+app/planning/urls.py	77	/agents/importer/annuler/	annuler_import_agents	import_export_agents.annuler_import_agents	CSV-03
+app/planning/urls.py	82	/agents/importer/	import_agents	import_export_agents.import_agents	CSV-01 CSV-02
+app/planning/urls.py	87	/agents/exporter/	export_agents	import_export_agents.export_agents	CSV-04
+app/planning/urls.py	92	/agents/exporter/telecharger/	telecharger_export_agents	import_export_agents.telecharger_export_agents	CSV-05
+app/planning/urls.py	97	/agents/<int:pk>/securite/<str:action>/	securite_agent	gestion_agents.securite_agent	AGN-15
+app/planning/urls.py	98	/habilitation/	liste_habilitations	habilitations.liste_habilitations	HAB-14 HAB-03
+app/planning/urls.py	99	/habilitation/fonctions/<uuid:identifiant>/	preparer_fonctions_profils	habilitations.preparer_fonctions_profils	MAT-08 HAB-10
+app/planning/urls.py	100	/habilitation/matrice/<str:mode>/	matrice_habilitations	matrices_habilitations.matrice	HAB-01 HAB-02 HAB-03 HAB-11 HAB-12 HAB-15
+app/planning/urls.py	101	/habilitation/administrateur/	profil_administrateur_reserve	habilitations.profil_administrateur_reserve	HAB-07
+app/planning/urls.py	102	/habilitation/ajouter/	ajouter_profil_habilitation	habilitations.profil_habilitation	HAB-04 HAB-10
+app/planning/urls.py	103	/habilitation/<int:pk>/titulaires/	titulaires_profil	habilitations.titulaires_profil	HAB-08
+app/planning/urls.py	104	/habilitation/<int:pk>/	profil_habilitation	habilitations.profil_habilitation	HAB-05 HAB-06 HAB-11
+app/planning/urls.py	105	/habilitation/confirmer/<uuid:identifiant>/	confirmer_habilitations	habilitations.confirmer_habilitations	HAB-10 HAB-13 AGN-15
+app/planning/urls.py	107	/agents/<int:pk>/droits/	droits_agent	habilitations.droits_agent	HAB-09 AGN-17
+app/planning/urls.py	112	/agents/<int:pk>/qualifications/	qualifications_agent	gestion_agents.qualifications_agent	AGN-11 AGN-14
+app/planning/urls.py	117	/profil/mot-de-passe/	changer_mot_de_passe	profil.ChangerMotDePasse.as_view()	CON-07 PRF-09
+app/planning/urls.py	123	/profil/	mon_profil	profil.mon_profil	PRF-01 PRF-02 PRF-03 PRF-04 PRF-05 PRF-06 PRF-07 PRF-08 PRF-13 PRF-14 PRF-15 PRF-17 PRF-18 DEM-01
+app/planning/urls.py	129	/agents/<int:pk>/reinitialiser/	reinitialiser_agent	gestion_agents.reinitialiser_agent	AGN-15 CON-09
+app/planning/urls.py	134	/profil/deconnecter-toutes-sessions/	deconnecter_toutes_sessions	deconnecter_toutes_sessions	CON-08
+app/planning/urls.py	139	/agents/<int:pk>/mot-de-passe/	definir_mot_de_passe	gestion_agents.definir_mot_de_passe	AGN-13
+app/planning/urls.py	145	/agents/<int:pk>/modifier/	modifier_agent	gestion_agents.modifier_agent	AGN-04 AGN-05 AGN-06 AGN-07 AGN-09 AGN-10 AGN-12 AGN-14 AGN-17
+app/planning/urls.py	151	/agents/ajouter/	ajouter_agent	gestion_agents.ajouter_agent	AGN-08
+app/planning/urls.py	157	/agents/	liste_agents	gestion_agents.liste_agents	AGN-01 AGN-02 AGN-03
+app/planning/urls.py	163	/	mes_disponibilites	views.mes_disponibilites	DIS-01 DIS-02
+app/planning/urls.py	168	/ajouter/	ajouter_disponibilite	views.ajouter_disponibilite	DIS-03 DIS-07
+app/planning/urls.py	173	/modifier/<int:pk>/	modifier_disponibilite	views.modifier_disponibilite	DIS-04 DIS-07
+app/planning/urls.py	178	/supprimer/<int:pk>/	supprimer_disponibilite	views.supprimer_disponibilite	DIS-05 DIS-07
+app/planning/urls.py	184	/planning/	planning_hebdomadaire	views.planning_hebdomadaire	DIS-09 DIS-10
+app/planning/urls.py	190	/copier-journee/	copier_journee	views.copier_journee_disponibilites	DIS-06 DIS-08
+app/planning/urls.py	196	/api/couverture-ssuap/	couverture_ssuap_calendrier	views.couverture_ssuap_calendrier	DIS-11

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Audit des interfaces diSPo · Sexies A</title>
+  <link rel="stylesheet" href="galerie.css">
+  <script defer src="donnees/catalogue.js"></script>
+  <script defer src="galerie.js"></script>
+</head>
+<body>
+  <a class="saut" href="#resultats">Aller aux résultats</a>
+  <header class="entete">
+    <div class="largeur">
+      <p class="mission">diSPo · Mission 04 sexies A</p>
+      <h1>Audit des interfaces</h1>
+      <p id="chiffres"></p>
+      <nav aria-label="Documents de l’audit">
+        <a href="#filtres">Interfaces</a>
+        <a href="#synthese">Constats transversaux</a>
+        <a href="RAPPORT.md">Rapport</a>
+        <a href="COMPOSANTS.md">Composants</a>
+        <a href="CONSULTATION.md">Consultation</a>
+        <a href="fichiers.tsv">Inventaire des fichiers</a>
+      </nav>
+    </div>
+  </header>
+  <main class="largeur">
+    <section id="synthese" aria-labelledby="titre-synthese">
+      <h2 id="titre-synthese">Constats transversaux</h2>
+      <div id="transversaux" class="transversaux"></div>
+      <details>
+        <summary>Couverture de l’audit et limites</summary>
+        <p>Les captures proviennent de Firefox et de l’image C4-bis finale avec des données fictives. Les formats représentent des tailles de fenêtre CSS.</p>
+        <ul id="couverture"></ul>
+        <p><a href="LIMITES.md">Lire le détail des limites et les états restants</a></p>
+      </details>
+    </section>
+    <section id="filtres" aria-labelledby="titre-filtres">
+      <h2 id="titre-filtres">Explorer les interfaces</h2>
+      <nav id="familles" aria-label="Familles d’interfaces"></nav>
+      <form class="filtres" id="filtrer">
+        <label class="recherche">Recherche par nom ou identifiant
+          <input type="search" id="recherche" placeholder="Nom, route, DEM-06 ou OBS-003">
+        </label>
+        <label>Famille <select id="famille"></select></label>
+        <label>Priorité <select id="priorite"></select></label>
+        <label>Nature de l’observation <select id="nature"></select></label>
+        <label>État de l’audit <select id="statut"></select></label>
+        <label>Format
+          <select id="format">
+            <option value="">Tous les formats</option>
+            <option value="1440">Ordinateur · 1440 × 900</option>
+            <option value="390">Smartphone · 390 × 844</option>
+            <option value="320">Petit smartphone · 320 × 740</option>
+          </select>
+        </label>
+        <label>Thème
+          <select id="theme">
+            <option value="">Clair et sombre</option>
+            <option value="clair">Clair</option>
+            <option value="sombre">Sombre</option>
+          </select>
+        </label>
+        <label class="coche"><input type="checkbox" id="comparer" checked> Comparer clair et sombre</label>
+        <button type="reset">Réinitialiser</button>
+      </form>
+    </section>
+    <section id="resultats" aria-labelledby="titre-resultats">
+      <h2 id="titre-resultats">Interfaces recensées</h2>
+      <p id="compteur" role="status"></p>
+      <div id="liste"></div>
+      <noscript><p>Activez JavaScript pour parcourir la galerie. L’inventaire et les observations sont aussi disponibles en fichiers TSV.</p><p><a href="interfaces.tsv">Inventaire TSV</a> · <a href="observations.tsv">Observations TSV</a></p></noscript>
+    </section>
+    <dialog id="visionneuse" aria-labelledby="titre-image">
+      <div class="controle-image">
+        <h2 id="titre-image">Capture</h2>
+        <a id="image-originale" href="#" target="_blank" rel="noopener">Ouvrir le fichier PNG</a>
+        <button type="button" id="fermer">Fermer</button>
+      </div>
+      <div class="image-taille-reelle"><img alt="" id="grande-image"></div>
+    </dialog>
+  </main>
+  <footer class="largeur">Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.</footer>
+</body>
+</html>

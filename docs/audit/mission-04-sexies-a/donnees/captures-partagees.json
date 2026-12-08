@@ -1,0 +1,16 @@
+{
+  "captures/DJA-25/initial-320x740-sombre.png": "captures/JRN-01/initial-320x740-sombre.png",
+  "captures/DJA-33/initial-320x740-sombre.png": "captures/JRN-01/initial-320x740-sombre.png",
+  "captures/HAB-09/initial-320x740-sombre.png": "captures/AGN-17/initial-320x740-sombre.png",
+  "captures/JRN-02/initial-320x740-clair.png": "captures/JRN-01/initial-320x740-clair.png",
+  "captures/JRN-02/initial-320x740-sombre.png": "captures/JRN-01/initial-320x740-sombre.png",
+  "captures/JRN-02/initial-390x844-clair.png": "captures/JRN-01/initial-390x844-clair.png",
+  "captures/JRN-02/initial-390x844-sombre-entiere.png": "captures/JRN-01/initial-390x844-sombre-entiere.png",
+  "captures/JRN-02/initial-390x844-sombre.png": "captures/JRN-01/initial-390x844-sombre.png",
+  "captures/CON-08/apres-revocation-1440x900-clair.png": "captures/CON-01/initial-1440x900-clair.png",
+  "captures/CON-08/revoquer-mes-sessions-320x740-sombre.png": "captures/PRF-05/initial-320x740-sombre.png",
+  "captures/MAT-03/acces-consultation-seule-refuse-1440x900-clair.png": "captures/ERR-01/initial-1440x900-clair.png",
+  "captures/MAT-03/acces-consultation-seule-refuse-320x740-sombre.png": "captures/ERR-01/initial-320x740-sombre.png",
+  "captures/DJA-36/suppression-refusee-1440x900-clair.png": "captures/ERR-01/initial-1440x900-clair.png",
+  "captures/DJA-36/suppression-refusee-320x740-sombre.png": "captures/ERR-01/initial-320x740-sombre.png"
+}

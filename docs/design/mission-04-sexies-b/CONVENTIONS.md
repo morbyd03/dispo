@@ -1,0 +1,69 @@
+# Conventions ergonomiques B01 à B07
+
+Ces conventions reprennent les arbitrages validés du cahier des charges du 8 décembre 2026, du correctif ergonomique B-R01 à B-R09 et de l’ajustement B-R10. Elles servent de référence pour l’intégration du socle commun en sexies C, son extension en sexies D et la recette en sexies E.
+
+## B01 · Identité et lisibilité
+
+- C2. Identité opérationnelle moderne, composition sobre et densité équilibrée. Tableaux et matrices peuvent être plus denses que les écrans de consultation.
+- P2. Rouge identitaire `#c52e3e`, anthracite `#252b34`, fond clair `#f4f5f7` et surfaces claires `#ffffff`, fond sombre `#181c22`, surfaces sombres `#252b34` et accent rouge clair `#fb7180`.
+- Trois systèmes indépendants. Identité et sémantique de l’interface, statuts individuels configurés par le centre, indicateurs de couverture. Les libellés, icônes ou motifs rendent l’information lisible sans couleur.
+- Inter locale et police système de secours. Texte courant 14–16 px, titre principal environ 24 px, titres secondaires 18–20 px, informations secondaires 13–14 px. Base d’espacement de 4 px, boutons autour de 6 px de rayon, cartes de 8 px, ombres discrètes. Boutons de 36–40 px sur PC et cibles de 44 px au minimum sur mobile. Les frises proportionnelles ont une liste d’horaires détaillés utilisable indépendamment de la taille des blocs.
+- Thèmes clair, sombre et système. Animations courtes et désactivées ou fortement réduites si le système le demande.
+
+## B02 · Navigation et compte
+
+- N2 et I2. Menu latéral par familles Quotidien, Centre et Gestion, avec liens explicites et Lucide monochrome. Le raccourci Galerie est propre à B08. Un seul parcours actif par navigation visible. Le mode réduit conserve le logo, les infobulles, les noms accessibles et le signal d’attention. La préférence appartient à l’appareil.
+- E2 et L2. Fil d’Ariane contextuel avec niveaux précédents accessibles, reprise de contexte, identité diSPo avec nom et logo du centre. Le logo garde ses proportions et dispose d’un remplacement générique. Palette commune à toutes les installations.
+- M1, H2 et M1-B. Barre mobile **Accueil / Planning / Mes dispos / Couverture / Menu** (B-R08). Couverture figure aussi dans Quotidien sur PC. diSPo affichera cette destination quand la fonctionnalité sera disponible. Menu en page dédiée. Identité sur l’accueil, titre contextuel et retour sur les écrans secondaires. Destinations selon les habilitations effectives. La barre réserve sa place dans les pages et peut se masquer sous un dialogue. Safe areas, clavier et rotation font partie de la recette.
+- Avatar, notifications et apparence accessibles depuis l’en-tête. Le compte donne accès au profil, aux demandes personnelles, à la sécurité, aux préférences de notifications, à l’apparence et à la déconnexion.
+- Une demande actionnable non vue est signalée par un point orange associé à un libellé accessible. Le signal reste visible en menu réduit. Les futures destinations représentées portent une mention de simulation. Une instance représente un centre.
+
+## B03 · Boutons et actions
+
+- Six familles. Principal rouge identitaire, secondaire bordé, positif vert, négatif à bordure rouge sémantique et icône explicite, neutre discret et indisponible désactivé.
+- Ajouter à droite du titre sur PC, sous le titre sur smartphone. Action fréquente directement accessible dans une ligne et secondaires dans le menu trois points. Les boutons à icône ont toujours un nom accessible. Une seule famille d’icônes.
+- Verbes de référence. Ajouter, Modifier, Enregistrer, Envoyer la demande, Vérifier les modifications, Confirmer les modifications, Accepter, Refuser, Supprimer, Archiver, Annuler. **Déclarer** reste le verbe des disponibilités et figure dans l’en-tête du calendrier personnel mobile. Copier et Suppression collective sont dans les actions secondaires (B-R05).
+
+## B04 · Formulaires et confirmations
+
+| Format | Usages |
+| --- | --- |
+| F1 · Panneau intégré | Formulaires simples de référentiel et de profil |
+| F2 · Panneau latéral | Création ou édition simple d’un agent, en pleine largeur sur smartphone |
+| F3 · Page dédiée | Opération multisections, demandes groupées, import CSV et aperçu collectif |
+| F4 · Panneau remontant du bas | Déclaration de disponibilité et sélecteurs compacts sur smartphone |
+
+Une confirmation simple est superposée. Une opération complexe présente un aperçu avant/après et les conséquences sur une page dédiée. Champs obligatoires identifiés, libellés au-dessus, aides utiles, erreur rattachée au champ, lecture seule explicite. La saisie est conservée après erreur. Protection contre le double envoi et l’abandon d’une saisie utile, retour au contexte précédent, focus et clavier pris en charge.
+
+## B05 · Listes, tableaux et matrices
+
+- T01. Listes enrichies pour l’annuaire et les demandes. Le téléphone et l’adresse électronique accessibles apparaissent dans chaque résultat d’annuaire sous forme de liens directs. La fiche reste une destination distincte (B-R02).
+- T02 et T02-B. Tableaux administratifs sur PC, cartes adaptées sur smartphone avec les informations et actions pertinentes, journal détaillable.
+- T03. Matrices tabulaires sur tous les formats, avec identification et en-têtes figés, défilement interne sur les deux axes et légende accessible. La barre de préparation apparaît avec un lot et reste au-dessus de la navigation mobile. États de qualification et validités, droits directs et hérités et protections restent visibles. Les symboles restent accompagnés de leurs libellés, sur PC et smartphone. Optimiser les espacements et la présentation des dates en conservant la commande Dates, les poignées, les protections et les cibles tactiles (B-R04). Les calendriers conservent leurs représentations graphiques.
+
+## B06 · États et couleurs métier
+
+- Succès, information, avertissement et erreur. Un succès simple utilise une notification temporaire refermable. Les conflits, erreurs importantes et avertissements qui demandent une action restent visibles.
+- États de référence. Liste vide, aucun résultat, chargement, erreur de champ, conflit, accès interdit, page introuvable, erreur serveur, connexion indisponible.
+- Codes, libellés, couleurs, ordre et caractère mobilisable des statuts relèvent de la configuration du centre. A1, A2, D1, D2, CONV et INDISPO sont des exemples fictifs. L’absence de déclaration a une surface hachurée et un libellé accessible. L’ordre visuel n’indique aucune priorité opérationnelle. Le formulaire propose une sélection unique par rectangles colorés configurés et repère de sélection indépendant de la couleur, avec code visible et libellé complet accessible (B-R06).
+- Couverture illustrative. Satisfaisante, fragile, insuffisante ou non évaluée, chacune porte un libellé et un repère distinct. Les missions 08 et 09 définissent l’évaluation et la présentation détaillée. Aucun classement d’agent, seuil d’effectif ou calcul de couverture dans la galerie.
+
+## B07 · Recherche, tris et préférences
+
+- Recherche dynamique adaptée à la rubrique, insensible à la casse et aux accents, avec conservation des matricules comme chaînes et compteur de résultats.
+- Filtres repliables, critères visibles à la fermeture, retrait individuel, retour aux valeurs par défaut et conservation du contexte au retour d’une fiche. Dans le planning mobile, la recherche, les critères et le tri s’ouvrent depuis une commande compacte, avec actualisation manuelle discrète et heure de dernière actualisation (B-R05).
+- Tri en place par en-tête quand celui-ci existe. Sens inversé au second clic, colonne et sens visibles. Les grades suivent leur ordre configuré. Sélecteur de tri pour les listes et cartes sans en-tête.
+- Les poignées déplacent la colonne entière dans sa catégorie ou la catégorie entière. L’identification reste fixe. Souris et tactile avec défilement automatique, flèches clavier sur poignée et panneau Réorganiser en alternative. L’ordre est enregistré automatiquement et peut être ramené à l’ordre officiel, sans incidence sur le lot préparé ni sur l’ordre de référence.
+- Thème et menu réduit sont propres à l’appareil. Les ordres de matrices relèvent du compte dans la future application. Les nouveaux éléments sont ajoutés en fin de catégorie selon leur ordre officiel relatif. La galerie simule l’enregistrement par ensemble d’habilitations et par matrice dans le navigateur.
+
+## Densité des interfaces · B-R03, B-R05, B-R07 et B-R10
+
+Consulter d’abord, agir directement sur les informations, afficher les commandes secondaires à la demande.
+
+L’accueil, les calendriers et la couverture donnent la priorité aux informations. Sur smartphone, les deux calendriers ouvrent directement sur leur zone de données. L’en-tête contextuel tient lieu de titre principal, la navigation temporelle occupe peu de place et la hauteur disponible entre les deux barres est réservée au calendrier. Le défilement interne reste nécessaire pour certaines heures ou lignes. Les commandes secondaires, la légende et les horaires détaillés se consultent à la demande.
+
+Les surfaces non déclarées gardent un fond neutre et des hachures discrètes. Le jour courant est signalé dans ses repères. Le passé est atténué sans changer la couleur des créneaux.
+
+Sur PC, sexies C et D appliquent la largeur adaptative par défaut à toutes les interfaces. La page exploite la largeur disponible hors navigation latérale, y compris menu réduit. Juxtaposer les blocs autonomes quand la largeur le permet, et contenir les textes, les champs ou les groupes qui perdraient en lisibilité s’ils s’étiraient. Les fiches et formulaires individuels, fenêtres modales et autres parcours qui demandent une lecture centrée peuvent garder un plafond de largeur adapté.
+
+Les grilles utilisent la hauteur disponible et conservent leurs repères figés. Les interfaces administratives conservent leur densité de gestion et leurs confirmations. Les dispositions de l’accueil et de la couverture en B08 illustrent la règle de largeur. Leur organisation fonctionnelle définitive relève des missions correspondantes.
