@@ -1,6 +1,41 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Clôture documentaire de sexies A et B
+## Référence actuelle · Clôture de sexies C1
+
+Branche `fonctionnalite/profils-agents`, HEAD de départ et de livraison
+`0fb991dd2ef1fcf2fffc6d825a4df41c95c5348f`. C1 intègre P2/C2 dans
+l’application Django, avec Inter et Lucide locaux, les trois modes
+d’apparence par appareil, les primitives communes et les largeurs
+adaptatives. Les gabarits de connexion, du site connecté et d’erreur
+partagent l’entrée du thème.
+
+Le responsable a validé C1 le **8 décembre 2026** avec **15/15**
+contrôles conformes. Apparence sur PC 6/6, interfaces existantes 5/5,
+smartphone physique 4/4. Aucune remarque ni anomalie. Aucun correctif
+nécessaire.
+
+La mise en recette locale est terminée. L’image standard
+`dispo-local-web:mission-04-sexies-c1` est active dans
+`dispo-local-web-1` et associée au tag `latest`, ID
+`sha256:0ede6359c066777cb7a11b3ad3a4d8be4f3270c3ea52c6bc64465f6ebb5a213e`.
+Le volume `dispo-local_dispo_data` est préservé. La sauvegarde
+préventive a été vérifiée. Intégrité SQLite conforme, 33 tables,
+51 migrations, archive des données complémentaires et empreintes
+SHA256 conformes.
+
+L’image standard a obtenu 976 réussites et 35 tests ignorés sur
+1 011 en 65,565 s, sans échec. `check`, `collectstatic` et le
+contrôle des migrations ont réussi. La validation isolée avait
+également obtenu 27 réussites JavaScript et 104 rendus Firefox
+conformes aux quatre formats.
+
+C2 reste à engager sur demande explicite du responsable.
+
+[Rapport C1, réutilisation et recette](LIVRAISON_MISSION_04_SEXIES_C1.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique · Clôture documentaire de sexies A et B
 
 Le relevé du 8 décembre 2026 a pour référence la branche
 `fonctionnalite/profils-agents` et le HEAD
@@ -13,7 +48,7 @@ les documents imposés par [AGENTS.md](../AGENTS.md).
 | --- | --- |
 | Sexies A | Audit réalisé. 169 interfaces recensées, 116 auditées sur le périmètre défini et 53 partiellement, avec 759 captures distinctes. Sur l’environnement fictif d’audit, Django a recensé 1 008 tests, dont 973 réussis et 35 ignorés, et les 24 tests JavaScript ont réussi. |
 | Sexies B | Conventions et galerie de référence réalisées, corrections B-R01 à B-R10 livrées. 6 tests de plages réussis et 144 contrôles de rendu Firefox en non-régression après B-R01 à B-R09. B-R10 a été vérifié sur 14 routes à 1920 × 1080 avec menu déployé puis réduit, avec contrôles ciblés complémentaires à 1440 × 900 et 320 × 740. |
-| Sexies C | À engager sur demande explicite. Intégrer la navigation et la structure commune dans l’application. |
+| Sexies C | À ce stade, l’intégration du socle et de la navigation restait à engager. |
 | Sexies D | À venir. Harmoniser les interfaces existantes à partir du socle commun. |
 | Sexies E | À venir. Recette finale de l’harmonisation. |
 
@@ -22,8 +57,8 @@ physique. Le responsable a ensuite jugé satisfaisant le résultat visuel
 du correctif B-R01 à B-R09 et a demandé l’extension de largeur B-R10.
 **La dernière recette Android physique après correctif reste à
 effectuer.** Les mesures Firefox relèvent de la validation technique.
-La clôture documentaire ne démarre pas sexies C et n’intervient pas
-sur l’application ni sur l’environnement de recette.
+Cette clôture historique précédait le démarrage de sexies C et
+avait préservé l’application et l’environnement de recette.
 
 Les huit empreintes de la sauvegarde ont été contrôlées. Avant les
 retouches documentaires, les archives correspondaient aux 810
@@ -79,8 +114,8 @@ Clôture préparée avec la collaboration de ChatGPT (OpenAI) et Codex.
 ## Référence historique · Clôture de C4-bis
 
 Branche `fonctionnalite/profils-agents`, HEAD
-`6e61ccc21786012e82485fbcd163e0faf403e19c`. Depuis l’étape 1735,
-la recette locale et `latest` utilisent
+`6e61ccc21786012e82485fbcd163e0faf403e19c`. À l’étape 1735,
+la recette locale et `latest` utilisaient
 `dispo-local-web:mission-04-quinquies-c4bis-correctif`, SHA256
 `a6a337c33a5f5266a0461c1d01c42e3cb03049154671f14af3e13b769604156d`.
 Le volume de recette est `dispo-local_dispo_data` et la migration

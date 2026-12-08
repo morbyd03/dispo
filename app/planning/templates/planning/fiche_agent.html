@@ -63,12 +63,7 @@
                     {% if rubrique == cle %}{% include "planning/_messages_profil.html" %}{% endif %}
                     {% include "planning/_fiche_compte.html" %}
                 {% elif cle == "preferences" %}
-                    <label for="preference-theme">Thème sur cet appareil</label>
-                    <select id="preference-theme" data-preference-theme>
-                        <option value="system">Système</option>
-                        <option value="light">Clair</option>
-                        <option value="dark">Sombre</option>
-                    </select>
+                    {% include "planning/_bouton_theme.html" with identifiant="preference-theme" libelle="Thème sur cet appareil" only %}
                 {% endif %}
             </div>
         </details>

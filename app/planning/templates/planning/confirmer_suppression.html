@@ -7,43 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Supprimer une disponibilité</title>
 
-    <style>
-        body {
-            background: var(--bg);
-            color: var(--text);
-        }
-
-        input:not([type="checkbox"]):not([type="radio"]),
-        select,
-        textarea {
-            background: var(--input-bg);
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        input[type="checkbox"],
-        input[type="radio"] {
-            accent-color: var(--primary);
-        }
-
-        a {
-            color: var(--primary-text);
-        }
-
-        button {
-            background: var(--surface-alt);
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        button[type="submit"] {
-            background: var(--primary);
-            color: white;
-        }
-    </style>
-
 </head>
 <body>
+<main class="dispo-page dispo-formulaire">
     <h1>Supprimer une disponibilité</h1>
 
     <p>Voulez-vous vraiment supprimer cette disponibilité ?</p>
@@ -56,7 +22,7 @@
 
     <form method="post">
         {% csrf_token %}
-        <button type="submit">Confirmer la suppression</button>
+        <button type="submit" class="dispo-bouton dispo-bouton-danger">Confirmer la suppression</button>
     </form>
 
     <p>
@@ -64,5 +30,6 @@
             Annuler
         </a>
     </p>
+</main>
 </body>
 </html>

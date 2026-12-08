@@ -1,3 +1,3 @@
 {% for message in messages %}
-    <p class="profil-message" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
+    <p class="profil-message{% if message.level_tag == 'success' %} dispo-ton-succes{% elif message.level_tag == 'warning' %} dispo-ton-alerte{% elif message.level_tag == 'error' %} dispo-ton-erreur{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
 {% endfor %}

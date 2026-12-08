@@ -85,3 +85,17 @@ Pillow 13.0.0 est installé depuis PyPI avec les dépendances Python
 verrouillées. Il sert à décoder, orienter, redimensionner et recomposer les
 photos de profil. Le projet Pillow est distribué sous la licence MIT-CMU.
 [Publication PyPI](https://pypi.org/project/pillow/13.0.0/)
+
+## Inter
+
+Inter variable, distribué par Google Fonts et repris de la galerie B08.
+Police servie localement depuis `app/planning/static/planning/vendor/inter/`.
+La licence SIL Open Font License 1.1 et la notice de copyright
+accompagnent le fichier `Inter.ttf`.
+
+## Lucide
+
+Sélection de `lucide-static` 0.468.0 regroupée en symboles SVG dans la
+galerie B08 et reprise dans `app/planning/static/planning/vendor/lucide/`.
+Le sprite est servi localement. Le fichier `Lucide-LICENSE.txt` conserve
+la licence ISC de Lucide et les notices MIT des icônes dérivées de Feather.

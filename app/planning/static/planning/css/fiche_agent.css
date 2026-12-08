@@ -72,7 +72,7 @@
 .fiche-qualification-edit { padding-block: .35rem; border-top: 1px solid var(--border); }
 .fiche-qualification-edit input { min-width: 0; }
 .fiche-edition .bouton-agents { margin-block-start: .35rem; }
-.fiche-agent { max-width: 91rem; }
+.fiche-agent { max-width: var(--largeur-fiche); }
 .entete-fiche-agent {
     --taille-avatar: 5rem;
     --marge-entete: clamp(1rem, 3vw, 1.5rem);
@@ -278,7 +278,7 @@ summary.crayon-fiche::-webkit-details-marker { display: none; }
 }
 .champs-fiche .profil-actions, .bloc-edition-fiche .profil-actions { margin-top: .65rem; }
 .champ-parcours-fiche { margin-bottom: .7rem; }
-.parcours-fiche { max-width: 48rem; }
+.parcours-fiche:not(.demandes-administratives) { max-width: 48rem; }
 .parcours-fiche .profil-card { margin-top: .35rem; }
 .parcours-fiche .profil-card > h1 { margin-bottom: .85rem; }
 

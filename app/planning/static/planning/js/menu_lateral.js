@@ -12,7 +12,6 @@ function afficherMenu(ouvert, rendreFocus = false) {
     contenuMenu.inert = ouvert;
     commandeMenu.setAttribute("aria-expanded", String(ouvert));
     commandeMenu.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
-    commandeMenu.querySelector("span").textContent = ouvert ? "×" : "☰";
     if (rendreFocus) commandeMenu.focus();
 }
 
@@ -30,7 +29,7 @@ document.addEventListener("keydown", evenement => {
         afficherMenu(false, true);
     }
     if (evenement.key !== "Tab") return;
-    const commandes = [...menuLateral.querySelectorAll("a[href], button, summary")]
+    const commandes = [...menuLateral.querySelectorAll("a[href], button, select, summary")]
         .filter(element => element.getClientRects().length);
     const derniere = commandes.at(-1);
     if (evenement.shiftKey && document.activeElement === commandeMenu) {

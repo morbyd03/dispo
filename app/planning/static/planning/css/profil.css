@@ -1,13 +1,7 @@
 .profil-container {
-    max-width: 68rem;
-    margin: auto;
-    padding: clamp(1rem, 3vw, 2rem);
     overflow-wrap: anywhere;
 }
 .profil-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 1rem;
     padding: clamp(1rem, 3vw, 1.5rem);
     margin-block: 1rem;
 }
@@ -27,14 +21,12 @@
     padding: .5rem;
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: .4rem;
+    border: 1px solid var(--bordure-controle);
+    border-radius: var(--rayon-controle);
 }
 .profil-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 .profil-container a { color: var(--primary-text); }
-.profil-container button { min-height: 2.5rem; }
-.profil-message { padding: .75rem; background: var(--surface-alt); border-inline-start: .25rem solid var(--primary); }
-.profil-table-wrapper { overflow-x: auto; }
+.profil-container button { min-height: var(--hauteur-controle); }
 .profil-table { width: 100%; border-collapse: collapse; }
 .profil-table th, .profil-table td { text-align: left; padding: .75rem; border-bottom: 1px solid var(--border); }
 .profil-demande { border-top: 1px solid var(--border); padding-block: .5rem; }
@@ -56,7 +48,6 @@
     scroll-margin-top: 4.5rem;
 }
 .demande-attente h3 { margin-top: 0; }
-.interface-agents .bouton-agents.bouton-agents-danger { color: var(--danger); border-color: var(--danger); }
 .profil-total { font-size: .85em; font-weight: normal; color: var(--text-muted); }
 .journal-filtres {
     display: grid;
@@ -101,8 +92,7 @@
 .journal-table :is(th,td):nth-child(2) { white-space: nowrap; }
 .journal-table th { white-space: nowrap; }
 
-.profil-container.demandes-administratives { max-width: 90rem; }
-.demandes-administratives .demande-attente > p { max-width: 75ch; }
+.demandes-administratives .demande-attente > p { max-width: var(--largeur-lecture); }
 .demandes-administratives .recherche-annuaire select { width: 100%; }
 .etat-demande {
     display: inline-block;

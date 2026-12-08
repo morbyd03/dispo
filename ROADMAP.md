@@ -57,7 +57,12 @@ de protection des données.
 - [x] Sexies B · direction P2/C2, conventions et galerie réalisées.
       Correctifs B-R01 à B-R10 livrés. La dernière recette sur Android
       physique après correctif reste à effectuer.
-- [ ] Sexies C · intégrer la navigation et la structure commune.
+- [x] Sexies C1 · fondations graphiques intégrées à l’application.
+      Recette humaine du 8 décembre 2026 validée sur PC et smartphone
+      physique, 15/15. Image standard active en recette locale.
+      Aucun correctif nécessaire. [Rapport C1](docs/LIVRAISON_MISSION_04_SEXIES_C1.md)
+- [ ] Sexies C2 et C3 · intégrer la navigation et les composants
+      interactifs communs.
 - [ ] Sexies D · harmoniser les interfaces existantes.
 - [ ] Sexies E · effectuer la recette finale de l’harmonisation.
 

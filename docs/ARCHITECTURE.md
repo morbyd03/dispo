@@ -60,6 +60,14 @@ ses limites de charge sont détaillées dans le guide.
 Les calculs de couverture ne modifient pas les référentiels
 et ne déterminent pas la structure des agents.
 
+## Fondations des interfaces
+
+Les gabarits diSPo partagent la feuille `planning/css/theme.css`, le
+thème par appareil et les ressources tierces locales. Les classes des
+listes et formulaires existants s’appuient sur les mêmes primitives.
+Les pages de gestion denses conservent leurs conteneurs à défilement
+interne. [Conventions de réutilisation et recette C1](LIVRAISON_MISSION_04_SEXIES_C1.md)
+
 ## Configuration
 
 Les référentiels et les futures règles de couverture

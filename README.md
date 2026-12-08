@@ -42,7 +42,7 @@ de couverture opérationnelle.
 - Définition administrative du mot de passe avec changement obligatoire en option.
 - Connexion persistante facultative et déconnexion de toutes ses sessions.
 - Interface adaptée aux ordinateurs et smartphones.
-- Thèmes clair et sombre.
+- Thèmes clair, sombre et système.
 - Personnalisation du nom, du centre et du logo.
 - Bandeau configurable de préproduction.
 - Sauvegarde SQLite et procédure de sauvegarde couplée des photos.

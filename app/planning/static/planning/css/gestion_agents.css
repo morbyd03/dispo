@@ -1,26 +1,10 @@
-.interface-agents {
-    max-width: 100rem;
-    margin: 0 auto;
-    padding: clamp(.85rem, 2.4vw, 2rem);
-    min-width: 0;
-}
-
-.interface-agents :where(a) {
-    color: var(--primary-text);
-}
-
-.interface-agents :focus-visible {
-    outline: 2px solid var(--primary-text);
-    outline-offset: 2px;
-}
-
 .interface-agents :where(p) {
     margin: .55rem 0;
 }
 
 .interface-agents h1 {
     margin: 0;
-    font-size: clamp(1.45rem, 2.35vw, 2rem);
+    font-size: var(--taille-titre);
 }
 
 .entete-interface-agents {
@@ -42,13 +26,6 @@
 
 .champs-interface-agents {
     align-items: end;
-}
-
-.carte-interface-agents,
-.conteneur-tableau-agents {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
 }
 
 .carte-interface-agents {
@@ -80,13 +57,13 @@
 
 .interface-agents :where(input:not([type="checkbox"]):not([type="radio"]), select) {
     max-width: 100%;
-    min-height: 2.2rem;
+    min-height: var(--hauteur-controle);
     padding: .35rem .5rem;
     font: inherit;
     color: var(--text);
     background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: .4rem;
+    border: 1px solid var(--bordure-controle);
+    border-radius: var(--rayon-controle);
 }
 
 .interface-agents input[type="checkbox"] {
@@ -104,7 +81,7 @@
     display: flex;
     align-items: center;
     gap: .4rem;
-    min-height: 2.2rem;
+    min-height: var(--hauteur-controle);
     cursor: pointer;
 }
 
@@ -112,48 +89,6 @@
     margin: .25rem 0;
     padding-inline-start: 1.1rem;
     color: var(--danger);
-}
-
-.interface-agents .bouton-agents {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.2rem;
-    padding: .35rem .7rem;
-    font: inherit;
-    font-size: .87rem;
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--text);
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: .45rem;
-    cursor: pointer;
-}
-
-.interface-agents .bouton-agents:hover:not(:disabled) {
-    background: var(--surface-hover);
-}
-
-.interface-agents .bouton-agents-principal {
-    background: var(--primary);
-    border-color: transparent;
-    color: white;
-}
-
-.interface-agents .bouton-agents-principal:hover:not(:disabled) {
-    background: var(--primary-hover);
-}
-
-.interface-agents .bouton-agents:disabled {
-    color: var(--text-muted);
-    background: var(--surface-alt);
-    border-color: var(--border);
-    cursor: default;
-}
-
-.conteneur-tableau-agents {
-    overflow: auto;
 }
 
 .tableau-agents {

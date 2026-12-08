@@ -26,3 +26,6 @@ docs/audit/mission-04-sexies-a/donnees/reference-apres.txt whitespace=-blank-at-
 
 # Licence tierce conservee dans sa forme originale.
 docs/design/mission-04-sexies-b/ressources/Inter-OFL.txt whitespace=-blank-at-eol
+
+# Licence Inter utilisee par l'application : conserver l'original.
+app/planning/static/planning/vendor/inter/Inter-OFL.txt whitespace=-blank-at-eol

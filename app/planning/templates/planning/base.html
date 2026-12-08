@@ -10,29 +10,21 @@
     {% include "planning/_theme_head.html" %}
 
     <style>
-        :root {
-            font-family: system-ui, sans-serif;
-            color: var(--text);
-            background: var(--bg);
-        }
-
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-
         .dispo-layout {
             display: flex;
-            min-height: 100vh;
+            min-height: 100dvh;
         }
 
         .dispo-sidebar {
             width: 240px;
             flex-shrink: 0;
             background: var(--sidebar-bg);
-            color: white;
+            color: var(--sidebar-text);
+            --focus: var(--focus-inverse);
             padding: 22px 15px;
             position: sticky;
             top: 0;
-            height: 100vh;
+            height: 100dvh;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -81,9 +73,9 @@
             vertical-align: middle;
         }
 
-        .dispo-indicateur-attente { color: #ffae49; animation: dispo-attente 2.8s ease-in-out infinite; }
+        .dispo-indicateur-attente { color: var(--signal-attention); animation: dispo-attente 2.8s ease-in-out infinite; }
         @keyframes dispo-attente {
-            50% { box-shadow: 0 0 0 .25rem #ffae4940; }
+            50% { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--signal-attention) 25%, transparent); }
         }
         @media (prefers-reduced-motion: reduce) {
             .dispo-indicateur { animation: none; }
@@ -151,11 +143,11 @@
                 gap: 15px;
                 position: sticky;
                 top: 0;
-                z-index: 2001;
+                z-index: var(--niveau-barre-mobile);
                 background: var(--sidebar-bg);
                 color: white;
                 height: 3.5rem;
-                padding: 0 1rem;
+                padding-inline: max(var(--espace-4), env(safe-area-inset-left)) max(var(--espace-4), env(safe-area-inset-right));
             }
 
             .dispo-menu-toggle {
@@ -168,6 +160,11 @@
                 cursor: pointer;
             }
 
+            .dispo-menu-toggle[aria-expanded="false"] .dispo-menu-fermer,
+            .dispo-menu-toggle[aria-expanded="true"] .dispo-menu-ouvrir {
+                display: none;
+            }
+
             .dispo-sidebar {
                 display: none;
                 position: fixed;
@@ -177,18 +174,18 @@
                 height: calc(100dvh - 3.5rem);
                 max-width: calc(100vw - 3rem);
                 overflow-y: auto;
-                z-index: 2000;
-                box-shadow: 5px 0 20px #0003;
+                z-index: var(--niveau-menu);
+                box-shadow: var(--ombre-menu);
             }
 
             .dispo-menu-fond:not([hidden]) {
                 position: fixed;
                 inset: 3.5rem 0 0;
-                z-index: 1999;
+                z-index: var(--niveau-menu-fond);
                 background: #080b1266;
             }
 
-            .dispo-menu-toggle:focus-visible { outline: 2px solid white; }
+            .dispo-mobile-bar { --focus: var(--focus-inverse); }
             .dispo-sidebar.ouverte {
                 display: flex;
             }
@@ -206,7 +203,8 @@
                 aria-label="Ouvrir le menu"
                 aria-controls="dispo-sidebar"
                 aria-expanded="false">
-            <span aria-hidden="true">☰</span>
+            <span class="dispo-menu-ouvrir">{% include "planning/_icone.html" with nom="menu" only %}</span>
+            <span class="dispo-menu-fermer">{% include "planning/_icone.html" with nom="x" only %}</span>
         </button>
         <strong>{{ dispo_name }}</strong>
     </div>

@@ -1,5 +1,5 @@
 {% if formulaire.errors %}
-    <div class="profil-message" role="alert">
+    <div class="profil-message dispo-ton-erreur" role="alert">
         <p>Corrigez les filtres pour afficher le journal.</p>
         {% for champ in formulaire %}{% for erreur in champ.errors %}<p>{{ champ.label }} · {{ erreur }}</p>{% endfor %}{% endfor %}
     </div>

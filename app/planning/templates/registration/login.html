@@ -2,150 +2,46 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    {% include "planning/_theme_head.html" %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion — {{ dispo_name }}</title>
+    {% include "planning/_theme_head.html" %}
 
     <style>
-        * { box-sizing: border-box; }
-
         body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background: var(--bg);
-            font-family: system-ui, sans-serif;
-            color: var(--text);
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: var(--espace-page);
         }
-
         .login-card {
             width: 100%;
-            max-width: 420px;
-            padding: 36px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            box-shadow: var(--shadow);
+            max-width: 26.25rem;
+            padding: clamp(var(--espace-4), 5vw, var(--espace-6));
         }
-
+        .login-card h1, .subtitle, .login-aide { text-align: center; }
         .logo {
             display: block;
-            width: 145px;
-            height: 145px;
+            width: clamp(5rem, 24vw, 8rem);
+            aspect-ratio: 1;
             object-fit: contain;
-            margin: 0 auto 22px;
+            margin: 0 auto var(--espace-4);
         }
-
-        h1 {
-            margin: 0;
-            text-align: center;
-            font-size: 25px;
-            line-height: 1.25;
+        .login-card .dispo-champ { margin-block-end: var(--espace-4); }
+        .login-card label:has(input[type="checkbox"]) {
+            display: flex;
+            align-items: center;
+            gap: var(--espace-2);
+            min-height: var(--hauteur-controle);
         }
-
-        .subtitle {
-            margin: 12px 0 30px;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .field { margin-bottom: 20px; }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        input[type="text"],
-        input[type="password"] {
-            display: block;
-            width: 100%;
-            padding: 13px 14px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: var(--surface);
-            color: var(--text);
-            font: inherit;
-        }
-
-        input:focus {
-            outline: 2px solid var(--primary-text);
-            border-color: var(--primary);
-        }
-
-        .submit {
-            width: 100%;
-            padding: 14px;
-            border: 0;
-            border-radius: 9px;
-            background: var(--primary);
-            color: white;
-            font: inherit;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .submit:hover { background: var(--primary-hover); }
-
-        .error {
-            padding: 12px;
-            margin-bottom: 20px;
-            border-radius: 9px;
-            background: var(--danger-bg);
-            color: var(--danger);
-            font-size: 14px;
-        }
-
-        @media (max-width: 480px) {
-            .login-card { padding: 26px 22px; }
-            .logo { width: 120px; height: 120px; }
-        }
-
-        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]) {
-            background: var(--input-bg);
-            color: var(--text);
-            border-color: var(--border);
-        }
-
-        input:focus-visible {
-            outline: 2px solid var(--primary-text);
-            outline-offset: 2px;
-        }
-
-        input::placeholder {
-            color: var(--text-muted);
-        }
-
-        button[type="submit"]:hover,
-        .submit:hover {
-            background: var(--primary-hover);
-        }
-
-        a {
-            color: var(--primary-text);
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .login-card .dispo-theme-toggle:focus-visible {
-            outline-color: var(--primary-text);
-        }
-
+        .login-card form > button { width: 100%; }
+        .login-aide { margin-block-end: 0; }
     </style>
 </head>
 
 <body{% if dispo_preproduction %} class="dispo-with-preproduction"{% endif %}>
     {% include "planning/_bandeau_preproduction.html" %}
-    <main class="login-card">
+    <main class="login-card dispo-surface">
         {% include "planning/_bouton_theme.html" %}
         <img class="logo"
              src="{% static dispo_logo %}"
@@ -153,10 +49,10 @@
 
         <h1>{{ dispo_name }}</h1>
         <p class="dispo-centre">{{ dispo_centre }}</p>
-        <p class="subtitle">Connexion des agents</p>
+        <p class="subtitle dispo-texte-secondaire">Connexion des agents</p>
 
         {% if form.errors %}
-            <div class="error" role="alert">
+            <div class="dispo-message dispo-ton-erreur" role="alert">
                 Identifiant ou mot de passe incorrect.
             </div>
         {% endif %}
@@ -164,17 +60,17 @@
         <form method="post">
             {% csrf_token %}
 
-            <div class="field">
+            <div class="dispo-champ">
                 {{ form.username.label_tag }}
                 {{ form.username }}
             </div>
 
-            <div class="field">
+            <div class="dispo-champ">
                 <label for="id_password">Mot de passe</label>
                 {{ form.password }}
             </div>
 
-            <div class="field">
+            <div class="dispo-champ">
                 <label for="{{ form.rester_connecte.id_for_label }}">
                     {{ form.rester_connecte }} {{ form.rester_connecte.label }}
                 </label>
@@ -182,15 +78,12 @@
 
             <input type="hidden" name="next" value="{{ next }}">
 
-            <button class="submit" type="submit">
+            <button class="dispo-bouton dispo-bouton-principal" type="submit">
                 Se connecter
             </button>
 
-            <p style="text-align: center; margin: 20px 0 0; font-size: 14px;">
-                <a href="{% url 'password_reset' %}"
-                   style="color: var(--primary-text); text-decoration: none;">
-                    Mot de passe oublié ?
-                </a>
+            <p class="login-aide">
+                <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
             </p>
         </form>
     </main>
