@@ -29,7 +29,7 @@ class MatricesHabilitationsTests(BaseHabilitations, TestCase):
         self.autre.utilisateur.save()
         for mode in ("profils", "individuelles", "gestion"):
             url = reverse("matrice_habilitations", args=[mode])
-            self.assertContains(self.client.get(url, secure=True), "Prévisualiser le lot")
+            self.assertContains(self.client.get(url, secure=True), "Vérifier les modifications")
             rep = self.client.get(url, {"tri": "nombre" if mode == "gestion" else "matricule", "ordre": "desc"},
                                   HTTP_X_DISPO_RESULTATS="1", secure=True)
             self.assertEqual(rep["X-Dispo-Resultats"], "1")

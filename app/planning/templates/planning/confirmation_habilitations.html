@@ -61,10 +61,10 @@
         {% endif %}
         <div class="actions-interface-agents">
             {% if mode_lot or edition_agent %}
-            <button type="submit" class="bouton-agents" formnovalidate name="action" value="annuler">Annuler le lot</button>
+            <button type="submit" class="bouton-agents" formnovalidate name="action" value="annuler">Annuler</button>
             <button type="submit" class="bouton-agents" formnovalidate name="action" value="corriger">Corriger</button>
             {% else %}<a class="bouton-agents" href="{{ retour }}">Annuler</a>{% endif %}
-            <button class="bouton-agents bouton-agents-principal" type="submit">Confirmer</button>
+            <button class="bouton-agents bouton-agents-principal" type="submit">Confirmer les modifications</button>
         </div>
     </form>
 </main>

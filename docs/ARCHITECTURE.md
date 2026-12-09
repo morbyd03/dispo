@@ -76,6 +76,15 @@ révision compare les écritures concurrentes. Le thème et le menu
 latéral restent propres à l’appareil.
 [Composants et contrats C3](LIVRAISON_MISSION_04_SEXIES_C3.md)
 
+Les parcours publics d’accès et de récupération partagent
+`registration/base_compte.html`. Les champs Django des pages de
+compte, des référentiels et du CSV utilisent les composants C3.
+Le journal garde un seul rendu de ses événements, présenté en
+tableau sur ordinateur et en cartes sur mobile. Les aperçus F3
+restent des pages dédiées avec les formulaires de confirmation
+des vues existantes.
+[Inventaire et réutilisation en sexies D](LIVRAISON_MISSION_04_SEXIES_D.md)
+
 ## Configuration
 
 Les référentiels et les futures règles de couverture

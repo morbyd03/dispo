@@ -1,5 +1,5 @@
 <details class="fiche-groupe"{% if demande.decision_ouverte %} open{% endif %}>
-    <summary>Préparer une décision</summary>
+    <summary id="decision-{{ demande.pk }}">Préparer une décision</summary>
     <form method="post" class="fiche-edition champs-fiche" data-decisions-demande
           data-modifications="{% if demande.formulaire.is_bound %}en-cours{% endif %}" data-soumission-unique
           action="{% url 'traiter_demande_profil' demande.pk %}{% if requete %}?{{ requete }}{% endif %}#demande-{{ demande.pk }}">
@@ -10,8 +10,8 @@
             <fieldset class="demande-actions-collectives" data-actions-collectives hidden>
                 <legend>Décisions pour le dossier entier</legend>
                 <div class="profil-actions">
-                    <button class="bouton-agents" type="button" data-decider-tout="accepte">Tout accepter</button>
-                    <button class="bouton-agents" type="button" data-decider-tout="refuse">Tout refuser</button>
+                    <button class="dispo-bouton dispo-bouton-positif" type="button" data-decider-tout="accepte">Tout accepter</button>
+                    <button class="dispo-bouton dispo-bouton-danger" type="button" data-decider-tout="refuse">Tout refuser</button>
                 </div>
             </fieldset>
         {% endif %}
@@ -31,7 +31,7 @@
             </div>
         {% endif %}
         <div class="profil-actions fiche-commandes">
-            <button class="bouton-agents bouton-agents-principal" type="submit" name="action" value="preparer" data-preparer-decision>Voir l’aperçu</button>
+            <button class="bouton-agents bouton-agents-principal" type="submit" name="action" value="preparer" data-preparer-decision>Vérifier les modifications</button>
         </div>
     </form>
 </details>

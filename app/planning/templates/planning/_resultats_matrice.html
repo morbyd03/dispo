@@ -89,7 +89,8 @@
                     {% endfor %}
                     {% if not mode_fonctions %}<td>
                         {% for archive in ligne.archives %}
-                        <div><span aria-hidden="true">◆</span> {{ archive.competence.nom }} · Archivée
+                        <div class="qualification-archivee">
+                            {% include "planning/composants/etat_cellule_matrice.html" with code="archivee" libelle=archive.competence.nom|add:" · Archivée" only %}
                             <small>{{ archive.competence.libelle_categorie }}</small>
                             {% if archive.date_validation %}<small>Début {{ archive.date_validation|date:"d/m/Y" }}</small>{% endif %}
                             {% if archive.date_expiration %}<small>Fin {{ archive.date_expiration|date:"d/m/Y" }}</small>{% endif %}

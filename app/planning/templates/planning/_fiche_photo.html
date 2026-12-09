@@ -1,10 +1,12 @@
 <details class="fiche-photo"{% if photo_form.errors %} open{% endif %}>
-    <summary class="crayon-fiche" aria-label="Gérer ma photo" title="Gérer ma photo"><span aria-hidden="true">✎</span></summary>
+    <summary class="crayon-fiche" aria-label="Gérer ma photo" title="Gérer ma photo">{% include "planning/_icone.html" with nom="pencil" only %}</summary>
     <div class="fiche-edition bloc-edition-fiche">
         <h2>Ma photo</h2>
         <form method="post" enctype="multipart/form-data" action="{% url 'photo_personnelle' %}{{ parametres_annuaire }}" data-modifications>
             {% csrf_token %}
-            {{ photo_form.as_div }}
+            {% include "planning/composants/erreurs_formulaire.html" with formulaire=photo_form only %}
+            {% for champ in photo_form.hidden_fields %}{{ champ }}{% endfor %}
+            {% for champ in photo_form.visible_fields %}{% include "planning/composants/champ.html" with champ=champ only %}{% endfor %}
             <p class="texte-secondaire-agents">JPEG, PNG ou WebP · 10 Mo maximum</p>
             <div class="profil-actions">
                 <button class="bouton-agents bouton-agents-principal" type="submit">{% if photo_visible %}Remplacer la photo{% else %}Ajouter une photo{% endif %}</button>

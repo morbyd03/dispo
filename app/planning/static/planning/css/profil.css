@@ -59,7 +59,7 @@
 .journal-table { min-width: 49rem; }
 .journal-table :is(th, td) { padding: .6rem; vertical-align: top; }
 .journal-table td:first-child { white-space: nowrap; }
-.journal-table th { background: var(--surface-alt); }
+.journal-table thead th { background: var(--surface-alt); }
 .journal-table tbody tr:nth-child(even) { background: var(--surface-alt); }
 .journal-table [data-tri-actif] { font-weight: 750; }
 .journal-etiquette {
@@ -81,16 +81,11 @@
 .demande-attente summary { scroll-margin-top: 4.5rem; }
 .journal-actions .journal-table :is(th,td) { padding-block: .5rem; }
 
-.journal-aide-defilement { display: none; }
-@media (max-width: 900px) {
-    .journal-aide-defilement { display: block; font-size: .85rem; color: var(--text-muted); }
-}
-
 .profil-container .demande-attente label.fiche-case { display: flex; align-items: flex-start; }
 .journal-actions [hidden] { display: none; }
 .journal-table { overflow-wrap: normal; }
 .journal-table :is(th,td):nth-child(2) { white-space: nowrap; }
-.journal-table th { white-space: nowrap; }
+.journal-table thead th { white-space: nowrap; }
 
 .demandes-administratives .demande-attente > p { max-width: var(--largeur-lecture); }
 .demandes-administratives .recherche-annuaire select { width: 100%; }
@@ -197,4 +192,29 @@ details[open] > summary .demande-cible-commande::after { content: " ▾"; }
     .demande-cible-entete { grid-template-columns: minmax(0, 1fr); }
     .demande-cible-commande, .demande-cible-reservee { justify-self: start; }
     .demande-cible-champs :is(input, select) { min-height: 2.75rem; }
+}
+
+.journal-tri-mobile, .journal-libelle-mobile { display: none; }
+.journal-evenement details { font-weight: normal; }
+.journal-evenement summary { min-height: var(--hauteur-controle); }
+@media (max-width: 1000px) {
+    .journal-tri-mobile, .journal-libelle-mobile { display: block; }
+    .journal-tri-mobile ul { padding: 0; list-style: none; }
+    .journal-table { min-width: 0; overflow-wrap: anywhere; }
+    .journal-table, .journal-table tbody { display: block; }
+    .journal-table thead { display: none; }
+    .journal-table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: var(--espace-3);
+        gap: var(--espace-2);
+        margin-block: var(--espace-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+    }
+    .journal-table :is(th, td):nth-child(n) { padding: 0; border: 0; white-space: normal; }
+    .journal-evenement { grid-column: 1 / -1; }
+    .journal-libelle-mobile { color: var(--text-muted); font-size: .85em; }
+    .journal-evenement a { display: inline-flex; align-items: center; min-height: var(--hauteur-controle); }
 }

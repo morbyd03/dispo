@@ -7,27 +7,30 @@
     <div class="contenu-cellule-qualification">
         {% if cellule.basculer %}
         <button type="button" class="basculer-cellule" data-basculer hidden aria-pressed="false"
-                aria-label="{% if cellule.attribution %}Préparer le retrait{% else %}Préparer l’attribution{% endif %} · {{ profil }} · {{ cellule.competence.nom }} · {{ cellule.etat }}"
-                title="{{ cellule.etat }}">
-            {% include "planning/_etat_qualification.html" with code=cellule.code_etat symbole=cellule.symbole etat=cellule.etat only %}
-            <span data-marqueur hidden aria-hidden="true"></span>
+                aria-label="{% if cellule.attribution %}Préparer le retrait{% else %}Préparer l’attribution{% endif %} · {{ profil }} · {{ cellule.competence.nom }} · {{ cellule.etat }}">
+            {% include "planning/composants/etat_cellule_matrice.html" with code=cellule.code_etat libelle=cellule.etat enregistrer=True only %}
+            <span class="etat-cellule-matrice" data-marqueur hidden aria-hidden="true"></span>
         </button>
         {% endif %}
-        <span {% if cellule.basculer %}data-etat-statique{% endif %} class="etat-{{ cellule.code_etat }}"
-              role="img" aria-label="{{ cellule.etat }} · {{ profil }} · {{ cellule.competence.nom }}"
-              title="{{ cellule.etat }}{% if cellule.attribution.date_validation %} · Début {{ cellule.attribution.date_validation|date:'d/m/Y' }}{% endif %}{% if cellule.attribution.date_expiration %} · Fin {{ cellule.attribution.date_expiration|date:'d/m/Y' }}{% endif %}">{{ cellule.symbole }}</span>
+        <span{% if cellule.basculer %} data-etat-statique{% endif %}>
+            {% if cellule.basculer %}
+                {% include "planning/composants/etat_cellule_matrice.html" with code=cellule.code_etat libelle=cellule.etat only %}
+            {% else %}
+                {% include "planning/composants/etat_cellule_matrice.html" with code=cellule.code_etat libelle=cellule.etat verrou=True only %}
+            {% endif %}
+        </span>
         {% if not mode_fonctions %}{% if cellule.attribution or cellule.basculer %}
-        <button type="button" class="dates-cellule" data-dates hidden aria-label="Dates · {{ profil }} · {{ cellule.competence.nom }}"
-                aria-haspopup="dialog"
-                title="Dates de validité{% if cellule.attribution.date_validation %} · Début {{ cellule.attribution.date_validation|date:'d/m/Y' }}{% endif %}{% if cellule.attribution.date_expiration %} · Fin {{ cellule.attribution.date_expiration|date:'d/m/Y' }}{% endif %}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                <rect x="3" y="5" width="18" height="16" rx="2"/>
-                <path d="M7 3v5m10-5v5M3 10h18m-14 5h3m4 0h3"/>
-            </svg>
-        </button>
-        {% endif %}
-        {% endif %}
+        <div class="validite-cellule">
+            <small data-date-cellule{% if not cellule.attribution.date_expiration and not cellule.attribution.date_validation %} hidden{% endif %}>
+                {% if cellule.attribution.date_expiration %}Fin {{ cellule.attribution.date_expiration|date:'d/m/Y' }}
+                {% elif cellule.attribution.date_validation %}Début {{ cellule.attribution.date_validation|date:'d/m/Y' }}{% endif %}
+            </small>
+            <button type="button" class="dates-cellule" data-dates hidden aria-label="Dates · {{ profil }} · {{ cellule.competence.nom }}" aria-haspopup="dialog">
+                {% include "planning/_icone.html" with nom="calendar" only %} Dates
+            </button>
+        </div>
+        {% endif %}{% endif %}
         <span data-etat-attente class="texte-accessible"></span>
-        {% if not cellule.basculer %}<span data-marqueur hidden aria-hidden="true"></span>{% endif %}
+        {% if not cellule.basculer %}<span class="etat-cellule-matrice" data-marqueur hidden></span>{% endif %}
     </div>
 </td>

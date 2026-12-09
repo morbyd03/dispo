@@ -72,9 +72,12 @@ de protection des données.
       animations a été validé automatiquement dans Firefox. L’image
       standard finale est active en recette locale.
       [Rapport C3](docs/LIVRAISON_MISSION_04_SEXIES_C3.md)
-- [ ] Sexies D · prochaine mission, harmonisation générale des
-      interfaces existantes.
-- [ ] Sexies E · effectuer la recette finale de l’harmonisation.
+- [x] Sexies D · harmonisation générale des interfaces existantes,
+      validée et active en recette locale. Retour initial favorable.
+      D-R01 lève l’unique réserve et obtient 18/18 en recette humaine,
+      sans remarque ni anomalie restante. OBS-030 est validée.
+      [Rapport D](docs/LIVRAISON_MISSION_04_SEXIES_D.md)
+- [ ] Sexies E · prochaine mission, recette finale de l’harmonisation.
 
 [Conventions ergonomiques](docs/design/mission-04-sexies-b/CONVENTIONS.md) ·
 [Conservation de l’audit](docs/audit/CONSERVATION_SEXIES_A.md)

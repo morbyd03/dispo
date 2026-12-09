@@ -206,73 +206,78 @@
     display: block;
 }
 
+.matrice-qualifications :is(th[data-ordre-colonne], td.cellule-qualification) {
+    min-inline-size: 8rem;
+}
+.matrice-qualifications th[data-ordre-colonne] {
+    overflow-wrap: normal;
+    hyphens: none;
+}
 .matrice-qualifications td.cellule-qualification {
     position: relative;
-    padding: 0;
-    min-width: 7rem;
+    padding: .125rem .25rem;
     text-align: center;
+    overflow-wrap: normal;
 }
-
 .contenu-cellule-qualification {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-block-size: 2.5rem;
+}
+.etat-cellule-matrice, .validite-cellule {
+    display: inline-flex;
     align-items: center;
-    gap: .2rem;
-    min-height: 2.3rem;
-    font-size: 1rem;
-    font-weight: 700;
+    justify-content: center;
+    gap: .25rem;
 }
-
-.cellule-qualification:has(.dates-cellule:not([hidden])) .contenu-cellule-qualification {
-    padding-inline-end: 1.45rem;
+.etat-cellule-matrice {
+    max-inline-size: 100%;
+    font-size: .75rem;
+    font-weight: 650;
+    line-height: 1.25;
+    color: var(--text-muted);
 }
+.etat-cellule-matrice > :is(.dispo-icone, .glyphe-cellule-matrice) {
+    flex: none;
+    inline-size: .875rem;
+    block-size: .875rem;
+}
+.glyphe-cellule-matrice { font-weight: 750; }
+.etat-cellule-matrice:is(.etat-valide, .etat-present, [data-ton-cellule="present"], [data-ton-cellule="attribution"]) { color: var(--success); }
+.etat-cellule-matrice.etat-future { color: var(--info); }
+.etat-cellule-matrice.etat-expiration_proche { color: var(--warning); }
+.etat-cellule-matrice:is(.etat-expiree, [data-ton-cellule="retrait"], [data-ton-cellule="obsolete"]) { color: var(--danger); }
+.etat-cellule-matrice[data-ton-cellule="absent"] { color: var(--text-muted); }
+.validite-cellule { flex-wrap: wrap; }
+.validite-cellule small { font-size: .7rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .qualifications-collectives :is(.basculer-cellule, .dates-cellule) {
     display: inline-flex;
     justify-content: center;
     align-items: center;
     gap: .2rem;
-    position: absolute;
-    padding: 0;
     border: 0;
-    font: inherit;
+    border-radius: var(--rayon-controle);
+    padding: .1rem .2rem;
     color: var(--text);
     background: transparent;
     cursor: pointer;
 }
+.qualifications-collectives .basculer-cellule { width: 100%; min-block-size: 1.875rem; }
+.qualifications-collectives .dates-cellule { min-block-size: 1.75rem; font-size: .72rem; color: var(--text-muted); }
+.dates-cellule .dispo-icone { inline-size: .875rem; block-size: .875rem; }
+.qualifications-collectives :is(.basculer-cellule, .dates-cellule):hover { background: var(--surface-hover); }
+.qualifications-collectives :is(.basculer-cellule, .dates-cellule):focus-visible { outline-offset: -2px; }
 
-.qualifications-collectives .basculer-cellule {
-    inset: 0;
-    width: 100%;
+.matrice-qualifications td.cellule-qualification:is(.prevu-attribuer, .prevu-retirer, .prevu-modifier),
+.matrice-qualifications td.cellule-qualification:has([data-ton-cellule="attribution"], [data-ton-cellule="retrait"], [data-ton-cellule="obsolete"]) {
+    background: var(--warning-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 40%, transparent);
 }
-
-.cellule-qualification:has(.dates-cellule:not([hidden])) .basculer-cellule {
-    padding-inline-end: 1.45rem;
-}
-
-.qualifications-collectives .dates-cellule {
-    z-index: 1;
-    top: 50%;
-    inset-inline-end: .15rem;
-    transform: translateY(-50%);
-    width: 1.65rem;
-    height: 1.85rem;
-    border-radius: .3rem;
-    color: var(--text-muted);
-}
-
-.qualifications-collectives .basculer-cellule:hover {
-    box-shadow: inset 0 0 0 2px var(--border);
-}
-
-.qualifications-collectives .dates-cellule:hover {
-    color: var(--text);
-    background: var(--surface-hover);
-}
-
-.qualifications-collectives :is(.basculer-cellule, .dates-cellule):focus-visible {
-    outline-offset: -2px;
-}
+.matrice-qualifications td.cellule-qualification.operation-obsolete { background: var(--danger-bg); }
+.operation-obsolete .etat-cellule-matrice[data-marqueur] { color: var(--danger); text-decoration: none; }
+.cellule-qualification:has([data-marqueur]:not([hidden])) [data-etat-enregistre] { display: none; }
 
 .qualifications-collectives .changement-attributions,
 .prevu-attribuer [data-marqueur],
@@ -296,12 +301,12 @@
     font-weight: 800;
 }
 
-.prevu-modifier [data-marqueur]::after {
+.prevu-modifier [data-marqueur]:not(.etat-cellule-matrice)::after {
     content: " ◷";
     font-size: .72em;
 }
 
-.operation-obsolete [data-marqueur] {
+.operation-obsolete [data-marqueur]:not(.etat-cellule-matrice) {
     text-decoration: line-through;
 }
 
@@ -439,39 +444,14 @@
         --largeur-prenom: var(--largeur-nom);
     }
 
-    .matrice-qualifications td.cellule-qualification {
-        min-width: 7rem;
+    .qualifications-collectives :is(.basculer-cellule, .dates-cellule) {
+        min-block-size: 2.75rem;
     }
-
-    .contenu-cellule-qualification {
-        min-height: 2.9rem;
-    }
-
-    .qualifications-collectives .dates-cellule {
-        width: 2.75rem;
-        height: 2.75rem;
-    }
-
-    .cellule-qualification:has(.dates-cellule:not([hidden])) .contenu-cellule-qualification,
-    .cellule-qualification:has(.dates-cellule:not([hidden])) .basculer-cellule {
-        padding-inline-end: 2.5rem;
-    }
-}
-
-.cellule-qualification:is(.prevu-attribuer, .prevu-retirer, .prevu-modifier) .symbole-qualification,
-.cellule-qualification:is(.prevu-attribuer, .prevu-retirer, .prevu-modifier) .contenu-cellule-qualification > span[role="img"] {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
 }
 
 [data-matrice-droits] .onglets-matrice { flex-wrap: wrap; }
-[data-matrice-droits] [data-symbole] { font-size: 1.2rem; }
-[data-matrice-droits] .cellule-qualification label { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; cursor: pointer; }
 [data-matrice-droits][data-interactif] input[data-cle] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
 [data-matrice-droits] label:has(input[data-cle]:focus-visible) { outline: 2px solid var(--primary-text); }
-[data-matrice-droits] .cellule-qualification details { color: var(--info, LinkText); }
 [data-matrice-droits] [data-creation] input:not([type="checkbox"]) { max-width: 100%; }
 
 .dispo-poignee-matrice {

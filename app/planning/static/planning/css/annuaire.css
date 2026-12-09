@@ -31,13 +31,13 @@
 
 .annuaire-contact a {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: .35rem;
     color: var(--text);
     text-decoration: none;
 }
 .annuaire-contact a:hover, .annuaire-fiche:hover { text-decoration: underline; }
-.annuaire-contact a span[aria-hidden] { color: var(--text-muted); flex-shrink: 0; }
+.annuaire-contact a .dispo-icone { color: var(--text-muted); flex-shrink: 0; }
 .annuaire-fiche { text-decoration: none; }
 .annuaire-agents th:first-child { width: 3.5rem; }
 .annuaire-agents tbody tr:nth-child(even) { background: var(--surface-alt); }
@@ -46,7 +46,6 @@
     .recherche-annuaire[data-active] .recherche-annuaire-tri,
     .recherche-annuaire[data-active] .recherche-annuaire-filtres > summary { display: none; }
     .recherche-annuaire[data-active] details > div { padding: 0; }
-    .annuaire-contact a span[aria-hidden] { display: none; }
 }
 @media (min-width: 1200px) {
     .annuaire-contact a[href^="tel:"] { white-space: nowrap; }
@@ -84,7 +83,7 @@
     .annuaire-agents td { border: 0; padding: 0; grid-column: 2; }
     .annuaire-agents .annuaire-photo { grid-column: 1; grid-row: 1 / span 3; }
     .annuaire-agents :is(.annuaire-matricule, .annuaire-fonctions, .annuaire-etat) { color: var(--text-muted); font-size: .8rem; }
-    .annuaire-fiche { display: flex; flex-wrap: wrap; column-gap: .3em; align-items: center; min-height: 1.65rem; }
-    .annuaire-contact a { min-height: 1.6rem; padding-block: .15rem; }
+    .annuaire-fiche { display: flex; flex-wrap: wrap; column-gap: .3em; align-items: center; min-height: var(--hauteur-controle); }
+    .annuaire-contact a { min-height: var(--hauteur-controle); padding-block: .15rem; }
     .annuaire-contact a span:last-child { overflow-wrap: anywhere; min-width: 0; }
 }

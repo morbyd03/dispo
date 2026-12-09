@@ -4,18 +4,13 @@
 <header class="entete-interface-agents">
     <h1>{% if modification %}Modifier le statut{% else %}Ajouter un statut{% endif %}</h1>
 </header>
-<form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %} class="carte-interface-agents formulaire-statut">
+<form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %} class="carte-interface-agents formulaire-statut dispo-formulaire-vertical">
     {% csrf_token %}
-    {{ formulaire.non_field_errors }}
+    {% include "planning/composants/erreurs_formulaire.html" with formulaire=formulaire only %}
     {{ formulaire.version }}{{ formulaire.version.errors }}
     {% for champ in formulaire.visible_fields %}
         {% if champ.name != "confirmer" %}
-            <div class="champ-interface-agents{% if champ.name == 'mobilisable' %} case-interface-agents{% endif %}">
-                {{ champ.label_tag }}
-                {{ champ }}
-                {{ champ.errors }}
-                {% if champ.help_text %}<small id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</small>{% endif %}
-            </div>
+            {% include "planning/composants/champ.html" with champ=champ only %}
         {% endif %}
     {% endfor %}
     {% if utilise %}
@@ -25,9 +20,7 @@
             <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
         </div>
     {% endif %}
-    <div class="actions-interface-agents">
-        <button class="bouton-agents bouton-agents-principal" type="submit">Enregistrer</button>
-        <a class="bouton-agents" href="{% url 'liste_statuts_disponibilite' %}">Annuler</a>
-    </div>
+    {% url 'liste_statuts_disponibilite' as retour %}
+    {% include "planning/composants/actions_formulaire.html" with libelle_action="Enregistrer" annulation=retour only %}
 </form>
 {% endblock %}

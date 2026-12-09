@@ -1,9 +1,9 @@
 {% if numero %}
 <a href="tel:{{ numero|cut:' '|cut:'.'|cut:'-'|cut:'('|cut:')' }}">
-    {% if annuaire %}<span aria-hidden="true">☎</span>{% endif %}<span>{{ numero }}</span>
+    {% if annuaire %}{% include "planning/_icone.html" with nom="smartphone" only %}{% endif %}<span>{{ numero }}</span>
 </a>
 {% elif courriel %}
 <a href="mailto:{{ courriel|urlencode:'@+' }}">
-    {% if annuaire %}<span aria-hidden="true">✉</span>{% endif %}<span>{{ courriel }}</span>
+    {% if annuaire %}{% include "planning/_icone.html" with nom="mail" only %}{% endif %}<span>{{ courriel }}</span>
 </a>
 {% else %}—{% endif %}

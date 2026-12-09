@@ -8,11 +8,11 @@
         <form class="profil-card" method="get" action="{{ url_journal }}" data-recherche-dynamique="resultats-journal">
             <input type="hidden" name="tri" value="{{ tri }}" data-defaut="date">
             <input type="hidden" name="ordre" value="{{ ordre }}" data-defaut="desc">
-            <div class="journal-recherche">{{ formulaire.recherche.as_field_group }}</div>
+            <div class="journal-recherche">{% include "planning/composants/champ.html" with champ=formulaire.recherche only %}</div>
             <details data-panneau-filtres open>
-                <summary>Filtres</summary>
+                <summary>Filtres <span data-nombre-filtres></span></summary>
                 <div class="journal-filtres">
-                    {% for champ in formulaire %}{% if champ.name != "recherche" %}<div>{{ champ.as_field_group }}</div>{% endif %}{% endfor %}
+                    {% for champ in formulaire %}{% if champ.name != "recherche" %}{% include "planning/composants/champ.html" with champ=champ only %}{% endif %}{% endfor %}
                 </div>
             </details>
             <div class="profil-actions">

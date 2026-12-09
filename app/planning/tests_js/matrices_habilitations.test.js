@@ -29,14 +29,16 @@ test("seule la version confirmée du lot de cet onglet est effacée", () => {
     assert.equal(donnees.get("gestion"), "autre lot");
 });
 
-test("une opération remplace le symbole enregistré et une révision obsolète signale le conflit", () => {
-    const {symboleOperation} = navigateur();
-    assert.equal(symboleOperation(false, null, "r1"), "–");
-    assert.equal(symboleOperation(false, ["1/2", "r1", true], "r1"), "✓");
-    assert.equal(symboleOperation(true, ["1/2", "r1", false], "r1"), "×");
-    assert.equal(symboleOperation(true, null, "r1"), "✓");
-    assert.equal(symboleOperation(false, null, "r1", true), "");
-    assert.equal(symboleOperation(true, ["1/2", "r1", false], "r2"), "!");
+test("les états affichés distinguent droits directs, héritage, lot et révisions obsolètes", () => {
+    const {presentationCellule} = navigateur();
+    const lire = (...parametres) => Array.from(presentationCellule(...parametres));
+    assert.deepEqual(lire(false, null, "r1"), ["–", "Absent", "absent"]);
+    assert.deepEqual(lire(true, null, "r1"), ["✓", "Attribué", "present"]);
+    assert.deepEqual(lire(true, null, "r1", "individuelles", true), ["✓", "Droit direct", "present"]);
+    assert.deepEqual(lire(false, null, "r1", "individuelles", true), ["–", "Sans droit direct", "absent"]);
+    assert.deepEqual(lire(false, ["1/2", "r1", true], "r1"), ["✓", "Attribution prévue", "attribution"]);
+    assert.deepEqual(lire(true, ["1/2", "r1", false], "r1"), ["×", "Retrait prévu", "retrait"]);
+    assert.deepEqual(lire(true, ["1/2", "r1", false], "r2"), ["!", "Modification obsolète", "obsolete"]);
 });
 
 function element(attributs = {}) {
@@ -56,13 +58,20 @@ function element(attributs = {}) {
 
 function monterMatrice(donnees, mode = "profils") {
     const lignes = ["1", "2", "3"].map(id => {
-        const symbole = {};
-        const champs = ["4", "5"].map(colonne => element({
-            dataset: {cle: id + "/" + colonne, revision: "r1", present: id === "2" ? "1" : "0"},
-            parentElement: {querySelector: () => symbole},
-            closest: () => ({title: "Agent " + id}),
-            matches: selecteur => selecteur === "[data-cle]",
-        }));
+        const champs = ["4", "5"].map(colonne => {
+            const symbole = {};
+            const libelle = {};
+            const etat = element({
+                dataset: {},
+                querySelector: selecteur => selecteur === "[data-symbole]" ? symbole : libelle,
+            });
+            return element({
+                dataset: {cle: id + "/" + colonne, revision: "r1", present: id === "2" ? "1" : "0"},
+                libelle,
+                closest: () => ({title: "Agent " + id, querySelector: () => etat}),
+                matches: selecteur => selecteur === "[data-cle]",
+            });
+        });
         return element({champs, closest: () => ({querySelectorAll: () => champs})});
     });
     let visibles = lignes;
@@ -129,6 +138,7 @@ test("les lots et compteurs restent indépendants lorsqu’on passe d’un ongle
     const profils = monterMatrice(stockage);
     assert.equal(profils.barre.hidden, true);
     profils.clic(profils.lignes[0].champs[0]);
+    assert.equal(profils.lignes[0].champs[0].libelle.textContent, "Attribution prévue");
     assert.equal(profils.barre.hidden, false);
     const droits = monterMatrice(stockage, "individuelles");
     assert.equal(droits.onglets[0].compteur.textContent, "(1)");

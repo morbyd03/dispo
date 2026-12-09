@@ -1,13 +1,13 @@
 {% extends "planning/referentiels_base.html" %}
 
 {% block referentiel %}
-<header class="entete-interface-agents">
+<header class="entete-interface-agents dispo-entete-creation">
     <div>
         <p>Référentiels</p>
         <h1>Statuts de disponibilité</h1>
     </div>
     {% if droit_statuts %}
-    <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_statut_disponibilite' %}">Ajouter un statut</a>
+    <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_statut_disponibilite' %}">{% include "planning/_icone.html" with nom="plus" only %} Ajouter un statut</a>
     {% endif %}
 </header>
 {% include "planning/_filtres_referentiels.html" %}

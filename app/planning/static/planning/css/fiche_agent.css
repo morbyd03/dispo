@@ -3,10 +3,12 @@
 .fiche-onglets {
     display: flex;
     flex-wrap: wrap;
-    gap: .3rem;
+    gap: .12rem .25rem;
+    padding-block: .3rem;
 }
 .fiche-onglets a {
-    padding: .6rem .8rem;
+    padding: .55rem clamp(.35rem, .9vw, .75rem);
+    font-size: .92rem;
     color: var(--text);
     text-decoration: none;
     border: 1px solid transparent;
@@ -99,8 +101,6 @@
 }
 .interface-agents .retour-fiche { color: var(--text-muted); }
 .retour-fiche:hover { text-decoration: underline; }
-.fiche-onglets { gap: .12rem .25rem; padding-block: .3rem; }
-.fiche-onglets a { padding: .55rem clamp(.35rem, .9vw, .75rem); font-size: .92rem; }
 .fiche-panneau { max-width: 73rem; }
 .fiche-panneau .fiche-titre-rubrique { font-size: 1.3rem; margin-bottom: .75rem; }
 .fiche-rubrique { margin-block: .5rem; }
@@ -227,7 +227,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: .75rem 1.5rem;
-    max-width: 42rem;
+    max-width: 60rem;
     margin-block: 0;
 }
 .identite-fiche dt, .champs-fiche label { font-size: .9rem; font-weight: 650; }

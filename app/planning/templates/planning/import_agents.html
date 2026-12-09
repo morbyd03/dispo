@@ -2,215 +2,106 @@
 
 {% block title %}Importer les agents · {{ dispo_name }}{% endblock %}
 
-{% block extra_head %}
-<style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font-interface);
-        }
-        header {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 20px 30px;
-        }
-        .barre {
-            max-width: 1200px;
-            margin: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-        }
-        a { color: var(--primary-text); text-decoration: none; }
-        main {
-            max-width: 1200px;
-            margin: 35px auto;
-            padding: 0 24px;
-        }
-        h1 { margin-bottom: 8px; }
-        .description { color: var(--text-muted); }
-        .carte {
-            margin-top: 28px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-        th, td {
-            padding: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-        th { background: var(--surface-alt); }
-        .inactif { color: var(--danger); }
-        .vide { padding: 24px; }
-
-    .dispo-content input:not([type="checkbox"]):not([type="radio"]),
-    .dispo-content select,
-    .dispo-content textarea {
-        background: var(--input-bg);
-        color: var(--text);
-        border-color: var(--border);
-    }
-
-    .dispo-content input:focus,
-    .dispo-content select:focus,
-    .dispo-content textarea:focus {
-        outline: 2px solid var(--primary-text);
-        outline-offset: 2px;
-    }
-
-    .dispo-content input[type="checkbox"],
-    .dispo-content input[type="radio"] {
-        accent-color: var(--primary);
-    }
-
-</style>
-{% endblock %}
-
-
 {% block content %}
-<main>
+<main class="interface-agents dispo-echanges">
     <h1>Importer les agents</h1>
 
-    <p class="description">
+    <p class="dispo-texte-secondaire">
         Créer ou actualiser les profils des agents
         à partir d'un fichier CSV.
     </p>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div role="status"
-                 style="margin: 16px 0;
-                        padding: 14px;
-                        border: 1px solid var(--border);
-                        border-radius: 8px;
-                        background: var(--surface);
-                        color: var(--text);">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
+    {% include "planning/_messages_profil.html" %}
 
-    <div class="carte" style="padding: 24px;">
-        <h2>Sélectionner un fichier</h2>
+    <div class="dispo-grille-panneaux">
+        <div class="dispo-surface dispo-panneau">
+            <h2>Sélectionner un fichier</h2>
 
-        <form method="post" enctype="multipart/form-data" data-modifications data-protection-saisie data-soumission-unique>
-            {% csrf_token %}
+            <form method="post" class="dispo-formulaire-vertical" enctype="multipart/form-data" data-modifications data-protection-saisie data-soumission-unique>
+                {% csrf_token %}
 
-            {{ formulaire.non_field_errors }}
+                {% include "planning/composants/erreurs_formulaire.html" with formulaire=formulaire only %}
+                {% include "planning/composants/champ.html" with champ=formulaire.fichier only %}
+                <button type="submit" class="dispo-bouton dispo-bouton-principal">
+                    {% include "planning/_icone.html" with nom="file-up" only %}
+                    Analyser le fichier
+                </button>
+            </form>
+
+            <p class="dispo-texte-secondaire">
+                Aucune modification des agents ne sera
+                effectuée avant votre confirmation.
+            </p>
+        </div>
+
+        <div class="dispo-surface dispo-panneau">
+            <h2>Préparer le fichier CSV</h2>
 
             <p>
-                {{ formulaire.fichier.label_tag }}
+                Utilisez un fichier encodé en UTF-8,
+                avec des colonnes séparées par des points-virgules.
+            </p>
+
+            <h3>Colonnes obligatoires</h3>
+
+            <ul>
+                <li>matricule</li>
+                <li>nom</li>
+                <li>prenom</li>
+                <li>grade</li>
+                <li>email</li>
+            </ul>
+
+            <h3>Colonnes facultatives</h3>
+
+            <ul>
+                <li>telephone</li>
+                <li>fonction</li>
+                <li>Codes des compétences du référentiel actif</li>
+            </ul>
+
+            <p>
+                Pour les compétences :
+                1 signifie attribuer,
+                0 signifie retirer,
+                une cellule vide signifie ne rien modifier.
             </p>
 
             <p>
-                {{ formulaire.fichier }}
+                Plusieurs fonctions peuvent être séparées
+                par le caractère |.
             </p>
 
-            {% if formulaire.fichier.errors %}
-                <div role="alert"
-                     style="color: var(--danger);">
-                    {{ formulaire.fichier.errors }}
-                </div>
-            {% endif %}
-
-            <p class="description">
-                {{ formulaire.fichier.help_text }}
+            <p>
+                Vous pouvez partir d'un
+                <a href="{% url 'export_agents' %}">
+                    export CSV de réimportation
+                </a>
+                pour retrouver les colonnes utilisées
+                dans votre installation.
             </p>
+        </div>
 
-            <button type="submit"
-                    style="background: var(--primary);
-                           color: white;
-                           padding: 12px 20px;
-                           border: 0;
-                           border-radius: 7px;
-                           font-weight: bold;
-                           cursor: pointer;">
-                Analyser le fichier
-            </button>
-        </form>
+        <div class="dispo-surface dispo-panneau">
+            <h2>Règles de sécurité</h2>
 
-        <p class="description">
-            Aucune modification des agents ne sera
-            effectuée avant votre confirmation.
-        </p>
+            <ul>
+                <li>Les matricules doivent conserver leurs zéros initiaux.</li>
+                <li>Les adresses e-mail sont obligatoires et uniques.</li>
+                <li>Aucune adresse e-mail n'est générée automatiquement.</li>
+                <li>Les changements d'adresse e-mail suivent une procédure distincte.</li>
+                <li>Les agents absents du fichier ne sont pas supprimés.</li>
+                <li>Les mots de passe et les droits existants sont conservés.</li>
+                <li>Aucun courriel d'activation n'est envoyé automatiquement.</li>
+                <li>Les retraits de qualifications nécessitent une confirmation spécifique.</li>
+            </ul>
+
+            <p class="dispo-texte-secondaire">
+                La confirmation d'une prévisualisation est
+                possible pendant 30 minutes.
+            </p>
+        </div>
+
     </div>
-
-    <div class="carte" style="padding: 24px;">
-        <h2>Préparer le fichier CSV</h2>
-
-        <p>
-            Utilisez un fichier encodé en UTF-8,
-            avec des colonnes séparées par des points-virgules.
-        </p>
-
-        <h3>Colonnes obligatoires</h3>
-
-        <ul>
-            <li>matricule</li>
-            <li>nom</li>
-            <li>prenom</li>
-            <li>grade</li>
-            <li>email</li>
-        </ul>
-
-        <h3>Colonnes facultatives</h3>
-
-        <ul>
-            <li>telephone</li>
-            <li>fonction</li>
-            <li>Codes des compétences du référentiel actif</li>
-        </ul>
-
-        <p>
-            Pour les compétences :
-            1 signifie attribuer,
-            0 signifie retirer,
-            une cellule vide signifie ne rien modifier.
-        </p>
-
-        <p>
-            Plusieurs fonctions peuvent être séparées
-            par le caractère |.
-        </p>
-
-        <p>
-            Vous pouvez partir d'un
-            <a href="{% url 'export_agents' %}">
-                export CSV de réimportation
-            </a>
-            pour retrouver les colonnes utilisées
-            dans votre installation.
-        </p>
-    </div>
-
-    <div class="carte" style="padding: 24px;">
-        <h2>Règles de sécurité</h2>
-
-        <ul>
-            <li>Les matricules doivent conserver leurs zéros initiaux.</li>
-            <li>Les adresses e-mail sont obligatoires et uniques.</li>
-            <li>Aucune adresse e-mail n'est générée automatiquement.</li>
-            <li>Les changements d'adresse e-mail suivent une procédure distincte.</li>
-            <li>Les agents absents du fichier ne sont pas supprimés.</li>
-            <li>Les mots de passe et les droits existants sont conservés.</li>
-            <li>Aucun courriel d'activation n'est envoyé automatiquement.</li>
-            <li>Les retraits de qualifications nécessitent une confirmation spécifique.</li>
-        </ul>
-
-        <p class="description">
-            La confirmation d'une prévisualisation est
-            possible pendant 30 minutes.
-        </p>
-    </div>
-
 </main>
 {% endblock %}

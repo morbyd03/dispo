@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}Connexion{% endblock %} — {{ dispo_name }}</title>
+    {% include "planning/_theme_head.html" %}
+    <link rel="stylesheet" href="{% static 'planning/css/composants.css' %}">
+
+    <style>
+        body {
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: var(--espace-page);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 26.25rem;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .login-card h1, .subtitle, .login-aide { text-align: center; }
+        .logo {
+            display: block;
+            width: clamp(5rem, 24vw, 8rem);
+            aspect-ratio: 1;
+            object-fit: contain;
+            margin: 0 auto var(--espace-4);
+        }
+        .login-card label:has(input[type="checkbox"]) {
+            display: flex;
+            align-items: center;
+            gap: var(--espace-2);
+            min-height: var(--hauteur-controle);
+        }
+        .login-card form > button { width: 100%; }
+        .login-aide { margin-block-end: 0; }
+    </style>
+</head>
+
+<body{% if dispo_preproduction %} class="dispo-with-preproduction"{% endif %}>
+    {% include "planning/_bandeau_preproduction.html" %}
+    <main class="login-card dispo-surface dispo-panneau">
+        {% include "planning/_bouton_theme.html" %}
+        <img class="logo"
+             src="{% static dispo_logo %}"
+             alt="Logo du centre">
+
+        {% block parcours_compte %}{% endblock %}
+    </main>
+</body>
+</html>

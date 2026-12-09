@@ -12,7 +12,12 @@
 {% block content %}
 <main class="interface-agents qualifications-collectives" data-matrice-droits="{{ mode }}" data-stockage="{{ stockage }}" data-termine="{{ lot_termine|default:'' }}">
 {{ restauration|json_script:"restauration-lot" }}
-<h1>Habilitations</h1>
+<header class="entete-interface-agents dispo-entete-creation">
+    <h1>Habilitations</h1>
+    {% if mode == "gestion" %}
+    <button type="button" class="dispo-bouton dispo-bouton-principal" data-ajouter hidden>{% include "planning/_icone.html" with nom="plus" only %} Ajouter un profil</button>
+    {% endif %}
+</header>
 {% include "planning/_messages_profil.html" %}
 {% if erreur %}<p class="carte-interface-agents message-habilitations" role="alert">{{ erreur }}</p>{% endif %}
 <nav class="onglets-matrice dispo-onglets" aria-label="Habilitations">{% for cle, titre in onglets %}
@@ -36,12 +41,14 @@
 </form>
 {% else %}{% include "planning/_recherche_matrice.html" %}{% endif %}
 <p data-etat-recherche role="status"></p>
-<p class="legende-qualifications carte-interface-agents"><span>✓ Attribué · – Absent</span> {% if mode == "individuelles" %}<span>🛡 Hérité (ouvrir pour voir les sources)</span>{% endif %} <span class="changement-attributions">✓ Attribution prévue</span> <span class="changement-retraits">× Retrait prévu</span></p>
-{% if mode == "gestion" %}
-<div class="habilitations-creation">
-    <button type="button" class="bouton-agents" data-ajouter hidden>Ajouter un profil</button>
-</div>
-{% endif %}
+<ul class="legende-qualifications carte-interface-agents" aria-label="États des habilitations et modifications prévues">
+    <li>{% include "planning/_icone.html" with nom="check" only %} {% if mode == "individuelles" %}Droit direct{% else %}Attribué{% endif %}</li>
+    <li><span aria-hidden="true">–</span> Absent</li>
+    {% if mode == "individuelles" %}<li>{% include "planning/_icone.html" with nom="shield-check" only %} Hérité (ouvrir pour voir les sources)</li>{% endif %}
+    <li>{% include "planning/_icone.html" with nom="lock-keyhole" only %} Lecture seule</li>
+    <li class="changement-attributions">{% include "planning/_icone.html" with nom="check" only %} Attribution prévue</li>
+    <li class="changement-retraits">{% include "planning/_icone.html" with nom="x" only %} Retrait prévu</li>
+</ul>
 {% include "planning/composants/ordre_matrice.html" with type_matrice=mode only %}
 <div id="resultats-matrice">{% include "planning/_table_habilitations.html" %}</div>
 {% if mode == "gestion" %}
@@ -64,8 +71,8 @@
 <div data-barre-lot class="barre-lot-qualifications carte-interface-agents"><output role="status" data-bilan></output>
 <details data-masquees hidden><summary>Opérations masquées</summary><ul></ul></details>
 <a class="bouton-agents" id="montrer-lot" hidden href="{{ url_filtres }}?desactives=on&amp;archives=on">Réafficher tout le lot</a>
-<button data-abandon hidden type="button" class="bouton-agents">Annuler le lot</button>
-<button type="submit" form="lot-droits" class="bouton-agents bouton-agents-principal">Prévisualiser le lot</button></div>
+<button data-abandon hidden type="button" class="bouton-agents">Annuler</button>
+<button type="submit" form="lot-droits" class="bouton-agents bouton-agents-principal">Vérifier les modifications</button></div>
 {% if mode == "gestion" %}
 <dialog class="dialogue-qualification panneau-profil-habilitation" data-panneau-profil aria-label="Profil d’habilitations">
     <form method="dialog" class="actions-interface-agents"><button class="bouton-agents">Fermer le panneau</button></form>

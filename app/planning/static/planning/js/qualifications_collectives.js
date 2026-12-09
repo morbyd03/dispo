@@ -152,11 +152,22 @@ function activerMatrice() {
         element.classList.toggle("operation-obsolete", obsolete);
         annonce.textContent = action ? (obsolete ? "Modification obsolète" : MARQUEURS[action].libelle) : "";
         marqueur.hidden = !action;
-        marqueur.textContent = action ? MARQUEURS[action].symbole : "";
+        marqueur.textContent = action ? (obsolete ? "! Modification obsolète" : action === "modifier" ?
+            "◷ Dates à modifier" : `${MARQUEURS[action].symbole} ${MARQUEURS[action].libelle}`) : "";
         if (bouton) {
             bouton.setAttribute("aria-pressed", String(action === "attribuer" || action === "retirer"));
+            bouton.setAttribute("aria-description", annonce.textContent);
         }
         if (boutonDates) boutonDates.hidden = obsolete || (!etat.attribuee && action !== "attribuer");
+        const date = element.querySelector("[data-date-cellule]");
+        if (date) {
+            const preparees = !obsolete && (action === "attribuer" || action === "modifier");
+            const fin = preparees ? operation.date_expiration : etat.fin;
+            const debut = preparees ? operation.date_validation : etat.debut;
+            date.hidden = !(fin || debut);
+            date.textContent = fin || debut ?
+                `${fin ? "Fin" : "Début"} ${(fin || debut).split("-").reverse().join("/")}` : "";
+        }
     }
 
     function enregistrerOperation(cellule, operation) {

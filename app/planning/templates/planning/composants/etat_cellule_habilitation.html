@@ -1,0 +1,11 @@
+{% if c.modifiable %}
+<label class="commande-cellule-habilitation" title="{{ l.nom }} · {{ c.nom }}">
+    <input type="checkbox" name="cellule" {% if c.preparee %}checked{% endif %}
+           value="{{ c.cle }}|{{ c.revision }}" data-cle="{{ c.cle }}" data-revision="{{ c.revision }}"
+           data-present="{{ c.presente|yesno:'1,0' }}" data-herite="{{ c.sources|yesno:'1,0' }}"
+           aria-label="{{ libelle }} · Préparer ou annuler · {{ l.nom }} · {{ c.nom }}">
+    {% include "planning/composants/etat_cellule_matrice.html" with code=c.presente|yesno:"present,absent" libelle=libelle symbole=symbole actualisable=True only %}
+</label>
+{% else %}
+    {% include "planning/composants/etat_cellule_matrice.html" with code=c.presente|yesno:"present,absent" libelle=libelle symbole=symbole verrou=True only %}
+{% endif %}

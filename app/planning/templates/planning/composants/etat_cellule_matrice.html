@@ -1,0 +1,17 @@
+<span class="etat-cellule-matrice etat-{{ code }}"{% if enregistrer %} data-etat-enregistre{% endif %}>
+    {% if code == "non_attribuee" %}
+        {% include "planning/_icone.html" with nom="circle-minus" only %}
+    {% elif code == "valide" %}
+        {% include "planning/_icone.html" with nom="check" only %}
+    {% elif code == "archivee" %}
+        {% include "planning/_icone.html" with nom="archive" only %}
+    {% elif code == "future" %}
+        {% include "planning/_icone.html" with nom="clock-3" only %}
+    {% elif code == "expiree" or code == "expiration_proche" %}
+        {% include "planning/_icone.html" with nom="triangle-alert" only %}
+    {% else %}
+        <span class="glyphe-cellule-matrice" aria-hidden="true" data-symbole>{{ symbole }}</span>
+    {% endif %}
+    <span{% if actualisable %} data-libelle-cellule{% endif %}>{{ libelle }}</span>
+    {% if verrou %}{% include "planning/_icone.html" with nom="lock-keyhole" only %}<span class="texte-accessible">Lecture seule</span>{% endif %}
+</span>

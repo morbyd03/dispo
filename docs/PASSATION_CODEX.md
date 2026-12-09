@@ -1,6 +1,50 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Clôture de sexies C3 et R01
+## Référence actuelle · Clôture de sexies D et D-R01
+
+Branche `fonctionnalite/profils-agents`, HEAD
+`f516999dc28956c8b07a2fbff4802563abaa0ddf`. Sexies A, B,
+C1, C2 et C3 avec R01 sont les références validées et commitées.
+La recette locale utilise `dispo-local-web:mission-04-sexies-d-final`
+et `latest`, tous deux à l’ID
+`sha256:140b5a66b50adae126fbe52ff011bfe1846da69a6c13be32bee39e9c29351366`.
+Le relevé Docker confirme le conteneur `dispo-local-web-1` en cours
+d’exécution, le volume `dispo-local_dispo_data` sur `/data` en lecture
+et écriture et `branding` sur `/branding` en lecture seule.
+Sauvegarde préventive
+`<sauvegardes-locales>/avant-sexies-d-<horodatage>`.
+
+D harmonise les pages personnelles et de compte, l’annuaire,
+les interfaces d’administration, le journal et les commandes
+des cinq matrices. Les composants C1-C3 et les protections
+existantes sont réutilisés. Aucun modèle ou migration supplémentaire.
+D est validée et prête à être commitée dans l’arbre de travail,
+avec un index vide. L’image standard finale compte 985 réussites
+et 35 tests ignorés sur 1 020 en Django, aucun échec en 68,210 s,
+et 31/31 en JavaScript. `check`, `collectstatic` et le contrôle
+des migrations sont conformes. La suite SQLite sur fichier reste
+acquise sur D initiale (1 019 réussites, un ignoré), le correctif
+D-R01 portant sur la présentation.
+
+La livraison et la procédure de recette sur matériel réel sont
+consignées dans le [rapport D](LIVRAISON_MISSION_04_SEXIES_D.md).
+La future recette E peut reprendre chaque constat dans le
+[suivi des 38 observations de l’audit A](SUIVI_OBSERVATIONS_MISSION_04_SEXIES_D.md).
+La recette humaine de D sur ordinateur et smartphone physique est
+globalement favorable. Sa seule réserve, sur la présentation des
+cellules des matrices, a été levée par D-R01.
+
+Le responsable a validé D-R01 et OBS-030 avec **18/18** contrôles
+conformes, dont 9/9 sur ordinateur et 9/9 sur smartphone physique.
+Les cinq matrices sont validées dans les deux thèmes, sans
+remarque ni anomalie restante.
+
+La prochaine mission est **04 sexies E**, recette finale de
+l’harmonisation, à engager sur instruction explicite.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique · Clôture de sexies C3 et R01
 
 Branche `fonctionnalite/profils-agents`, HEAD de référence
 `dbaa5819d43518965d965547d35a9985f08c0c44`. Les fichiers C3
@@ -32,9 +76,8 @@ conformes. Les résultats avant R01 sur SQLite sur fichier
 (1 019 réussites, un test ignoré), la réversibilité de `0034` sur
 une copie et les contrôles de conservation des données restent acquis.
 
-Le point de reprise suivant est **04 sexies D**, harmonisation
-générale des interfaces existantes, à engager sur instruction
-explicite du responsable.
+À cette clôture, le point de reprise suivant était **04 sexies D**,
+harmonisation générale des interfaces existantes.
 
 [Rapport C3, résultats et point de reprise](LIVRAISON_MISSION_04_SEXIES_C3.md)
 

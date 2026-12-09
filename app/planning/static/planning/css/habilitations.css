@@ -82,45 +82,47 @@
 }
 
 [data-matrice-droits] .symboles-habilitations {
-    position: relative;
     display: flex;
-    align-items: start;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: .15rem;
-    min-block-size: 2.75rem;
+    align-items: center;
+    column-gap: .3rem;
+    min-block-size: 2.5rem;
 }
-
-[data-interactif] .symboles-habilitations label:has([data-herite="1"] + [data-symbole]:empty) {
-    position: absolute;
-    inset: 0;
-}
-
-[data-matrice-droits] .sources-habilitation summary {
-    display: grid;
-    place-items: center;
-    min-inline-size: 2.15rem;
-    min-block-size: 2.75rem;
-    list-style: none;
-}
-
-[data-matrice-droits] .sources-habilitation summary::-webkit-details-marker { display: none; }
-
-[data-matrice-droits] .sources-habilitation {
-    position: relative;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-}
-
-[data-matrice-droits] .sources-habilitation[open] { flex: 1 1 6rem; }
-[data-matrice-droits] .sources-habilitation span { overflow-wrap: anywhere; }
-
+.commande-cellule-habilitation, [data-matrice-droits] .sources-habilitation summary,
 [data-matrice-droits] .droit-nouveau-profil {
-    position: relative;
-    inset: auto;
-    width: auto;
-    min-block-size: 2.75rem;
-    min-inline-size: 2.75rem;
-    padding: 0 .45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    min-block-size: 1.875rem;
+    border-radius: var(--rayon-controle);
+    cursor: pointer;
+}
+.commande-cellule-habilitation { padding-inline: .2rem; }
+[data-matrice-droits] .sources-habilitation summary {
+    list-style: none;
+    color: var(--info);
+    font-size: .75rem;
+    font-weight: 650;
+}
+.sources-habilitation summary .dispo-icone { inline-size: .875rem; block-size: .875rem; }
+.sources-habilitation summary::-webkit-details-marker { display: none; }
+.sources-habilitation[open] { flex-basis: 100%; }
+.sources-habilitation .provenance-habilitations { overflow-wrap: anywhere; font-size: .75rem; }
+[data-matrice-droits] .droit-nouveau-profil {
+    width: 100%;
+    border: 0;
+    background: transparent;
+}
+:is(.commande-cellule-habilitation, .sources-habilitation summary, .droit-nouveau-profil):hover {
+    background: var(--surface-hover);
+}
+@media (max-width: 800px), (pointer: coarse) {
+    .commande-cellule-habilitation, [data-matrice-droits] .sources-habilitation summary,
+    [data-matrice-droits] .droit-nouveau-profil {
+        min-block-size: 2.75rem;
+    }
 }
 
 [data-matrice-droits] .nom-matrice,

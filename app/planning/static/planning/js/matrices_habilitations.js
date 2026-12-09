@@ -10,10 +10,18 @@ function effacerLotConfirme(cle, identifiant) {
     } catch { /* Stockage facultatif. */ }
 }
 
-function symboleOperation(present, op, revision, herite = false) {
-    if (!op) return present ? "✓" : herite ? "" : "–";
-    if (op[1] !== revision) return "!";
-    return op[2] ? "✓" : "×";
+function presentationCellule(present, operation, revision, mode, herite = false) {
+    if (operation && operation[1] !== revision) return ["!", "Modification obsolète", "obsolete"];
+    if (operation) return operation[2] ? ["✓", "Attribution prévue", "attribution"] : ["×", "Retrait prévu", "retrait"];
+    if (present) return ["✓", mode === "individuelles" ? "Droit direct" : "Attribué", "present"];
+    return ["–", herite ? "Sans droit direct" : "Absent", "absent"];
+}
+
+function afficherEtatCellule(conteneur, [symbole, libelle, ton]) {
+    conteneur.querySelector("[data-symbole]").textContent = symbole;
+    conteneur.querySelector("[data-libelle-cellule]").textContent = libelle;
+    conteneur.dataset.tonCellule = ton;
+    return libelle;
 }
 
 function activerMatriceDroits(racine) {
@@ -50,12 +58,13 @@ function activerMatriceDroits(racine) {
             const conflit = op && op[1] !== champ.dataset.revision;
             if (conflit) conflits++;
             champ.checked = Boolean(op);
-            const cible = champ.closest("label").title;
-            champ.setAttribute("aria-label", (op ? "Annuler la modification" : present ? "Préparer le retrait" : "Préparer l’attribution") + " · " + cible);
-            const symbole = champ.parentElement.querySelector("[data-symbole]");
-            symbole.textContent = symboleOperation(present, op, champ.dataset.revision, champ.dataset.herite === "1");
-            symbole.className = op ? (op[2] ? "changement-attributions" : "changement-retraits") : "";
-            symbole.title = conflit ? "Opération obsolète · annuler pour reprendre" : op ? "Modification prévue" : "État enregistré";
+            const commande = champ.closest("label");
+            const etat = commande.querySelector(".etat-cellule-matrice");
+            const libelle = afficherEtatCellule(etat, presentationCellule(
+                present, op, champ.dataset.revision, mode, champ.dataset.herite === "1",
+            ));
+            const action = op ? "Annuler la modification" : present ? "Préparer le retrait" : "Préparer l’attribution";
+            champ.setAttribute("aria-label", `${action} · ${commande.title} · ${libelle}`);
         }
         const lignes = [...table.querySelectorAll("[data-ligne]")];
         const selection = lignes.filter(c => c.checked).length;
@@ -129,17 +138,19 @@ function activerMatriceDroits(racine) {
                 const libelle = option.textContent.trim();
                 const bouton = document.createElement("button");
                 bouton.type = "button";
-                bouton.className = "basculer-cellule droit-nouveau-profil";
-                const symbole = document.createElement("b");
+                bouton.className = "etat-cellule-matrice droit-nouveau-profil";
+                const symbole = document.createElement("span");
                 symbole.dataset.symbole = "";
+                symbole.className = "glyphe-cellule-matrice";
                 symbole.setAttribute("aria-hidden", "true");
-                bouton.append(symbole);
+                const texte = document.createElement("span");
+                texte.dataset.libelleCellule = "";
+                bouton.append(symbole, texte);
                 const afficher = () => {
                     const choisi = profil.droits.includes(code);
-                    symbole.textContent = symboleOperation(false, choisi ? [code, "", true] : null, "");
-                    symbole.className = choisi ? "changement-attributions" : "";
+                    const libelleEtat = afficherEtatCellule(bouton, presentationCellule(false, choisi ? [code, "", true] : null, "", mode));
                     bouton.setAttribute("aria-pressed", String(choisi));
-                    bouton.setAttribute("aria-label", libelle + (choisi ? " · Attribution prévue" : " · Absent"));
+                    bouton.setAttribute("aria-label", libelle + " · " + libelleEtat);
                 };
                 bouton.onclick = () => {
                     const indice = profil.droits.indexOf(code);

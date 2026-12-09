@@ -143,6 +143,7 @@ class QualificationsCollectivesTests(TestCase):
         etats = {cellule["competence"].code: cellule["etat"] for cellule in cellules}
         for index, (libelle, _, _) in enumerate(cas):
             self.assertEqual(etats[f"etat{index}"], libelle)
+            self.assertContains(reponse, f"<span>{libelle}</span>", html=True)
         self.assertEqual(etats[self.competence.code], "Non attribuée")
         self.assertContains(reponse, "29/12/2026")
 

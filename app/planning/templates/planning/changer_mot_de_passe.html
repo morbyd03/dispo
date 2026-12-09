@@ -2,176 +2,45 @@
 
 {% block title %}Changer mon mot de passe · {{ dispo_name }}{% endblock %}
 
-{% block extra_head %}
-<style>
-    .password-container {
-        max-width: 750px;
-        margin: auto;
-        padding: 35px 25px;
-    }
-
-    .password-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 30px;
-    }
-
-    .password-card h1 {
-        margin: 0 0 12px;
-        font-size: 26px;
-    }
-
-    .password-description {
-        color: var(--text-muted);
-        margin-bottom: 28px;
-    }
-
-    .password-field {
-        margin-bottom: 24px;
-    }
-
-    .password-field label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .password-field input:not([type="checkbox"]) {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        font: inherit;
-    }
-
-    .password-field input:focus {
-        outline: 2px solid var(--primary-text);
-        border-color: var(--primary);
-    }
-
-    .password-help {
-        color: var(--text-muted);
-        font-size: 13px;
-        line-height: 1.6;
-        margin-top: 8px;
-    }
-
-    .password-card .errorlist {
-        color: var(--danger);
-        background: var(--danger-bg);
-        padding: 12px 12px 12px 30px;
-        border-radius: 8px;
-        font-size: 14px;
-    }
-
-    .password-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-top: 30px;
-    }
-
-    .password-submit {
-        background: var(--primary);
-        color: white;
-        border: 0;
-        border-radius: 9px;
-        padding: 13px 20px;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .password-submit:hover {
-        background: var(--primary-hover);
-    }
-
-    .password-cancel {
-        color: var(--text-muted);
-        text-decoration: none;
-    }
-
-    @media (max-width: 600px) {
-        .password-container {
-            padding: 20px 15px;
-        }
-
-        .password-card {
-            padding: 20px;
-        }
-
-        .password-submit {
-            width: 100%;
-        }
-    }
-
-        .dispo-content input[type="password"] {
-            background: var(--input-bg);
-            color: var(--text);
-            border-color: var(--border);
-        }
-
-        .dispo-content input[type="password"]:focus {
-            outline: 2px solid var(--primary-text);
-            border-color: var(--primary);
-        }
-
-</style>
-{% endblock %}
-
 {% block content %}
-<main class="password-container">
+<main class="dispo-formulaire">
 
-    <section class="password-card">
+    <section class="dispo-surface dispo-panneau">
 
         <h1>{% block titre_formulaire %}Changer mon mot de passe{% endblock %}</h1>
 
         {% block description_formulaire %}
-        <p class="password-description">
+        <p class="dispo-texte-secondaire">
             {% if changement_requis %}Vous devez choisir un nouveau mot de passe pour continuer.{% endif %}
             Pour votre sécurité, saisissez votre mot de passe
             actuel avant d'en définir un nouveau.
         </p>
         {% endblock %}
 
-        <form method="post" data-protection-saisie data-modifications>
+        <form method="post" class="dispo-formulaire-vertical" data-protection-saisie data-modifications>
             {% csrf_token %}
 
-            {{ form.non_field_errors }}
+            {% include "planning/composants/erreurs_formulaire.html" with formulaire=form only %}
             {% for field in form.hidden_fields %}
                 {{ field }}
                 {{ field.errors }}
             {% endfor %}
 
-            {% for field in form.visible_fields %}
-                <div class="password-field">
-
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {{ field.errors }}
-
-                    {% if field.help_text %}
-                        <div class="password-help">
-                            {{ field.help_text }}
-                        </div>
-                    {% endif %}
-
-                </div>
+            {% for champ in form.visible_fields %}
+                {% include "planning/composants/champ.html" with champ=champ only %}
             {% endfor %}
 
-            <div class="password-actions">
+            <div class="dispo-actions">
 
-                <button type="submit" class="password-submit">
+                <button type="submit" class="dispo-bouton dispo-bouton-principal">
                     {% block libelle_enregistrement %}Enregistrer mon nouveau mot de passe{% endblock %}
                 </button>
 
                 {% block annulation_formulaire %}
                 {% if not changement_requis %}
-                <a class="password-cancel"
+                <a class="dispo-bouton"
                    href="{{ retour_fiche }}">
-                    ← Retour à Compte et sécurité
+                    {% include "planning/_icone.html" with nom="arrow-left" only %} Retour à Compte et sécurité
                 </a>
                 {% endif %}
                 {% endblock %}

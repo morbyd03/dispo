@@ -2,7 +2,7 @@
     <h2 class="fiche-titre-rubrique">Identité</h2>
     {% if edition_identite and not edition_telephone %}
         {% if rubrique != "identite" or not formulaire and not apercu %}
-        <a class="crayon-fiche" href="{{ edition_identite }}" aria-label="Modifier l’identité" title="Modifier l’identité"><span aria-hidden="true">✎</span></a>
+        <a class="crayon-fiche" href="{{ edition_identite }}" aria-label="Modifier l’identité" title="Modifier l’identité">{% include "planning/_icone.html" with nom="pencil" only %}</a>
         {% endif %}
     {% endif %}
 </div>
@@ -15,7 +15,8 @@
         <input type="hidden" name="empreinte" value="{{ empreinte }}">
         {{ formulaire.non_field_errors }}
         <div class="identite-fiche">
-            {% for champ in formulaire %}<div>{{ champ.as_field_group }}</div>{% endfor %}
+            {% for champ in formulaire.hidden_fields %}{{ champ }}{% endfor %}
+            {% for champ in formulaire.visible_fields %}{% include "planning/composants/champ.html" with champ=champ only %}{% endfor %}
         </div>
         <div class="profil-actions">
             <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser les modifications</button>

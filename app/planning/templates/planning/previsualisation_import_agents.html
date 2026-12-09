@@ -5,76 +5,6 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
-<style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font-interface);
-        }
-        header {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 20px 30px;
-        }
-        .barre {
-            max-width: 1200px;
-            margin: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-        }
-        a { color: var(--primary-text); text-decoration: none; }
-        main {
-            max-width: 1200px;
-            margin: 35px auto;
-            padding: 0 24px;
-        }
-        h1 { margin-bottom: 8px; }
-        .description { color: var(--text-muted); }
-        .carte {
-            margin-top: 28px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-        th, td {
-            padding: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-        th { background: var(--surface-alt); }
-        .inactif { color: var(--danger); }
-        .vide { padding: 24px; }
-
-    .dispo-content input:not([type="checkbox"]):not([type="radio"]),
-    .dispo-content select,
-    .dispo-content textarea {
-        background: var(--input-bg);
-        color: var(--text);
-        border-color: var(--border);
-    }
-
-    .dispo-content input:focus,
-    .dispo-content select:focus,
-    .dispo-content textarea:focus {
-        outline: 2px solid var(--primary-text);
-        outline-offset: 2px;
-    }
-
-    .dispo-content input[type="checkbox"],
-    .dispo-content input[type="radio"] {
-        accent-color: var(--primary);
-    }
-
-</style>
 {% endblock %}
 
 
@@ -82,16 +12,14 @@
 <main class="interface-agents">
     <h1>Prévisualisation de l'import</h1>
 
-    <p class="description">
+    <p class="dispo-texte-secondaire">
         Vérifiez les opérations proposées avant de confirmer.
         Aucune modification des agents n'a encore été effectuée.
     </p>
 
     {% if previsualisation.erreurs %}
-        <div class="carte"
-             role="alert"
-             style="padding: 20px;
-                    border-left: 4px solid var(--danger);">
+        <div class="dispo-message dispo-ton-erreur"
+             role="alert">
             <h2>Erreurs bloquantes</h2>
 
             {% for erreur in previsualisation.erreurs %}
@@ -108,7 +36,7 @@
     {% endif %}
 
     {% if previsualisation.avertissements %}
-        <div class="carte" style="padding: 20px;">
+        <div class="dispo-surface dispo-panneau">
             <h2>Avertissements</h2>
 
             <ul>
@@ -123,10 +51,8 @@
     {% endif %}
 
     {% if changements_email %}
-        <div class="carte"
-             role="alert"
-             style="padding: 20px;
-                    border-left: 4px solid var(--danger);">
+        <div class="dispo-message dispo-ton-erreur"
+             role="alert">
             <h2>Changements d'adresse e-mail détectés</h2>
 
             <p>
@@ -137,7 +63,7 @@
         </div>
     {% endif %}
 
-    <div class="carte" style="padding: 20px;">
+    <div class="dispo-surface dispo-panneau">
         <h2>Bilan prévisionnel</h2>
 
         {% if not confirmable %}
@@ -210,12 +136,12 @@
     </h2>
 
     {% for ligne in lignes_presentees %}
-        <div class="carte" style="padding: 20px;">
+        <div class="dispo-surface dispo-panneau">
             <h3>
                 {{ ligne.nom }} {{ ligne.prenom }}
             </h3>
 
-            <p class="description">
+            <p class="dispo-texte-secondaire">
                 Matricule : {{ ligne.matricule }}
                 · Ligne {{ ligne.ligne }}
             </p>
@@ -241,8 +167,8 @@
             {% if ligne.changements %}
                 <h4>Modifications de profil</h4>
 
-                <div style="overflow-x: auto;">
-                    <table>
+                <div class="dispo-defilement" tabindex="0" role="region" aria-label="Opérations de l’import">
+                    <table class="tableau-agents">
                         <thead>
                             <tr>
                                 <th>Champ</th>
@@ -295,7 +221,7 @@
         <p>Aucune ligne exploitable.</p>
     {% endfor %}
 
-    <div class="carte" style="padding: 20px;">
+    <div class="dispo-surface dispo-panneau">
         {% if confirmable %}
             <h2>Confirmation</h2>
 

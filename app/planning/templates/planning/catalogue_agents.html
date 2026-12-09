@@ -4,7 +4,7 @@
 <header class="entete-interface-agents dispo-entete-creation">
     <h1>{{ titre_catalogue }}</h1>
     {% if ajout_autorise %}
-    <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_referentiel_agents' catalogue %}">Ajouter</a>
+    <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_referentiel_agents' catalogue %}">{% include "planning/_icone.html" with nom="plus" only %} Ajouter</a>
     {% endif %}
 </header>
 {% include "planning/_filtres_referentiels.html" %}

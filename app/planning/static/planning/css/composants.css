@@ -1,3 +1,4 @@
+.dispo-panneau { padding: clamp(var(--espace-4), 4vw, var(--espace-6)); }
 .dispo-actions {
     display: flex;
     flex-wrap: wrap;
@@ -49,3 +50,13 @@
 .dispo-etat-liste { color: var(--text-muted); padding: var(--espace-2); }
 [data-toast] { position: relative; margin-block: var(--espace-2); padding-inline-end: calc(var(--hauteur-controle) + var(--espace-3)); }
 [data-fermer-toast] { position: absolute; inset: 0 0 auto auto; }
+
+.dispo-grille-panneaux {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: var(--espace-4);
+}
+.dispo-grille-panneaux > * { min-width: 0; }
+.dispo-grille-panneaux h2:first-child { margin-block-start: 0; }
+.dispo-champ input[type="file"] { min-height: var(--hauteur-controle); }

@@ -5,32 +5,39 @@
     </div>
 {% elif page %}
     <p data-compteur>{{ page.paginator.count }} événement{{ page.paginator.count|pluralize }}</p>
-    <p class="journal-aide-defilement">Faites défiler le tableau pour voir toutes les colonnes.</p>
+    <details class="journal-tri-mobile">
+        <summary>Trier les événements</summary>
+        <ul class="dispo-actions">
+            {% for cle, libelle, url in colonnes %}
+            <li><a class="dispo-bouton" href="{{ url }}"{% if tri == cle %} aria-current="true"{% endif %}>{{ libelle }}{% if tri == cle %} · {% if ordre == "asc" %}Croissant{% else %}Décroissant{% endif %}{% endif %}</a></li>
+            {% endfor %}
+        </ul>
+    </details>
     <div class="profil-table-wrapper" tabindex="0" role="region" aria-label="Tableau du journal des actions">
-        <table class="profil-table journal-table">
-            <thead>
-                <tr>
+        <table class="profil-table journal-table" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
                     {% for cle, libelle, url in colonnes %}
-                        <th scope="col"{% if tri == cle %} aria-sort="{% if ordre == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}>
+                        <th role="columnheader" scope="col"{% if tri == cle %} aria-sort="{% if ordre == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}>
                             <a href="{{ url }}"{% if tri == cle %} data-tri-actif{% endif %}>{{ libelle }}{% if tri == cle %} <span aria-hidden="true">{% if ordre == "asc" %}↑{% else %}↓{% endif %}</span>{% endif %}</a>
                         </th>
                     {% endfor %}
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {% for evenement in page %}
-                    <tr>
-                        <td><time datetime="{{ evenement.date_action|date:'c' }}">{{ evenement.date_action|date:"d/m/Y" }}<br>{{ evenement.date_action|date:"H:i:s" }}</time></td>
-                        <td><span class="journal-etiquette journal-categorie-{{ evenement.couleur_categorie }}">{{ evenement.categorie }}</span></td>
-                        <td>{{ evenement.action_lisible }}
+                    <tr role="row">
+                        <td role="cell"><time datetime="{{ evenement.date_action|date:'c' }}">{{ evenement.date_action|date:"d/m/Y" }}<br>{{ evenement.date_action|date:"H:i:s" }}</time></td>
+                        <td role="cell"><span class="journal-etiquette journal-categorie-{{ evenement.couleur_categorie }}">{{ evenement.categorie }}</span></td>
+                        <th role="rowheader" scope="row" class="journal-evenement">{{ evenement.action_lisible }}
                             {% if evenement.informations %}
                                 <details><summary>Détails</summary><ul>{% for info in evenement.informations %}<li>{{ info }}</li>{% endfor %}</ul></details>
                             {% endif %}
                             {% if evenement.url_demande %}<a href="{{ evenement.url_demande }}">Voir la demande associée</a>{% endif %}
-                        </td>
-                        <td>{{ evenement.agent_lisible|default:"—" }}</td>
-                        <td>{{ evenement.auteur_lisible|default:"—" }}</td>
-                        <td><span class="journal-etiquette journal-resultat-{{ evenement.etat_visuel }}">{{ evenement.resultat_lisible }}</span></td>
+                        </th>
+                        <td role="cell"><span class="journal-libelle-mobile">Agent</span>{{ evenement.agent_lisible|default:"—" }}</td>
+                        <td role="cell"><span class="journal-libelle-mobile">Auteur</span>{{ evenement.auteur_lisible|default:"—" }}</td>
+                        <td role="cell"><span class="journal-etiquette journal-resultat-{{ evenement.etat_visuel }}">{{ evenement.resultat_lisible }}</span></td>
                     </tr>
                 {% endfor %}
             </tbody>
@@ -38,5 +45,5 @@
     </div>
     {% include "planning/_pagination.html" with cle_page="page" libelle="Pagination du journal" %}
 {% else %}
-    <p data-compteur>Aucun événement ne correspond à ces filtres.</p>
+    {% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucun événement ne correspond à ces filtres." only %}
 {% endif %}
