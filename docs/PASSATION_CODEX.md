@@ -1,22 +1,47 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05, lot A
+## Référence actuelle · Mission 05, sous-lot B1 validé
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`2b236fe762786f59cf9e3b1db3fc85b9e51ab7bc`, commit de clôture
-de 04 sexies. Le responsable a validé A01 à A10. Le lot A de
-la mission 05 est clôturé sur le plan documentaire. Le lot B et
-le commit des documents attendent des autorisations distinctes.
+`61419db3b635b92359c8475942ccb2d203615f91`, clôture commitée du
+lot A et de ses arbitrages A01 à A10. Le responsable a définitivement
+validé B1 et les correctifs B1-R01 et B1-R02. Le commit de B1
+attend une autorisation explicite. B2/B3 sont en attente.
+
+La recette indépendante finale sur
+`dispo-local-web:experiment-python314-b1-final`
+(`sha256:2196d05eda871306dab2bfe0dbe389da871261c6342ecb41fdae8776c4cde86e`)
+confirme Python 3.14.11, Django 5.2.19 et SQLite 3.46.1, avec les
+dépendances verrouillées inchangées et `pip check` conforme. Elle
+compte 42 tests ciblés réussis, 1 027/1 062 en Django standard et
+1 061/1 062 sur SQLite fichier, avec respectivement 35 et un ignorés,
+aucun échec, 31/31 en JavaScript et quatre scénarios réussis de
+sauvegarde et restauration. La procédure de vérification fournit
+`DJANGO_SECRET_KEY` et collecte les fichiers statiques avant les suites.
+[Résultats détaillés](LIVRAISON_MISSION_05_B1.md#recette-indépendante-finale)
+
+Le passage définitif à Python 3.14 est validé et fera l’objet d’un
+commit distinct après celui de B1. L’instance locale de référence
+sexies E demeure arrêtée et inchangée selon le responsable.
+Le calculateur B1 reste isolé des écritures applicatives. B1-O01
+documente la frontière technique à l’instant de référence à prendre
+en compte dans le journal et le contrôle de concurrence B2.
+
+La cible d’usage est la France, principalement Noyant-d’Allier.
+La gestion complète des changements d’heure Europe/Paris est
+obligatoire. Pour les autres fuseaux, viser une compatibilité au
+coût raisonnable. Les cas exceptionnels peuvent faire l’objet de
+limites documentées et de refus explicites. Aucune corruption
+silencieuse ne doit être possible. Les correctifs B1-R01 et B1-R02 sont
+acquis.
 
 Reprendre `mission5.txt` (SHA256
-`4544f1c9d6dce04756d09fe19bcfc7238f191c1bf02fe29ab534ea3a347c1076`)
-et les décisions consolidées dans le rapport. B est proposé en quatre
-étapes, calcul temporel, écriture atomique, droits et états, puis
-générateur fictif et mesures. Vérifier la reprise sur copie isolée.
-La conservation des disponibilités fictives est facultative.
-Les autres données utiles de recette sont à préserver, et toute
-suppression effective requiert un accord. Pour l’instance active,
-le dernier état vérifié est celui du relevé E.
+`4544f1c9d6dce04756d09fe19bcfc7238f191c1bf02fe29ab534ea3a347c1076`),
+les arbitrages et les contrats B1 avant le raccordement. Vérifier la
+reprise sur copie isolée. La conservation des disponibilités fictives
+est facultative. Les autres données utiles de recette sont à préserver
+et toute suppression effective requiert un accord.
+[Livraison B1](LIVRAISON_MISSION_05_B1.md)
 
 Les trois exports NexSIS confirmés sont des références locales
 pour la recette F. L’archive d’octobre 2026 contient cinq plages
@@ -41,9 +66,9 @@ en clair et 6,66:1 en sombre. Pour E-H07, le lecteur d’écran a
 été utilisé sur un smartphone physique Android. E-H08 a vérifié
 une coupure Wi-Fi avant l’envoi.
 
-La recette locale sert `dispo-local-web:mission-04-sexies-e-final`.
-Cette image, `latest` et le conteneur actif `dispo-local-web-1`
-correspondent à l’ID
+Lors de la recette locale E, l’image
+`dispo-local-web:mission-04-sexies-e-final`, `latest` et le conteneur
+en service `dispo-local-web-1` correspondaient à l’ID
 `sha256:df6499b3445c70e0b508ad05f04aa06b9edee0c17654c054218c6ee77ef3d2e2`.
 Le relevé en lecture seule confirme le volume
 `dispo-local_dispo_data` sur `/data` en lecture-écriture,
@@ -68,9 +93,9 @@ parcours contrôlés.
 
 ### Prochaine mission · 05 Disponibilités personnelles
 
-Le démarrage du lot B requiert une autorisation explicite. Avant sa
-réalisation, relire les instructions, la feuille de route, le cahier et
-les arbitrages validés du lot A. Lire les deux références B08 et
+La poursuite après B1 requiert une autorisation explicite. Avant sa
+réalisation, relire les instructions, la feuille de route, le cahier,
+les arbitrages validés du lot A et la livraison B1. Lire les deux références B08 et
 consulter les parcours de disponibilités, de déclaration et de copie
 de la galerie. Les arbitrages B-R01 à B-R10 et le socle P2/C2 sont validés.
 [AGENTS.md](../AGENTS.md) · [Feuille de route](../ROADMAP.md) ·

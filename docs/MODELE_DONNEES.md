@@ -104,6 +104,12 @@ Les moteurs SSUAP et INC s’appuient sur l’indicateur mobilisable et
 comptent chaque agent une seule fois.
 [Statuts de disponibilité](STATUTS_DISPONIBILITE.md)
 
+Le sous-lot 05 B1 ajoute un calculateur indépendant de la persistance.
+Il projette les intervalles continus semi-ouverts en UTC sur les jours
+civils et prépare les différences à appliquer, sans changer le schéma.
+La reprise recommandée depuis 0034 conserve les PK et les instants
+existants sur une copie conforme. [Contrats et reprise B1](LIVRAISON_MISSION_05_B1.md)
+
 ## Intégrité et évolutivité
 
 - Préserver les données lors des migrations.
