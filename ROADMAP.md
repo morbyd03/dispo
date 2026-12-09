@@ -55,8 +55,7 @@ de protection des données.
 - [x] Sexies A · audit ergonomique réalisé. Rapports et données d’audit
       préparés pour Git, captures conservées dans l’archive externe.
 - [x] Sexies B · direction P2/C2, conventions et galerie réalisées.
-      Correctifs B-R01 à B-R10 livrés. La dernière recette sur Android
-      physique après correctif reste à effectuer.
+      Correctifs B-R01 à B-R10 intégrés aux références validées.
 - [x] Sexies C1 · fondations graphiques intégrées à l’application.
       Recette humaine du 8 décembre 2026 validée sur PC et smartphone
       physique, 15/15. Mise en recette locale effectuée.
@@ -77,14 +76,21 @@ de protection des données.
       D-R01 lève l’unique réserve et obtient 18/18 en recette humaine,
       sans remarque ni anomalie restante. OBS-030 est validée.
       [Rapport D](docs/LIVRAISON_MISSION_04_SEXIES_D.md)
-- [ ] Sexies E · prochaine mission, recette finale de l’harmonisation.
+- [x] Sexies E · mission 04 sexies intégralement terminée et validée,
+      toutes phases et tous correctifs inclus. Recette humaine E
+      conforme à 6/6 et 2/2, E-R01 conforme à 4/4. OBS-028 est traitée.
+      E finale est active en recette locale. La mission est prête
+      à être commitée.
+      [Grille E](docs/RECETTE_MISSION_04_SEXIES_E.md) ·
+      [Clôture définitive](docs/LIVRAISON_MISSION_04_SEXIES_E.md)
 
 [Conventions ergonomiques](docs/design/mission-04-sexies-b/CONVENTIONS.md) ·
 [Conservation de l’audit](docs/audit/CONSERVATION_SEXIES_A.md)
 
 ### Missions opérationnelles et adoption mobile
 
-- [ ] Mission 05 · disponibilités personnelles. Déclaration unifiée,
+- [ ] Mission 05 · prochaine mission, à engager sur demande explicite.
+      Disponibilités personnelles, déclaration unifiée,
       sélection graphique des statuts, Jour vertical par défaut et
       semaine personnelle en colonnes sur mobile.
 - [ ] Mission 06 · planning général en jour, semaine et mois. Consultation
@@ -100,6 +106,8 @@ de protection des données.
 - [ ] Livrer la PWA et les notifications push dans la v0.2. Prévoir
       l’installation guidée Android et iOS, le consentement aux
       notifications et une connexion persistante, sécurisée et révocable.
+      Inclure l’icône du navigateur (favicon, report E-A02) avec les
+      icônes d’installation.
 
 [Références opérationnelles des missions 05, 06, 08 et 09](docs/design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md)
 

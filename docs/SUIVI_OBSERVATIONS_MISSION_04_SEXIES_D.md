@@ -227,7 +227,7 @@ Repère de recette · admin.py · audit DJA. [Capture A](audit/mission-04-sexies
 
 Le texte des rubriques et corps de carte reste distinguable sur les vues revues. Les liens des coordonnées mesurent 6,47 en clair et 5,89 en sombre à 320. Les liens rouges secondaires et le bouton bleu des erreurs présentent d’autres palettes et fonds. L’accent du thème sombre remplit aussi la fonction de couleur d’action.
 
-**Corrigée pendant C1.** Les liens, actions, erreurs et focus utilisent les couleurs sémantiques du socle. En E, vérifier le contraste des petits libellés des états métier avec les configurations réelles.
+**Traitée pendant C1 et E-R01.** C1 couvre les liens, actions, erreurs et focus. E-H05 est conforme. E-R01 fait passer le point d’attente de 1,71:1 à 4,99:1 en clair et conserve le rapport de 6,66:1 en sombre. Le responsable a validé sa visibilité à 4/4 sur ordinateur, en menu réduit, sur smartphone physique et en sombre, sans remarque. [Rapport E](LIVRAISON_MISSION_04_SEXIES_E.md#clôture-définitive)
 
 Repère de recette · theme.css, erreur.html · test_socle_graphique.py. [Capture A](audit/mission-04-sexies-a/captures/CON-01/initial-320x740-sombre.png)
 
@@ -261,7 +261,7 @@ Repère de recette · _decision_demande.html, confirmation_demande.html · suite
 
 Les tailles CSS sont reproduites sur Firefox de bureau, des ordres et retours de focus sont échantillonnés et certains contrastes sont mesurés. L’audit ne comprend aucun lecteur d’écran ni appareil et clavier mobile physiques.
 
-**Limite technique documentée.** Formats, orientation, texte agrandi et clavier sont vérifiables en Firefox de bureau. Matériel, clavier virtuel, geste prolongé et lecteur d’écran relèvent de E.
+**Limite technique documentée.** Formats, orientation, texte agrandi et clavier sont vérifiables en Firefox de bureau. E-H03 et E-H07 sont conformes, dont la lecture assistée sur smartphone physique Android pour E-H07. La couverture reste celle des parcours joués.
 
 Repère de recette · Scénario Firefox D · grille A. [Capture A](audit/mission-04-sexies-a/captures/NAV-01/double-surlignage-demande-directe-320x740-sombre.png)
 
@@ -293,7 +293,7 @@ Repère de recette · recherche_dynamique.js, _resultats_journal.html · Firefox
 
 L’audit distingue lien invalide, rejet CSRF, confirmation introuvable et situation métier différente du dépôt. Les rendus 500 et 503 ont été déclenchés dans un conteneur séparé. La contention et la perte réseau au milieu d’une soumission restent à déclencher dans les parcours concernés.
 
-**Limite technique documentée.** Les suites historiques couvrent transactions et conflits et la suite D couvre les réponses existantes. La perte de réseau au milieu d’une soumission et l’échantillonnage des incidents rares restent des essais distincts.
+**Limite technique documentée.** Les suites historiques couvrent transactions et conflits et la suite D couvre les réponses existantes. E-T04 simule une interruption avant envoi. E-H08 confirme la coupure effective du Wi-Fi avant envoi, avec perte d’accès au réseau local. La perte de réponse après écriture effective sur le serveur reste non testée spécifiquement.
 
 Repère de recette · Rapport C3, test_securite_comptes.py, test_preferences_matrices.py. [Capture A](audit/mission-04-sexies-a/captures/ERR-04/formulaire-a-rouvrir-320x740-sombre.png)
 

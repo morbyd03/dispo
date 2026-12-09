@@ -73,7 +73,7 @@
     --danger-bg: light-dark(#fceef0, #4a2d37);
     --action-positive: #146343;
     --action-positive-hover: #105039;
-    --signal-attention: #ffa65a;
+    --signal-attention: light-dark(#a54f0a, #ffa65a);
 
     background: var(--bg);
     color: var(--text);

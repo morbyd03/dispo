@@ -1,6 +1,76 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Clôture de sexies D et D-R01
+## Référence actuelle · Clôture définitive de la mission 04 sexies
+
+Branche `fonctionnalite/profils-agents`, HEAD
+`0fb2f91259fc4f940da1c626cbef9a4ac07621a4`. La mission 04 sexies
+est intégralement terminée et validée, correctifs inclus. A à D-R01
+sont commitées. Les livrables d’E et d’E-R01 sont dans l’arbre de
+travail, prêts à être commités sur autorisation explicite. L’index
+est vide. La mission 05 n’a pas été engagée.
+
+La recette humaine E est conforme à 6/6 contrôles obligatoires
+et 2/2 particuliers. E-R01 et OBS-028 sont validés à 4/4, sans
+remarque. Le contraste mesuré du point d’attente atteint 4,99:1
+en clair et 6,66:1 en sombre. Pour E-H07, le lecteur d’écran a
+été utilisé sur un smartphone physique Android. E-H08 a vérifié
+une coupure Wi-Fi avant l’envoi.
+
+La recette locale sert `dispo-local-web:mission-04-sexies-e-final`.
+Cette image, `latest` et le conteneur actif `dispo-local-web-1`
+correspondent à l’ID
+`sha256:df6499b3445c70e0b508ad05f04aa06b9edee0c17654c054218c6ee77ef3d2e2`.
+Le relevé en lecture seule confirme le volume
+`dispo-local_dispo_data` sur `/data` en lecture-écriture,
+et `branding` sur `/branding` en lecture seule. La base active
+a passé les contrôles d’intégrité et de clés étrangères.
+Elle compte 34 tables, dont une interne SQLite, et 52 migrations.
+
+L’image E finale a obtenu 985 réussites Django sur 1 020,
+35 tests ignorés et aucun échec en 68,462 s. JavaScript a obtenu
+31/31. `check`, `collectstatic` et le contrôle des migrations
+sont conformes. SQLite sur fichier reste acquis sur D initiale
+avec 1 019 réussites et un test ignoré. E-R01 est exclusivement
+graphique.
+
+Le favicon E-A02 est reporté à la PWA. La limite historique de
+Django Admin à 320 px reste documentée. La perte d’une réponse
+réseau après écriture effective sur le serveur reste non testée
+spécifiquement. Les résultats d’accessibilité sont limités aux
+parcours contrôlés.
+[Clôture et validations](LIVRAISON_MISSION_04_SEXIES_E.md) ·
+[Grille et 38 observations](RECETTE_MISSION_04_SEXIES_E.md)
+
+### Prochaine mission · 05 Disponibilités personnelles
+
+À engager sur demande explicite. Au démarrage, lire les instructions
+du dépôt, la feuille de route et le cahier de mission 05 fourni par
+le responsable. Lire les deux références B08 et consulter directement
+les parcours de disponibilités, de déclaration et de copie de la
+galerie. Les arbitrages B-R01 à B-R10 et le socle P2/C2 sont validés.
+[AGENTS.md](../AGENTS.md) · [Feuille de route](../ROADMAP.md) ·
+[Conventions ergonomiques B08](design/mission-04-sexies-b/CONVENTIONS.md) ·
+[Exigences opérationnelles de la mission 05](design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md#mission-05--disponibilités-personnelles) ·
+[Galerie B08](design/mission-04-sexies-b/index.html)
+
+Sur ordinateur, la semaine ISO présente sept frises proportionnelles.
+Sur smartphone, Jour est la vue d’ouverture avec frise verticale.
+La vue Semaine présente sept colonnes et conserve la date ancre.
+Le formulaire commun utilise les statuts configurés, une plage
+continue à la minute et le panneau mobile F4 avec alternatives
+clavier. La surface sans déclaration reste distincte
+d’`INDISPO` et le passé reste immuable. Reprendre les exigences
+validées sur le découpage à minuit, les recouvrements, les aperçus,
+la copie, la suppression collective et les habilitations.
+
+Les transactions, les conflits, l’idempotence et les changements
+d’heure font partie des exigences de 05. La refonte du planning
+général relève de 06. La PWA et le push restent obligatoires pour la
+v0.2. La mission 07 demeure reportée après la v0.2.
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique · Clôture de sexies D et D-R01
 
 Branche `fonctionnalite/profils-agents`, HEAD
 `f516999dc28956c8b07a2fbff4802563abaa0ddf`. Sexies A, B,
