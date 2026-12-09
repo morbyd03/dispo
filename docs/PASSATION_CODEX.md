@@ -1,12 +1,11 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05, sous-lot B1 validé
+## Référence actuelle · Mission 05 B1 et adoption de Python 3.14
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`61419db3b635b92359c8475942ccb2d203615f91`, clôture commitée du
-lot A et de ses arbitrages A01 à A10. Le responsable a définitivement
-validé B1 et les correctifs B1-R01 et B1-R02. Le commit de B1
-attend une autorisation explicite. B2/B3 sont en attente.
+`b1e6a50769297f1d928d3bc2d0d663f4c0f22f34`, à 13 commits devant la
+référence locale d’origin. B1 et les correctifs B1-R01 et B1-R02 sont
+validés et commités. B2/B3 sont en attente.
 
 La recette indépendante finale sur
 `dispo-local-web:experiment-python314-b1-final`
@@ -20,9 +19,22 @@ sauvegarde et restauration. La procédure de vérification fournit
 `DJANGO_SECRET_KEY` et collecte les fichiers statiques avant les suites.
 [Résultats détaillés](LIVRAISON_MISSION_05_B1.md#recette-indépendante-finale)
 
-Le passage définitif à Python 3.14 est validé et fera l’objet d’un
-commit distinct après celui de B1. L’instance locale de référence
-sexies E demeure arrêtée et inchangée selon le responsable.
+Le Dockerfile utilise désormais `python:3.14-slim`, avec
+`requirements.txt` et `requirements.lock` strictement inchangés.
+Cette substitution correspond à celle de la recette expérimentale
+validée. Le commit d’adoption de Python 3.14, distinct de B1, attend
+une autorisation explicite. L’instance locale de référence sexies E
+demeure arrêtée et inchangée selon le responsable.
+
+Conserver l’image Python 3.13
+`dispo-local-web:mission-04-sexies-e-final` (ID
+`sha256:df6499b3445c70e0b508ad05f04aa06b9edee0c17654c054218c6ee77ef3d2e2`)
+comme référence de retour arrière. En cas de retour autorisé,
+réutiliser cette image exacte avec les données compatibles avec
+sexies E. Elle rétablit aussi le code sexies E. La substitution de
+l’image de base seule ne modifie pas le schéma.
+[Sauvegarde et restauration](SAUVEGARDES.md#restauration)
+
 Le calculateur B1 reste isolé des écritures applicatives. B1-O01
 documente la frontière technique à l’instant de référence à prendre
 en compte dans le journal et le contrôle de concurrence B2.

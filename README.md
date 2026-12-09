@@ -2,7 +2,7 @@
 
 ![Version](https://img.shields.io/badge/version-0.1.0-blue)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-green)
-![Python](https://img.shields.io/badge/python-3.13-blue)
+![Python](https://img.shields.io/badge/python-3.14-blue)
 ![Django](https://img.shields.io/badge/django-5.2-green)
 
 Application web auto-hébergée de gestion des disponibilités
@@ -49,7 +49,7 @@ de couverture opérationnelle.
 
 ## Technologies
 
-- Python 3.13
+- Python 3.14
 - Django 5.2 LTS
 - SQLite
 - Gunicorn, avec un worker gthread à quatre threads dans l’image Docker

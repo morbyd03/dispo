@@ -44,7 +44,7 @@ fonctionnelles avant de choisir une solution.
 ## Architecture technique
 
 - Monolithe Django modulaire.
-- Python 3.13 dans Docker.
+- Python 3.14 dans Docker.
 - Django et dépendances selon requirements.lock.
 - SQLite.
 - Gunicorn et WhiteNoise.
