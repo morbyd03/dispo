@@ -79,8 +79,8 @@ de protection des données.
 - [x] Sexies E · mission 04 sexies intégralement terminée et validée,
       toutes phases et tous correctifs inclus. Recette humaine E
       conforme à 6/6 et 2/2, E-R01 conforme à 4/4. OBS-028 est traitée.
-      E finale est active en recette locale. La mission est prête
-      à être commitée.
+      E finale était active au relevé de recette locale. Clôture au
+      commit `2b236fe`.
       [Grille E](docs/RECETTE_MISSION_04_SEXIES_E.md) ·
       [Clôture définitive](docs/LIVRAISON_MISSION_04_SEXIES_E.md)
 
@@ -89,13 +89,19 @@ de protection des données.
 
 ### Missions opérationnelles et adoption mobile
 
-- [ ] Mission 05 · prochaine mission, à engager sur demande explicite.
-      Disponibilités personnelles, déclaration unifiée,
+- [ ] Mission 05 · disponibilités personnelles, déclaration unifiée,
       sélection graphique des statuts, Jour vertical par défaut et
       semaine personnelle en colonnes sur mobile.
+  - [x] Lot A · audit et arbitrages A01 à A10 validés.
+        [Rapport consolidé](docs/AUDIT_MISSION_05_A.md)
+  - [ ] Lot B · moteur serveur et générateur fictif réutilisable.
+        Démarrage soumis à autorisation explicite.
+        [Proposition B1–B4](docs/AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b)
 - [ ] Mission 06 · planning général en jour, semaine et mois. Consultation
       visible dès l’ouverture sur mobile, action directe sur les créneaux
-      et commandes secondaires à la demande.
+      et commandes secondaires à la demande. Collectif futur et
+      journée courante accessibles aux agents ordinaires. Droit
+      historique requis pour les journées passées d’autrui.
 - [ ] Mission 08 · moteur générique de couverture à partir des exigences
       configurées, des qualifications valides et des statuts mobilisables.
 - [ ] Mission 09 · configuration des règles et périodes de surveillance,

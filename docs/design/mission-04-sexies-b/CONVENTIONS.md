@@ -22,7 +22,7 @@ Ces conventions reprennent les arbitrages validés du cahier des charges du 8 d�
 
 - Six familles. Principal rouge identitaire, secondaire bordé, positif vert, négatif à bordure rouge sémantique et icône explicite, neutre discret et indisponible désactivé.
 - Ajouter à droite du titre sur PC, sous le titre sur smartphone. Action fréquente directement accessible dans une ligne et secondaires dans le menu trois points. Les boutons à icône ont toujours un nom accessible. Une seule famille d’icônes.
-- Verbes de référence. Ajouter, Modifier, Enregistrer, Envoyer la demande, Vérifier les modifications, Confirmer les modifications, Accepter, Refuser, Supprimer, Archiver, Annuler. **Déclarer** reste le verbe des disponibilités et figure dans l’en-tête du calendrier personnel mobile. Copier et Suppression collective sont dans les actions secondaires (B-R05).
+- Verbes de référence. Ajouter, Modifier, Enregistrer, Envoyer la demande, Vérifier les modifications, Confirmer les modifications, Accepter, Refuser, Supprimer, Archiver, Annuler. **Déclarer** reste le verbe des disponibilités et le nom accessible du bouton flottant circulaire `+`. La mission 05 place ce bouton au-dessus de la navigation mobile et laisse Copier et Suppression collective dans les actions secondaires (B-R05). [Ancre et préremplissage validés](../../AUDIT_MISSION_05_A.md#comportements-de-parcours-validés)
 
 ## B04 · Formulaires et confirmations
 

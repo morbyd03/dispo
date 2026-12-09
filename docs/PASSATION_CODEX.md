@@ -1,13 +1,38 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Clôture définitive de la mission 04 sexies
+## Référence actuelle · Mission 05, lot A
 
-Branche `fonctionnalite/profils-agents`, HEAD
-`0fb2f91259fc4f940da1c626cbef9a4ac07621a4`. La mission 04 sexies
-est intégralement terminée et validée, correctifs inclus. A à D-R01
-sont commitées. Les livrables d’E et d’E-R01 sont dans l’arbre de
-travail, prêts à être commités sur autorisation explicite. L’index
-est vide. La mission 05 n’a pas été engagée.
+La branche `fonctionnalite/profils-agents` reste au HEAD
+`2b236fe762786f59cf9e3b1db3fc85b9e51ab7bc`, commit de clôture
+de 04 sexies. Le responsable a validé A01 à A10. Le lot A de
+la mission 05 est clôturé sur le plan documentaire. Le lot B et
+le commit des documents attendent des autorisations distinctes.
+
+Reprendre `mission5.txt` (SHA256
+`4544f1c9d6dce04756d09fe19bcfc7238f191c1bf02fe29ab534ea3a347c1076`)
+et les décisions consolidées dans le rapport. B est proposé en quatre
+étapes, calcul temporel, écriture atomique, droits et états, puis
+générateur fictif et mesures. Vérifier la reprise sur copie isolée.
+La conservation des disponibilités fictives est facultative.
+Les autres données utiles de recette sont à préserver, et toute
+suppression effective requiert un accord. Pour l’instance active,
+le dernier état vérifié est celui du relevé E.
+
+Les trois exports NexSIS confirmés sont des références locales
+pour la recette F. L’archive d’octobre 2026 contient cinq plages
+traversant le retour à l’heure d’hiver. Le passage de printemps et les
+bornes à l’intérieur de l’heure répétée sont à couvrir par des cas
+synthétiques.
+
+[Audit consolidé et plan B1–B4](AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b) ·
+[Arbitrages A01 à A10](AUDIT_MISSION_05_A.md#décisions-de-clôture-a01-à-a10)
+
+## Référence historique · Clôture définitive de la mission 04 sexies
+
+Au moment du rapport E, le HEAD était
+`0fb2f91259fc4f940da1c626cbef9a4ac07621a4`. La clôture de la
+mission 04 sexies est ensuite entrée dans le commit de référence
+de la mission 05 indiqué ci-dessus.
 
 La recette humaine E est conforme à 6/6 contrôles obligatoires
 et 2/2 particuliers. E-R01 et OBS-028 sont validés à 4/4, sans
@@ -43,11 +68,11 @@ parcours contrôlés.
 
 ### Prochaine mission · 05 Disponibilités personnelles
 
-À engager sur demande explicite. Au démarrage, lire les instructions
-du dépôt, la feuille de route et le cahier de mission 05 fourni par
-le responsable. Lire les deux références B08 et consulter directement
-les parcours de disponibilités, de déclaration et de copie de la
-galerie. Les arbitrages B-R01 à B-R10 et le socle P2/C2 sont validés.
+Le démarrage du lot B requiert une autorisation explicite. Avant sa
+réalisation, relire les instructions, la feuille de route, le cahier et
+les arbitrages validés du lot A. Lire les deux références B08 et
+consulter les parcours de disponibilités, de déclaration et de copie
+de la galerie. Les arbitrages B-R01 à B-R10 et le socle P2/C2 sont validés.
 [AGENTS.md](../AGENTS.md) · [Feuille de route](../ROADMAP.md) ·
 [Conventions ergonomiques B08](design/mission-04-sexies-b/CONVENTIONS.md) ·
 [Exigences opérationnelles de la mission 05](design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md#mission-05--disponibilités-personnelles) ·
@@ -60,8 +85,10 @@ Le formulaire commun utilise les statuts configurés, une plage
 continue à la minute et le panneau mobile F4 avec alternatives
 clavier. La surface sans déclaration reste distincte
 d’`INDISPO` et le passé reste immuable. Reprendre les exigences
-validées sur le découpage à minuit, les recouvrements, les aperçus,
-la copie, la suppression collective et les habilitations.
+validées sur le découpage logique à minuit, l’édition indépendante par
+jour et les créneaux contigus distincts. Appliquer les règles de
+recouvrement, d’aperçu, de copie, de suppression et d’habilitation du
+cahier consolidé et de la clôture A.
 
 Les transactions, les conflits, l’idempotence et les changements
 d’heure font partie des exigences de 05. La refonte du planning
@@ -1106,8 +1133,10 @@ Correctif réalisé avec la collaboration de ChatGPT (OpenAI) et Codex.
 
 ## Exigences historiques pour la mission 05
 
-Les [références actuelles des missions opérationnelles](#références-à-reprendre-dans-les-missions-05-06-08-et-09)
-précisent les décisions à appliquer à la mission 05.
+Les passages ci-dessous décrivent les spécifications historiques. Appliquer
+le cahier consolidé et les décisions du lot A pour la mission 05,
+notamment le découpage logique, les créneaux contigus distincts
+et le préremplissage du formulaire. [Arbitrages du lot A](AUDIT_MISSION_05_A.md#décisions-de-clôture-a01-à-a10)
 
 **Découpage journalier des disponibilités.** Toute déclaration sur plusieurs
 jours doit produire des créneaux indépendants, découpés à minuit. Une journée
