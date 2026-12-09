@@ -3,13 +3,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import OperationalError
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q, Value
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .autorisations import exiger_gestion_statuts
+from .filtres_agents import CleAlphabetique
 from .models import Disponibilite, StatutDisponibilite
 from .services.statuts_disponibilite import (
     CHAMPS_STATUT, OPERATIONS_STATUT, ConflitStatut, appliquer_operation_statut, enregistrer_statut,
@@ -35,8 +36,10 @@ def filtrer_catalogue(request, objets, champs, champ_actif="active"):
         recherche = formulaire.cleaned_data["recherche"]
         if recherche:
             criteres = Q()
-            for champ in champs:
-                criteres |= Q(**{f"{champ}__icontains": recherche})
+            for index, champ in enumerate(champs):
+                alias = f"recherche_catalogue_{index}"
+                objets = objets.alias(**{alias: CleAlphabetique(champ)})
+                criteres |= Q(**{f"{alias}__contains": CleAlphabetique(Value(recherche))})
             objets = objets.filter(criteres)
         etat = formulaire.cleaned_data["etat"]
         if etat:

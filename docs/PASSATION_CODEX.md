@@ -1,6 +1,46 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Clôture de sexies C2
+## Référence actuelle · Clôture de sexies C3 et R01
+
+Branche `fonctionnalite/profils-agents`, HEAD de référence
+`dbaa5819d43518965d965547d35a9985f08c0c44`. Les fichiers C3
+sont dans l’arbre de travail et l’index est vide. Les trois jalons
+raccordent les formulaires et dialogues, la consultation et les
+messages, puis les matrices et préférences. La migration
+`0034_preference_ordre_matrice` ajoute uniquement le stockage
+personnel de l’ordre des colonnes.
+
+La recette humaine initiale de C3 a obtenu **52/52** (PC 28/28,
+smartphone physique 18/18, habilitations et isolation 6/6).
+Le responsable a accepté C3-R01 après la recette ciblée sur
+ordinateur (8/8) et smartphone physique (7/7). Bilan humain
+cumulé de **67/68**, avec un contrôle non testé humainement
+(réduction des animations, vérifiée automatiquement dans Firefox),
+aucun échec et aucune remarque restante.
+
+Le conteneur `dispo-local-web-1` sert l’image standard
+`dispo-local-web:mission-04-sexies-c3-final`, associée à
+`dispo-local-web:latest`. Le relevé en lecture seule confirme
+l’ID `sha256:77ba646170bd1be57cd3d6b808611775d1c998e01b882460f399e905a4e8f355`,
+le volume `dispo-local_dispo_data` sur `/data` et le montage de
+`branding` sur `/branding` en lecture seule.
+
+L’image finale a obtenu 985 réussites et 35 tests ignorés sur
+1 020 en Django standard, ainsi que 31/31 en JavaScript.
+`check`, `collectstatic` et le contrôle des migrations sont
+conformes. Les résultats avant R01 sur SQLite sur fichier
+(1 019 réussites, un test ignoré), la réversibilité de `0034` sur
+une copie et les contrôles de conservation des données restent acquis.
+
+Le point de reprise suivant est **04 sexies D**, harmonisation
+générale des interfaces existantes, à engager sur instruction
+explicite du responsable.
+
+[Rapport C3, résultats et point de reprise](LIVRAISON_MISSION_04_SEXIES_C3.md)
+
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Référence historique · Clôture de sexies C2
 
 Branche `fonctionnalite/profils-agents`, HEAD de référence
 `cc82ecbb1fbbb48c48be8d002dba0a3eb840834d`. C2 intègre le menu
@@ -35,10 +75,9 @@ La sauvegarde préventive vérifiée est
 Intégrité SQLite conforme, 33 tables, 51 migrations, archive des
 données complémentaires et empreintes SHA256 conformes.
 
-**Point de reprise.** C2 est clôturée. Ses fichiers validés sont
-dans l’arbre de travail, avec un index vide et le HEAD indiqué
-ci-dessus. Toute opération Git concernant C2 requiert une
-autorisation distincte. C3 reste à engager sur demande explicite.
+À la clôture documentaire de C2, les fichiers validés étaient
+dans l’arbre de travail. C2 a ensuite été commitée avant le
+démarrage de C3.
 
 [Rapport C2, vérifications et recette](LIVRAISON_MISSION_04_SEXIES_C2.md)
 

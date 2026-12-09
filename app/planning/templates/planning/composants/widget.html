@@ -1,0 +1,7 @@
+{% if champ.name == "fonctions" and filtre_fonctions %}
+<label hidden>Rechercher une fonction <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
+{% endif %}
+{{ champ }}
+{% if champ.field.disabled %}<span class="dispo-aide">Lecture seule</span>{% endif %}
+{% if champ.help_text %}<div id="{{ champ.auto_id }}_helptext" class="dispo-aide">{{ champ.help_text }}</div>{% endif %}
+{{ champ.errors }}

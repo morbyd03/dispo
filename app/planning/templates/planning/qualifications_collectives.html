@@ -15,8 +15,8 @@
         <h1>Fonctions et qualifications</h1>
     </header>
     {% if erreur %}<p class="carte-interface-agents erreur-qualifications" role="alert">{{ erreur }}</p>{% endif %}
-    {% for message in messages %}<p class="carte-interface-agents" role="status">{{ message }}</p>{% endfor %}
-    <nav class="onglets-matrice" aria-label="Mode de la matrice">
+    {% include "planning/_messages_profil.html" %}
+    <nav class="onglets-matrice dispo-onglets" aria-label="Mode de la matrice">
         {% if dispo_acces_fonctions %}<a data-changer-mode data-conserver-lot class="bouton-agents" href="{% url 'fonctions_collectives' %}"{% if mode_fonctions %} aria-current="page"{% endif %}>Fonctions</a>{% endif %}
         {% if dispo_acces_qualifications %}<a data-changer-mode data-conserver-lot class="bouton-agents" href="{% url 'qualifications_collectives' %}"{% if not mode_fonctions %} aria-current="page"{% endif %}>Qualifications</a>{% endif %}
     </nav>
@@ -39,6 +39,11 @@
     </ul>
     <p class="aide-qualifications" data-interactif hidden>Cliquez sur une cellule modifiable pour préparer ou annuler une attribution ou un retrait.{% if not mode_fonctions %} Le calendrier ouvre les dates de validité.{% endif %}</p>
 
+    {% if mode_fonctions %}
+        {% include "planning/composants/ordre_matrice.html" with type_matrice="fonctions" only %}
+    {% else %}
+        {% include "planning/composants/ordre_matrice.html" with type_matrice="qualifications" only %}
+    {% endif %}
     <div class="zone-matrice">
         <div id="resultats-matrice">{% include "planning/_resultats_matrice.html" %}</div>
         <div id="barre-lot" class="barre-lot-qualifications carte-interface-agents" hidden>
@@ -83,4 +88,5 @@
 {% block extra_scripts %}
 <script src="{% static 'planning/js/qualifications_collectives.js' %}" defer></script>
 <script src="{% static 'planning/js/recherche_dynamique.js' %}" defer></script>
+<script src="{% static 'planning/js/ordre_matrices.js' %}" defer></script>
 {% endblock %}

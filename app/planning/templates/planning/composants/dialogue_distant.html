@@ -1,0 +1,11 @@
+<dialog id="dispo-dialogue" class="dispo-dialogue" aria-labelledby="titre-dispo-dialogue">
+    <div class="dispo-dialogue-entete">
+        <h2 tabindex="-1" id="titre-dispo-dialogue"></h2>
+        <button type="button" class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone"
+                data-fermer-composant aria-label="Fermer">
+            {% include "planning/_icone.html" with nom="x" only %}
+        </button>
+    </div>
+    <p data-etat-dialogue role="status" hidden></p>
+    <div data-contenu-dialogue></div>
+</dialog>

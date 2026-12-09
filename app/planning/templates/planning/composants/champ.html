@@ -1,0 +1,11 @@
+<div class="dispo-champ">
+    {% if champ.use_fieldset %}
+    <fieldset class="dispo-groupe-champs">
+        <legend>{{ champ.label }}{% if champ.field.required %} <span class="dispo-aide">(obligatoire)</span>{% endif %}</legend>
+        {% include "planning/composants/widget.html" %}
+    </fieldset>
+    {% else %}
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.required %} <span class="dispo-aide">(obligatoire)</span>{% endif %}</label>
+    {% include "planning/composants/widget.html" %}
+    {% endif %}
+</div>

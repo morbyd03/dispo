@@ -1,0 +1,51 @@
+.dispo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2);
+}
+.dispo-formulaire-vertical { display: grid; gap: var(--espace-4); }
+.dispo-groupe-champs { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); }
+.dispo-champ > :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; }
+.dispo-dialogue {
+    padding: var(--espace-4);
+    inline-size: min(34rem, calc(100% - 2 * var(--espace-3)));
+    max-block-size: calc(100dvh - 2 * var(--espace-3));
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.dispo-dialogue::backdrop { background: var(--overlay); }
+.dispo-dialogue[data-variante="panneau"] {
+    margin: 0 0 0 auto;
+    block-size: 100dvh;
+    max-block-size: none;
+    padding-block: max(var(--espace-3), env(safe-area-inset-top)) max(var(--espace-3), env(safe-area-inset-bottom));
+}
+.dispo-dialogue-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--espace-2);
+    margin-block-end: var(--espace-3);
+}
+.dispo-dialogue-entete h2 { margin: 0; }
+.dispo-dialogue .dispo-surface { box-shadow: none; }
+.dispo-actions-secondaires { position: relative; }
+.dispo-actions-secondaires summary { list-style: none; }
+.dispo-actions-secondaires summary::-webkit-details-marker { display: none; }
+.dispo-actions-secondaires > div { display: grid; gap: var(--espace-1); padding-block-start: var(--espace-1); }
+
+@media (max-width: 800px), (pointer: coarse) {
+    .dispo-dialogue[data-variante="panneau"] { inline-size: 100%; max-inline-size: 100%; }
+    .dispo-entete-creation { align-items: flex-start; flex-direction: column; }
+}
+
+.dispo-onglets, .dispo-criteres { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
+.dispo-criteres { flex-basis: 100%; }
+.dispo-onglets [aria-current] { background: var(--primary-soft); color: var(--primary-text); }
+.dispo-etat-liste { color: var(--text-muted); padding: var(--espace-2); }
+[data-toast] { position: relative; margin-block: var(--espace-2); padding-inline-end: calc(var(--hauteur-controle) + var(--espace-3)); }
+[data-fermer-toast] { position: absolute; inset: 0 0 auto auto; }

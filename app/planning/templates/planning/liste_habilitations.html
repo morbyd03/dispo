@@ -7,14 +7,15 @@
 <link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">
 <script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
 <script defer src="{% static 'planning/js/matrices_habilitations.js' %}"></script>
+<script defer src="{% static 'planning/js/ordre_matrices.js' %}"></script>
 {% endblock %}
 {% block content %}
 <main class="interface-agents qualifications-collectives" data-matrice-droits="{{ mode }}" data-stockage="{{ stockage }}" data-termine="{{ lot_termine|default:'' }}">
 {{ restauration|json_script:"restauration-lot" }}
 <h1>Habilitations</h1>
-{% for message in messages %}<p class="carte-interface-agents" role="status">{{ message }}</p>{% endfor %}
+{% include "planning/_messages_profil.html" %}
 {% if erreur %}<p class="carte-interface-agents message-habilitations" role="alert">{{ erreur }}</p>{% endif %}
-<nav class="onglets-matrice" aria-label="Habilitations">{% for cle, titre in onglets %}
+<nav class="onglets-matrice dispo-onglets" aria-label="Habilitations">{% for cle, titre in onglets %}
 <a class="bouton-agents" href="{% url 'matrice_habilitations' cle %}" data-onglet="{{ cle }}" {% if mode == cle %}aria-current="page"{% endif %}>{{ titre }} <span></span></a>
 {% endfor %}</nav>
 {% if mode == "gestion" %}
@@ -41,6 +42,7 @@
     <button type="button" class="bouton-agents" data-ajouter hidden>Ajouter un profil</button>
 </div>
 {% endif %}
+{% include "planning/composants/ordre_matrice.html" with type_matrice=mode only %}
 <div id="resultats-matrice">{% include "planning/_table_habilitations.html" %}</div>
 {% if mode == "gestion" %}
 <noscript>
@@ -59,7 +61,7 @@
     {% endfor %}
 </noscript>
 {% endif %}
-<div class="barre-lot-qualifications carte-interface-agents"><output role="status" data-bilan></output>
+<div data-barre-lot class="barre-lot-qualifications carte-interface-agents"><output role="status" data-bilan></output>
 <details data-masquees hidden><summary>Opérations masquées</summary><ul></ul></details>
 <a class="bouton-agents" id="montrer-lot" hidden href="{{ url_filtres }}?desactives=on&amp;archives=on">Réafficher tout le lot</a>
 <button data-abandon hidden type="button" class="bouton-agents">Annuler le lot</button>

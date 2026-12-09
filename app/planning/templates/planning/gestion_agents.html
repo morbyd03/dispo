@@ -7,21 +7,24 @@
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
 <script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
+{% if peut_ajouter %}<script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>{% endif %}
 {% endblock %}
 
 {% block content %}
 <main class="interface-agents annuaire">
-    <header class="entete-interface-agents">
+    <header class="entete-interface-agents dispo-entete-creation">
         <h1>Annuaire</h1>
         <div class="actions-interface-agents">
-            {% if peut_ajouter %}<a href="{% url 'ajouter_agent' %}" class="bouton-agents bouton-agents-principal"><span>Ajouter<span class="annuaire-bureau"> un agent</span></span></a>{% endif %}
+            {% if peut_ajouter %}<a href="{% url 'ajouter_agent' %}" class="dispo-bouton dispo-bouton-principal" data-ouvrir-dialogue="panneau">Ajouter un agent</a>{% endif %}
         </div>
     </header>
 
+    {% include "planning/_messages_profil.html" with notifications_simples=True %}
     {% include "planning/_recherche_annuaire.html" %}
     <p class="etat-recherche" data-etat-recherche role="status"></p>
     <div id="liste-resultats-annuaire" data-resultats>
         {% include "planning/_resultats_annuaire.html" %}
     </div>
+    {% if peut_ajouter %}{% include "planning/composants/dialogue_distant.html" %}{% endif %}
 </main>
 {% endblock %}

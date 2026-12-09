@@ -11,6 +11,7 @@
     {% endif %}
 </header>
 {% include "planning/_filtres_referentiels.html" %}
+<p role="status">{{ statuts|length }} résultat{{ statuts|length|pluralize }}</p>
 <ul class="catalogue-statuts">
     {% for statut in statuts %}
     <li class="carte-interface-agents carte-statut">
@@ -38,7 +39,13 @@
         </div>
     </li>
     {% empty %}
-    <li class="carte-interface-agents">Aucun statut de disponibilité.</li>
+    <li class="carte-interface-agents">{% with filtres.cleaned_data as choix %}
+            {% if choix.recherche or choix.etat %}
+                {% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucun résultat pour les filtres choisis." only %}
+            {% else %}
+                {% include "planning/composants/etat_liste.html" with vide="Aucun statut de disponibilité." only %}
+            {% endif %}
+        {% endwith %}</li>
     {% endfor %}
 </ul>
 {% endblock %}

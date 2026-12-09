@@ -59,5 +59,11 @@
         </table>
     </div>
     {% else %}
-    <p>Aucun agent ne correspond aux filtres.</p>
+    {% with filtres.cleaned_data as choix %}
+        {% if choix.recherche or choix.grade or choix.fonction or choix.desactives %}
+            {% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucun agent ne correspond aux filtres." only %}
+        {% else %}
+            {% include "planning/composants/etat_liste.html" with vide="Aucun agent dans l’annuaire." only %}
+        {% endif %}
+    {% endwith %}
     {% endif %}

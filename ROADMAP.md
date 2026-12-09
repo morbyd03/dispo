@@ -65,8 +65,15 @@ de protection des données.
       Recette humaine du 8 décembre 2026 validée sur PC et smartphone
       physique, 19/19. Image standard active en recette locale.
       Aucun correctif nécessaire. [Rapport C2](docs/LIVRAISON_MISSION_04_SEXIES_C2.md)
-- [ ] Sexies C3 · intégrer les composants interactifs communs.
-- [ ] Sexies D · harmoniser les interfaces existantes.
+- [x] Sexies C3 · composants interactifs et ordres personnels des
+      matrices intégrés. C3 et le correctif R01 sont acceptés.
+      Recette humaine cumulée de 67 contrôles conformes sur 68 prévus,
+      aucun échec ni remarque restante. Le contrôle de réduction des
+      animations a été validé automatiquement dans Firefox. L’image
+      standard finale est active en recette locale.
+      [Rapport C3](docs/LIVRAISON_MISSION_04_SEXIES_C3.md)
+- [ ] Sexies D · prochaine mission, harmonisation générale des
+      interfaces existantes.
 - [ ] Sexies E · effectuer la recette finale de l’harmonisation.
 
 [Conventions ergonomiques](docs/design/mission-04-sexies-b/CONVENTIONS.md) ·

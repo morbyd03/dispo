@@ -1,5 +1,5 @@
 {% load l10n %}
-<td class="cellule-qualification" data-profil="{{ profil.pk|unlocalize }}" data-competence="{{ cellule.competence.pk|unlocalize }}"
+<td class="cellule-qualification" data-ordre-colonne="{{ cellule.competence.pk|unlocalize }}" data-profil="{{ profil.pk|unlocalize }}" data-competence="{{ cellule.competence.pk|unlocalize }}"
     data-libelle="{{ profil }} · {{ cellule.competence.nom }}" data-attribuee="{% if cellule.attribution %}oui{% else %}non{% endif %}"
     data-revision="{{ cellule.attribution.pk|unlocalize }}:{{ cellule.competence.version|unlocalize }}"
     data-debut="{{ cellule.attribution.date_validation|date:'Y-m-d' }}" data-fin="{{ cellule.attribution.date_expiration|date:'Y-m-d' }}"

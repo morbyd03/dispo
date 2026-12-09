@@ -1,0 +1,10 @@
+<div class="dispo-message {% if niveau == 'error' %}dispo-ton-erreur{% elif niveau == 'warning' %}dispo-ton-alerte{% elif niveau == 'success' %}dispo-ton-succes{% else %}dispo-ton-info{% endif %}"
+     role="{% if niveau == 'error' %}alert{% else %}status{% endif %}"{% if notification and niveau == 'success' %} data-toast{% endif %}>
+    <strong>{% if niveau == 'error' %}Erreur{% elif niveau == 'warning' %}Avertissement{% elif niveau == 'success' %}Succès{% else %}Information{% endif %}</strong>
+    <div>{{ texte }}</div>
+    {% if notification and niveau == 'success' %}
+        <button type="button" class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" data-fermer-toast hidden aria-label="Fermer le message">
+            {% include "planning/_icone.html" with nom="x" only %}
+        </button>
+    {% endif %}
+</div>

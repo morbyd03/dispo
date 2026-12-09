@@ -216,7 +216,7 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
     service = service_matrice(request, droits=droits)
     en_fonctions = service is fonctions
     competences = FonctionAgent.objects.all() if en_fonctions else Competence.objects.filter(active=True)
-    catalogue = list(FonctionAgent.objects.all() if en_fonctions else Competence.objects.select_related("categorie"))
+    catalogue = list(FonctionAgent.objects.order_by("nom", "pk") if en_fonctions else Competence.objects.select_related("categorie"))
     categories = {} if en_fonctions else {
         str(c.categorie_id) if c.categorie_id else SANS_CATEGORIE: c.libelle_categorie for c in catalogue
     }

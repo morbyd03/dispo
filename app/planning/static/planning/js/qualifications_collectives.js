@@ -112,6 +112,7 @@ function activerMatrice() {
     }
 
     function actualiserBilan() {
+        barre.hidden = !lot.size;
         const compteurs = compterOperations(lot);
         for (const [action, nombre] of Object.entries(compteurs)) {
             const compteur = document.getElementById(`total-${action}`);
@@ -198,15 +199,11 @@ function activerMatrice() {
     }
 
     function monterResultats() {
-        const coches = new Set(agents?.filter(agent => agent.checked).map(agent => agent.value));
         formulaire = document.getElementById("operation-qualifications");
         formulaireLot.action = formulaire.getAttribute("action") || location.href;
         agents = [...formulaire.querySelectorAll('input[name="agents"]')];
         compteurAgents = document.getElementById("nombre-agents");
         selectionTous = document.getElementById("selection-tous-agents");
-        for (const agent of agents) {
-            if (coches.size) agent.checked = coches.has(agent.value);
-        }
         if (compteurAgents) compteurAgents.hidden = false;
         if (selectionTous) {
             selectionTous.hidden = !agents.length;
@@ -416,7 +413,6 @@ function activerMatrice() {
         restaurerBrouillon();
     }
     for (const element of document.querySelectorAll("[data-interactif]")) element.hidden = false;
-    barre.hidden = false;
     actualiserBilan();
     window.addEventListener("pageshow", evenement => {
         if (evenement.persisted && brouillonConserve) {

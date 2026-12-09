@@ -473,3 +473,54 @@
 [data-matrice-droits] label:has(input[data-cle]:focus-visible) { outline: 2px solid var(--primary-text); }
 [data-matrice-droits] .cellule-qualification details { color: var(--info, LinkText); }
 [data-matrice-droits] [data-creation] input:not([type="checkbox"]) { max-width: 100%; }
+
+.dispo-poignee-matrice {
+    touch-action: none;
+    cursor: grab;
+    min-inline-size: var(--hauteur-controle);
+    padding: var(--espace-1);
+}
+.dispo-poignee-matrice[data-glissement] { cursor: grabbing; background: var(--primary-soft); }
+[data-ordre-matrice] { margin-block: var(--espace-2); }
+[data-ordre-matrice] [data-ordre-message]:empty { display: none; }
+[data-ordre-matrice] label { min-inline-size: 0; max-inline-size: 100%; }
+[data-ordre-matrice] select { max-inline-size: 100%; }
+
+.matrice-qualifications th[data-glissement-source] {
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.dispo-glissement-matrice {
+    position: fixed;
+    inset: 0;
+    z-index: var(--niveau-menu-fond);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.dispo-glissement-apercu, .dispo-glissement-repere {
+    position: absolute;
+    inset: 0 auto auto 0;
+}
+
+.dispo-glissement-apercu {
+    display: grid;
+    max-inline-size: min(16rem, calc(100vw - 1rem));
+    padding: var(--espace-2) var(--espace-3);
+    overflow-wrap: anywhere;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: 0 .25rem .75rem var(--overlay);
+    opacity: .94;
+}
+
+.dispo-glissement-repere {
+    inline-size: 3px;
+    background: var(--focus);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--surface);
+}

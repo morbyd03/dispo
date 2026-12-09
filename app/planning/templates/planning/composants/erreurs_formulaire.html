@@ -1,0 +1,6 @@
+{% if formulaire.non_field_errors %}
+<div class="dispo-message dispo-ton-erreur" role="alert" tabindex="-1" data-erreurs-formulaire>
+    <strong>Vérifiez les informations saisies</strong>
+    {{ formulaire.non_field_errors }}
+</div>
+{% endif %}

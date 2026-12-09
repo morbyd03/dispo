@@ -2,5 +2,6 @@
     {% for champ in filtres %}
     <div class="champ-interface-agents">{{ champ.label_tag }}{{ champ }}{{ champ.errors }}</div>
     {% endfor %}
+    <a class="dispo-bouton" href="{{ request.path }}">Réinitialiser</a>
     <button class="bouton-agents" type="submit">Filtrer</button>
 </form>

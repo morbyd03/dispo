@@ -4,9 +4,9 @@
 <header class="entete-interface-agents">
     <h1>{{ titre_catalogue }} · {% if objet %}Modifier{% else %}Ajouter{% endif %}</h1>
 </header>
-<form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %} class="carte-interface-agents formulaire-statut">
+<form method="post" data-soumission-unique data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %} class="carte-interface-agents formulaire-statut">
     {% csrf_token %}
-    {{ formulaire.non_field_errors }}
+    {% include "planning/composants/erreurs_formulaire.html" with formulaire=formulaire only %}
     {{ formulaire.version }}{{ formulaire.version.errors }}
     {% if objet.code %}<p>Code {{ objet.code }}</p>{% endif %}
     {% for champ in formulaire.visible_fields %}
@@ -23,9 +23,7 @@
                 {% endfor %}
             </fieldset>
         {% elif champ.name != "confirmer" %}
-            <div class="champ-interface-agents">
-                {{ champ.label_tag }}{{ champ }}{{ champ.errors }}{{ champ.help_text }}
-            </div>
+            {% include "planning/composants/champ.html" %}
         {% endif %}
     {% endfor %}
     {% if utilise %}

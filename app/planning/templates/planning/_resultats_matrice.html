@@ -1,3 +1,4 @@
+{% load l10n matrices_dispo %}
 {% if fragment_matrice and filtres.qualification %}<template data-options-qualification>{{ filtres.qualification }}</template>{% endif %}
 <p class="compteur-matrice" data-compteur>{{ lignes|length }} agent{{ lignes|length|pluralize }} affiché{{ lignes|length|pluralize }} <output id="nombre-agents" hidden aria-live="polite"></output></p>
 <form method="post" action="{{ url_matrice }}" id="operation-qualifications">
@@ -23,7 +24,7 @@
     <div class="conteneur-tableau-agents conteneur-matrice" tabindex="0" role="region" aria-label="Tableau des {% if mode_fonctions %}fonctions{% else %}qualifications{% endif %}">
         <table class="tableau-agents matrice-qualifications">
             <colgroup span="6"></colgroup>
-            {% for categorie, competences in groupes %}<colgroup span="{{ competences|length }}"></colgroup>{% endfor %}
+            {% for categorie, competences in groupes %}<colgroup span="{{ competences|length }}"{% if not mode_fonctions %} data-ordre-groupe="{{ competences.0.categorie_id|groupe_qualification }}"{% endif %}></colgroup>{% endfor %}
             {% if not mode_fonctions %}<colgroup span="1"></colgroup>{% endif %}
             <thead>
                 <tr>
@@ -38,19 +39,26 @@
                     {% include "planning/entete_tri_agents.html" with critere="statut" libelle="Statut" deux_lignes=deux_lignes recherche_dynamique=True %}
                     {% if not mode_fonctions %}
                         {% for categorie, competences in groupes %}
-                        <th colspan="{{ competences|length }}" scope="colgroup" class="categorie-matrice">{{ categorie }}</th>
+                        <th colspan="{{ competences|length }}" scope="colgroup" class="categorie-matrice"
+                            data-ordre-groupe="{{ competences.0.categorie_id|groupe_qualification }}">
+                            {{ categorie }}{% include "planning/composants/poignee_matrice.html" with libelle_colonne=categorie only %}
+                        </th>
                         {% endfor %}
                         <th{% if deux_lignes %} rowspan="2"{% endif %} scope="col" class="archives-matrice">Qualifications archivées</th>
                     {% else %}
                         {% for categorie, competences in groupes %}{% for competence in competences %}
-                        <th scope="col">{{ competence.nom }}{% if not competence.active %}<small>Archivée</small>{% endif %}</th>
+                        <th scope="col" data-ordre-colonne="{{ competence.pk|unlocalize }}" data-groupe-colonne="fonctions">{{ competence.nom }}{% if not competence.active %}<small>Archivée</small>{% endif %}
+                            {% include "planning/composants/poignee_matrice.html" with libelle_colonne=competence.nom only %}
+                        </th>
                         {% endfor %}{% endfor %}
                     {% endif %}
                 </tr>
                 {% if not mode_fonctions and groupes %}
                 <tr>
                     {% for categorie, competences in groupes %}{% for competence in competences %}
-                    <th scope="col">{{ competence.nom }}</th>
+                    <th scope="col" data-ordre-colonne="{{ competence.pk|unlocalize }}" data-groupe-colonne="{{ competence.categorie_id|groupe_qualification }}">
+                        {{ competence.nom }}{% include "planning/composants/poignee_matrice.html" with libelle_colonne=competence.nom only %}
+                    </th>
                     {% endfor %}{% endfor %}
                 </tr>
                 {% endif %}

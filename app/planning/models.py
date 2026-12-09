@@ -687,3 +687,15 @@ class ConfirmationHabilitations(models.Model):
     operation = models.JSONField()
     empreinte = models.CharField(max_length=64)
     expire_le = models.DateTimeField(db_index=True)
+
+
+class PreferenceOrdreMatrice(models.Model):
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    matrice = models.CharField(max_length=20)
+    ordre = models.JSONField(default=list, blank=True)
+    revision = models.UUIDField(default=uuid4, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["utilisateur", "matrice"], name="ordre_matrice_utilisateur_unique"),
+        ]

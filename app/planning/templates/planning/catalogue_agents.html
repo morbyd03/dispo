@@ -1,13 +1,14 @@
 {% extends "planning/referentiels_base.html" %}
 
 {% block referentiel %}
-<header class="entete-interface-agents">
+<header class="entete-interface-agents dispo-entete-creation">
     <h1>{{ titre_catalogue }}</h1>
     {% if ajout_autorise %}
     <a class="bouton-agents bouton-agents-principal" href="{% url 'ajouter_referentiel_agents' catalogue %}">Ajouter</a>
     {% endif %}
 </header>
 {% include "planning/_filtres_referentiels.html" %}
+<p role="status">{{ objets|length }} résultat{{ objets|length|pluralize }}</p>
 <ul class="catalogue-statuts">
     {% for objet in objets %}
     <li class="carte-interface-agents carte-statut">
@@ -38,19 +39,35 @@
         <div class="actions-interface-agents actions-referentiel">
             {% if modification_autorisee %}
                 <a class="bouton-agents" href="{% url 'modifier_referentiel_agents' catalogue objet.pk %}">Modifier</a>
-                {% if objet.active %}
-                    <a class="bouton-agents" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'archiver' %}">Archiver</a>
-                {% else %}
-                    <a class="bouton-agents" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'reactiver' %}">Réactiver</a>
-                {% endif %}
             {% endif %}
+            {% if modification_autorisee or suppression_autorisee and not objet.motif_suppression %}
+            <details class="dispo-actions-secondaires">
+                <summary class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" aria-label="Autres actions · {{ objet.nom }}">
+                    {% include "planning/_icone.html" with nom="ellipsis" only %}
+                </summary>
+                <div>
+                {% if modification_autorisee %}{% if objet.active %}
+                    <a class="bouton-agents" data-ouvrir-dialogue="confirmation" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'archiver' %}">Archiver</a>
+                {% else %}
+                    <a class="bouton-agents" data-ouvrir-dialogue="confirmation" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'reactiver' %}">Réactiver</a>
+                {% endif %}{% endif %}
             {% if suppression_autorisee and not objet.motif_suppression %}
-                <a class="bouton-agents action-supprimer" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'supprimer' %}">Supprimer</a>
+                <a class="bouton-agents action-supprimer" data-ouvrir-dialogue="confirmation" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'supprimer' %}">Supprimer</a>
+            {% endif %}
+                </div>
+            </details>
             {% endif %}
         </div>
     </li>
     {% empty %}
-    <li class="carte-interface-agents">Aucun élément trouvé.</li>
+    <li class="carte-interface-agents">{% with filtres.cleaned_data as choix %}
+            {% if choix.recherche or choix.etat %}
+                {% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucun résultat pour les filtres choisis." only %}
+            {% else %}
+                {% include "planning/composants/etat_liste.html" with vide="Aucun élément trouvé." only %}
+            {% endif %}
+        {% endwith %}</li>
     {% endfor %}
 </ul>
+{% include "planning/composants/dialogue_distant.html" %}
 {% endblock %}

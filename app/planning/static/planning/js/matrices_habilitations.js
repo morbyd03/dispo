@@ -65,6 +65,7 @@ function activerMatriceDroits(racine) {
         tous.indeterminate = selection > 0 && selection < lignes.length;
         table.querySelector("[data-selection]").textContent = " · " + selection + " sélectionnée(s)";
         const nombre = cellules.size + creations.length;
+        racine.querySelector("[data-barre-lot]").hidden = !nombre;
         const masquees = [...cellules.keys()].filter(c => !visibles.has(c)).length;
         racine.querySelector("[data-bilan]").textContent = nombre + " modification(s) préparée(s)"
             + (masquees ? " · " + masquees + " masquée(s). Réaffichez-les pour prévisualiser le lot." : "") + (conflits ? " · " + conflits + " obsolète(s)" : "");
@@ -150,6 +151,7 @@ function activerMatriceDroits(racine) {
                 afficher();
                 const cellule = ligne.insertCell();
                 cellule.className = "cellule-qualification";
+                cellule.dataset.ordreColonne = code;
                 cellule.append(bouton);
             }
         });

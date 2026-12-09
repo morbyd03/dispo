@@ -4,9 +4,12 @@
 <header class="entete-interface-agents">
     <h1>{{ titre_catalogue }} · {% if operation == "supprimer" %}Supprimer{% elif operation == "archiver" %}Archiver{% else %}Réactiver{% endif %}</h1>
 </header>
-<form data-soumission-unique method="post" class="carte-interface-agents formulaire-statut">
+{% url 'liste_referentiel_agents' catalogue as url_catalogue %}
+{% url 'operation_referentiel_agents' catalogue objet.pk operation as url_operation %}
+<form data-soumission-unique method="post" action="{{ url_operation }}"
+      data-formulaire-dialogue data-apres-dialogue="{{ url_catalogue }}" class="carte-interface-agents formulaire-statut">
     {% csrf_token %}
-    {{ formulaire.non_field_errors }}
+    {% include "planning/composants/erreurs_formulaire.html" with formulaire=formulaire only %}
     {{ formulaire.version }}{{ formulaire.version.errors }}
     <p><strong>{{ objet.nom }}</strong></p>
     {% if motif_suppression %}
@@ -33,9 +36,14 @@
         {% endif %}
         <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
     {% endif %}
-    <div class="actions-interface-agents">
-        {% if not motif_suppression %}<button class="bouton-agents bouton-agents-principal" type="submit">Confirmer</button>{% endif %}
-        <a class="bouton-agents" href="{% url 'liste_referentiel_agents' catalogue %}">Retour au catalogue</a>
-    </div>
+    {% if motif_suppression %}
+        {% include "planning/composants/actions_formulaire.html" with annulation=url_catalogue only %}
+    {% elif operation == "supprimer" %}
+        {% include "planning/composants/actions_formulaire.html" with libelle_action="Supprimer" variante="danger" annulation=url_catalogue only %}
+    {% elif operation == "archiver" %}
+        {% include "planning/composants/actions_formulaire.html" with libelle_action="Archiver" variante="danger" annulation=url_catalogue only %}
+    {% else %}
+        {% include "planning/composants/actions_formulaire.html" with libelle_action="Réactiver" variante="positif" annulation=url_catalogue only %}
+    {% endif %}
 </form>
 {% endblock %}

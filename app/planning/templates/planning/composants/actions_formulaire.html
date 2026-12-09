@@ -1,0 +1,6 @@
+<div class="dispo-actions">
+    {% if libelle_action %}
+    <button class="dispo-bouton dispo-bouton-{{ variante|default:'principal' }}" type="submit">{{ libelle_action }}</button>
+    {% endif %}
+    <a class="dispo-bouton" href="{{ annulation }}" data-fermer-composant>{{ libelle_annulation|default:"Annuler" }}</a>
+</div>

@@ -8,6 +8,7 @@
     {% include "planning/_theme_head.html" %}
     <script src="{% static 'planning/js/navigation_init.js' %}"></script>
     <link rel="stylesheet" href="{% static 'planning/css/navigation.css' %}">
+    <link rel="stylesheet" href="{% static 'planning/css/composants.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="dispo-authentifie{% if dispo_preproduction %} dispo-with-preproduction{% endif %}{% if dispo_navigation.mobile %} dispo-avec-barre{% endif %}">
@@ -46,6 +47,8 @@
     {% endif %}
     <script defer src="{% static 'planning/js/navigation.js' %}"></script>
     <script defer src="{% static 'planning/js/protection_saisie.js' %}"></script>
+    <script defer src="{% static 'planning/js/dialogues.js' %}"></script>
+    <script defer src="{% static 'planning/js/messages.js' %}"></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

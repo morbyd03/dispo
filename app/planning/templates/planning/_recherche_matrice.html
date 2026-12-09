@@ -22,6 +22,7 @@
             {{ filtres.grade.errors }}{{ filtres.fonction.errors }}{{ filtres.desactives.errors }}
         </div>
     </details>
+    <div data-criteres-actifs class="dispo-criteres" aria-label="Filtres actifs" hidden></div>
     <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
     <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
 </form>

@@ -8,12 +8,34 @@ function activerRecherche(formulaire) {
     const tri = formulaire.elements.tri;
     const ordre = formulaire.elements.ordre;
     const compteurFiltres = formulaire.querySelector("[data-nombre-filtres]");
+    const criteresActifs = formulaire.querySelector("[data-criteres-actifs]");
     const indicationTri = formulaire.querySelector("[data-indication-tri]");
     const matrice = formulaire.hasAttribute?.("data-recherche-matrice");
     const protection = typeof protectionsSaisie === "undefined" ? null : protectionsSaisie.get(resultats);
     let adresseAffichee = location.href;
     let temporisation;
     let requete;
+    const selection = new Set();
+    const champsSelection = () => resultats.querySelectorAll('input[name="agents"], input[data-ligne]');
+    const identifiantSelection = champ => champ.value.split("|", 1)[0];
+
+    function memoriserSelection() {
+        for (const champ of champsSelection()) {
+            const id = identifiantSelection(champ);
+            if (champ.checked) selection.add(id);
+            else selection.delete(id);
+        }
+    }
+
+    function restaurerSelection() {
+        let visibles = 0;
+        for (const champ of champsSelection()) {
+            champ.checked = selection.has(identifiantSelection(champ));
+            if (champ.checked) visibles++;
+        }
+        const masquees = selection.size - visibles;
+        if (masquees) etat.textContent = `${masquees} sélection(s) hors des filtres, conservée(s) pour le retour.`;
+    }
 
     function adresse() {
         const url = new URL(formulaire.getAttribute("action"), document.baseURI);
@@ -26,8 +48,29 @@ function activerRecherche(formulaire) {
     function actualiserIndications() {
         const filtres = [...new FormData(formulaire)].filter(
             ([nom, valeur]) => valeur && ![nomRecherche, "tri", "ordre"].includes(nom),
-        ).length;
-        if (compteurFiltres) compteurFiltres.textContent = filtres ? `(${filtres})` : "";
+        );
+        if (compteurFiltres) compteurFiltres.textContent = filtres.length ? `(${filtres.length})` : "";
+        if (criteresActifs) {
+            criteresActifs.replaceChildren();
+            for (const [nom] of filtres) {
+                const champ = formulaire.elements[nom];
+                const texte = champ.selectedOptions?.[0]?.textContent || champ.labels?.[0]?.textContent;
+                const bouton = document.createElement("button");
+                bouton.type = "button";
+                bouton.className = "dispo-bouton dispo-bouton-neutre";
+                bouton.textContent = (texte?.trim() || nom) + " ×";
+                bouton.setAttribute("aria-label", "Retirer le filtre " + (texte?.trim() || nom));
+                bouton.addEventListener("click", () => {
+                    if (champ.type === "checkbox") champ.checked = false;
+                    else champ.value = "";
+                    champ.focus();
+                    champ.dispatchEvent(new Event("change", {bubbles: true}));
+                    formulaire.querySelector("[data-reinitialiser]")?.focus();
+                });
+                criteresActifs.append(bouton);
+            }
+            criteresActifs.hidden = !filtres.length;
+        }
         if (indicationTri && tri && ordre) {
             indicationTri.textContent = `${tri.selectedOptions[0].textContent} ${ordre.value === "desc" ? "↓" : "↑"}`;
         }
@@ -77,7 +120,7 @@ function activerRecherche(formulaire) {
         mettreEnAttente();
         const controleur = new AbortController();
         requete = controleur;
-        if (!matrice) etat.textContent = "";
+        if (!matrice) etat.textContent = "Chargement des résultats…";
         resultats.setAttribute("aria-busy", "true");
         try {
             const reponse = await fetch(url, {
@@ -97,6 +140,7 @@ function activerRecherche(formulaire) {
             }
             const html = await reponse.text();
             if (controleur.signal.aborted || conserverSaisie()) return;
+            if (matrice) memoriserSelection();
             resultats.innerHTML = html;
             protection?.actualiser();
             resultats.dispatchEvent(new Event("dispo:resultats-charges"));
@@ -104,6 +148,7 @@ function activerRecherche(formulaire) {
             resultats.hidden = false;
             etat.textContent = "";
             if (matrice) {
+                restaurerSelection();
                 const options = resultats.querySelector("[data-options-qualification]")?.content.querySelector("select");
                 if (options) formulaire.elements.qualification.replaceChildren(...options.children);
                 resultats.dispatchEvent(new Event("dispo:matrice-chargee"));

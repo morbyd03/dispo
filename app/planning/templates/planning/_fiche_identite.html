@@ -38,14 +38,12 @@
         {% endif %}
     </dl>
     {% if edition_telephone %}
-    <form class="champs-fiche edition-telephone" method="post" action="{% url 'telephone_personnel' %}{{ parametres_annuaire }}#identite" data-modifications="{{ telephone_form.is_bound|yesno:'en-cours,' }}">
+    <form class="champs-fiche edition-telephone dispo-formulaire-vertical" data-soumission-unique method="post" action="{% url 'telephone_personnel' %}{{ parametres_annuaire }}#identite" data-modifications="{{ telephone_form.is_bound|yesno:'en-cours,' }}">
         {% csrf_token %}
-        {{ telephone_form.as_div }}
+        {{ telephone_form.non_field_errors }}
+        {% include "planning/composants/champ.html" with champ=telephone_form.telephone only %}
         <p class="texte-secondaire-agents">Laissez le champ vide pour supprimer le numéro.</p>
-        <div class="profil-actions">
-            <button class="bouton-agents bouton-agents-principal" type="submit">Enregistrer le téléphone</button>
-            <a class="bouton-agents" href="{{ retour_rubrique }}">Annuler</a>
-        </div>
+        {% include "planning/composants/actions_formulaire.html" with libelle_action="Enregistrer le téléphone" annulation=retour_rubrique only %}
     </form>
     {% endif %}
     {% if personnel and not profil %}<p>Ce compte ne possède pas de profil opérationnel.</p>{% endif %}

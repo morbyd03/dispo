@@ -68,6 +68,14 @@ listes et formulaires existants s’appuient sur les mêmes primitives.
 Les pages de gestion denses conservent leurs conteneurs à défilement
 interne. [Conventions de réutilisation et recette C1](LIVRAISON_MISSION_04_SEXIES_C1.md)
 
+Les composants C3 réutilisent les formulaires et URL Django pour les
+panneaux, les confirmations et la consultation dynamique. Les matrices
+réorganisent leurs cellules sans intervenir dans les lots métier.
+La préférence d’ordre appartient au compte et à la matrice. Une
+révision compare les écritures concurrentes. Le thème et le menu
+latéral restent propres à l’appareil.
+[Composants et contrats C3](LIVRAISON_MISSION_04_SEXIES_C3.md)
+
 ## Configuration
 
 Les référentiels et les futures règles de couverture

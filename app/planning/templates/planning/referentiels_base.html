@@ -10,11 +10,9 @@
 
 {% block content %}
 <main class="interface-agents interface-referentiels">
-    {% for message in messages %}
-        <p role="status" class="carte-interface-agents">{{ message }}</p>
-    {% endfor %}
+    {% include "planning/_messages_profil.html" with notifications_simples=True %}
     {% if dispo_navigation.onglets_referentiels|length > 1 %}
-    <nav class="dispo-onglets-referentiels" aria-label="Catalogues">
+    <nav class="dispo-onglets dispo-onglets-referentiels" aria-label="Catalogues">
         {% for onglet in dispo_navigation.onglets_referentiels %}
             <a href="{{ onglet.url }}"{% if onglet.actif %} class="active" aria-current="page"{% endif %}>{{ onglet.titre }}</a>
         {% endfor %}

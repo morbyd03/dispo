@@ -73,6 +73,7 @@ function monterMatrice(donnees, mode = "profils") {
     }));
     const envoyer = {};
     const bilan = {};
+    const barre = {};
     const afficher = {};
     const onglets = ["profils", "individuelles", "gestion"].map(onglet => {
         const compteur = {};
@@ -96,6 +97,7 @@ function monterMatrice(donnees, mode = "profils") {
             "#resultats-matrice": table,
             '[form="lot-droits"][type="submit"],button[form="lot-droits"]': envoyer,
             "[data-bilan]": bilan,
+            "[data-barre-lot]": barre,
             "#montrer-lot": afficher,
             "[data-masquees]": {querySelector: () => element({replaceChildren() {}})},
             "[data-abandon]": {},
@@ -113,7 +115,7 @@ function monterMatrice(donnees, mode = "profils") {
     vm.runInNewContext(code + "\nactiverMatriceDroits(racine);", {document, racine, sessionStorage, window: element()});
     const formulaire = {id: "lot-droits", append(champ) { this.lot = JSON.parse(champ.value); }, querySelectorAll: () => []};
     return {
-        lignes, onglets, envoyer, bilan, afficher, formulaire,
+        lignes, onglets, envoyer, bilan, barre, afficher, formulaire,
         clic: champ => racine.emettre("change", champ),
         collectif: index => racine.emettre("click", boutons[index]),
         soumettre: () => racine.emettre("submit", formulaire),
@@ -125,7 +127,9 @@ function monterMatrice(donnees, mode = "profils") {
 test("les lots et compteurs restent indépendants lorsqu’on passe d’un onglet à l’autre", () => {
     const stockage = new Map();
     const profils = monterMatrice(stockage);
+    assert.equal(profils.barre.hidden, true);
     profils.clic(profils.lignes[0].champs[0]);
+    assert.equal(profils.barre.hidden, false);
     const droits = monterMatrice(stockage, "individuelles");
     assert.equal(droits.onglets[0].compteur.textContent, "(1)");
     assert.equal(droits.lignes[0].champs[0].checked, false);

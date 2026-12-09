@@ -27,6 +27,7 @@ function monter({matrice = false, protection = null} = {}) {
         setAttribute() {},
         removeAttribute() {},
         querySelector() { return null; },
+        querySelectorAll() { return []; },
         dispatchEvent(evenement) { this.declencher(evenement.type, evenement); },
     });
     const validation = {};
