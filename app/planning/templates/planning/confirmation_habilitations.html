@@ -53,6 +53,18 @@
     {% endif %}
     <form data-soumission-unique class="carte-interface-agents" {% if mode_lot %}data-apercu-droits="{{ mode_lot }}" data-identifiant="{{ identifiant }}" data-stockage="{{ stockage }}"{% endif %} method="post" action="{% url 'confirmer_habilitations' identifiant %}{% querystring %}">
         {% csrf_token %}
+        {% if disponibilites_futures != None %}
+        <p>Déclarations futures · {{ disponibilites_futures }}</p>
+        {% endif %}
+        {% if choix_disponibilites %}
+        <fieldset class="choix-habilitations">
+            <legend>Disponibilités futures à la réactivation</legend>
+            <label class="case-interface-agents"><input required type="radio" name="disponibilites_futures" value="conserver"> Conserver</label>
+            {% if peut_supprimer_disponibilites %}
+            <label class="case-interface-agents"><input required type="radio" name="disponibilites_futures" value="supprimer"> Supprimer</label>
+            {% endif %}
+        </fieldset>
+        {% endif %}
         {% if cases_combinees %}
         <fieldset class="choix-habilitations">
             <legend>Confirmations obligatoires</legend>

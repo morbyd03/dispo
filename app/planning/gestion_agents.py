@@ -139,6 +139,14 @@ def ajouter_agent(request):
 @require_http_methods(["GET", "HEAD", "POST"])
 def modifier_agent(request, pk):
     droits = habilitations_requete(request)
+    if (
+        request.method in {"GET", "HEAD"} and cat.HISTORIQUE_DISPONIBILITES in droits
+        and not {cat.CONSULTER, cat.CONSULTER_QUALIFICATIONS}.intersection(droits)
+    ):
+        cible = ProfilAgent.objects.select_related("utilisateur").filter(pk=pk, utilisateur__is_active=False).first()
+        if cible is not None:
+            exiger_cible_operationnelle(cible.utilisateur)
+            return render(request, "planning/fiche_historique_disponibilites.html", {"profil": cible})
     profil = lire_fiche(request, pk, droits=droits)
     edition = request.GET.get("edition")
     personnel = request.user.pk == profil.utilisateur_id

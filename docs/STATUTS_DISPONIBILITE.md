@@ -1,9 +1,9 @@
 # Statuts de disponibilité
 
-Un créneau déclaré a un statut. Un statut mobilisable rend l’agent
-disponible pour les calculs SSUAP et INC pendant ce créneau. Un statut non
-mobilisable indique une indisponibilité déclarée. Les périodes sans
-déclaration restent vides.
+Un créneau déclaré a un statut. Son indicateur mobilisable est destiné
+aux calculs prévisionnels de couverture. Un statut non mobilisable
+indique une indisponibilité déclarée. Les périodes sans déclaration
+restent vides.
 
 ## Déclarer et copier
 
@@ -15,32 +15,26 @@ sur ordinateur et smartphone. Les vues Jour, Semaine et Mois restent
 accessibles. En vue Semaine sur écran étroit, le créneau affiche le code.
 Les détails sont accessibles en ouvrant le créneau.
 
-En modifiant un créneau existant, on peut conserver son statut archivé ou
-choisir un statut actif. Les libellés indiquent les statuts archivés et non
-mobilisables.
+Une déclaration archivée peut être réduite, supprimée ou remplacée par
+un statut actif. La partie passée reste en lecture seule. La copie
+demande un statut actif de substitution pour chaque statut source archivé.
+Les portions de destination situées hors des jours remplacés sont
+préservées, y compris les portions qui utilisent un statut archivé.
 
-La copie de journée conserve les statuts de chaque portion source et des
-portions de destination situées hors des jours remplacés. Elle est
-annulée en entier si elle devrait créer un créneau au statut archivé.
-Une portion archivée de destination peut être raccourcie en conservant
-son statut. Si deux portions séparées doivent subsister, la copie
-est refusée car elle devrait créer un deuxième créneau archivé.
-
-Les priorités ne changent pas le calcul. Un agent ayant plusieurs créneaux
-mobilisables au même instant est compté une seule fois. Une déclaration
-mobilisable reste prise en compte après archivage de son statut.
-Le planning affiche les déclarations même quand la couverture est désactivée.
+L’ordre du catalogue sert à l’affichage. Le caractère mobilisable reste
+attaché au statut, même après archivage. Le planning affiche les
+déclarations lorsque la couverture est désactivée.
 
 ## Gérer le catalogue
 
 Dans **Configuration → Référentiels → Statuts de disponibilité**, ouvrir le
 catalogue des statuts. La recherche et le filtre d’état affinent la liste.
-La liste est ordonnée par priorité croissante, puis code. Les statuts
-sans priorité sont affichés à la fin. Les codes acceptent des lettres
+La liste est ordonnée par ordre croissant, puis code. Les statuts
+sans ordre sont affichés à la fin. Les codes acceptent des lettres
 ASCII, des chiffres, des tirets et des tirets bas et commencent par une
 lettre ou un chiffre. La casse ne distingue pas deux codes. Fournir un
-libellé et une couleur hexadécimale RGB `#RRGGBB`. La priorité, si
-renseignée, est un entier positif.
+libellé et une couleur hexadécimale RGB `#RRGGBB`. L’ordre, si
+renseigné, est un entier positif.
 
 Les modifications d’un statut utilisé nécessitent une confirmation. Le
 code, le libellé et la couleur changent aussi pour les créneaux déjà
@@ -52,8 +46,12 @@ de ressaisir les changements.
 Archiver retire le statut des choix lors d’une nouvelle déclaration.
 Il conserve son aspect et sa signification pour les déclarations
 existantes. Une réactivation le remet dans les choix. Seuls les statuts
-inutilisés peuvent être supprimés. Les trois opérations demandent une
-confirmation. Les changements effectifs sont journalisés.
+dont l’absence d’usage antérieur est établie peuvent être supprimés.
+L’usage constaté est durable, y compris après suppression de la dernière
+déclaration. La migration 0035 relève les usages actuels. Sans preuve
+pour un statut hérité, l’usage historique est indéterminé et
+l’archivage reste possible. Les opérations demandent confirmation et
+les changements effectifs sont journalisés.
 
 ## Installation et mise à niveau
 
@@ -86,7 +84,8 @@ personnalisé est conservé au démarrage.
    changement sur les déclarations existantes et l’entrée du journal.
 4. Archiver un statut utilisé. Vérifier la disparition du choix pour
    l’ajout, son affichage sur le créneau historique, le refus de sa
-   suppression et le refus de copier ce créneau. Réactiver le statut
-   et refaire la copie vers une journée traversée par un créneau existant.
+   suppression et la demande de substitution active lors de la copie.
+   Réactiver le statut et refaire la copie vers une journée traversée
+   par un créneau existant.
 
 Mission réalisée avec la collaboration de ChatGPT (OpenAI) et Codex.

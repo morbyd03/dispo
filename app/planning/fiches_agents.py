@@ -405,4 +405,8 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
         **({"preferences": "Préférences"} if personnel else {}),
     }
     donnees["rubriques"] = rubriques
+    donnees["voir_disponibilites"] = (
+        cat.HISTORIQUE_DISPONIBILITES in droits
+        or (agent.is_active and cat.DISPONIBILITES_AUTRUI in droits)
+    )
     return render(request, "planning/fiche_agent.html", donnees)

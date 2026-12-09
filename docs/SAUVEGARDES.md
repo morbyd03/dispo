@@ -160,6 +160,19 @@ physique des anciennes pages, journaux SQLite, instantanés du système de
 fichiers, supports SSD ou copies déjà archivées. La reconstruction porte sur
 le contenu du nouveau fichier publié. Restreindre les accès aux supports et
 appliquer la politique de conservation de l’installation.
+## Reçus et confirmations de disponibilités
+
+À partir de la migration 0035, une sauvegarde emporte les disponibilités,
+leurs reçus durables, le journal et les attributions d’habilitation.
+La restauration change l’époque des preuves de disponibilités sur la
+copie de travail. Un reçu présent permet de retrouver son résultat
+selon les droits actuels. Une preuve ouverte sans reçu dans la sauvegarde
+ne peut plus déclencher d’écriture automatique. Vérifier le résultat
+de toute opération incertaine postérieure à la sauvegarde avant de
+préparer une nouvelle demande. La remise en service d’une image
+antérieure nécessite une sauvegarde correspondant à son schéma.
+[Recette B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
+
 
 ## Sauvegarde couplée avec les photos de profil
 

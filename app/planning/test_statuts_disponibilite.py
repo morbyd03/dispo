@@ -16,7 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .autorisations import GROUPE_ADMINISTRATEURS
-from .copie import StatutArchiveCopie, copier_journee
+from .tests_outils_disponibilites import copier_journee, confirmer_vue
 from .couverture import analyser_periode_ssuap, couverture_ssuap_a_un_instant
 from .incendie import analyser_periode_inc, couverture_inc_a_un_instant
 from .models import (
@@ -150,7 +150,7 @@ class CatalogueStatutsTests(TestCase):
         self.assertTrue(statut.mobilisable)
         self.assertEqual(statut.couleur, "#008000")
         self.assertContains(self.client.get(self.liste, secure=True), "A1 (archivé)")
-        self.assertContains(self.operation(statut, "supprimer"), "Ce statut est utilisé")
+        self.assertContains(self.operation(statut, "supprimer"), "L’absence d’utilisation de ce statut n’est pas établie")
         with self.assertRaises(ProtectedError):
             statut.delete()
         self.assertRedirects(self.operation(statut, "reactiver"), self.liste, fetch_redirect_response=False)
@@ -159,10 +159,12 @@ class CatalogueStatutsTests(TestCase):
         self.assertEqual(declaration.statut_id, statut.pk)
 
         a2 = StatutDisponibilite.objects.get(code="A2")
-        self.assertRedirects(self.operation(a2, "supprimer"), self.liste, fetch_redirect_response=False)
+        self.assertContains(self.operation(a2, "supprimer"), "L’absence d’utilisation de ce statut n’est pas établie")
+        neuf = StatutDisponibilite.objects.create(**{**DONNEES_STATUT, "code": "INEDIT"})
+        self.assertRedirects(self.operation(neuf, "supprimer"), self.liste, fetch_redirect_response=False)
         self.assertRedirects(self.client.post(self.ajout, DONNEES_STATUT, secure=True), self.liste, fetch_redirect_response=False)
         call_command("initialiser_dispo", verbosity=0)
-        self.assertFalse(StatutDisponibilite.objects.filter(code="A2").exists())
+        self.assertTrue(StatutDisponibilite.objects.filter(code="A2").exists())
         self.assertTrue(StatutDisponibilite.objects.filter(code="ESSAI").exists())
         self.assertCountEqual(JournalAction.objects.values_list("action", flat=True), [
             "statut_disponibilite.archiver", "statut_disponibilite.reactiver",
@@ -203,6 +205,9 @@ class StatutsDesDeclarationsTests(TestCase):
         cls.indispo = StatutDisponibilite.objects.get(code="INDISPO")
 
     def setUp(self):
+        horloge = patch("django.utils.timezone.now", return_value=instant(3))
+        horloge.start()
+        self.addCleanup(horloge.stop)
         self.client.force_login(self.utilisateur)
 
     def declarer(self, statut, debut, fin, profil=None):
@@ -223,15 +228,14 @@ class StatutsDesDeclarationsTests(TestCase):
         self.assertContains(self.client.post(url, donnees, secure=True), "Sélectionnez un choix valide")
         route_modification = reverse("modifier_disponibilite", args=[dispo.pk])
         self.assertContains(self.client.get(route_modification, secure=True), "A2 (archivé)")
-        self.assertRedirects(self.client.post(route_modification, donnees, secure=True), reverse("mes_disponibilites"), fetch_redirect_response=False)
+        self.assertEqual(confirmer_vue(self.client, self.client.post(route_modification, donnees, secure=True)).status_code, 302)
         dispo.refresh_from_db()
         self.assertEqual(dispo.statut_id, self.a2.pk)
         self.assertEqual(dispo.debut, instant(4, 9))
         donnees["statut"] = self.indispo.pk
-        self.assertRedirects(self.client.post(route_modification, donnees, secure=True), reverse("mes_disponibilites"), fetch_redirect_response=False)
-        self.assertRedirects(self.client.post(url, donnees, secure=True), reverse("mes_disponibilites"), fetch_redirect_response=False)
-        dispo.refresh_from_db()
-        self.assertEqual(dispo.statut_id, self.indispo.pk)
+        self.assertEqual(confirmer_vue(self.client, self.client.post(route_modification, donnees, secure=True)).status_code, 302)
+        self.assertEqual(confirmer_vue(self.client, self.client.post(url, donnees, secure=True)).status_code, 302)
+        self.assertEqual(Disponibilite.objects.get(profil=self.profil).statut_id, self.indispo.pk)
 
     def test_affichage_indisponibilite_archivee_absence_et_couleur_invalides(self):
         StatutDisponibilite.objects.filter(pk=self.indispo.pk).update(
@@ -294,23 +298,19 @@ class StatutsDesDeclarationsTests(TestCase):
         reponse = self.client.post(reverse("copier_journee"), {
             "date_source": "2027-01-04", "dates_destination": "2027-01-06,2027-01-07",
         }, secure=True, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertContains(reponse, "statut archivé A2", status_code=400)
+        self.assertContains(reponse, "Choisissez une substitution active")
         self.assertEqual(Disponibilite.objects.count(), 2)
         self.assertTrue(Disponibilite.objects.filter(pk=destination.pk).exists())
 
-    def test_copie_preserve_une_portion_archivee_et_refuse_une_scission(self):
+    def test_copie_conserve_les_deux_portions_archivees_hors_cible(self):
         self.a2.actif = False
         self.a2.save(update_fields=["actif"])
         self.declarer(self.a1, instant(4, 8), instant(4, 10))
         archive = self.declarer(self.a2, instant(5, 22), instant(7, 2))
-        with self.assertRaisesMessage(StatutArchiveCopie, "scinder"):
-            copier_journee(self.profil, date(2027, 1, 4), [date(2027, 1, 6)])
+        copier_journee(self.profil, date(2027, 1, 4), [date(2027, 1, 6)])
         archive.refresh_from_db()
-        self.assertEqual(archive.fin, instant(7, 2))
-        # Deux jours contigus ne laissent ici qu'une portion à conserver.
-        copier_journee(self.profil, date(2027, 1, 4), [date(2027, 1, 6), date(2027, 1, 7)])
-        archive.refresh_from_db()
-        self.assertEqual((archive.statut_id, archive.fin), (self.a2.pk, instant(6)))
+        self.assertEqual(archive.fin, instant(6))
+        self.assertTrue(Disponibilite.objects.filter(statut=self.a2, debut=instant(7), fin=instant(7, 2)).exists())
 
     def test_couverture_ssuap_inc_mobilisabilite_et_dedoublonnage(self):
         self.a2.actif = False
@@ -331,8 +331,6 @@ class StatutsDesDeclarationsTests(TestCase):
             else:
                 self.declarer(self.indispo, debut, milieu, profil)
                 self.declarer(self.a1, milieu, fin, profil)
-            if index == 0:
-                self.declarer(self.a1, debut, fin, profil)
 
         for couverture, analyse in (
             (couverture_ssuap_a_un_instant, analyser_periode_ssuap),

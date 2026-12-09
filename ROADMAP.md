@@ -100,16 +100,23 @@ de protection des données.
           ciblés, 1 027 réussites Django standard, 1 061 sur SQLite
           fichier et 31/31 en JavaScript. B1 commité dans `b1e6a50`.
           [Livraison B1](docs/LIVRAISON_MISSION_05_B1.md#recette-indépendante-finale)
-    - [ ] B2 et B3 · démarrage soumis à autorisation explicite.
+    - [x] B2 et B3 · service transactionnel, migration 0035 et
+          habilitations. Clôture définitive validée, commit en attente d’autorisation.
+          [Livraison B2/B3](docs/LIVRAISON_MISSION_05_B2_B3.md)
           La gestion complète des changements d’heure Europe/Paris est
           obligatoire pour la cible française, principalement Noyant-d’Allier.
           Les cas exceptionnels des autres fuseaux peuvent faire l’objet
           de refus explicites et documentés, avec protection de l’intégrité
           des données.
           [Proposition B1–B4](docs/AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b)
+    - [ ] Avant B4 · étudier et réaliser le correctif transversal de sécurité
+          des comptes dans un commit indépendant. Dissocier la révocation des
+          sessions du renouvellement obligatoire du mot de passe, en préservant
+          les garanties liées aux secrets administrés par des tiers.
+          [Observation B2B3-O02](docs/LIVRAISON_MISSION_05_B2_B3.md#observation-b2b3-o02)
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
-      expérimentale. Le commit distinct attend une autorisation.
-      [Recette et image de retour arrière](docs/PASSATION_CODEX.md#référence-actuelle--mission-05-b1-et-adoption-de-python-314)
+      expérimentale. Commit distinct `280d281`.
+      [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
 - [ ] Mission 06 · planning général en jour, semaine et mois. Consultation
       visible dès l’ouverture sur mobile, action directe sur les créneaux
       et commandes secondaires à la demande. Collectif futur et

@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import IntegrityError, transaction
@@ -400,7 +401,7 @@ def rattacher_profil_agent(
 
 
 @transaction.atomic
-def modifier_statut_agent(*, auteur_id, profil_id, actif):
+def modifier_statut_agent(*, auteur_id, profil_id, actif, choix_disponibilites=None, identifiant=None):
     from .journal import journaliser
 
     auteur = charger_auteur(auteur_id)
@@ -425,6 +426,16 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif):
 
     if ancien_statut == actif:
         return False
+
+    if actif:
+        from ..models import Disponibilite
+        reference = timezone.now()
+        futur = Disponibilite.objects.filter(profil=profil, fin__gt=reference).exists()
+        if futur and choix_disponibilites not in {"conserver", "supprimer"}:
+            raise ValidationError("Choisissez de conserver ou de supprimer les disponibilités futures.")
+        if choix_disponibilites == "supprimer":
+            from .ecritures_disponibilites import effacer_futur_a_la_reactivation
+            effacer_futur_a_la_reactivation(auteur, profil, reference, identifiant)
 
     changement_requis = actif and compte_privilegie(utilisateur) and SecuriteCompte.objects.filter(
         utilisateur=utilisateur, mot_de_passe_administre=True,

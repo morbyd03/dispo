@@ -6,7 +6,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import Disponibilite, Grade, ProfilAgent, StatutDisponibilite
-from .copie import copier_journee
+from .tests_outils_disponibilites import copier_journee, confirmer_vue
+from unittest.mock import patch
 
 
 class CopieJourneeTests(TestCase):
@@ -128,7 +129,7 @@ class CopieJourneeTests(TestCase):
         )
 
         self.assertEqual(resultat["creations"], 1)
-        self.assertEqual(resultat["doublons"], 0)
+        self.assertFalse(resultat["sans_effet"])
 
         journee = Disponibilite.objects.filter(
             profil=self.agent.profil_agent,
@@ -182,6 +183,9 @@ class CopieJourneeTests(TestCase):
 class CopieJourneeVueTests(TestCase):
 
     def setUp(self):
+        horloge = patch("django.utils.timezone.now", return_value=timezone.make_aware(datetime(2026, 11, 22)))
+        horloge.start()
+        self.addCleanup(horloge.stop)
         User = get_user_model()
         self.agent = User.objects.create_user(
             username="agent_vue_copie",
@@ -238,7 +242,7 @@ class CopieJourneeVueTests(TestCase):
             secure=True,
         )
 
-        self.assertEqual(reponse.status_code, 302)
+        self.assertEqual(confirmer_vue(self.client, reponse).status_code, 302)
         self.assertEqual(
             Disponibilite.objects.filter(
                 profil=self.agent.profil_agent
@@ -291,7 +295,7 @@ class CopieJourneeVueTests(TestCase):
             secure=True,
         )
 
-        self.assertEqual(reponse.status_code, 302)
+        self.assertEqual(confirmer_vue(self.client, reponse).status_code, 302)
         self.assertEqual(
             Disponibilite.objects.filter(
                 profil=self.agent.profil_agent
@@ -517,15 +521,16 @@ class PreRemplissageCalendrierTests(TestCase):
             formulaire["debut"].value(),
             datetime(2026, 11, 25, 14, 0),
         )
-        self.assertEqual(
-            formulaire["fin"].value(),
-            datetime(2026, 11, 25, 15, 0),
-        )
+        # Le clic ponctuel ne présume plus la durée.
+        self.assertIsNone(formulaire["fin"].value())
 
 
 class DisponibilitesFonctionnellesTests(TestCase):
 
     def setUp(self):
+        horloge = patch("django.utils.timezone.now", return_value=timezone.make_aware(datetime(2027, 1, 3)))
+        horloge.start()
+        self.addCleanup(horloge.stop)
         User = get_user_model()
 
         self.agent = User.objects.create_user(username="00123")
@@ -573,7 +578,7 @@ class DisponibilitesFonctionnellesTests(TestCase):
             secure=True,
         )
 
-        self.assertEqual(reponse.status_code, 302)
+        self.assertEqual(confirmer_vue(self.client, reponse).status_code, 302)
         dispo = Disponibilite.objects.get(profil=self.profil)
         self.assertEqual(dispo.fin - dispo.debut, timedelta(hours=9))
 
@@ -602,7 +607,7 @@ class DisponibilitesFonctionnellesTests(TestCase):
             secure=True,
         )
 
-        self.assertEqual(reponse.status_code, 302)
+        self.assertEqual(confirmer_vue(self.client, reponse).status_code, 302)
         dispo.refresh_from_db()
         self.assertEqual(timezone.localtime(dispo.debut).hour, 21)
 
@@ -619,7 +624,7 @@ class DisponibilitesFonctionnellesTests(TestCase):
         self.assertTrue(Disponibilite.objects.filter(pk=dispo.pk).exists())
 
         reponse = self.client.post(url, secure=True)
-        self.assertEqual(reponse.status_code, 302)
+        self.assertEqual(confirmer_vue(self.client, reponse).status_code, 302)
         self.assertFalse(Disponibilite.objects.filter(pk=dispo.pk).exists())
 
     def test_creneau_autre_agent_protege(self):
@@ -706,7 +711,7 @@ class DisponibilitesFonctionnellesTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertEqual(reponse.context["jours"][0]["disponibilites"], [])
 
-    def test_copie_source_vide_sans_suppression(self):
+    def test_copie_source_vide_efface_la_cible(self):
         dispo = self.creer(
             self.profil,
             "2027-01-05T08:00",
@@ -720,31 +725,13 @@ class DisponibilitesFonctionnellesTests(TestCase):
         )
 
         self.assertEqual(resultat["creations"], 0)
-        self.assertTrue(Disponibilite.objects.filter(pk=dispo.pk).exists())
+        self.assertFalse(Disponibilite.objects.filter(pk=dispo.pk).exists())
 
-    def test_copie_heure_inexistante_annulee(self):
-        from django.core.exceptions import ValidationError
-
+    def test_copie_heure_inexistante_decalee(self):
         with timezone.override("Europe/Paris"):
-            self.creer(
-                self.profil,
-                "2026-03-27T02:30",
-                "2026-03-27T05:00",
-            )
-
-            dispo = self.creer(
-                self.profil,
-                "2026-03-29T08:00",
-                "2026-03-29T12:00",
-            )
-
-            with self.assertRaises(ValidationError):
-                copier_journee(
-                    self.profil,
-                    date(2026, 3, 27),
-                    [date(2026, 3, 29)],
-                )
-
-            self.assertTrue(
-                Disponibilite.objects.filter(pk=dispo.pk).exists()
-            )
+            self.creer(self.profil, "2026-03-27T02:30", "2026-03-27T05:00")
+            self.creer(self.profil, "2026-03-29T08:00", "2026-03-29T12:00")
+            resultat = copier_journee(self.profil, date(2026, 3, 27), [date(2026, 3, 29)])
+            copie = Disponibilite.objects.get(profil=self.profil, debut__date=date(2026, 3, 29))
+            self.assertEqual(timezone.localtime(copie.debut).strftime("%H:%M"), "03:30")
+            self.assertIn("heure_decalee", resultat["avertissements"])

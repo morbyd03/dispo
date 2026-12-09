@@ -169,6 +169,7 @@ urlpatterns = [
         views.mes_disponibilites,
         name="mes_disponibilites",
     ),
+    path("disponibilites/confirmer/", views.confirmer_disponibilite, name="confirmer_disponibilite"),
     path(
         "ajouter/",
         views.ajouter_disponibilite,

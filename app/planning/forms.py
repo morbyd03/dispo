@@ -1,56 +1,36 @@
+from datetime import date
+
 from django import forms
 from django.db.models import Q
-from .models import Disponibilite, StatutDisponibilite
+
+from .models import StatutDisponibilite
 
 
-class DisponibiliteForm(forms.ModelForm):
-    debut = forms.SplitDateTimeField(
-        label="Début de disponibilité",
-        widget=forms.SplitDateTimeWidget(
-            date_attrs={"type": "date"},
-            time_attrs={"type": "time"},
-            date_format="%Y-%m-%d",
-            time_format="%H:%M",
-        ),
-    )
+class BorneDisponibiliteForm(forms.MultiValueField):
+    def __init__(self, label, *, fin=False):
+        super().__init__(
+            (forms.DateField(), forms.RegexField(r"^[0-9]{2}:[0-9]{2}$")),
+            label=label,
+            widget=forms.SplitDateTimeWidget(
+                date_attrs={"type": "date"},
+                time_attrs={"type": "text" if fin else "time", "placeholder": "HH:MM"},
+                date_format="%Y-%m-%d", time_format="%H:%M",
+            ),
+        )
 
-    fin = forms.SplitDateTimeField(
-        label="Fin de disponibilité",
-        widget=forms.SplitDateTimeWidget(
-            date_attrs={"type": "date"},
-            time_attrs={"type": "time"},
-            date_format="%Y-%m-%d",
-            time_format="%H:%M",
-        ),
-    )
+    def compress(self, donnees):
+        return [donnees[0].isoformat(), donnees[1]] if donnees else None
 
-    class Meta:
-        model = Disponibilite
-        fields = ["debut", "fin", "statut"]
 
-    def __init__(self, *args, **kwargs):
+class DisponibiliteForm(forms.Form):
+    debut = BorneDisponibiliteForm("Début de disponibilité")
+    fin = BorneDisponibiliteForm("Fin de disponibilité", fin=True)
+    statut = forms.ModelChoiceField(queryset=StatutDisponibilite.objects.none(), empty_label="Choisir un statut")
+
+    def __init__(self, *args, statut_initial=None, **kwargs):
         super().__init__(*args, **kwargs)
-        statuts = Q(actif=True)
-        if self.instance.pk:
-            statuts |= Q(pk=self.instance.statut_id)
-        self.fields["statut"].queryset = StatutDisponibilite.objects.filter(statuts)
-        self.fields["statut"].empty_label = "Choisir un statut"
+        self.fields["statut"].queryset = StatutDisponibilite.objects.filter(Q(actif=True) | Q(pk=statut_initial))
 
-    def clean(self):
-        cleaned_data = super().clean()
-
-        debut = cleaned_data.get("debut")
-        fin = cleaned_data.get("fin")
-
-        if debut and fin and fin <= debut:
-            self.add_error(
-                "fin",
-                "La fin doit être postérieure au début.",
-            )
-
-        return cleaned_data
-
-from datetime import date
 
 class CopieJourneeForm(forms.Form):
     date_source = forms.DateField(
@@ -95,26 +75,3 @@ class CopieJourneeForm(forms.Form):
             )
 
         return dates
-
-    def clean(self):
-        donnees = super().clean()
-
-        source = donnees.get("date_source")
-        destinations = donnees.get("dates_destination")
-
-        if source and destinations:
-            destinations = [
-                jour for jour in destinations
-                if jour != source
-            ]
-
-            if not destinations:
-                self.add_error(
-                    "dates_destination",
-                    "Choisissez au moins une date différente "
-                    "de la date source.",
-                )
-
-            donnees["dates_destination"] = destinations
-
-        return donnees

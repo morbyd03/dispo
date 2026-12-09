@@ -1,0 +1,8 @@
+<ul>
+    {% for plage in plages %}
+    <li>{{ plage.intervalle.debut|date:"d/m/Y H:i" }} → {{ plage.intervalle.fin|date:"d/m/Y H:i" }} ·
+        {{ plage.statut_libelle }}</li>
+    {% empty %}
+    <li>Aucune déclaration</li>
+    {% endfor %}
+</ul>

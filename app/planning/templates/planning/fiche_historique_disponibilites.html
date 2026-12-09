@@ -1,0 +1,11 @@
+{% extends "planning/base.html" %}
+
+{% block title %}{{ profil }} · {{ dispo_name }}{% endblock %}
+
+{% block content %}
+<main class="dispo-page dispo-formulaire">
+    <h1>{{ profil }}</h1>
+    <p>Compte désactivé</p>
+    <p><a href="{% url 'mes_disponibilites' %}?agent={{ profil.pk }}">Consulter l’historique des disponibilités</a></p>
+</main>
+{% endblock %}

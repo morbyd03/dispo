@@ -72,7 +72,8 @@ class ServicesDroitsTests(BaseHabilitations, TestCase):
         self.assertFalse(ProfilHabilitation.objects.filter(nom=a_supprimer.nom).exists())
 
     def test_statut_special_sans_droit_technique(self):
-        self.assertTrue(all(a_habilitation(self.admin.utilisateur, droit) for droit in cat.CATALOGUE))
+        for droit, definition in cat.CATALOGUE.items():
+            self.assertEqual(a_habilitation(self.admin.utilisateur, droit), not definition.octroi_explicite)
         self.assertFalse(self.admin.utilisateur.has_perm("auth.change_user"))
         self.appliquer(self.operation_agent(administrateur_dispo=True))
         self.assertTrue(a_habilitation(self.cible.utilisateur, cat.IMPORT))

@@ -18,6 +18,7 @@ from .models import Competence, FonctionAgent, PreferenceOrdreMatrice, ProfilHab
 from .services.lots_habilitations import ADMIN
 
 DOMAINES = {
+    "Disponibilités": "disponibilites",
     "Personnel": "personnel", "Fonctions": "fonctions", "Qualifications": "qualifications",
     "Demandes": "demandes", "Assistance aux comptes": "assistance", "CSV": "csv",
     "Journal": "journal", "Référentiels": "referentiels",

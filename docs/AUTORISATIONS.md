@@ -60,9 +60,9 @@ migration 0029.
 
 ## Catalogue des habilitations
 
-Les identifiants ci-dessous sont préfixés par `planning.`. Les deux droits
-de consultation sont classés en lecture. Les autres droits sont classés
-sensibles pour la politique de session. Les prérequis de consultation
+Les identifiants ci-dessous sont préfixés par `planning.`. Les droits de
+consultation du personnel et des qualifications sont classés en lecture.
+Les autres droits sont classés sensibles pour la politique de session. Les prérequis de consultation
 sont des droits à attribuer explicitement.
 
 | Domaine | Identifiant | Opération | Prérequis |
@@ -86,6 +86,8 @@ sont des droits à attribuer explicitement.
 | Assistance | `revoquer_sessions` | Révoquer les sessions | Consulter les fiches |
 | CSV | `importer_agents` | Préparer et confirmer l’import | Consulter les fiches et droits liés aux opérations demandées |
 | CSV | `exporter_agents` | Télécharger le CSV | Consulter les fiches |
+| Disponibilités | `gerer_disponibilites_autrui` | Déclarer, modifier, copier ou supprimer le futur d’un autre agent actif | — |
+| Disponibilités | `consulter_historique_disponibilites` | Consulter les journées passées d’autrui et l’historique d’un compte désactivé | — |
 | Journal | `consulter_journal_actions` | Consulter le journal des actions | — |
 | Référentiels | `administrer_grades` | Administrer les grades | — |
 | Référentiels | `administrer_fonctions` | Administrer les fonctions | — |
@@ -93,7 +95,18 @@ sont des droits à attribuer explicitement.
 | Référentiels | `administrer_categories_qualifications` | Administrer les catégories de qualifications | — |
 | Référentiels | `administrer_statuts` | Administrer les statuts de disponibilité | — |
 
-Le catalogue comporte 25 habilitations depuis la migration 0033. Le droit
+Le catalogue comporte 27 habilitations depuis la migration 0035.
+Les deux droits de disponibilité sont sensibles et indépendants.
+Ils s’attribuent directement ou via un profil d’habilitation actif.
+Le groupe Administrateurs Dispo ne les attribue pas automatiquement.
+Le superutilisateur technique conserve ses accès administratifs existants.
+Un délégataire actif sans profil agent peut accéder aux cibles autorisées.
+Le collectif d’un agent ordinaire couvre le futur et toute la journée
+courante. L’historique personnel reste accessible à l’intéressé. Le
+journal garde son droit propre et masque les détails des mutations
+d’autrui aux lecteurs sans droit historique.
+
+ Le droit
 d’administration des catégories est sensible et disponible automatiquement
 pour les administrateurs diSPo. Les profils ordinaires le reçoivent par
 délégation explicite. Ce droit couvre la consultation et les opérations

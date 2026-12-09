@@ -69,8 +69,8 @@ def appliquer_operation_statut(*, auteur_id, statut_id, version, operation, conf
         raise ValidationError("Confirmez cette opération.")
 
     if operation == "supprimer":
-        if statut.declarations.exists():
-            raise ValidationError("Ce statut est utilisé par des déclarations. Vous pouvez l’archiver.")
+        if statut.deja_utilise is not False or statut.declarations.exists():
+            raise ValidationError("L’absence d’utilisation de ce statut n’est pas établie. Vous pouvez l’archiver.")
         journaliser(
             auteur=auteur, action="statut_disponibilite.supprimer", objet=statut,
             details=etat_statut(statut),

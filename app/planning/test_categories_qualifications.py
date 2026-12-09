@@ -282,7 +282,7 @@ class CategoriesQualificationsTests(TestCase):
         qualifications = comptes.create_user(username="qualifications")
         categories.user_permissions.add(permissions_catalogue().get(codename=DROIT_CATEGORIES.split(".")[1]))
         qualifications.user_permissions.add(permissions_catalogue().get(codename="administrer_qualifications"))
-        self.assertEqual(permissions_catalogue().count(), 25)
+        self.assertEqual(permissions_catalogue().count(), 27)
         self.assertTrue(a_habilitation(self.admin, DROIT_CATEGORIES))
         self.assertTrue(a_habilitation(self.racine, DROIT_CATEGORIES))
         self.assertFalse(a_habilitation(categories, cat.REFERENTIELS["competence"]))

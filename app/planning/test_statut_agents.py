@@ -41,11 +41,11 @@ class StatutAgentTests(TestCase):
             grade=Grade.objects.get(code="SAP1"),
         )
 
-    def modifier(self, actif, auteur=None):
+    def modifier(self, actif, auteur=None, *, choix_disponibilites=None):
         return modifier_statut_agent(
             auteur_id=(auteur or self.admin).pk,
             profil_id=self.profil.pk,
-            actif=actif,
+            actif=actif, choix_disponibilites=choix_disponibilites,
         )
 
     def test_desactivation(self):
@@ -159,7 +159,7 @@ class StatutAgentTests(TestCase):
         )
 
         self.modifier(False)
-        self.modifier(True)
+        self.modifier(True, choix_disponibilites="conserver")
 
         self.agent.refresh_from_db()
 

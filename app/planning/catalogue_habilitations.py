@@ -9,6 +9,7 @@ class Habilitation:
     libelle: str
     dependances: tuple = ()
     sensible: bool = True
+    octroi_explicite: bool = False
 
 
 CONSULTER = "planning.consulter_agents"
@@ -30,6 +31,8 @@ MOT_DE_PASSE = "planning.definir_mot_de_passe"
 REVOCATION = "planning.revoquer_sessions"
 IMPORT = "planning.importer_agents"
 EXPORT = "planning.exporter_agents"
+DISPONIBILITES_AUTRUI = "planning.gerer_disponibilites_autrui"
+HISTORIQUE_DISPONIBILITES = "planning.consulter_historique_disponibilites"
 JOURNAL = "planning.consulter_journal_actions"
 REFERENTIELS = {
     "grade": "planning.administrer_grades",
@@ -61,6 +64,12 @@ CATALOGUE = {
     REVOCATION: Habilitation("Assistance aux comptes", "Révoquer les sessions", (CONSULTER,)),
     IMPORT: Habilitation("CSV", "Importer les agents", (CONSULTER,)),
     EXPORT: Habilitation("CSV", "Exporter les agents", (CONSULTER,)),
+    DISPONIBILITES_AUTRUI: Habilitation(
+        "Disponibilités", "Gérer les disponibilités d’autrui", octroi_explicite=True,
+    ),
+    HISTORIQUE_DISPONIBILITES: Habilitation(
+        "Disponibilités", "Consulter l’historique des disponibilités d’autrui", octroi_explicite=True,
+    ),
     JOURNAL: Habilitation("Journal", "Consulter le journal des actions"),
     REFERENTIELS["grade"]: Habilitation("Référentiels", "Administrer les grades"),
     REFERENTIELS["fonctionagent"]: Habilitation("Référentiels", "Administrer les fonctions"),

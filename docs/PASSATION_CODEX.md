@@ -1,11 +1,31 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 B1 et adoption de Python 3.14
+## Référence actuelle · Mission 05 B2/B3
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`b1e6a50769297f1d928d3bc2d0d663f4c0f22f34`, à 13 commits devant la
-référence locale d’origin. B1 et les correctifs B1-R01 et B1-R02 sont
-validés et commités. B2/B3 sont en attente.
+`280d28111260b44bfd4f0433a69581e219aa6136`, à 14 commits devant la
+référence locale d’origin. B1 et Python 3.14 sont validés et commités.
+B2/B3 est définitivement validé. Le service d’écriture et la migration
+additive 0035 sont dans l’arbre de travail en attente d’autorisation
+de commit. Le calculateur B1 reste la source des règles métier.
+La migration 0035 a été exécutée exclusivement sur des bases isolées.
+[Livraison B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
+
+### Étape obligatoire avant B4 · Sécurité des comptes
+
+L’observation B2B3-O02 relève d’une règle antérieure à B2/B3 et ne bloque
+pas sa clôture. Le gain d’un droit sensible révoque les sessions et impose
+un changement de mot de passe si le compte porte l’indicateur de mot de
+passe administré par un tiers.
+
+Après le commit de B2/B3, étudier et réaliser un correctif transversal dans
+un **commit indépendant, impérativement avant B4**. Conserver la révocation
+lors des gains et pertes de droits effectifs et dissocier le renouvellement
+obligatoire du mot de passe. Préserver les garanties liées aux secrets
+administrés par des tiers et les obligations de renouvellement déjà actives.
+[Observation B2B3-O02](LIVRAISON_MISSION_05_B2_B3.md#observation-b2b3-o02)
+
+### Recette de B1 et image de retour arrière
 
 La recette indépendante finale sur
 `dispo-local-web:experiment-python314-b1-final`
@@ -19,12 +39,9 @@ sauvegarde et restauration. La procédure de vérification fournit
 `DJANGO_SECRET_KEY` et collecte les fichiers statiques avant les suites.
 [Résultats détaillés](LIVRAISON_MISSION_05_B1.md#recette-indépendante-finale)
 
-Le Dockerfile utilise désormais `python:3.14-slim`, avec
-`requirements.txt` et `requirements.lock` strictement inchangés.
-Cette substitution correspond à celle de la recette expérimentale
-validée. Le commit d’adoption de Python 3.14, distinct de B1, attend
-une autorisation explicite. L’instance locale de référence sexies E
-demeure arrêtée et inchangée selon le responsable.
+Le Dockerfile commité utilise `python:3.14-slim`, avec
+`requirements.txt` et `requirements.lock` inchangés. L’instance
+de référence sexies E demeure arrêtée et préservée.
 
 Conserver l’image Python 3.13
 `dispo-local-web:mission-04-sexies-e-final` (ID
@@ -35,9 +52,17 @@ sexies E. Elle rétablit aussi le code sexies E. La substitution de
 l’image de base seule ne modifie pas le schéma.
 [Sauvegarde et restauration](SAUVEGARDES.md#restauration)
 
-Le calculateur B1 reste isolé des écritures applicatives. B1-O01
-documente la frontière technique à l’instant de référence à prendre
-en compte dans le journal et le contrôle de concurrence B2.
+B2/B3 raccorde les anciens points d’entrée au même service avec des
+aperçus signés, une confirmation explicite, un journal et un reçu
+atomiques. Le journal distingue la frontière technique B1-O01.
+La sauvegarde pré-D 0034 a été migrée sur copie temporaire. Refaire
+l’inventaire d’une copie actuelle vérifiée avant toute activation.
+Les preuves ouvertes sont invalidées en restauration par changement
+d’époque. Les reçus présents restent consultables selon les droits.
+La recette isolée finale compte 42/42 pour B1, 1 046 réussites Django
+standard avec 37 ignorés, 1 082 réussites sur fichier SQLite avec un
+ignoré et 31/31 en JavaScript. Le rapport détaille la procédure de
+recette, la sauvegarde et le retour arrière.
 
 La cible d’usage est la France, principalement Noyant-d’Allier.
 La gestion complète des changements d’heure Europe/Paris est
@@ -49,8 +74,8 @@ acquis.
 
 Reprendre `mission5.txt` (SHA256
 `4544f1c9d6dce04756d09fe19bcfc7238f191c1bf02fe29ab534ea3a347c1076`),
-les arbitrages et les contrats B1 avant le raccordement. Vérifier la
-reprise sur copie isolée. La conservation des disponibilités fictives
+les arbitrages et les contrats B1 avant les lots suivants. Vérifier la
+reprise sur copie isolée avant activation. La conservation des disponibilités fictives
 est facultative. Les autres données utiles de recette sont à préserver
 et toute suppression effective requiert un accord.
 [Livraison B1](LIVRAISON_MISSION_05_B1.md)

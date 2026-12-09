@@ -350,16 +350,14 @@
 
             <div class="actions">
 
-                <button class="btn btn-secondary" type="button"
-                        id="ouvrir-copie-journee">
-                    Copier une journée
-                </button>
-                <a id="btn-ajouter-dispo" class="btn btn-primary" href="{% url 'ajouter_disponibilite' %}">
-                    + Ajouter une disponibilité
-                </a>
+                {% if url_copier %}<a class="btn btn-secondary" href="{{ url_copier }}">Copier une journée</a>{% endif %}
+                {% if url_ajouter %}<a class="btn btn-primary" href="{{ url_ajouter }}">+ Ajouter une disponibilité</a>{% endif %}
             </div>
         </div>
 
+        {% if autrui %}
+            <p class="dispo-message dispo-ton-alerte" role="status">Disponibilités de {{ profil }}</p>
+        {% endif %}
         <section class="calendar-card">
             <div class="calendar-heading">
                 <h2>Mon calendrier</h2>
@@ -385,178 +383,19 @@
                 document.getElementById("evenements-calendrier").textContent
             );
 
-            const overlay = document.getElementById("modal-disponibilite");
-          const contenu = document.getElementById("modal-contenu");
-
-          function fermerModal() {
-              overlay.hidden = true;
-              contenu.innerHTML = "";
-          }
-
-          async function ouvrirModal(url, titre = "Ajouter une disponibilité") {
-              document.getElementById("modal-titre").textContent = titre;
-              contenu.textContent = "Chargement...";
-              overlay.hidden = false;
-
-              try {
-                  const reponse = await fetch(url, {
-                      headers: {"X-Requested-With": "XMLHttpRequest"}
-                  });
-
-                  if (!reponse.ok) {
-                      throw new Error("Impossible de charger le formulaire.");
-                  }
-
-                  contenu.innerHTML = await reponse.text();
-                  const formulaire = contenu.querySelector("form");
-                  if (formulaire) {
-                    formulaire.action = url;
-
-                    if (titre === "Modifier une disponibilité") {
-                        const bouton = document.createElement("button");
-                        bouton.type = "button";
-                        bouton.id = "supprimer-disponibilite";
-                        bouton.textContent = "Supprimer";
-                        bouton.style.background = "#dc2626";
-                        bouton.style.color = "white";
-                        bouton.style.border = "none";
-                        bouton.style.marginRight = "auto";
-
-                        formulaire.querySelector(".modal-actions")
-                            .prepend(bouton);
-                    }
+            const urlAjout = "{{ url_ajouter|escapejs }}";
+            function ouvrirAjout(info) {
+                if (!urlAjout) return;
+                const valeur = info.dateStr || info.startStr;
+                const url = new URL(urlAjout, window.location.origin);
+                url.searchParams.set("date", valeur.slice(0, 10));
+                url.searchParams.set("heure", info.allDay ? "08:00" : valeur.slice(11, 16));
+                if (info.endStr) {
+                    url.searchParams.set("fin_date", info.endStr.slice(0, 10));
+                    url.searchParams.set("fin_heure", info.endStr.slice(11, 16));
                 }
-              } catch (erreur) {
-                  contenu.textContent = erreur.message;
-              }
-          }
-
-          document.getElementById("btn-ajouter-dispo")
-              .addEventListener("click", function (event) {
-                  event.preventDefault();
-                  ouvrirModal(this.href);
-              });
-
-          document.getElementById("fermer-modal")
-              .addEventListener("click", fermerModal);
-
-          overlay.addEventListener("click", function (event) {
-              if (event.target === overlay) fermerModal();
-          });
-
-          document.addEventListener("keydown", function (event) {
-              if (event.key === "Escape" && !overlay.hidden) {
-                  fermerModal();
-              }
-          });
-
-          contenu.addEventListener("click", function (event) {
-              if (event.target.id === "annuler-disponibilite") {
-                  fermerModal();
-              }
-          });
-
-          contenu.addEventListener("submit", async function (event) {
-              const formulaire = event.target;
-
-              if (formulaire.id !== "formulaire-disponibilite") return;
-
-              event.preventDefault();
-
-              const bouton = formulaire.querySelector('[type="submit"]');
-              bouton.disabled = true;
-              bouton.textContent = "Enregistrement...";
-
-              try {
-                  const reponse = await fetch(formulaire.action || window.location.href, {
-                      method: "POST",
-                      headers: {
-                          "X-Requested-With": "XMLHttpRequest"
-                      },
-                      body: new FormData(formulaire)
-                  });
-
-                  const type = reponse.headers.get("content-type") || "";
-
-                  if (reponse.ok && type.includes("application/json")) {
-                      const resultat = await reponse.json();
-
-                      if (resultat.success) {
-                          sauvegarderVueCalendrier();
-                        window.location.reload();
-                          return;
-                      }
-                  }
-
-                  if (reponse.status === 400) {
-                      contenu.innerHTML = await reponse.text();
-                      return;
-                  }
-
-                  throw new Error("Erreur lors de l'enregistrement.");
-              } catch (erreur) {
-                  alert(erreur.message);
-                  bouton.disabled = false;
-                  bouton.textContent = "Enregistrer";
-              }
-          });
-
-          contenu.addEventListener("click", async function (event) {
-              if (event.target.id !== "supprimer-disponibilite") return;
-
-              if (!confirm("Supprimer définitivement cette disponibilité ?")) {
-                  return;
-              }
-
-              const formulaire = contenu.querySelector("form");
-              const urlModification = new URL(formulaire.action);
-              const urlSuppression = urlModification.pathname.replace(
-                  "/modifier/",
-                  "/supprimer/"
-              );
-
-              const bouton = event.target;
-              bouton.disabled = true;
-
-              try {
-                  const reponse = await fetch(urlSuppression, {
-                      method: "POST",
-                      headers: {
-                          "X-Requested-With": "XMLHttpRequest"
-                      },
-                      body: new FormData(formulaire)
-                  });
-
-                  if (!reponse.ok) {
-                      throw new Error("Suppression impossible.");
-                  }
-
-                  const resultat = await reponse.json();
-
-                  if (!resultat.success) {
-                      throw new Error("Suppression impossible.");
-                  }
-
-                  sauvegarderVueCalendrier();
-                        window.location.reload();
-              } catch (erreur) {
-                  alert(erreur.message);
-                  bouton.disabled = false;
-              }
-          });
-
-          function ouvrirAjout(dateStr, allDay) {
-                const date = dateStr.substring(0, 10);
-                const heure = allDay ? "08:00" : dateStr.substring(11, 16);
-
-                const url = new URL(
-                    "{% url 'ajouter_disponibilite' %}",
-                    window.location.origin
-                );
-
-                url.searchParams.set("date", date);
-                url.searchParams.set("heure", heure);
-                ouvrirModal(url.toString());
+                sauvegarderVueCalendrier();
+                window.location.assign(url);
             }
 
             function sauvegarderVueCalendrier() {
@@ -610,24 +449,10 @@
                     }
                 },
 
-                dateClick: function (info) {
-                    ouvrirAjout(info.dateStr, info.allDay);
-                },
-
-                select: function (info) {
-                    ouvrirAjout(info.startStr, info.allDay);
-                },
-
+                dateClick: ouvrirAjout,
+                select: ouvrirAjout,
                 eventClick: function (info) {
-                    info.jsEvent.preventDefault();
-
-                    const urlModele = "{% url 'modifier_disponibilite' 0 %}";
-                    const url = urlModele.replace(
-                        "/0/",
-                        "/" + info.event.id + "/"
-                    );
-
-                    ouvrirModal(url, "Modifier une disponibilité");
+                    if (info.event.url) sauvegarderVueCalendrier();
                 }
             });
 
@@ -635,85 +460,4 @@
         });
     </script>
 
-<div id="modal-disponibilite" class="modal-overlay" hidden>
-    <div class="modal-dialog" role="dialog"
-         aria-modal="true" aria-labelledby="modal-titre">
-        <div class="modal-header">
-            <h2 id="modal-titre">Ajouter une disponibilité</h2>
-            <button type="button" id="fermer-modal"
-                    aria-label="Fermer">×</button>
-        </div>
-        <div id="modal-contenu"></div>
-    </div>
-</div>
-
-
-<div id="modal-copie-journee" class="modal-overlay" hidden>
-    <div class="modal-dialog modal-copie" role="dialog"
-         aria-modal="true" aria-labelledby="titre-copie">
-        <div class="modal-header">
-            <h2 id="titre-copie">Copier une journée</h2>
-            <button type="button" id="fermer-copie"
-                    aria-label="Fermer">×</button>
-        </div>
-        <iframe id="iframe-copie-journee"
-                title="Copier une journée"
-                src="about:blank"></iframe>
-    </div>
-</div>
-
-<style>
-.modal-copie {
-    width: min(95%, 850px);
-    height: min(90vh, 850px);
-    display: flex;
-    flex-direction: column;
-}
-#iframe-copie-journee {
-    width: 100%;
-    flex: 1;
-    min-height: 0;
-    border: 0;
-    background: var(--surface);
-}
-</style>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const modal = document.getElementById("modal-copie-journee");
-    const iframe = document.getElementById("iframe-copie-journee");
-
-    function fermerCopie() {
-        modal.hidden = true;
-        iframe.src = "about:blank";
-    }
-
-    document.getElementById("ouvrir-copie-journee")
-        .addEventListener("click", function () {
-            iframe.src = "{% url 'copier_journee' %}?integree=1";
-            modal.hidden = false;
-        });
-
-    document.getElementById("fermer-copie")
-        .addEventListener("click", fermerCopie);
-
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal) fermerCopie();
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && !modal.hidden) fermerCopie();
-    });
-
-    window.addEventListener("message", function (event) {
-        if (event.origin !== window.location.origin) return;
-
-        if (event.data === "copie-journee-terminee") {
-            fermerCopie();
-            sauvegarderVueCalendrier();
-                        window.location.reload();
-        }
-    });
-});
-</script>
 {% endblock %}

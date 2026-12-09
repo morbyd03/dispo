@@ -2,6 +2,7 @@
 
 {% block referentiel %}
 <header class="entete-interface-agents">
+    {% if operation == "archiver" %}<p>{{ decl_count }} déclarations · {{ agents_count }} agents concernés.</p>{% endif %}
     <h1>{% if operation == "supprimer" %}Supprimer le statut{% elif operation == "archiver" %}Archiver le statut{% else %}Réactiver le statut{% endif %}</h1>
 </header>
 <form data-soumission-unique method="post" class="carte-interface-agents formulaire-statut">
@@ -10,7 +11,7 @@
     {{ formulaire.version }}{{ formulaire.version.errors }}
     <p>{% include "planning/_etiquette_statut_disponibilite.html" %}</p>
     {% if suppression_interdite %}
-        <p>Des déclarations utilisent ce statut. Vous pouvez l’archiver.</p>
+        <p>L’absence d’utilisation de ce statut n’est pas établie. Vous pouvez l’archiver.</p>
     {% else %}
         {% if operation == "supprimer" %}
             <p>La suppression de ce statut est définitive.</p>

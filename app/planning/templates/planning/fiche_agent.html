@@ -29,6 +29,7 @@
         {% if personnel and profil %}{% include "planning/_fiche_photo.html" %}{% endif %}
     </header>
     {% if rubrique != "compte-securite" %}{% include "planning/_messages_profil.html" %}{% endif %}
+    {% if voir_disponibilites %}<p><a href="{% url 'mes_disponibilites' %}?agent={{ profil.pk }}">Consulter les disponibilités</a></p>{% endif %}
     <nav class="fiche-onglets" aria-label="Rubriques de la fiche" data-onglets hidden>
         {% for cle, titre in rubriques.items %}
         <a id="onglet-{{ cle }}" href="#{{ cle }}">{{ titre }}</a>

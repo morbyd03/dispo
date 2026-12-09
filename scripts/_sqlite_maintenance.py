@@ -63,6 +63,8 @@ def assainir_copie(fichier, *, restauration=False):
                 connexion.execute("DELETE FROM planning_confirmationhabilitations")
             if "planning_demanderecuperation" in tables:
                 connexion.execute("DELETE FROM planning_demanderecuperation")
+            if restauration and "planning_epoquedisponibilites" in tables:
+                connexion.execute("UPDATE planning_epoquedisponibilites SET version=lower(hex(randomblob(16)))")
             if restauration and "planning_securitecompte" in tables:
                 colonnes = {ligne[1] for ligne in connexion.execute(
                     "PRAGMA table_info(planning_securitecompte)"

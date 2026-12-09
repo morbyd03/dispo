@@ -21,7 +21,7 @@
         </div>
         <dl>
             <dt>Mobilisable</dt><dd>{{ statut.mobilisable|yesno:"Oui,Non" }}</dd>
-            <dt>Priorité</dt><dd>{{ statut.priorite|default_if_none:"Aucune" }}</dd>
+            <dt>Ordre</dt><dd>{{ statut.priorite|default_if_none:"Aucune" }}</dd>
             <dt>Couleur</dt><dd>{{ statut.couleur_affichage }}</dd>
         </dl>
         <div class="actions-interface-agents actions-referentiel">
@@ -33,7 +33,7 @@
                     <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'reactiver' %}">Réactiver</a>
                 {% endif %}
             {% endif %}
-            {% if droit_statuts and not statut.utilise %}
+            {% if droit_statuts and not statut.utilise and statut.deja_utilise == False %}
                 <a class="bouton-agents action-supprimer" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">Supprimer</a>
             {% endif %}
         </div>

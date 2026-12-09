@@ -138,6 +138,8 @@ class StatutDisponibilite(models.Model):
     )
     mobilisable = models.BooleanField(default=True)
     actif = models.BooleanField(default=True)
+    # None désigne un historique incomplet sur une installation existante.
+    deja_utilise = models.BooleanField(null=True, default=False, editable=False)
     version = models.UUIDField(default=uuid4, editable=False)
 
     class Meta:
@@ -229,12 +231,25 @@ class Disponibilite(models.Model):
         verbose_name = "Disponibilité"
         verbose_name_plural = "Disponibilités"
         ordering = ["debut"]
+        indexes = [models.Index(fields=["profil", "debut"], name="dispo_profil_debut_idx")]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(fin__gt=models.F("debut")),
                 name="disponibilite_fin_apres_debut",
             ),
         ]
+
+
+class RecuDisponibilite(models.Model):
+    identifiant = models.UUIDField(primary_key=True, editable=False)
+    auteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    profil = models.ForeignKey(ProfilAgent, on_delete=models.PROTECT)
+    empreinte = models.CharField(max_length=64)
+    resultat = models.JSONField()
+
+
+class EpoqueDisponibilites(models.Model):
+    version = models.UUIDField(default=uuid4, editable=False)
 
 
 def normaliser_nom_categorie(nom):

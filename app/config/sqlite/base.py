@@ -5,12 +5,24 @@ from django.db.backends.sqlite3.base import DatabaseWrapper as SQLiteDatabaseWra
 from django.db.backends.sqlite3.schema import DatabaseSchemaEditor as SQLiteSchemaEditor
 from django.db.utils import DatabaseError
 
+from planning.migrations import _declencheurs_disponibilites_0035 as protection_dispo
 from planning.migrations import _declencheurs_import_0020 as protection
 from planning.migrations import _declencheurs_matricules_0023 as protection_matricules
 
 
 class DatabaseSchemaEditor(SQLiteSchemaEditor):
     def _remake_table(self, model, *args, **kwargs):
+        if model._meta.db_table in {protection_dispo.TABLE, "planning_statutdisponibilite"}:
+            with transaction.atomic(using=self.connection.alias):
+                installes = protection_dispo.lire_declencheurs(self.connection)
+                if installes:
+                    if installes != set(protection_dispo.NOMS):
+                        raise DatabaseError("Déclencheurs de disponibilités incomplets.")
+                    protection_dispo.retirer(self.execute)
+                super()._remake_table(model, *args, **kwargs)
+                if installes:
+                    protection_dispo.creer(self.execute)
+            return
         if model._meta.db_table not in protection.TABLES:
             return super()._remake_table(model, *args, **kwargs)
 

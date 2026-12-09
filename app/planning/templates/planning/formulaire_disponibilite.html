@@ -18,12 +18,13 @@
         {{ formulaire.as_p }}
 
         <button type="submit" class="dispo-bouton dispo-bouton-principal">
-            Enregistrer
+            Vérifier les modifications
         </button>
     </form>
 
     <p>
-        <a href="{% url 'mes_disponibilites' %}">
+        {% if url_supprimer %}<a href="{{ url_supprimer }}">Supprimer la portion éditable</a>{% endif %}
+        <a href="{{ retour }}">
             Retour à mes disponibilités
         </a>
     </p>

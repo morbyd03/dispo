@@ -110,6 +110,15 @@ civils et prépare les différences à appliquer, sans changer le schéma.
 La reprise recommandée depuis 0034 conserve les PK et les instants
 existants sur une copie conforme. [Contrats et reprise B1](LIVRAISON_MISSION_05_B1.md)
 
+La migration 0035 ajoute les déclencheurs SQLite anti-chevauchement
+en insertion et en mise à jour et l’index `(profil_id, debut)`.
+Le champ booléen nullable `deja_utilise` distingue l’usage établi,
+l’absence établie et l’historique indéterminé. Les reçus d’opération
+conservent l’UUID, l’auteur, la cible, l’empreinte de la commande et
+le résultat. La version d’époque invalide les preuves ouvertes après
+restauration et les reçus réussis conservés restent rejouables.
+[Service et reprise B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
+
 ## Intégrité et évolutivité
 
 - Préserver les données lors des migrations.

@@ -114,6 +114,15 @@ def afficher_apercu(request, brouillon, apercu):
             **ligne,
             **{cle: [LIBELLES[droit] for droit in ligne[cle]] for cle in ("gagnes", "perdus", "conserves")},
         })
+    operation = brouillon.operation
+    futures = None
+    if operation["type"] == "statut":
+        from datetime import datetime
+        from .models import Disponibilite
+
+        futures = Disponibilite.objects.filter(
+            profil_id=operation["agent"], fin__gt=datetime.fromisoformat(operation["reference_disponibilites"]),
+        ).count()
     return render(request, "planning/confirmation_habilitations.html", {
         "identifiant": brouillon.identifiant, "consequences": presentes,
         "avant": presenter_etat(avant), "apres": presenter_etat(apres),
@@ -121,7 +130,10 @@ def afficher_apercu(request, brouillon, apercu):
         "stockage": cle_stockage(request),
         "edition_agent": brouillon.operation["type"] == "agent",
         "mode_lot": brouillon.operation.get("mode") if brouillon.operation["type"] == "lot" else None,
-        "cases_combinees": cases_combinees(brouillon.operation, request.user),
+        "cases_combinees": cases_combinees(operation, request.user),
+        "disponibilites_futures": futures,
+        "choix_disponibilites": operation["type"] == "statut" and operation["actif"] and futures,
+        "peut_supprimer_disponibilites": cat.DISPONIBILITES_AUTRUI in habilitations_requete(request),
     })
 
 
@@ -376,6 +388,13 @@ def confirmer_habilitations(request, identifiant):
                 return redirect("login")
             brouillon = ConfirmationHabilitations.objects.filter(auteur=request.user, identifiant=identifiant).first()
             if brouillon is None:
+                if request.POST.get("disponibilites_futures") == "supprimer":
+                    from .services.ecritures_disponibilites import retrouver_reactivation
+
+                    recu = retrouver_reactivation(auteur_id=request.user.pk, identifiant=identifiant)
+                    if recu:
+                        messages.success(request, "Réactivation déjà enregistrée.")
+                        return redirect(retour_operation({"type": "statut", "agent": recu.profil_id}, request))
                 return render(request, "planning/confirmation_indisponible.html",
                               {"message_confirmation": CONFIRMATION_INDISPONIBLE}, status=404)
             retour = retour_operation(brouillon.operation, request)

@@ -60,6 +60,7 @@ class StatutDisponibiliteForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 3}),
             "couleur": forms.TextInput(attrs={"placeholder": "#RRGGBB"}),
         }
+        labels = {"priorite": "Ordre"}
         help_texts = {"priorite": "Facultative. Définit l’ordre d’affichage."}
 
     def __init__(self, *args, **kwargs):
@@ -151,5 +152,7 @@ def operation_statut_disponibilite(request, pk, operation):
 
     return render(request, "planning/operation_statut_disponibilite.html", {
         "formulaire": formulaire, "statut": statut, "operation": operation,
-        "suppression_interdite": operation == "supprimer" and statut.declarations.exists(),
+        "suppression_interdite": operation == "supprimer" and (statut.deja_utilise is not False or statut.declarations.exists()),
+        "decl_count": statut.declarations.count() if operation == "archiver" else None,
+        "agents_count": statut.declarations.values("profil_id").distinct().count() if operation == "archiver" else None,
     }, status=code_http)

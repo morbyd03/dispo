@@ -251,6 +251,17 @@
 
 {% block content %}
 <main class="planning-container">
+    {% if cibles_disponibilites %}
+    <form method="get" action="{% url 'mes_disponibilites' %}">
+        <label for="agent-disponibilites">Disponibilités d’un agent actif</label>
+        <select id="agent-disponibilites" name="agent" required>
+            <option value="">Choisir un agent</option>
+            {% for cible in cibles_disponibilites %}<option value="{{ cible.pk }}">{{ cible }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="dispo-bouton dispo-bouton-neutre">Ouvrir</button>
+    </form>
+    {% endif %}
+
 <h1>Planning des disponibilités</h1>
 
 

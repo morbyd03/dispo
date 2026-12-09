@@ -117,6 +117,20 @@
         {% csrf_token %}
 
         {{ formulaire.non_field_errors }}
+        {% if archives %}
+        <fieldset>
+            <legend>Statuts de remplacement</legend>
+            {% for archive in archives %}
+                <label for="substitution_{{ archive.pk }}">{{ archive }}</label>
+                <select required id="substitution_{{ archive.pk }}" name="substitution_{{ archive.pk }}">
+                    <option value="">Choisir un statut actif</option>
+                    {% for statut in statuts_actifs %}
+                    <option value="{{ statut.pk }}"{% if archive.substitution == statut.pk %} selected{% endif %}>{{ statut }}</option>
+                    {% endfor %}
+                </select>
+            {% endfor %}
+        </fieldset>
+        {% endif %}
 
         <p>
             <label for="{{ formulaire.date_source.id_for_label }}">
@@ -162,7 +176,7 @@
     </form>
 
     <p>
-        <a href="{% url 'mes_disponibilites' %}">
+        <a href="{{ retour }}">
             Retour à mes disponibilités
         </a>
     </p>
@@ -321,63 +335,5 @@
         actualiserSelection();
     </script>
 
-<script>
-(function () {
-    const formulaire = document.getElementById("formulaire-copie");
-
-    if (!formulaire || window.parent === window) return;
-
-    formulaire.addEventListener("submit", async function (event) {
-        event.preventDefault();
-
-        const bouton = formulaire.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (bouton) bouton.disabled = true;
-
-        try {
-            const reponse = await fetch(
-                formulaire.action || window.location.href,
-                {
-                    method: "POST",
-                    body: new FormData(formulaire),
-                    headers: {
-                        "X-Requested-With": "XMLHttpRequest"
-                    }
-                }
-            );
-
-            const type = reponse.headers.get("content-type") || "";
-
-            if (type.includes("application/json")) {
-                const resultat = await reponse.json();
-
-                if (!reponse.ok || !resultat.success) {
-                    throw new Error(resultat.message || "Erreur de copie.");
-                }
-
-                protectionsSaisie.get(formulaire)?.arreter();
-                window.parent.postMessage(
-                    "copie-journee-terminee",
-                    window.location.origin
-                );
-
-                return;
-            }
-
-            // Formulaire invalide : réafficher les erreurs Django.
-            const html = await reponse.text();
-
-            document.open();
-            document.write(html);
-            document.close();
-
-        } catch (erreur) {
-            alert("Erreur : " + erreur.message);
-            if (bouton) bouton.disabled = false;
-        }
-    });
-})();
-</script></main>
+</main>
 {% endblock %}

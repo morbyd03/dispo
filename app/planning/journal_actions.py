@@ -11,6 +11,7 @@ from django.db.models.functions import Cast, Coalesce, Concat, Lower, NullIf, Tr
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.dateparse import parse_date
 from django.utils.cache import patch_vary_headers
 from django.views.decorators.cache import never_cache
@@ -25,9 +26,18 @@ CATEGORIES = {
     "agents": "Agents", "fonctions": "Fonctions", "qualifications": "Qualifications",
     "habilitations": "Habilitations", "demandes": "Demandes", "securite": "Sécurité",
     "configuration": "Configuration", "csv": "Import/export", "maintenance": "Maintenance",
+    "disponibilites": "Disponibilités",
     "autres": "Autres",
 }
 ACTIONS = {
+    "disponibilites": {
+        "disponibilite.declarer": "Déclarer une disponibilité",
+        "disponibilite.modifier": "Modifier une disponibilité",
+        "disponibilite.supprimer": "Supprimer une disponibilité",
+        "disponibilite.supprimer_jours": "Supprimer des disponibilités",
+        "disponibilite.copier": "Copier des disponibilités",
+        "disponibilite.effacer_futur_reactivation": "Retirer les disponibilités à la réactivation",
+    },
     "agents": {
         "agent.creer": "Créer un agent", "agent.modifier": "Modifier la fiche",
         "agent.rattacher": "Rattacher un profil", "agent.activer": "Activer un agent",
@@ -213,6 +223,13 @@ def dates_qualification(etat):
 def presenter_details(evenement, fonctions, qualifications):
     # Le JSON historique n’est jamais rendu ni indexé en texte libre.
     details = etat_detail(evenement, "")
+    if evenement.action in ACTIONS["disponibilites"]:
+        return tuple(
+            f"{titre} · {date_format(timezone.localtime(datetime.fromisoformat(debut)), 'd/m/Y H:i:s')}"
+            f" → {date_format(timezone.localtime(datetime.fromisoformat(fin)), 'd/m/Y H:i:s')} · statut {statut}"
+            for cle, titre in (("avant", "Avant"), ("apres", "Après"))
+            for debut, fin, statut in details.get(cle, ())
+        )
     if evenement.action in ACTIONS["demandes"]:
         libelles = []
         if details.get("auto_traitement") is True:
@@ -288,7 +305,14 @@ def consulter_journal(request):
         pk__in={element.demande_id for element in elements.values()},
     ).values_list("pk", flat=True))
     for evenement in page:
-        evenement.informations = presenter_details(evenement, fonctions, qualifications)
+        if (
+            evenement.action in ACTIONS["disponibilites"]
+            and evenement.cible_id != request.user.pk
+            and cat.HISTORIQUE_DISPONIBILITES not in droits
+        ):
+            evenement.informations = ()
+        else:
+            evenement.informations = presenter_details(evenement, fonctions, qualifications)
         evenement.etat_visuel = RESULTATS.get(evenement.action, ("neutre", ""))[0]
         evenement.couleur_categorie = next(
             (code for code, libelle in CATEGORIES.items() if libelle == evenement.categorie), "autres",

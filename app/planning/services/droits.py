@@ -114,7 +114,9 @@ def verifier_profil_attribuable(profil):
 def origines_heritees(attributions, code):
     sources = attributions.sources.get(code, [])
     profils = sources[1:] if code in attributions.delegations else list(sources)
-    return sorted(profils) + ([GROUPE_ADMINISTRATEURS] if attributions.administrateur else [])
+    if attributions.administrateur and not cat.CATALOGUE[code].octroi_explicite:
+        profils = [*profils, GROUPE_ADMINISTRATEURS]
+    return sorted(profils)
 
 
 def calculer_consequences(cibles, avant):
@@ -289,9 +291,17 @@ def calculer_empreinte(auteur, operation, *, initialiser=False):
     profils = [(p.pk, p.revision, etat_profil(p)) for p in ProfilHabilitation.objects.filter(
         pk__in=profil_ids,
     ).select_related("groupe").order_by("pk")]
+    disponibilites = []
+    if operation["type"] == "statut" and "reference_disponibilites" in operation:
+        from datetime import datetime
+        from ..models import Disponibilite
+        disponibilites = list(Disponibilite.objects.filter(
+            profil_id=operation["agent"], fin__gt=datetime.fromisoformat(operation["reference_disponibilites"]),
+        ).order_by("debut").values_list("debut", "fin", "statut_id"))
     return empreinte([
         etats[auteur.pk], profils, [etats[u.pk] for u in cibles],
         list(administrateurs_actifs().order_by("pk").values_list("pk", flat=True)),
+        disponibilites,
     ])
 
 
@@ -334,7 +344,7 @@ def appliquer_attributions(auteur, operation):
 
 
 @sensitive_variables("operation")
-def appliquer_operation(auteur, operation, *, request=None):
+def appliquer_operation(auteur, operation, *, request=None, apercu=False, identifiant=None):
     type_operation = operation["type"]
     if type_operation in {"statut", "sessions", "mot_de_passe", "courriel"}:
         agent = lire_agent(operation["agent"])
@@ -351,7 +361,11 @@ def appliquer_operation(auteur, operation, *, request=None):
             actif = operation["actif"]
             if actif == cible.is_active:
                 raise ValidationError("Le statut du compte a changé. Rechargez la fiche.")
-            modifier_statut_agent(auteur_id=auteur.pk, profil_id=agent.pk, actif=actif)
+            choix = "conserver" if apercu else request.POST.get("disponibilites_futures") if request else None
+            modifier_statut_agent(
+                auteur_id=auteur.pk, profil_id=agent.pk, actif=actif,
+                choix_disponibilites=choix, identifiant=identifiant,
+            )
             apres = {"compte": nom, "etat": "Actif" if actif else "Désactivé", "sessions": "Révoquées"}
             if actif and changement_mot_de_passe_requis(cible.pk):
                 apres["changement de mot de passe à la connexion"] = "Obligatoire"
@@ -409,11 +423,13 @@ def preparer_operation(*, auteur_id, operation):
     verifier_protection_confirmations()
     if operation["type"] in {"profil", "agent", "attributions", "lot"}:
         exiger_administrateur_dispo(auteur)
+    if operation["type"] == "statut":
+        operation = {**operation, "reference_disponibilites": timezone.now().isoformat()}
     initial = calculer_empreinte(auteur, operation, initialiser=True)
     # La même écriture sert à calculer l’aperçu, sous un point de sauvegarde
     # toujours annulé. Seul le contenu préparé est conservé.
     with transaction.atomic():
-        apercu = appliquer_operation(auteur, operation)
+        apercu = appliquer_operation(auteur, operation, apercu=True)
         transaction.set_rollback(True)
     maintenant = timezone.now()
     ConfirmationHabilitations.objects.filter(expire_le__lte=maintenant).delete()
@@ -439,4 +455,4 @@ def confirmer_operation(*, auteur_id, identifiant, request=None):
     if brouillon.operation["type"] == "courriel" and request is None:
         raise ValidationError("La demande d’envoi doit être confirmée depuis la fiche.")
     brouillon.delete()
-    return appliquer_operation(auteur, brouillon.operation, request=request)
+    return appliquer_operation(auteur, brouillon.operation, request=request, identifiant=identifiant)

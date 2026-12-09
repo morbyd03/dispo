@@ -73,7 +73,12 @@ class Attributions:
         sources = self.sources
         if utilisateur.is_superuser or self.administrateur:
             source = "Superutilisateur technique" if utilisateur.is_superuser else "Administration Dispo"
-            sources = {droit: [source, *sources.get(droit, ())] for droit in (*cat.CATALOGUE, ADMINISTRATION)}
+            sources = {
+                **sources,
+                **{droit: [source, *sources.get(droit, ())]
+                   for droit, definition in cat.CATALOGUE.items() if not definition.octroi_explicite},
+                ADMINISTRATION: [source],
+            }
 
         effectifs = {}
         for droit in cat.CATALOGUE:
@@ -234,7 +239,11 @@ def peut_consulter_planning(utilisateur, *, profil_present=None, droits=None):
         return False
     if profil_present is None:
         profil_present = ProfilAgent.objects.filter(utilisateur=utilisateur).exists()
-    return profil_present or est_administrateur_dispo(utilisateur, droits=droits)
+    if utilisateur.is_staff and not utilisateur.is_superuser:
+        return False
+    if droits is None:
+        droits = provenance_habilitations(utilisateur)
+    return bool(profil_present or {ADMINISTRATION, cat.DISPONIBILITES_AUTRUI, cat.HISTORIQUE_DISPONIBILITES} & droits.keys())
 
 
 def administrateurs_actifs():

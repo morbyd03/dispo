@@ -1,0 +1,51 @@
+{% extends "planning/base.html" %}
+
+{% block title %}Vérifier les disponibilités · {{ dispo_name }}{% endblock %}
+
+{% block content %}
+<main class="dispo-page dispo-formulaire">
+    <h1>Vérifier les disponibilités</h1>
+    {% if profil_cible %}<p>Agent concerné · {{ profil_cible }}</p>{% endif %}
+    {% if message %}<p role="alert">{{ message }}</p>{% endif %}
+    {% if apercu %}
+        {% if apercu.plan.sans_effet %}<p>Aucune disponibilité ne changera.</p>{% endif %}
+        {% for avertissement in apercu.plan.avertissements %}
+            <p>
+            {% if avertissement.code == "recouvrement" %}Cette opération recouvre une déclaration.
+            {% elif avertissement.code == "debut_ecoule" %}Le début est ramené à {{ avertissement.apres|date:"d/m/Y H:i:s" }} pour préserver le passé.
+            {% elif avertissement.code == "heure_decalee" %}Changement d’heure. Heure corrigée à {{ avertissement.apres|date:"d/m/Y H:i" }}.
+            {% elif avertissement.code == "seconde_occurrence" %}La seconde occurrence de l’heure répétée est utilisée.
+            {% elif avertissement.code == "decalage_jour_semaine" %}Décalage du jour de semaine pour le {{ avertissement.jour|date:"d/m/Y" }}.
+            {% elif avertissement.code == "remplacement_jour" %}Les déclarations du {{ avertissement.jour|date:"d/m/Y" }} seront remplacées.
+            {% endif %}
+            </p>
+        {% endfor %}
+        {% if jours %}
+            {% for jour in jours %}
+                <details>
+                    <summary>{{ jour.jour|date:"d/m/Y" }} · {{ jour.effet }}</summary>
+                    <h2>Avant</h2>
+                    {% include "planning/_plages_apercu_disponibilites.html" with plages=jour.avant %}
+                    <h2>Après</h2>
+                    {% include "planning/_plages_apercu_disponibilites.html" with plages=jour.apres %}
+                </details>
+            {% endfor %}
+        {% elif not apercu.plan.sans_effet %}
+            <h2>Avant</h2>
+            {% include "planning/_plages_apercu_disponibilites.html" with plages=avant %}
+            <h2>Après</h2>
+            {% include "planning/_plages_apercu_disponibilites.html" with plages=apres %}
+        {% endif %}
+    {% endif %}
+    {% if preuve %}
+    <form method="post" action="{% url 'confirmer_disponibilite' %}" data-soumission-unique>
+        {% csrf_token %}
+        <input type="hidden" name="preuve" value="{{ preuve }}">
+        <button type="submit" class="dispo-bouton dispo-bouton-principal">
+            {% if apercu %}Confirmer{% else %}Vérifier le résultat{% endif %}
+        </button>
+    </form>
+    {% endif %}
+    <p><a href="{{ retour }}">Retour aux disponibilités</a></p>
+</main>
+{% endblock %}
