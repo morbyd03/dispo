@@ -49,3 +49,41 @@ test("l’adaptateur conserve l’ancre, le fuseau et la cible du serveur", () =
     assert.equal(destination.searchParams.get("heure"), "09:00");
     assert.equal(destination.searchParams.get("fin_heure"), "09:30");
 });
+
+function simulerJour(formatMobile) {
+    const mediaActions = new Map(), fenetreActions = new Map();
+    const replis = [];
+    const urlSemaine = "/?date=2026-10-25&vue=semaine&agent=42";
+    const media = {
+        matches: formatMobile,
+        addEventListener: (nom, action) => mediaActions.set(nom, action),
+    };
+    runInNewContext(script, {
+        document: {getElementById: id => id === "calendrier-page" ? {dataset: {urlSemaine}} : null},
+        window: {
+            matchMedia: () => media,
+            addEventListener: (nom, action) => fenetreActions.set(nom, action),
+            location: {replace: adresse => replis.push(adresse)},
+        },
+    });
+    return {media, mediaActions, fenetreActions, replis, urlSemaine};
+}
+
+test("un lien Jour ouvert au format ordinateur est remplacé par la semaine correspondante", () => {
+    const {mediaActions, fenetreActions, replis, urlSemaine} = simulerJour(false);
+    assert.deepEqual(replis, [urlSemaine]);
+    fenetreActions.get("pageshow")();
+    mediaActions.get("change")();
+    assert.deepEqual(replis, [urlSemaine]);
+});
+
+test("Jour est conservé au format mobile et bascule une seule fois après agrandissement", () => {
+    const {media, mediaActions, replis, urlSemaine} = simulerJour(true);
+    assert.deepEqual(replis, []);
+    media.matches = false;
+    mediaActions.get("change")();
+    assert.deepEqual(replis, [urlSemaine]);
+    media.matches = true;
+    mediaActions.get("change")();
+    assert.deepEqual(replis, [urlSemaine]);
+});

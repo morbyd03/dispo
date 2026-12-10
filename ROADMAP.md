@@ -91,8 +91,8 @@ de protection des données.
 ### Missions opérationnelles et adoption mobile
 
 - [ ] Mission 05 · disponibilités personnelles, déclaration unifiée,
-      sélection graphique des statuts, Jour vertical par défaut et
-      semaine personnelle en colonnes sur mobile.
+      sélection graphique des statuts, Jour vertical par défaut
+      et semaine personnelle en colonnes sur smartphone.
   - [x] Lot A · audit et arbitrages A01 à A10 validés.
         [Rapport consolidé](docs/AUDIT_MISSION_05_A.md)
   - [ ] Lot B · moteur serveur et générateur fictif réutilisable.
@@ -129,15 +129,26 @@ de protection des données.
           [Livraison C0](docs/LIVRAISON_MISSION_05_C0.md)
     - [x] C1 · socle commun, lectures bornées, navigation temporelle et
           sélecteur d’agent. Validation définitive et recette humaine 9/9
-          sur le rendu transitoire FullCalendar. Autorisation de commit
-          attendue. Les contrats C1 servent de référence à C2, C3 et C4.
+          sur le rendu transitoire FullCalendar. Commit `235a145`.
+          Les contrats C1 servent de référence à C2, C3 et C4.
           [Livraison C1](docs/LIVRAISON_MISSION_05_C1.md)
-    - [ ] C2 · calendrier hebdomadaire horizontal sur ordinateur.
-          Prochain sous-lot, soumis à autorisation explicite.
-    - [ ] C3 · calendriers journalier et hebdomadaire verticaux sur smartphone.
-    - [ ] C4 · calendrier mensuel sur ordinateur et smartphone.
+    - [x] C2 · calendrier hebdomadaire horizontal sur ordinateur.
+          Recette humaine finale validée, correctifs R01 à R10 compris.
+          Clôture documentaire prête pour commit.
+          [Livraison C2](docs/LIVRAISON_MISSION_05_C2.md)
+    - [ ] C3 · calendriers journalier et hebdomadaire verticaux sur smartphone,
+          deux densités par vue et bandeau à mini-frises proportionnelles.
+          Revoir la typographie et l’alignement du bandeau mobile.
+          Regrouper mois et année dans un bouton ouvrant la grille
+          des mois. Donner accès aux années depuis son en-tête.
+          L’ouverture de C3 attend une autorisation explicite.
+          [Arbitrages C3](docs/LIVRAISON_MISSION_05_C2.md#c3--vue-jour-et-semaine-sur-smartphone)
+    - [ ] C4 · calendrier mensuel sur ordinateur et smartphone avec
+          les mini-frises de C3 et ouverture directe des vues détaillées.
+          [Arbitrages C4](docs/LIVRAISON_MISSION_05_C2.md#c4--vue-mois-sur-ordinateur-et-smartphone)
     - [ ] C5 · interactions graphiques et actualisation automatique.
-    - [ ] C6 · harmonisation et recette finale.
+    - [ ] C6 · harmonisation et recette finale, dont validation humaine
+          complète des représentations aux changements d’heure été/hiver.
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
@@ -174,6 +185,33 @@ Aucune échéance calendaire impérative n’est fixée pour la mise en service.
 
 Une couverture satisfaisante ne dispense jamais
 un agent de renseigner ses disponibilités.
+
+## Priorités après la v0.2
+
+La livraison de la v0.2 reste la priorité immédiate. Rapidement après
+sa livraison, **Agenda et événements**, **Pharmacie** et **Inventaire**
+seront des chantiers prioritaires d’importance comparable. Ils pourront
+avancer en parallèle. Leurs modalités fonctionnelles seront définies
+ultérieurement.
+
+### Agenda et événements
+
+- Calendrier partagé de la caserne pour les manœuvres, réunions,
+  formations et autres activités.
+- Affichage des événements et des disponibilités dans les calendriers
+  personnels et collectifs, avec des couches et des interactions
+  distinctes sur un axe temporel commun.
+- Invitations individuelles et collectives, suivi des réponses et
+  des participants, relances manuelles ou automatiques.
+- Inscription dans l’agenda des stages pour lesquels des agents
+  ont été retenus.
+- Rappels et notifications.
+
+Réutiliser le mini-calendrier pour consulter les événements et choisir
+une date de création. Un événement peut chevaucher une disponibilité
+ou un autre événement. Les déclarations restent indépendantes et le
+chevauchement entre disponibilités reste interdit.
+[Orientation dans la passation](docs/PASSATION_CODEX.md#priorités-après-la-v02)
 
 ## v0.3.0 — Clients mobiles Android et iOS
 

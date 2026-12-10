@@ -1,0 +1,82 @@
+<div class="calendrier-outils">
+    <div class="calendrier-commandes calendrier-commandes-principales">
+        {% if calendrier %}
+        <nav class="calendrier-commandes calendrier-periode" aria-label="Période">
+            <a class="dispo-bouton" href="{{ url_aujourd_hui }}">Aujourd’hui</a>
+            <div class="calendrier-pas">
+                <a class="dispo-bouton" href="{{ url_precedent }}" aria-label="Période précédente" title="Période précédente">
+                    {% include "planning/_icone.html" with nom="chevron-left" only %}
+                </a>
+                <a class="dispo-bouton" href="{{ url_suivant }}" aria-label="Période suivante" title="Période suivante">
+                    {% include "planning/_icone.html" with nom="chevron-right" only %}
+                </a>
+            </div>
+            {% if semaine_horizontale %}
+            <p class="calendrier-periode-semaine">
+                <strong>{{ semaine_horizontale.jours.0.date|date:"j M" }} – {{ semaine_horizontale.jours.6.date|date:"j M Y" }}</strong>
+                <span>Semaine {{ semaine_iso }} · {{ annee_iso }}</span>
+            </p>
+            {% endif %}
+            <button type="button" class="dispo-bouton calendrier-mini-bouton" id="mini-calendrier-personnel-bouton"
+                    aria-label="Mini-calendrier" title="Mini-calendrier" aria-expanded="false"
+                    aria-controls="mini-calendrier-personnel" hidden>
+                {% include "planning/_icone.html" with nom="calendar-days" only %}
+            </button>
+            <details class="calendrier-date" id="mini-calendrier-personnel-secours">
+                <summary class="dispo-bouton" aria-label="Aller à une date" title="Aller à une date">
+                    {% include "planning/_icone.html" with nom="calendar-days" only %}
+                </summary>
+                <form method="get" action="{% url 'mes_disponibilites' %}" class="dispo-surface calendrier-menu">
+                    <input type="hidden" name="vue" value="{{ contexte.vue }}">
+                    {% if agent_selectionne %}<input type="hidden" name="agent" value="{{ agent_selectionne }}">{% endif %}
+                    <label for="date-calendrier">Date de référence</label>
+                    <input id="date-calendrier" type="date" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}" required>
+                    <button type="submit" class="dispo-bouton">Afficher la date</button>
+                </form>
+            </details>
+        </nav>
+        {% endif %}
+
+        {% if autrui %}
+        <div class="calendrier-cible">
+            <span>{% if peut_modifier %}Gestion d’autrui{% else %}Consultation d’autrui{% endif %}</span>
+            {% if selecteur %}
+            {% include "planning/_selecteur_agent_calendrier.html" %}
+            {% else %}
+            <strong>{{ profil }} · {{ profil.utilisateur.username }}</strong>
+            {% if possede_profil %}<a href="{{ url_soi }}">Mon calendrier</a>{% endif %}
+            {% endif %}
+        </div>
+        {% elif selecteur %}
+        {% include "planning/_selecteur_agent_calendrier.html" %}
+        {% endif %}
+
+        {% if calendrier %}
+        <nav class="calendrier-commandes calendrier-vues" aria-label="Représentation">
+            {% for cle, libelle, url in vues %}
+            <a class="dispo-bouton{% if cle == 'jour' %} calendrier-vue-jour{% endif %}"
+               href="{{ url }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{{ libelle }}</a>
+            {% endfor %}
+        </nav>
+        {% endif %}
+    </div>
+    {% if calendrier %}
+    <div class="calendrier-commandes calendrier-commandes-secondaires">
+        {% if semaine_horizontale %}
+        {% include "planning/_legende_semaine_personnelle.html" %}
+        {% endif %}
+        <div class="calendrier-actions-secondaires">
+            {% if url_copier %}
+            <a class="dispo-bouton" href="{{ url_copier }}">
+                {% include "planning/_icone.html" with nom="copy" only %} Copier une journée
+            </a>
+            {% endif %}
+            <button type="button" class="dispo-bouton calendrier-mini-bouton calendrier-mini-bouton-panneau"
+                    id="mini-calendrier-personnel-panneau" aria-expanded="false" aria-controls="mini-calendrier-personnel"
+                    aria-label="Ouvrir le mini-calendrier" title="Ouvrir le mini-calendrier" hidden>
+                {% include "planning/_icone.html" with nom="calendar-days" only %}
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</div>

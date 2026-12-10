@@ -162,6 +162,8 @@ class CalendrierPersonnelTests(TestCase):
         self.assertFalse(portion["modifiable"])
 
     def test_contexte_url_et_nouvelle_entree(self):
+        ordinateur = self.client.get(self.url, secure=True, HTTP_SEC_CH_UA_MOBILE="?0")
+        self.assertEqual(ordinateur.context["calendrier"]["vue"], "semaine")
         mobile = self.client.get(self.url, secure=True, HTTP_USER_AGENT="Mozilla Mobile")
         self.assertEqual(mobile.context["calendrier"]["vue"], "jour")
         self.assertEqual(mobile.context["calendrier"]["ancre"], "2027-01-03")
@@ -179,38 +181,82 @@ class CalendrierPersonnelTests(TestCase):
         self.assertEqual(nouvelle["agent_id"], self.soi.pk)
         self.assertEqual(nouvelle["ancre"], "2027-04-29")
 
-    def test_selection_recherche_retrait_droit_et_compte_sans_profil(self):
+    def test_repli_du_jour_vers_la_semaine_revalide_cible_et_droits(self):
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        hors_historique = self.creer("2026-12-30T06:00", "2026-12-30T07:00", profil=self.autre)
+        page = self.ouvrir(agent=self.autre.pk, vue="jour", date="2027-01-03")
+        self.assertContains(page, 'class="calendrier-jour-mobile"')
+        self.assertContains(page, "Afficher la semaine correspondante")
+        url_semaine = page.context["url_semaine_depuis_jour"]
+        self.assertEqual(parse_qs(urlsplit(url_semaine).query), {
+            "agent": [str(self.autre.pk)], "date": ["2027-01-03"], "vue": ["semaine"],
+        })
+        semaine = self.client.get(url_semaine, secure=True)
+        self.assertEqual(semaine.status_code, 200)
+        self.assertFalse(semaine.context["url_semaine_depuis_jour"])
+        self.assertEqual(semaine.context["calendrier"]["agent_id"], self.autre.pk)
+        self.assertNotContains(semaine, hors_historique.debut.isoformat())
+        self.auteur.user_permissions.clear()
+        self.assertEqual(self.client.get(url_semaine, secure=True).status_code, 403)
+
+    def test_mini_calendrier_transmet_ancre_semaine_et_secours_autorise(self):
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        page = self.ouvrir(agent=self.autre.pk, vue="semaine", date="2027-01-02")
+        self.assertContains(page, 'data-ancre="2027-01-02"')
+        self.assertContains(page, 'data-aujourd-hui="2027-01-03"')
+        self.assertContains(page, 'data-semaine="2026-12-28"')
+        self.assertContains(page, 'id="mini-calendrier-personnel-secours"')
+        self.assertContains(page, 'id="mini-calendrier-personnel-panneau"')
+        self.assertContains(page, 'aria-controls="mini-calendrier-personnel-choix-mois"')
+        self.assertContains(page, 'aria-controls="mini-calendrier-personnel-choix-annee"')
+        self.assertContains(page, 'class="mini-calendrier-annees" role="group"')
+        self.assertNotContains(page, 'name="annee"')
+        self.assertContains(page, "frise-weekend frise-selectionnee", count=1)
+        choix = self.ouvrir(agent=self.autre.pk, vue="mois", date="2028-02-29")
+        self.assertContains(choix, 'data-ancre="2028-02-29"')
+        self.assertContains(choix, 'data-semaine=""')
+        self.assertEqual(choix.context["calendrier"]["agent_id"], self.autre.pk)
+        self.auteur.user_permissions.clear()
+        self.assertEqual(self.ouvrir(agent=self.autre.pk, vue="mois", date="2028-02-29").status_code, 403)
+
+    def test_selection_retrait_droit_et_compte_sans_profil(self):
         delegue = get_user_model().objects.create_user("delegue-c1")
         self.autoriser(cat.DISPONIBILITES_AUTRUI, utilisateur=delegue)
         self.client.force_login(delegue)
         self.assertIsNone(self.ouvrir().context["calendrier"])
-        reponse = self.ouvrir(recherche_agent="dupre emile")
-        self.assertEqual(list(reponse.context["candidats"]), [self.autre])
-        self.assertEqual(list(self.ouvrir(recherche_agent="00042").context["candidats"]), [self.autre])
-        self.assertEqual(list(self.ouvrir(recherche_agent="00043").context["candidats"]), [])
+        reponse = self.ouvrir()
+        self.assertEqual(list(reponse.context["candidats"]), [self.soi, self.autre])
+        self.assertContains(reponse, 'data-matricule="00042"')
+        self.assertNotContains(reponse, "00043")
         self.assertEqual(self.ouvrir(agent=self.inactif.pk).status_code, 403)
         delegue.user_permissions.clear()
         self.assertEqual(self.ouvrir(agent=self.autre.pk).status_code, 403)
 
     def test_retour_formulaire_et_confirmation_conserve_agent_date_et_vue(self):
         self.autoriser(cat.DISPONIBILITES_AUTRUI)
-        page = self.ouvrir(agent=self.autre.pk, vue="mois", date="2027-02-11")
-        url = page.context["url_ajouter"]
-        donnees = {"debut_0": "2027-02-11", "debut_1": "08:00",
-                   "fin_0": "2027-02-11", "fin_1": "09:00", "statut": self.statut.pk}
-        formulaire = self.client.get(url, secure=True)
-        self.assertContains(formulaire, "Agent concerné")
-        url_retour = re.escape(formulaire.context["retour"].replace("&", "&amp;"))
-        self.assertRegex(formulaire.content.decode(),
-                         rf'href="{url_retour}"\s+aria-label="Retour · Mes disponibilités"')
-        apercu = self.client.post(url, donnees, secure=True)
-        confirmation = self.client.post(apercu.context["url_confirmer"], {"preuve": apercu.context["preuve"]}, secure=True)
-        self.assertEqual(confirmation.status_code, 302)
-        self.assertEqual(parse_qs(urlsplit(confirmation["Location"]).query), {
-            "agent": [str(self.autre.pk)], "date": ["2027-02-11"], "vue": ["mois"],
-        })
-        retour = self.client.get(confirmation["Location"], secure=True)
-        self.assertEqual(retour.context["calendrier"]["agent_id"], self.autre.pk)
+        for vue in ("mois", "jour"):
+            with self.subTest(vue=vue):
+                page = self.ouvrir(agent=self.autre.pk, vue=vue, date="2027-02-11")
+                url = page.context["url_ajouter"]
+                donnees = {"debut_0": "2027-02-11", "debut_1": "08:00",
+                           "fin_0": "2027-02-11", "fin_1": "09:00", "statut": self.statut.pk}
+                formulaire = self.client.get(url, secure=True)
+                self.assertContains(formulaire, "Agent concerné")
+                url_retour = re.escape(formulaire.context["retour"].replace("&", "&amp;"))
+                self.assertRegex(formulaire.content.decode(),
+                                 rf'href="{url_retour}"\s+aria-label="Retour · Mes disponibilités"')
+                apercu = self.client.post(url, donnees, secure=True)
+                confirmation = self.client.post(apercu.context["url_confirmer"], {"preuve": apercu.context["preuve"]}, secure=True)
+                self.assertEqual(confirmation.status_code, 302)
+                self.assertEqual(parse_qs(urlsplit(confirmation["Location"]).query), {
+                    "agent": [str(self.autre.pk)], "date": ["2027-02-11"], "vue": [vue],
+                })
+                retour = self.client.get(confirmation["Location"], secure=True)
+                self.assertEqual(retour.context["calendrier"]["agent_id"], self.autre.pk)
+                if vue == "jour":
+                    self.assertEqual(parse_qs(urlsplit(retour.context["url_semaine_depuis_jour"]).query), {
+                        "agent": [str(self.autre.pk)], "date": ["2027-02-11"], "vue": ["semaine"],
+                    })
 
     def test_demandes_invalides_rejetees_sans_lecture_avant_la_periode(self):
         for params in ({"vue": "annee"}, {"date": "invalid"}, {"date": "9999-12-31"}, {"date": "0001-01-01"}):

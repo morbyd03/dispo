@@ -1,0 +1,23 @@
+<div class="calendrier-legende" role="group" aria-label="Légende">
+    {% for statut in semaine_horizontale.statuts|slice:":4" %}
+    <span class="calendrier-legende-statut" title="{{ statut.libelle }} · {% if statut.mobilisable %}Mobilisable{% else %}Non mobilisable{% endif %}{% if statut.archive %} · Archivé{% endif %}">
+        <span class="frise-echantillon" style="--couleur-statut: {{ statut.couleur }}"></span>
+        {{ statut.code }}{% if statut.archive %} <span class="calendrier-archive">archivé</span>{% endif %}
+    </span>
+    {% endfor %}
+    <details class="calendrier-legende-menu">
+        <summary class="dispo-bouton">Légende</summary>
+        <div class="dispo-surface calendrier-menu">
+            {% for statut in semaine_horizontale.statuts %}
+            <p><span class="frise-echantillon" style="--couleur-statut: {{ statut.couleur }}"></span>
+                <strong>{{ statut.code }}</strong> · {{ statut.libelle }} ·
+                {% if statut.mobilisable %}Disponibilité déclarée{% else %}Indisponibilité déclarée{% endif %}
+                {% if statut.archive %} · Archivé{% endif %}
+            </p>
+            {% endfor %}
+            <p><span class="frise-echantillon frise-vide"></span> Non renseigné</p>
+            <p><span class="frise-echantillon frise-interdite"></span> Consultation non autorisée</p>
+            {% if semaine_horizontale.saut %}<p><span class="frise-echantillon frise-saut"></span> Heure civile inexistante</p>{% endif %}
+        </div>
+    </details>
+</div>

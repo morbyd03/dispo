@@ -18,6 +18,7 @@ from .autorisations import exiger_cible_operationnelle, habilitations_requete, p
 from .calendrier_personnel import ContexteCalendrier, VUES, projeter_calendrier
 from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm, CopieJourneeForm
+from .frise_civile import projeter_frise
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
 from .services import ecritures_disponibilites as service
 from .services.temps_disponibilites import Intervalle, intervalle_jour
@@ -134,13 +135,33 @@ def _evenements_transitoires(calendrier, profil, contexte):
     return evenements
 
 
+def _semaine_personnelle(calendrier, evenements, fuseau):
+    liens = {evenement["id"]: evenement["url"] for evenement in evenements}
+    jours, statuts = [], {}
+    for jour in calendrier["jours"]:
+        frise = {**jour, **projeter_frise(jour, fuseau)}
+        for element in (*frise["segments"], *frise["details"]):
+            portion = element["portion"]
+            statut = portion["statut"]
+            element["url"] = liens[f'{portion["creneau_id"]}:{jour["date"]}']
+            element["texte"] = couleur_texte_evenement(statut["couleur"])
+            statuts[statut["id"]] = statut
+        jours.append(frise)
+    return {
+        "jours": jours,
+        "statuts": sorted(statuts.values(), key=lambda s: (s["ordre"] is None, s["ordre"], s["code"])),
+        "heures": range(25),
+        "saut": any(j["zone"] and j["zone"]["type"] == "saut" for j in jours),
+    }
+
+
 @login_required
 @never_cache
 def mes_disponibilites(request):
     droits = habilitations_requete(request)
     selecteur = cat.DISPONIBILITES_AUTRUI in droits
     cible = request.GET.get("agent")
-    if cible is None:
+    if not cible:
         profil = (ProfilAgent.objects.select_related("utilisateur").filter(utilisateur=request.user).first()
                   if not request.user.is_staff and not request.user.is_superuser else None)
         if profil is None and not selecteur:
@@ -166,12 +187,9 @@ def mes_disponibilites(request):
     except (ValueError, OverflowError):
         return HttpResponseBadRequest("Date civile ou période de calendrier invalide.")
 
-    recherche = request.GET.get("recherche_agent", "")
     candidats = ()
-    recherche_formulaire = None
     if selecteur:
-        recherche_formulaire = FiltresNomsComposesForm({"recherche": recherche})
-        candidats = recherche_formulaire.filtrer(
+        candidats = FiltresNomsComposesForm({}).filtrer(
             ProfilAgent.objects.select_related("utilisateur").filter(
                 utilisateur__is_active=True, utilisateur__is_staff=False, utilisateur__is_superuser=False,
             ).exclude(utilisateur=request.user)
@@ -188,14 +206,18 @@ def mes_disponibilites(request):
         for jour in calendrier["bandeau"]
     ] if calendrier else []
     semaine = ancre.isocalendar()
+    evenements = _evenements_transitoires(calendrier, profil, contexte) if calendrier else []
+    semaine_horizontale = _semaine_personnelle(calendrier, evenements, fuseau) if calendrier and vue == "semaine" else None
+    url_ajouter = _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else ""
+    url_declarer = f"{url_ajouter}&declarer_ancre=1" if url_ajouter and semaine_horizontale else ""
     return render(request, "planning/mes_disponibilites.html", {
         "calendrier": calendrier, "contexte": contexte, "aujourd_hui": aujourd_hui,
         "annee_iso": semaine.year, "semaine_iso": semaine.week,
-        "evenements": _evenements_transitoires(calendrier, profil, contexte) if calendrier else [],
+        "evenements": evenements, "semaine_horizontale": semaine_horizontale,
         "profil": profil, "autrui": autrui, "peut_modifier": peut_modifier,
         "historique_autrui_limite": autrui and cat.HISTORIQUE_DISPONIBILITES not in droits,
         "agent_selectionne": agent, "selecteur": selecteur,
-        "candidats": candidats, "recherche_formulaire": recherche_formulaire,
+        "candidats": candidats,
         "possede_profil": profil is not None and (not autrui or ProfilAgent.objects.filter(
             utilisateur=request.user, utilisateur__is_staff=False, utilisateur__is_superuser=False,
         ).exists()),
@@ -203,10 +225,12 @@ def mes_disponibilites(request):
         "url_precedent": _url_calendrier(replace(contexte, ancre=precedent), agent),
         "url_suivant": _url_calendrier(replace(contexte, ancre=suivant), agent),
         "url_aujourd_hui": _url_calendrier(replace(contexte, ancre=aujourd_hui), agent),
+        "url_semaine_depuis_jour": _url_calendrier(replace(contexte, vue="semaine"), agent) if vue == "jour" else "",
+        "mini_debut_semaine": contexte.lundi if vue == "semaine" else None,
         "vues": [(cle, libelle, _url_calendrier(replace(contexte, vue=cle), agent))
                  for cle, libelle in VUES.items()],
         "bandeau": liens_bandeau,
-        "url_ajouter": _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else "",
+        "url_ajouter": url_ajouter, "url_declarer": url_declarer,
         "url_copier": _url_cible("copier_journee", profil, contexte=contexte) if peut_modifier else "",
     })
 
@@ -290,6 +314,7 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
     retour = _url_calendrier(contexte, profil.pk)
     instant = timezone.now()
     initial, origine, jour = {}, None, None
+    ancre_passee = False
     if pk is not None:
         lignes = Disponibilite.objects.filter(profil=profil)
         if profil.utilisateur_id != request.user.pk and cat.HISTORIQUE_DISPONIBILITES not in habilitations_requete(request):
@@ -307,6 +332,11 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
                 "retour": retour, "message": "Cette portion est accessible en lecture seule.",
             })
         initial = {"debut": debut, "fin": fin, "statut": origine.statut_id}
+    elif request.method == "GET" and contexte and request.GET.get("declarer_ancre") == "1":
+        local = timezone.localtime(instant)
+        ancre_passee = contexte.ancre < local.date()
+        initial["debut"] = (local.replace(second=0, microsecond=0) if contexte.ancre <= local.date()
+                            else datetime.combine(contexte.ancre, time.min))
     elif request.method == "GET" and request.GET.get("date"):
         try:
             initial["debut"] = datetime.combine(
@@ -345,6 +375,7 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
             formulaire.add_error(None, erreur)
     return render(request, "planning/formulaire_disponibilite.html", {
         "formulaire": formulaire, "modification": origine is not None, "retour": retour,
+        "ancre_passee": ancre_passee,
         "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
         "url_supprimer": _url_cible("supprimer_disponibilite", profil, args=[pk], jour=jour,
                                    contexte=contexte) if origine else None,

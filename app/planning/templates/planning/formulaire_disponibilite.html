@@ -12,6 +12,7 @@
         {% endif %}
     </h1>
     {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
+    {% if ancre_passee %}<p class="dispo-message dispo-ton-info">La date consultée est passée. Le début proposé est aujourd’hui, à l’heure actuelle.</p>{% endif %}
 
     <form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
         {% csrf_token %}

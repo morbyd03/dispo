@@ -1,0 +1,40 @@
+<div class="calendrier-selecteur" data-selecteur-calendrier>
+    <div class="calendrier-combobox" hidden>
+        <button type="button" class="dispo-bouton calendrier-combobox-liste"
+                aria-controls="agents-calendrier" aria-expanded="false">
+            {% if autrui %}{{ profil }} · {{ profil.utilisateur.username }}{% elif profil %}Mon calendrier{% else %}Choisir un agent{% endif %}
+            {% include "planning/_icone.html" with nom="chevron-down" only %}
+        </button>
+        <input type="text" role="combobox" aria-expanded="false" aria-controls="agents-calendrier"
+               aria-autocomplete="list" aria-label="Calendrier de · rechercher par nom, prénom ou matricule"
+               value="{% if autrui %}{{ profil }} · {{ profil.utilisateur.username }}{% elif profil %}Mon calendrier{% endif %}"
+               placeholder="Nom, prénom ou matricule" autocomplete="off" maxlength="150">
+        <span class="calendrier-selecteur-icone">{% include "planning/_icone.html" with nom="chevron-down" only %}</span>
+        <div class="dispo-surface calendrier-menu" hidden>
+            {% if autrui %}<p class="dispo-texte-secondaire">Calendrier affiché · <strong>{{ profil }} · {{ profil.utilisateur.username }}</strong></p>{% endif %}
+            <ul id="agents-calendrier" role="listbox" aria-label="Agents actifs">
+                {% if possede_profil %}<li id="agent-option-soi" role="option" aria-selected="{% if autrui %}false{% else %}true{% endif %}">Mon calendrier</li>{% endif %}
+                {% for candidat in candidats %}
+                <li id="agent-option-{{ candidat.pk }}" role="option" aria-selected="{% if candidat.pk == agent_selectionne %}true{% else %}false{% endif %}"
+                    data-agent="{{ candidat.pk }}" data-nom="{{ candidat.utilisateur.last_name }}"
+                    data-prenom="{{ candidat.utilisateur.first_name }}" data-matricule="{{ candidat.utilisateur.username }}">{{ candidat }} · {{ candidat.utilisateur.username }}</li>
+                {% endfor %}
+            </ul>
+            <p role="status" hidden>Aucun agent actif ne correspond.</p>
+        </div>
+    </div>
+    <form method="get" action="{% url 'mes_disponibilites' %}" class="calendrier-selecteur-secours">
+        <input type="hidden" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}">
+        <input type="hidden" name="vue" value="{{ contexte.vue }}">
+        <label class="calendrier-lecteur" for="agent-calendrier">Calendrier de</label>
+        <select id="agent-calendrier" name="agent"{% if not possede_profil %} required{% endif %}>
+            {% if possede_profil %}<option value="">Mon calendrier</option>
+            {% else %}<option value="">Choisir un agent</option>{% endif %}
+            {% for candidat in candidats %}
+            <option value="{{ candidat.pk }}"{% if candidat.pk == agent_selectionne %} selected{% endif %}>{{ candidat }} · {{ candidat.utilisateur.username }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="dispo-bouton">Afficher</button>
+    </form>
+    {% if autrui and possede_profil %}<a href="{{ url_soi }}" class="calendrier-retour-soi">Mon calendrier</a>{% endif %}
+</div>

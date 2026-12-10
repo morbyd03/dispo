@@ -1,19 +1,20 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C1
+## Référence actuelle · Mission 05 C2
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`aa8cc24e22a440d24cfd5111646e3f01d42c51ef`, à 18 commits devant la
-référence locale d’origin. B2/B3, O02, B4 et C0 sont validés et commités.
-C1 est définitivement validé. La clôture documentaire attend
-l’autorisation de commit.
+`235a145e8a9787b2b00098972487f9e92b55a7db`, à 19 commits devant la
+référence locale d’origin. B2/B3, O02, B4, C0 et C1 sont validés et
+commités. Le responsable a validé C2 et les correctifs R01 à R10.
+La clôture documentaire est prête pour commit.
 L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
 le 10 décembre 2026 à 11:36:24. Ce volume externe est monté sur `/data`
 en lecture-écriture via la surcharge locale ignorée par Git.
-Le montage `/branding` reste en lecture seule. L’image locale
+Le montage `/branding` est en lecture seule. L’image locale au départ de C2,
 `dispo-local-web:mission-05-c1`
 (`sha256:920feb3128475712f119fb7c009abd724c1bd5746a48878f8638f502b9ffd198`)
-a été activée le 10 décembre 2026 à 12:13:45. La base reste sous 0035
+a été activée le 10 décembre 2026 à 12:13:45. L’inspection en lecture
+seule au début de C2 a confirmé ce montage et cette image. La base reste sous 0035
 avec 53 migrations appliquées. Les contrôles Django, SQLite et clés
 étrangères sont conformes. La sauvegarde
 `<sauvegardes-locales>/avant-c1-<horodatage>` et l’image O02
@@ -65,14 +66,49 @@ Django standard réussis (37 ignorés), 1 102 sur fichier SQLite
 (1 ignoré), 32 tests JavaScript et 9 scénarios humains sur 9, sans
 échec. La recette fonctionnelle couvre le rendu transitoire FullCalendar.
 
-C2, semaine horizontale sur ordinateur, est le prochain sous-lot
-et attend une autorisation explicite. C2, C3 (vues verticales Jour et
-Semaine sur smartphone) et C4 (mois sur ordinateur et smartphone)
-reprennent les contrats C1 et valident leurs propres représentations.
+C2 livre la semaine horizontale sur ordinateur avec axe civil commun,
+hauteur adaptative, deux niveaux pendant l’heure répétée et sélecteur
+avec recherche intégrée. La première recette humaine a validé la
+structure. R01 à R04 allègent la frise avec un fond uni, des
+libellés centrés plus lisibles et des créneaux moins hauts. R05
+présente Semaine et Mois sur ordinateur. Sur smartphone, Jour
+reste la vue principale aux côtés de Semaine et Mois. Au grand
+format, une URL Jour ouvre la semaine de la même date et du même
+agent. La recette intermédiaire avait validé huit scénarios sur neuf,
+sans anomalie fonctionnelle. H07 avait été testé en partie, avec une
+observation satisfaisante de la zone répétée du 25 octobre 2026.
+La validation humaine complète des représentations aux passages à
+l’heure d’été et à l’heure d’hiver est reportée à C6.
+C2-R06 ajoute le mini-calendrier commun, avec panneau repliable
+sur ordinateur et grille à la demande sur smartphone. C2-R07 ouvre
+la liste d’agents sur smartphone sans donner le focus à la recherche.
+C2-R08 à C2-R10 livrent le choix direct par groupes de douze années,
+l’icône seule près du panneau et le surlignage rouge atténué de la
+ligne sélectionnée. Le contraste de la date active sur smartphone
+est validé.
+Les dernières captures ont confirmé la conformité de la surbrillance,
+de la grille d’années et de la position du bouton du mini-calendrier.
+L’ouverture de C3 attend une autorisation explicite.
+C2, C3 et C4 reprennent les contrats C1.
+C3 introduira Jour et Semaine verticaux sur smartphone, deux densités
+et le bandeau à mini-frises. C4 partagera la miniature pour la grille
+mensuelle sur les deux formats et ouvrira directement la vue détaillée
+appropriée.
+La recette sur smartphone physique a relevé la place des commandes,
+la largeur du sélecteur, les titres et dates répétés, le début trop
+bas de la frise, les dates de la semaine serrées et le positionnement
+initial Jour éloigné de l’heure actuelle. Ces observations relèvent de C3.
+En C3, revoir la taille et la typographie Inter des jours, les aligner
+verticalement quel que soit le contenu de chaque journée, réserver la
+même hauteur aux indicateurs et remplacer les points par les mini-frises.
+Dans la grille des jours du mini-calendrier, regrouper le mois et
+l’année dans un bouton ouvrant la grille des mois. L’en-tête de cette
+grille indique l’année et permet d’ouvrir la grille des années.
 C5 couvre les interactions et l’actualisation. C6 couvre
 l’harmonisation et la recette finale.
 [Navigation et mémorisation](LIVRAISON_MISSION_05_C1.md#navigation-et-mémorisation) ·
-[Contrat de données](LIVRAISON_MISSION_05_C1.md#contrat-réutilisable)
+[Contrat de données](LIVRAISON_MISSION_05_C1.md#contrat-réutilisable) ·
+[Livraison C2 et décisions C3/C4](LIVRAISON_MISSION_05_C2.md)
 
 Afficher son propre calendrier par défaut. Réserver le sélecteur aux
 titulaires du droit de gérer les disponibilités d’autrui. Lors du changement
@@ -84,6 +120,29 @@ L’URL conserve la date, la vue et la cible pendant la navigation et
 les retours de formulaire. Une nouvelle entrée depuis une autre rubrique
 revient au calendrier personnel à la dernière date consultée. Le
 délégué sans profil choisit volontairement un agent.
+
+### Priorités après la v0.2
+
+La livraison de la v0.2 reste la priorité immédiate. **Agenda et
+événements** est un livrable prioritaire rapidement après la v0.2, au
+même niveau que **Pharmacie** et **Inventaire**. Les trois chantiers
+pourront avancer en parallèle. Le cadrage fonctionnel détaillé viendra
+ultérieurement.
+
+Agenda et événements doit fournir un calendrier partagé de la caserne
+pour les manœuvres, réunions, formations et autres activités. Prévoir
+les invitations individuelles et collectives, le suivi des réponses
+et des participants, les relances manuelles ou automatiques,
+l’inscription des stages pour lesquels des agents ont été retenus,
+ainsi que les rappels et notifications.
+
+Réutiliser le mini-calendrier pour consulter les événements ou choisir
+une date de création. Dans les calendriers personnels et collectifs,
+les événements et les disponibilités pourront coexister sur un axe
+temporel commun, avec des couches et des interactions propres.
+Un événement pourra chevaucher d’autres événements et des disponibilités
+sans modifier les déclarations. Le chevauchement entre disponibilités
+reste interdit. [Feuille de route](../ROADMAP.md#priorités-après-la-v02)
 
 ### Mission 07 réintégrée à la v0.2
 

@@ -67,3 +67,41 @@ Les surfaces non déclarées gardent un fond neutre et des hachures discrètes. 
 Sur PC, sexies C et D appliquent la largeur adaptative par défaut à toutes les interfaces. La page exploite la largeur disponible hors navigation latérale, y compris menu réduit. Juxtaposer les blocs autonomes quand la largeur le permet, et contenir les textes, les champs ou les groupes qui perdraient en lisibilité s’ils s’étiraient. Les fiches et formulaires individuels, fenêtres modales et autres parcours qui demandent une lecture centrée peuvent garder un plafond de largeur adapté.
 
 Les grilles utilisent la hauteur disponible et conservent leurs repères figés. Les interfaces administratives conservent leur densité de gestion et leurs confirmations. Les dispositions de l’accueil et de la couverture en B08 illustrent la règle de largeur. Leur organisation fonctionnelle définitive relève des missions correspondantes.
+
+## Calendriers personnels · Arbitrages C2
+
+Sur ordinateur, la semaine place les jours en lignes sur un axe civil
+commun. Le fond des périodes non renseignées est uni avec graduations.
+Les hachures signalent une situation temporelle particulière, comme le
+saut de printemps. Les créneaux sont centrés en hauteur et conservent
+leurs proportions et leurs frontières temporelles. Le code est centré
+au-dessus des horaires si les dimensions le permettent. Le détail reste
+accessible au survol et au focus clavier. Les occurrences de l’heure
+répétée occupent deux niveaux ordonnés.
+
+Les calendriers personnels proposent Semaine et Mois sur ordinateur,
+et Jour, Semaine et Mois sur smartphone. Un lien Jour en grand format
+renvoie à la semaine de la date et de la cible consultées.
+
+La consultation prime. Regrouper période, agent et représentation,
+puis légende et actions secondaires. Signaler le contexte d’autrui par
+un texte explicite et un ton d’alerte, avec retour à son calendrier.
+Réserver le sélecteur aux gestionnaires habilités. Le bouton circulaire
+de déclaration garde une place qui laisse les créneaux accessibles.
+
+Le mini-calendrier commun présente des semaines du lundi au dimanche.
+Son panneau latéral se replie sur ordinateur et conserve cet état
+localement. À largeur réduite, l’icône ouvre directement la grille
+à la demande. Parcourir ses mois conserve la période principale
+jusqu’au choix d’une journée. Sur smartphone, ouvrir la liste d’agents
+laisse le clavier virtuel fermé jusqu’à l’appui dans la recherche.
+
+Les calendriers personnels et collectifs gardent un axe commun
+distinct des couches de données et de leurs interactions. La frise
+personnelle regroupe déjà les disponibilités dans leur propre couche.
+Une future couche d’événements du centre pourra partager l’axe et
+avoir ses propres niveaux et interactions. Des événements pourront
+chevaucher des disponibilités ou d’autres événements. Leurs règles ne
+remplacent ni ne modifient automatiquement les disponibilités.
+Le chevauchement entre disponibilités reste interdit.
+[Arbitrages et réalisation C2](../../LIVRAISON_MISSION_05_C2.md)
