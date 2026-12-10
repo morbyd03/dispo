@@ -2,7 +2,7 @@
     <div class="calendrier-combobox" hidden>
         <button type="button" class="dispo-bouton calendrier-combobox-liste"
                 aria-controls="agents-calendrier" aria-expanded="false">
-            {% if autrui %}{{ profil }} · {{ profil.utilisateur.username }}{% elif profil %}Mon calendrier{% else %}Choisir un agent{% endif %}
+            <span>{% if autrui %}{{ profil }} · {{ profil.utilisateur.username }}{% elif profil %}Mon calendrier{% else %}Choisir un agent{% endif %}</span>
             {% include "planning/_icone.html" with nom="chevron-down" only %}
         </button>
         <input type="text" role="combobox" aria-expanded="false" aria-controls="agents-calendrier"
@@ -36,5 +36,10 @@
         </select>
         <button type="submit" class="dispo-bouton">Afficher</button>
     </form>
-    {% if autrui and possede_profil %}<a href="{{ url_soi }}" class="calendrier-retour-soi">Mon calendrier</a>{% endif %}
+    {% if autrui and possede_profil %}
+    <a href="{{ url_soi }}" class="calendrier-retour-soi" aria-label="Mon calendrier" title="Mon calendrier">
+        <span class="calendrier-commande-pc">Mon calendrier</span>
+        <span class="calendrier-commande-mobile">{% include "planning/_icone.html" with nom="user-round" only %}</span>
+    </a>
+    {% endif %}
 </div>

@@ -94,6 +94,30 @@ def _bandes(jour, minuit, fuseau):
     return bandes, zone
 
 
+def _intersections(debut, fin, bandes):
+    for borne, suivante, gauche, niveau, offset in bandes:
+        premier, dernier = max(debut, borne), min(fin, suivante)
+        if premier < dernier:
+            position = gauche + (premier - borne).total_seconds()
+            yield premier, dernier, position, position + (dernier - premier).total_seconds(), niveau, offset
+
+
+def projeter_mini_frise(jour, portions, fuseau):
+    """Géométrie et couleurs seules, sans identifiant ni borne nominative."""
+    if not jour["lecture_autorisee"]:
+        return {"segments": [], "zone": None, "axe_indisponible": False}
+    minuit = datetime.combine(date.fromisoformat(jour["date"]), time.min)
+    bandes, zone = _bandes(jour, minuit, fuseau)
+    return {
+        "segments": [
+            {**_rectangle(position, droite), "couleur": couleur, "niveau": niveau}
+            for debut, fin, couleur in portions
+            for _, _, position, droite, niveau, _ in _intersections(debut, fin, bandes)
+        ],
+        "zone": zone, "axe_indisponible": not bandes,
+    }
+
+
 def projeter_frise(jour, fuseau):
     """Positions civiles, niveaux et détails issus des seules portions C1."""
     civil = date.fromisoformat(jour["date"])
@@ -107,12 +131,7 @@ def projeter_frise(jour, fuseau):
         detail = (f'{_decrire_borne(portion["debut"], minuit)} → '
                   f'{_decrire_borne(portion["fin"], minuit, fin=True)}')
         details.append({"portion": portion, "horaires": detail})
-        for borne, suivante, gauche, niveau, offset in bandes:
-            premier, dernier = max(debut, borne), min(fin, suivante)
-            if premier >= dernier:
-                continue
-            position = gauche + (premier - borne).total_seconds()
-            droite = position + (dernier - premier).total_seconds()
+        for premier, dernier, position, droite, niveau, offset in _intersections(debut, fin, bandes):
             horaire = f"{_heure(position)}–{_heure(droite)}"
             precision = f"{horaire} ({niveau}ᵉ occurrence, {offset})" if niveau else f"{horaire} ({offset})"
             segments.append({

@@ -2,6 +2,11 @@
 
 Ces conventions reprennent les arbitrages validés du cahier des charges du 8 décembre 2026, du correctif ergonomique B-R01 à B-R09 et de l’ajustement B-R10. Elles servent de référence pour l’intégration du socle commun en sexies C, son extension en sexies D et la recette en sexies E.
 
+Pour les prochains lots d’interface, privilégier la validation préalable
+des maquettes PC et mobiles. Les transmettre à Codex sous forme de
+captures et, lorsque pertinent, de sources HTML/CSS/JS autonomes.
+Comparer le rendu réel aux références avant livraison.
+
 ## B01 · Identité et lisibilité
 
 - C2. Identité opérationnelle moderne, composition sobre et densité équilibrée. Tableaux et matrices peuvent être plus denses que les écrans de consultation.
@@ -105,3 +110,51 @@ chevaucher des disponibilités ou d’autres événements. Leurs règles ne
 remplacent ni ne modifient automatiquement les disponibilités.
 Le chevauchement entre disponibilités reste interdit.
 [Arbitrages et réalisation C2](../../LIVRAISON_MISSION_05_C2.md)
+
+## Calendriers personnels mobiles · C3
+
+Jour et Semaine partagent un axe vertical civil. La semaine juxtapose
+les sept jours et donne accès à Jour par les en-têtes de date. Dans la
+frise, un appui donne accès à la déclaration, à l’édition ou au détail
+en lecture seule selon la zone et les droits. En Europe/Paris,
+l’heure inexistante est hachurée et les deux occurrences de l’heure
+répétée se lisent de gauche à droite. Les détails conservent les bornes
+exactes des portions.
+
+Jour s’ouvre en détaillé près de l’heure courante et Semaine en compact
+au premier accès. Le compact affiche toutes les heures sans défilement
+lorsque la frise tient dans la hauteur utile, avec des libellés toutes
+les deux heures. Une hauteur minimale préserve la lecture sur un écran
+très bas ou à fort zoom. Le détaillé vise 12 heures visibles, avec des
+libellés horaires et des demi-heures discrètes. Le quadrillage mobile
+omet les quarts d’heure. Chaque vue mémorise sa densité. Le pincement et
+l’écartement agissent dans la frise. Les options donnent une alternative
+au geste. Les mini-frises du bandeau partagent des repères de taille
+constante et restent une couche distincte des futurs indicateurs Agenda.
+
+Sur smartphone, les représentations et le menu secondaire forment
+une ligne. Aujourd’hui, la date encadrée de flèches et l’accès au
+mini-calendrier forment la ligne suivante. Le sélecteur d’agent, si
+accessible, occupe sa propre ligne. Le contexte d’autrui reste visible
+pendant le défilement. Déclarer flotte dans l’angle inférieur droit de la
+frise, au-dessus de la navigation du bas. La superposition préserve la
+largeur de la grille et sa hauteur utile. Le Jour sélectionné est signalé
+dans le bandeau. En Semaine, la colonne sélectionnée reste repérable dans la frise. Le rendu
+reprend la palette P2 et les cibles tactiles B08. Les créneaux conservent
+leurs couleurs métier.
+Dans le mini-calendrier, le libellé combiné mois et année ouvre les
+mois, dont l’en-tête donne accès aux années. Sur PC, les onglets
+Semaine et Mois se placent près du sélecteur. Les flèches encadrent la
+période et les actions secondaires restent à droite. La légende est
+placée en dessous. La frise et le mini-calendrier s’alignent en haut.
+Le bouton Déclarer suit le bord droit de la frise principale au repli
+du panneau. Le quadrillage privilégie les repères de quatre heures et
+atténue les subdivisions. Les créneaux restent centrés et leurs proportions
+sont conservées.
+
+C3, dont R17, est validé. En C6, préserver la pleine largeur et le `+`
+flottant sur mobile. Harmoniser le `+` sur PC, idéalement en
+superposition dans l’angle inférieur droit de la frise, et intégrer une
+légende commandée par un seul bouton. Examiner les libellés tronqués en
+mode détaillé et effectuer la recette humaine complète des deux
+changements d’heure. [Livraison C3](../../LIVRAISON_MISSION_05_C3.md)

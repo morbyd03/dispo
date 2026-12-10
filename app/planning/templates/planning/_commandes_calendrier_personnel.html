@@ -2,21 +2,34 @@
     <div class="calendrier-commandes calendrier-commandes-principales">
         {% if calendrier %}
         <nav class="calendrier-commandes calendrier-periode" aria-label="Période">
-            <a class="dispo-bouton" href="{{ url_aujourd_hui }}">Aujourd’hui</a>
+            <a class="dispo-bouton calendrier-aujourd-hui" href="{{ url_aujourd_hui }}" aria-label="Aujourd’hui" title="Aujourd’hui">
+                Aujourd’hui
+            </a>
             <div class="calendrier-pas">
                 <a class="dispo-bouton" href="{{ url_precedent }}" aria-label="Période précédente" title="Période précédente">
                     {% include "planning/_icone.html" with nom="chevron-left" only %}
                 </a>
+                <p class="calendrier-periode-mobile">
+                    {% if contexte.vue == "jour" %}{{ contexte.ancre|date:"l j M"|lower|capfirst }}
+                    {% elif contexte.vue == "semaine" %}
+                        {% with debut=semaine_horizontale.jours.0.date fin=semaine_horizontale.jours.6.date %}
+                        {% if debut.month == fin.month %}{{ debut|date:"j" }}–{{ fin|date:"j M"|lower }}
+                        {% else %}{{ debut|date:"j M"|lower }} – {{ fin|date:"j M"|lower }}{% endif %}
+                        {% endwith %}
+                    {% else %}{{ contexte.ancre|date:"F Y"|capfirst }}{% endif %}
+                </p>
+                {% if semaine_horizontale %}
+                <p class="calendrier-periode-semaine">
+                    <strong>{{ semaine_horizontale.jours.0.date|date:"j M"|lower }} – {{ semaine_horizontale.jours.6.date|date:"j M Y"|lower }}</strong>
+                    <span>Semaine {{ semaine_iso }} · {{ annee_iso }}</span>
+                </p>
+                {% endif %}
                 <a class="dispo-bouton" href="{{ url_suivant }}" aria-label="Période suivante" title="Période suivante">
                     {% include "planning/_icone.html" with nom="chevron-right" only %}
                 </a>
             </div>
-            {% if semaine_horizontale %}
-            <p class="calendrier-periode-semaine">
-                <strong>{{ semaine_horizontale.jours.0.date|date:"j M" }} – {{ semaine_horizontale.jours.6.date|date:"j M Y" }}</strong>
-                <span>Semaine {{ semaine_iso }} · {{ annee_iso }}</span>
-            </p>
-            {% endif %}
+        </nav>
+        <div class="calendrier-acces-date">
             <button type="button" class="dispo-bouton calendrier-mini-bouton" id="mini-calendrier-personnel-bouton"
                     aria-label="Mini-calendrier" title="Mini-calendrier" aria-expanded="false"
                     aria-controls="mini-calendrier-personnel" hidden>
@@ -34,17 +47,22 @@
                     <button type="submit" class="dispo-bouton">Afficher la date</button>
                 </form>
             </details>
-        </nav>
+        </div>
         {% endif %}
 
         {% if autrui %}
         <div class="calendrier-cible">
-            <span>{% if peut_modifier %}Gestion d’autrui{% else %}Consultation d’autrui{% endif %}</span>
+            <span class="calendrier-contexte-autrui">{% if peut_modifier %}Gestion d’autrui{% else %}Consultation d’autrui{% endif %}</span>
             {% if selecteur %}
             {% include "planning/_selecteur_agent_calendrier.html" %}
             {% else %}
-            <strong>{{ profil }} · {{ profil.utilisateur.username }}</strong>
-            {% if possede_profil %}<a href="{{ url_soi }}">Mon calendrier</a>{% endif %}
+            <strong title="{{ profil }} · {{ profil.utilisateur.username }}">{{ profil }} · {{ profil.utilisateur.username }}</strong>
+            {% if possede_profil %}
+            <a href="{{ url_soi }}" class="calendrier-retour-soi" aria-label="Mon calendrier" title="Mon calendrier">
+                <span class="calendrier-commande-pc">Mon calendrier</span>
+                <span class="calendrier-commande-mobile">{% include "planning/_icone.html" with nom="user-round" only %}</span>
+            </a>
+            {% endif %}
             {% endif %}
         </div>
         {% elif selecteur %}
@@ -58,6 +76,7 @@
                href="{{ url }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{{ libelle }}</a>
             {% endfor %}
         </nav>
+        {% if frise_mobile %}{% include "planning/_commandes_calendrier_mobile.html" %}{% endif %}
         {% endif %}
     </div>
     {% if calendrier %}

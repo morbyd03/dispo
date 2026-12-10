@@ -1,0 +1,13 @@
+<nav class="calendrier-bandeau" aria-label="Semaine {{ semaine_iso }} de {{ annee_iso }}">
+    {% for jour in bandeau %}
+    {% if not jour.inexistante %}<a href="{{ jour.url }}"
+        {% if jour.date == calendrier.ancre %}aria-current="date"{% endif %}
+        {% if jour.jour == aujourd_hui %}class="calendrier-bandeau-aujourd-hui"{% endif %}
+        aria-label="{{ jour.jour|date:'l j F Y' }}{% if jour.jour == aujourd_hui %} · Aujourd’hui{% endif %}{% if not jour.lecture_autorisee %} · Consultation non autorisée{% elif jour.statuts %}{% for statut in jour.statuts %} · {{ statut.libelle }}{% endfor %}{% else %} · Non renseigné{% endif %}">
+    {% else %}<span aria-label="{{ jour.jour|date:'l j F Y' }} · Date civile inexistante">{% endif %}
+        <span class="calendrier-bandeau-nom">{{ jour.jour|date:"D"|cut:"." }}</span>
+        <time datetime="{{ jour.date }}">{{ jour.jour|date:"j" }}</time>
+        {% include "planning/_mini_frise_personnelle.html" with jour=jour only %}
+    {% if not jour.inexistante %}</a>{% else %}</span>{% endif %}
+    {% endfor %}
+</nav>

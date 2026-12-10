@@ -6,12 +6,16 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
 {% if selecteur %}<script defer src="{% static 'planning/js/selecteur_agent_calendrier.js' %}"></script>{% endif %}
-{% if semaine_horizontale %}<script defer src="{% static 'planning/js/frise_civile.js' %}"></script>{% endif %}
+{% if frise_mobile %}
+<link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel_mobile.css' %}">
+<script defer src="{% static 'planning/js/frise_civile.js' %}"></script>
+<script defer src="{% static 'planning/js/calendrier_personnel_mobile.js' %}"></script>
+{% endif %}
 {% if calendrier and contexte.vue == "mois" %}
 <script defer src="{% static 'planning/vendor/fullcalendar/index.global.min.js' %}"></script>
 <script defer src="{% static 'planning/vendor/fullcalendar/fr.global.min.js' %}"></script>
 {% endif %}
-{% if calendrier or url_semaine_depuis_jour %}
+{% if calendrier and contexte.vue == "mois" or url_semaine_depuis_jour %}
 <script defer src="{% static 'planning/js/calendrier_personnel.js' %}"></script>
 {% endif %}
 {% if calendrier %}
@@ -21,7 +25,7 @@
 {% endblock %}
 
 {% block content %}
-<main id="calendrier-page" class="dispo-page dispo-operationnel calendrier-personnel{% if semaine_horizontale %} calendrier-avec-semaine{% endif %}"
+<main id="calendrier-page" class="dispo-page dispo-operationnel calendrier-personnel{% if semaine_horizontale %} calendrier-avec-semaine{% endif %}{% if frise_mobile %} calendrier-avec-frise-mobile{% endif %}"
       {% if url_semaine_depuis_jour %}data-url-semaine="{{ url_semaine_depuis_jour }}"{% endif %}>
     <h1 class="calendrier-lecteur">Mes disponibilités</h1>
     {% if url_semaine_depuis_jour %}
@@ -39,34 +43,13 @@
     {% if semaine_horizontale %}
     {% include "planning/_semaine_personnelle.html" %}
     {% endif %}
-    {% if contexte.vue == "jour" %}
-    <nav class="calendrier-bandeau" aria-label="Semaine {{ semaine_iso }} de {{ annee_iso }}">
-        {% for jour in bandeau %}
-        <a href="{{ jour.url }}"{% if jour.date == calendrier.ancre %} aria-current="date"{% endif %}>
-            {{ jour.jour|date:"D d" }}
-            <span class="calendrier-points">
-                {% if not jour.lecture_autorisee %}<span class="dispo-texte-secondaire">—</span>{% endif %}
-                {% for statut in jour.statuts %}
-                <span class="calendrier-point" style="--couleur-statut: {{ statut.couleur }}"
-                      title="{{ statut.code }}"><span class="calendrier-lecteur">{{ statut.code }}</span></span>
-                {% endfor %}
-            </span>
-        </a>
-        {% endfor %}
-    </nav>
-    {% endif %}
-    <section class="dispo-surface calendrier-surface{% if semaine_horizontale %} calendrier-transition-semaine{% endif %}" aria-label="Calendrier de disponibilités">
-        <h2>
-            {% if contexte.vue == "semaine" %}Semaine {{ semaine_iso }} · {{ annee_iso }}
-            {% elif contexte.vue == "mois" %}{{ contexte.ancre|date:"F Y"|capfirst }}
-            {% else %}{{ contexte.ancre|date:"l j F Y"|capfirst }}{% endif %}
-        </h2>
-        {% if contexte.vue != "jour" %}
+    {% if frise_mobile %}
+    {% include "planning/_frise_personnelle_mobile.html" %}
+    {% else %}
+    <section class="dispo-surface calendrier-surface" aria-label="Calendrier de disponibilités">
+        <h2>{{ contexte.ancre|date:"F Y"|capfirst }}</h2>
         <p class="dispo-texte-secondaire">Date de référence · <time datetime="{{ contexte.ancre|date:'Y-m-d' }}">{{ contexte.ancre|date:"l j F Y" }}</time></p>
-        {% endif %}
-        <div id="calendrier-personnel" data-url-ajout="{{ url_ajouter }}"{% if contexte.vue != "mois" %}
-             data-script-calendrier="{% static 'planning/vendor/fullcalendar/index.global.min.js' %}"
-             data-script-langue="{% static 'planning/vendor/fullcalendar/fr.global.min.js' %}"{% endif %}></div>
+        <div id="calendrier-personnel" data-url-ajout="{{ url_ajouter }}"></div>
         <details>
             <summary>Détail des créneaux affichés</summary>
             {% if evenements %}
@@ -85,8 +68,17 @@
         </details>
     </section>
     {% if url_ajouter %}
-    <div class="calendrier-commandes{% if semaine_horizontale %} calendrier-transition-semaine{% endif %}">
+    <div class="calendrier-commandes">
         <a class="dispo-bouton dispo-bouton-principal" href="{{ url_ajouter }}">Ajouter une disponibilité</a>
+    </div>
+    {% endif %}
+    {% endif %}
+    {% if semaine_horizontale and url_declarer %}
+    <div class="calendrier-declaration">
+        <a class="dispo-bouton dispo-bouton-principal calendrier-plus" href="{{ url_declarer }}"
+           aria-label="Déclarer une disponibilité" title="Déclarer une disponibilité">
+            {% include "planning/_icone.html" with nom="plus" only %}
+        </a>
     </div>
     {% endif %}
     </div>

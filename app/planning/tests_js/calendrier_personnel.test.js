@@ -12,11 +12,11 @@ test("l’adaptateur conserve l’ancre, le fuseau et la cible du serveur", () =
     let rendu = false;
     const elements = {
         "calendrier-personnel": {
-            dataset: {urlAjout: "/ajouter/?agent=42&ancre=2026-10-25&vue=jour"},
+            dataset: {urlAjout: "/ajouter/?agent=42&ancre=2026-10-25&vue=mois"},
         },
         "donnees-calendrier-personnel": {
             textContent: JSON.stringify({
-                vue: "jour", ancre: "2026-10-25", fuseau: "Europe/Paris", aujourd_hui: "2026-10-24",
+                vue: "mois", ancre: "2026-10-25", fuseau: "Europe/Paris", aujourd_hui: "2026-10-24",
             }),
         },
         "evenements-calendrier": {textContent: "[]"},
@@ -38,13 +38,13 @@ test("l’adaptateur conserve l’ancre, le fuseau et la cible du serveur", () =
         URL,
     });
     assert.equal(rendu, true);
-    assert.equal(options.initialView, "timeGridDay");
+    assert.equal(options.initialView, "dayGridMonth");
     assert.equal(options.initialDate, "2026-10-25");
     assert.equal(options.timeZone, "Europe/Paris");
     options.select({startStr: "2026-10-25T09:00:00+01:00", endStr: "2026-10-25T09:30:00+01:00"});
     assert.equal(destination.searchParams.get("agent"), "42");
     assert.equal(destination.searchParams.get("ancre"), "2026-10-25");
-    assert.equal(destination.searchParams.get("vue"), "jour");
+    assert.equal(destination.searchParams.get("vue"), "mois");
     assert.equal(destination.searchParams.get("date"), "2026-10-25");
     assert.equal(destination.searchParams.get("heure"), "09:00");
     assert.equal(destination.searchParams.get("fin_heure"), "09:30");

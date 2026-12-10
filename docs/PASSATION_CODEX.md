@@ -1,12 +1,14 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C2
+## Référence actuelle · Mission 05 C3
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`235a145e8a9787b2b00098972487f9e92b55a7db`, à 19 commits devant la
+`bc12742caec408c0faa0b291279da67db7f32c1c`, à 20 commits devant la
 référence locale d’origin. B2/B3, O02, B4, C0 et C1 sont validés et
 commités. Le responsable a validé C2 et les correctifs R01 à R10.
-La clôture documentaire est prête pour commit.
+C2 est commité. C3 et les correctifs R01 à R17 sont définitivement
+validés, avec huit contrôles humains finaux réussis. Le commit de C3
+reste à préparer à partir du périmètre du rapport. C4 reste à ouvrir.
 L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
 le 10 décembre 2026 à 11:36:24. Ce volume externe est monté sur `/data`
 en lecture-écriture via la surcharge locale ignorée par Git.
@@ -88,27 +90,62 @@ ligne sélectionnée. Le contraste de la date active sur smartphone
 est validé.
 Les dernières captures ont confirmé la conformité de la surbrillance,
 de la grille d’années et de la position du bouton du mini-calendrier.
-L’ouverture de C3 attend une autorisation explicite.
 C2, C3 et C4 reprennent les contrats C1.
-C3 introduira Jour et Semaine verticaux sur smartphone, deux densités
+C3 introduit Jour et Semaine verticaux sur smartphone, deux densités
 et le bandeau à mini-frises. C4 partagera la miniature pour la grille
 mensuelle sur les deux formats et ouvrira directement la vue détaillée
 appropriée.
 La recette sur smartphone physique a relevé la place des commandes,
 la largeur du sélecteur, les titres et dates répétés, le début trop
 bas de la frise, les dates de la semaine serrées et le positionnement
-initial Jour éloigné de l’heure actuelle. Ces observations relèvent de C3.
-En C3, revoir la taille et la typographie Inter des jours, les aligner
-verticalement quel que soit le contenu de chaque journée, réserver la
-même hauteur aux indicateurs et remplacer les points par les mini-frises.
-Dans la grille des jours du mini-calendrier, regrouper le mois et
-l’année dans un bouton ouvrant la grille des mois. L’en-tête de cette
-grille indique l’année et permet d’ouvrir la grille des années.
-C5 couvre les interactions et l’actualisation. C6 couvre
-l’harmonisation et la recette finale.
+initial Jour éloigné de l’heure actuelle. C3 réduit les commandes et
+ouvre Jour près de l’heure courante en mode détaillé. Le bandeau aligne
+les dates, réserve une hauteur constante aux indicateurs et remplace
+les points par des mini-frises. Le mini-calendrier réunit le mois et
+l’année dans la grille des jours. La grille des mois donne ensuite
+accès aux années. Les deux préférences de densité sont indépendantes.
+La recette ciblée de C3 obtient 72 tests Django réussis et 1 ignoré
+en configuration standard, 73 réussis sur fichier SQLite et 40 tests
+JavaScript réussis, sans échec. La recette Firefox couvre les formats
+mobiles 390 × 844 et 320 × 740, les deux thèmes et densités, ainsi que
+la semaine horizontale et le mois transitoire.
+La première recette sur smartphone physique a validé 13 scénarios sur
+15, dont les gestes, le clavier, le zoom hors frise, les densités,
+le sélecteur, le mini-calendrier et les mini-frises. Les correctifs
+C3-R01 à R10 reprennent la maquette de référence du responsable avec
+la palette P2 de B08. Ils regroupent les commandes autour de la date,
+allègent le quadrillage, libèrent la hauteur réservée au bouton `+`
+et séparent l’accès à Jour par les en-têtes des actions directes dans
+la grille Semaine. Sur PC, les représentations se rapprochent du
+sélecteur. R11 à R16 retirent l’espace sous 24 h et placent le bouton
+Déclarer à côté de la frise mobile. Ils allègent les commandes et
+l’axe mobile. Sur PC, les flèches encadrent la période, les actions
+sont alignées à droite et la frise et le panneau s’accordent avec les
+maquettes. R17 rend toute leur largeur aux frises mobiles. Le bouton
+Déclarer flotte en bas à droite et recouvre une petite zone de la grille.
+Sur PC, il suit le bord droit de la frise principale au repli du panneau.
+La recette humaine finale valide le rendu des deux densités sur
+smartphone physique et les huit derniers contrôles fonctionnels. Les
+simulations sans bandeau de préproduction et à hauteur de PWA autonome
+sont validées graphiquement. La recette de la PWA réelle reste à faire
+dans son lot. Le bandeau de l’instance reste inchangé. Les références
+fournies à la racine et dans `maquettes-c3-pc/`, ainsi que la capture
+intermédiaire non suivie de C2, sont conservées hors du futur commit.
+C5 couvre les interactions et l’actualisation. En C6, harmoniser le
+`+` sur PC, idéalement en superposition dans l’angle inférieur droit de
+la frise principale, intégrer une légende unique affichable à la
+demande, examiner les libellés tronqués pendant le défilement détaillé
+et vérifier les représentations d’été et d’hiver sur appareil. Préserver
+la pleine largeur et le bouton flottant mobiles validés en R17.
 [Navigation et mémorisation](LIVRAISON_MISSION_05_C1.md#navigation-et-mémorisation) ·
 [Contrat de données](LIVRAISON_MISSION_05_C1.md#contrat-réutilisable) ·
-[Livraison C2 et décisions C3/C4](LIVRAISON_MISSION_05_C2.md)
+[Livraison C2 et décisions C3/C4](LIVRAISON_MISSION_05_C2.md) ·
+[Livraison C3](LIVRAISON_MISSION_05_C3.md)
+
+Pour les prochains lots d’interface, privilégier la validation des
+maquettes PC et mobiles avant réalisation. Les transmettre en captures
+et, lorsque pertinent, en sources HTML/CSS/JS autonomes. Comparer le
+rendu réel aux références avant chaque livraison.
 
 Afficher son propre calendrier par défaut. Réserver le sélecteur aux
 titulaires du droit de gérer les disponibilités d’autrui. Lors du changement
@@ -120,6 +157,15 @@ L’URL conserve la date, la vue et la cible pendant la navigation et
 les retours de formulaire. Une nouvelle entrée depuis une autre rubrique
 revient au calendrier personnel à la dernière date consultée. Le
 délégué sans profil choisit volontairement un agent.
+
+### Mission 06 · Accès à l’historique collectif à arbitrer
+
+Étudier une fenêtre récente du planning collectif pour tous les agents.
+La piste est de 14 jours civils glissants. Sa durée et sa configurabilité
+restent à arbitrer. Le droit historique continuera de couvrir l’intégralité
+de l’historique conservé. Chacun gardera l’accès intégral à son historique
+personnel et le passé restera en lecture seule. La règle en vigueur reste
+applicable jusqu’à la réalisation de cet arbitrage en mission 06.
 
 ### Priorités après la v0.2
 

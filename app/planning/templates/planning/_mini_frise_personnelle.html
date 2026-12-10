@@ -1,0 +1,11 @@
+<span class="mini-frise-personnelle{% if not jour.lecture_autorisee or jour.mini_frise.axe_indisponible %} mini-frise-sans-axe{% endif %}" aria-hidden="true">
+    <span class="mini-frise-disponibilites">
+        {% if jour.mini_frise.zone %}
+        <span class="mini-frise-zone frise-{{ jour.mini_frise.zone.type }}" style="--gauche: {{ jour.mini_frise.zone.gauche }}; --largeur: {{ jour.mini_frise.zone.largeur }}"></span>
+        {% endif %}
+        {% for segment in jour.mini_frise.segments %}
+        <span class="mini-frise-segment{% if segment.niveau %} mini-frise-occurrence-{{ segment.niveau }}{% endif %}"
+              style="--gauche: {{ segment.gauche }}; --largeur: {{ segment.largeur }}; --couleur-statut: {{ segment.couleur }}"></span>
+        {% endfor %}
+    </span>
+</span>

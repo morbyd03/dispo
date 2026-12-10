@@ -1,8 +1,8 @@
 "use strict";
 
-const semainePersonnelle = document.querySelector(".calendrier-semaine");
-if (semainePersonnelle) {
-    const segments = [...semainePersonnelle.querySelectorAll(".frise-segment")];
+const frisesPersonnelles = document.querySelectorAll(".calendrier-semaine, .frise-mobile-grille");
+if (frisesPersonnelles.length) {
+    const segments = [...document.querySelectorAll(".calendrier-personnel .frise-segment")];
 
     function ajusterEtiquettes() {
         for (const segment of segments) {
@@ -27,7 +27,8 @@ if (semainePersonnelle) {
         }
     }
 
-    new ResizeObserver(ajusterEtiquettes).observe(semainePersonnelle);
+    const observateur = new ResizeObserver(ajusterEtiquettes);
+    for (const frise of frisesPersonnelles) observateur.observe(frise);
     document.fonts.ready.then(ajusterEtiquettes);
 
     const infobulle = document.createElement("div");
@@ -82,10 +83,16 @@ if (semainePersonnelle) {
         segment.addEventListener("mouseleave", quitter);
         segment.addEventListener("focus", () => afficher(segment));
         segment.addEventListener("blur", quitter);
+        if (segment.hasAttribute("data-detail-frise")) {
+            segment.addEventListener("click", () => {
+                segment.focus({preventScroll: true});
+                afficher(segment);
+            });
+        }
     }
     infobulle.addEventListener("mouseenter", () => clearTimeout(fermeture));
     infobulle.addEventListener("mouseleave", quitter);
     document.addEventListener("keydown", evenement => { if (evenement.key === "Escape") masquer(); });
     window.addEventListener("resize", positionner);
-    window.addEventListener("scroll", positionner, {passive: true});
+    document.addEventListener("scroll", positionner, {passive: true, capture: true});
 }

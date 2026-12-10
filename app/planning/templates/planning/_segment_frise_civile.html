@@ -1,10 +1,10 @@
 {% with statut=element.portion.statut %}
-{% if element.url %}<a href="{{ element.url }}"{% else %}<span tabindex="0" role="img"{% endif %}
+{% if element.url %}<a href="{{ element.url }}"{% elif detail_tactile %}<button type="button" data-detail-frise{% else %}<span tabindex="0" role="img"{% endif %}
    class="frise-segment{% if element.niveau %} frise-occurrence-{{ element.niveau }}{% endif %}{% if element.frontiere %} frise-frontiere{% endif %}"
    data-creneau="{{ element.portion.creneau_id }}" data-debut-utc="{{ element.debut_utc }}" data-fin-utc="{{ element.fin_utc }}"
    style="--gauche: {{ element.gauche }}; --largeur: {{ element.largeur }}; --couleur-statut: {{ statut.couleur }}; --texte-statut: {{ element.texte }}"
    aria-label="{% if element.url %}Modifier · {% endif %}{{ statut.code }} · {{ statut.libelle }} · {% if statut.mobilisable %}Disponibilité déclarée{% else %}Indisponibilité déclarée{% endif %}{% if statut.archive %} · Archivé{% endif %} · {{ jour.date|date:'l j F Y' }} · Portion {{ element.detail }}{% if element.niveau or jour.zone %} · Segment {{ element.precision }}{% endif %}{% if not element.url %} · Lecture seule{% endif %}"
    title="{{ statut.code }} · {{ statut.libelle }}{% if statut.archive %} · Archivé{% endif %} · {{ jour.date|date:'l j F Y' }} · {{ element.detail }}{% if element.niveau or jour.zone %} · Segment {{ element.precision }}{% endif %}">
     <span class="frise-texte" aria-hidden="true"><strong>{{ statut.code }}</strong> <span>{{ element.horaire }}</span></span>
-{% if element.url %}</a>{% else %}</span>{% endif %}
+{% if element.url %}</a>{% elif detail_tactile %}</button>{% else %}</span>{% endif %}
 {% endwith %}

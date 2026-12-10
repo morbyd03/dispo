@@ -9,7 +9,8 @@
             <button type="button" class="dispo-bouton" data-choisir-mois aria-expanded="false"
                     aria-controls="{{ identifiant }}-choix-mois"></button>
             <button type="button" class="dispo-bouton" data-choisir-annee aria-expanded="false"
-                    aria-controls="{{ identifiant }}-choix-annee"></button>
+                    aria-controls="{{ identifiant }}-choix-annee" hidden></button>
+            <span data-groupe-annees hidden></span>
         </div>
         <button type="button" class="dispo-bouton" data-pas="1" aria-label="Mois suivant" title="Mois suivant">
             {% include "planning/_icone.html" with nom="chevron-right" only %}

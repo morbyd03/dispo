@@ -135,11 +135,13 @@ def _evenements_transitoires(calendrier, profil, contexte):
     return evenements
 
 
-def _semaine_personnelle(calendrier, evenements, fuseau):
+def _frise_personnelle(calendrier, evenements, fuseau, agent):
     liens = {evenement["id"]: evenement["url"] for evenement in evenements}
     jours, statuts = [], {}
     for jour in calendrier["jours"]:
         frise = {**jour, **projeter_frise(jour, fuseau)}
+        if not jour.get("inexistante"):
+            frise["url_jour"] = _url_calendrier(ContexteCalendrier(frise["date"], "jour"), agent)
         for element in (*frise["segments"], *frise["details"]):
             portion = element["portion"]
             statut = portion["statut"]
@@ -207,13 +209,18 @@ def mes_disponibilites(request):
     ] if calendrier else []
     semaine = ancre.isocalendar()
     evenements = _evenements_transitoires(calendrier, profil, contexte) if calendrier else []
-    semaine_horizontale = _semaine_personnelle(calendrier, evenements, fuseau) if calendrier and vue == "semaine" else None
+    frise = _frise_personnelle(calendrier, evenements, fuseau, agent) if calendrier and vue != "mois" else None
+    semaine_horizontale = frise if vue == "semaine" else None
     url_ajouter = _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else ""
-    url_declarer = f"{url_ajouter}&declarer_ancre=1" if url_ajouter and semaine_horizontale else ""
+    url_declarer = f"{url_ajouter}&declarer_ancre=1" if url_ajouter and frise else ""
+    heure_locale = reference.astimezone(fuseau)
+    minute_locale = 60 * heure_locale.hour + heure_locale.minute
     return render(request, "planning/mes_disponibilites.html", {
         "calendrier": calendrier, "contexte": contexte, "aujourd_hui": aujourd_hui,
         "annee_iso": semaine.year, "semaine_iso": semaine.week,
         "evenements": evenements, "semaine_horizontale": semaine_horizontale,
+        "frise_mobile": frise, "minute_locale": str(minute_locale),
+        "url_ajout_frise": url_ajouter if frise else "",
         "profil": profil, "autrui": autrui, "peut_modifier": peut_modifier,
         "historique_autrui_limite": autrui and cat.HISTORIQUE_DISPONIBILITES not in droits,
         "agent_selectionne": agent, "selecteur": selecteur,

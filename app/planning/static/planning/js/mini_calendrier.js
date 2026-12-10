@@ -36,6 +36,7 @@
         const formulaire = secours.querySelector("form");
         const boutonMois = calendrier.querySelector("[data-choisir-mois]");
         const boutonAnnee = calendrier.querySelector("[data-choisir-annee]");
+        const libelleGroupeAnnees = calendrier.querySelector("[data-groupe-annees]");
         const choixMois = document.getElementById(calendrier.id + "-choix-mois");
         const choixAnnees = document.getElementById(calendrier.id + "-choix-annee");
         const grille = calendrier.querySelector("table");
@@ -84,6 +85,7 @@
         function dessinerAnnees() {
             const debut = Math.min(1 + groupeAnnees * tailleGroupeAnnees, derniereAnnee - tailleGroupeAnnees + 1);
             libelleMois.textContent = `Années ${debut} à ${debut + tailleGroupeAnnees - 1}`;
+            libelleGroupeAnnees.textContent = `${debut}–${debut + tailleGroupeAnnees - 1}`;
             let focus = anneesAuChoix[0];
             for (const [index, option] of anneesAuChoix.entries()) {
                 const annee = debut + index;
@@ -111,7 +113,7 @@
             const lundi = decalerJour(mois, -(mois.getUTCDay() + 6) % 7);
             const dernier = dateCivile(annee, numeroMois + 1, 0);
             libelleMois.textContent = formatMois.format(mois);
-            boutonMois.textContent = formatNomMois.format(mois);
+            boutonMois.textContent = formatMois.format(mois);
             boutonMois.setAttribute("aria-label", `Choisir un mois · ${boutonMois.textContent}`);
             boutonAnnee.textContent = annee;
             boutonAnnee.setAttribute("aria-label", `Choisir une année · ${annee}`);
@@ -158,16 +160,20 @@
 
         function synchroniserFleches() {
             const parGroupe = vue === "annee";
-            const libellePrecedent = parGroupe ? "Groupe d’années précédent" : "Mois précédent";
-            const libelleSuivant = parGroupe ? "Groupe d’années suivant" : "Mois suivant";
+            const libellePrecedent = parGroupe ? "Groupe d’années précédent" : vue === "mois" ? "Année précédente" : "Mois précédent";
+            const libelleSuivant = parGroupe ? "Groupe d’années suivant" : vue === "mois" ? "Année suivante" : "Mois suivant";
             precedent.setAttribute("aria-label", libellePrecedent);
             precedent.title = libellePrecedent;
             suivant.setAttribute("aria-label", libelleSuivant);
             suivant.title = libelleSuivant;
             precedent.disabled = parGroupe ? groupeAnnees === 0
-                : vue !== "jours" || !estValide(dateCivile(mois.getUTCFullYear(), mois.getUTCMonth() - 1));
+                : !estValide(decalerMois(-1));
             suivant.disabled = parGroupe ? groupeAnnees === dernierGroupe
-                : vue !== "jours" || !estValide(dateCivile(mois.getUTCFullYear(), mois.getUTCMonth() + 1));
+                : !estValide(decalerMois(1));
+        }
+
+        function decalerMois(pas) {
+            return dateCivile(mois.getUTCFullYear(), mois.getUTCMonth() + pas * (vue === "mois" ? 12 : 1));
         }
 
         function afficherVue(nouvelleVue) {
@@ -175,6 +181,9 @@
             grille.hidden = vue !== "jours";
             choixMois.hidden = vue !== "mois";
             choixAnnees.hidden = vue !== "annee";
+            boutonMois.hidden = vue !== "jours";
+            boutonAnnee.hidden = vue !== "mois";
+            libelleGroupeAnnees.hidden = vue !== "annee";
             boutonMois.setAttribute("aria-expanded", String(vue === "mois"));
             boutonAnnee.setAttribute("aria-expanded", String(vue === "annee"));
             if (vue === "annee") {
@@ -231,9 +240,9 @@
         calendrier.addEventListener("keydown", evenement => {
             if (evenement.key !== "Escape") return;
             if (vue !== "jours") {
-                const retour = vue === "mois" ? boutonMois : boutonAnnee;
-                afficherVue("jours");
-                retour.focus();
+                const retour = vue === "mois" ? "jours" : "mois";
+                afficherVue(retour);
+                (retour === "jours" ? boutonMois : boutonAnnee).focus();
             } else if (!panneau) fermerEtRevenir();
         });
         boutonMois.addEventListener("click", () => afficherVue("mois").focus());
@@ -248,9 +257,9 @@
                     if (fleche.disabled) choix.focus();
                     return;
                 }
-                mois = dateCivile(mois.getUTCFullYear(), mois.getUTCMonth() + pas);
+                mois = decalerMois(pas);
                 dessiner();
-                if (fleche.disabled) corps.querySelector('[tabindex="0"]').focus();
+                if (fleche.disabled) (vue === "mois" ? boutonAnnee : corps.querySelector('[tabindex="0"]')).focus();
             });
         }
         corps.addEventListener("keydown", evenement => {

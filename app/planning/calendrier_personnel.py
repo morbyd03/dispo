@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from . import catalogue_habilitations as cat
+from .frise_civile import projeter_mini_frise
 from .services.ecritures_disponibilites import lire_pour_auteur
 from .services.temps_disponibilites import ErreurTemporelle, Intervalle, intervalle_jour, projeter_jours, vers_horaire_civil
 
@@ -88,7 +89,7 @@ def transitions_du_jour(fenetre, fuseau):
 
 
 def projeter_calendrier(auteur, droits, profil, contexte, reference, fuseau):
-    """Les détails restent dans la période affichée. Le bandeau ne donne que les statuts."""
+    """Les détails restent dans la période affichée. Le bandeau de Jour reçoit une miniature."""
     debut, fin = contexte.limites()
     aujourd_hui = reference.astimezone(fuseau).date()
     autrui = profil.utilisateur_id != auteur.pk
@@ -97,6 +98,7 @@ def projeter_calendrier(auteur, droits, profil, contexte, reference, fuseau):
     debut_bandeau, fin_bandeau = contexte.lundi, contexte.lundi + 7 * JOUR
     debut_lecture, fin_lecture = (debut_bandeau, fin_bandeau) if contexte.vue == "jour" else (debut, fin)
     jours, statuts_par_jour, fenetres = {}, {}, {}
+    miniatures = {}
     for i in range((fin_lecture - debut_lecture).days):
         jour = debut_lecture + i * JOUR
         date_iso = jour.isoformat()
@@ -151,6 +153,8 @@ def projeter_calendrier(auteur, droits, profil, contexte, reference, fuseau):
                 if not donnees["lecture_autorisee"] or (not active and jour > aujourd_hui):
                     continue
                 statuts_par_jour[jour].setdefault(statut["id"], statut)
+                if contexte.vue == "jour":
+                    miniatures.setdefault(jour, []).append((portion.debut, portion.fin, statut["couleur"]))
                 if donnees["visible"]:
                     donnees["portions"].append({
                         "creneau_id": ligne.pk, "agent_id": profil.pk,
@@ -165,11 +169,15 @@ def projeter_calendrier(auteur, droits, profil, contexte, reference, fuseau):
     for jour in jours:
         if debut_bandeau <= jour < fin_bandeau:
             donnees = jours[jour]
-            bandeau.append({
+            resume = {
                 "date": donnees["date"], "lecture_autorisee": donnees["lecture_autorisee"],
+                "inexistante": donnees.get("inexistante", False),
                 "statuts": sorted(statuts_par_jour.get(jour, {}).values(),
                                   key=lambda s: (s["ordre"] is None, s["ordre"], s["code"])),
-            })
+            }
+            if contexte.vue == "jour":
+                resume["mini_frise"] = projeter_mini_frise(donnees, miniatures.get(jour, ()), fuseau)
+            bandeau.append(resume)
     return {
         "agent_id": profil.pk, "vue": contexte.vue, "ancre": contexte.ancre.isoformat(),
         "reference_utc": reference.isoformat(), "fuseau": str(fuseau), "aujourd_hui": aujourd_hui.isoformat(),

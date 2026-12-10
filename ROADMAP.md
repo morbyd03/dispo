@@ -6,6 +6,11 @@ Cette feuille de route présente les orientations du projet.
 Les versions et leur contenu sont prévisionnels et peuvent
 évoluer selon les besoins et les retours des utilisateurs.
 
+Pour les prochains lots d’interface, privilégier la validation préalable
+des maquettes PC et mobiles. Les transmettre en captures, complétées si
+utile par des sources HTML/CSS/JS autonomes, et comparer le rendu réel aux
+références avant livraison.
+
 ## v0.1.0 — Socle initial
 
 Statut : terminée et déployée en production.
@@ -134,21 +139,24 @@ de protection des données.
           [Livraison C1](docs/LIVRAISON_MISSION_05_C1.md)
     - [x] C2 · calendrier hebdomadaire horizontal sur ordinateur.
           Recette humaine finale validée, correctifs R01 à R10 compris.
-          Clôture documentaire prête pour commit.
+          Clôture commitée dans `bc12742`.
           [Livraison C2](docs/LIVRAISON_MISSION_05_C2.md)
-    - [ ] C3 · calendriers journalier et hebdomadaire verticaux sur smartphone,
+    - [x] C3 · calendriers journalier et hebdomadaire verticaux sur smartphone,
           deux densités par vue et bandeau à mini-frises proportionnelles.
-          Revoir la typographie et l’alignement du bandeau mobile.
-          Regrouper mois et année dans un bouton ouvrant la grille
-          des mois. Donner accès aux années depuis son en-tête.
-          L’ouverture de C3 attend une autorisation explicite.
-          [Arbitrages C3](docs/LIVRAISON_MISSION_05_C2.md#c3--vue-jour-et-semaine-sur-smartphone)
+          Mini-calendrier commun avec sélection du mois et de l’année.
+          Validation définitive des correctifs R01 à R17, avec huit
+          contrôles humains finaux réussis. Clôture documentaire avant commit.
+          [Livraison C3](docs/LIVRAISON_MISSION_05_C3.md)
     - [ ] C4 · calendrier mensuel sur ordinateur et smartphone avec
           les mini-frises de C3 et ouverture directe des vues détaillées.
           [Arbitrages C4](docs/LIVRAISON_MISSION_05_C2.md#c4--vue-mois-sur-ordinateur-et-smartphone)
     - [ ] C5 · interactions graphiques et actualisation automatique.
-    - [ ] C6 · harmonisation et recette finale, dont validation humaine
-          complète des représentations aux changements d’heure été/hiver.
+    - [ ] C6 · harmonisation et recette finale. Harmoniser le bouton `+`
+          sur PC, intégrer une légende unique, examiner les libellés
+          tronqués en mode détaillé et effectuer la recette humaine complète
+          des changements d’heure. Préserver la pleine largeur et le bouton
+          flottant mobiles de R17.
+          [Points reportés à C6](docs/LIVRAISON_MISSION_05_C3.md#points-non-bloquants-reportés-à-c6)
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
@@ -156,7 +164,12 @@ de protection des données.
       visible dès l’ouverture sur mobile, action directe sur les créneaux
       et commandes secondaires à la demande. Collectif futur et
       journée courante accessibles aux agents ordinaires. Droit
-      historique requis pour les journées passées d’autrui.
+      historique requis pour les journées passées d’autrui selon la règle
+      en vigueur. Étudier une fenêtre collective récente ouverte à tous
+      les agents, avec une piste de 14 jours civils glissants. Durée et
+      configurabilité à arbitrer. Le droit historique couvre tout
+      l’historique conservé. Chacun conserve l’accès intégral à son
+      historique personnel. Le passé reste en lecture seule.
 - [ ] Mission 07 · confirmation individuelle et fin de déclaration des
       disponibilités, réintégrées au périmètre obligatoire de la v0.2.
       Cadrage détaillé après la mission 06, avant la mission 08.

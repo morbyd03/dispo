@@ -94,7 +94,11 @@ class CalendrierPersonnelTests(TestCase):
         self.assertEqual([p["creneau_id"] for p in donnees["jours"][0]["portions"]], [visible.pk])
         samedi = donnees["bandeau"][5]
         self.assertEqual(samedi["statuts"][0]["code"], self.archive.code)
-        self.assertEqual(set(samedi), {"date", "lecture_autorisee", "statuts"})
+        self.assertEqual(set(samedi), {"date", "inexistante", "lecture_autorisee", "statuts", "mini_frise"})
+        segment, = samedi["mini_frise"]["segments"]
+        self.assertEqual(set(segment), {"gauche", "largeur", "couleur", "niveau"})
+        self.assertEqual(segment["couleur"], self.archive.couleur_affichage)
+        self.assertAlmostEqual(float(segment["largeur"].removesuffix("%")), 100 * 2 / 24)
         self.assertNotContains(self.ouvrir(vue="jour", date="2027-01-03"), hors.debut.isoformat())
 
     def test_mois_borne_aux_semaines_affichees(self):
@@ -148,6 +152,7 @@ class CalendrierPersonnelTests(TestCase):
         self.assertTrue(portion["modifiable"])
         self.assertNotContains(self.ouvrir(agent=self.autre.pk, vue="jour", date="2027-01-03"),
                                ancien.debut.isoformat())
+        self.assertEqual(donnees["bandeau"][5]["mini_frise"]["segments"], [])
         self.assertEqual(self.donnees(agent=self.autre.pk, vue="jour", date="2027-01-02")["jours"][0]["portions"], [])
         self.auteur.user_permissions.clear()
         self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
@@ -218,6 +223,20 @@ class CalendrierPersonnelTests(TestCase):
         self.assertEqual(choix.context["calendrier"]["agent_id"], self.autre.pk)
         self.auteur.user_permissions.clear()
         self.assertEqual(self.ouvrir(agent=self.autre.pk, vue="mois", date="2028-02-29").status_code, 403)
+
+    def test_mobile_semaine_ouvre_jour_avec_ancre_et_cible(self):
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        reponse = self.ouvrir(agent=self.autre.pk, vue="semaine", date="2027-01-03")
+        self.assertContains(reponse, 'data-calendrier-mobile')
+        self.assertNotContains(reponse, 'vendor/fullcalendar')
+        dimanche = reponse.context["frise_mobile"]["jours"][-1]
+        self.assertEqual(parse_qs(urlsplit(dimanche["url_jour"]).query), {
+            "agent": [str(self.autre.pk)], "date": ["2027-01-03"], "vue": ["jour"],
+        })
+        jour = self.client.get(dimanche["url_jour"], secure=True)
+        self.assertContains(jour, 'data-densite="detaillee"')
+        self.assertContains(jour, 'mini-frise-personnelle')
+        self.assertNotContains(jour, 'vendor/fullcalendar')
 
     def test_selection_retrait_droit_et_compte_sans_profil(self):
         delegue = get_user_model().objects.create_user("delegue-c1")

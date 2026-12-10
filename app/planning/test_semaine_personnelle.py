@@ -165,7 +165,8 @@ class SemainePersonnelleTests(TestCase):
             page = self.ouvrir(date="2026-10-25")
         self.assertEqual(sum('FROM "planning_disponibilite"' in q["sql"] for q in requetes), 1)
         self.assertEqual(len(page.context["semaine_horizontale"]["jours"]), 7)
-        self.assertContains(page, 'class="frise-segment', count=2)
+        # La même transition est rendue avec deux occurrences dans chaque orientation.
+        self.assertContains(page, 'class="frise-segment', count=4)
         self.assertContains(page, "C2TEST")
         self.assertContains(page, "#000000")
         lien = page.context["semaine_horizontale"]["jours"][6]["segments"][1]["url"]
@@ -207,14 +208,41 @@ class SemainePersonnelleTests(TestCase):
                     "agent": [str(self.autre.pk)], "date": [ancre], "vue": ["semaine"],
                 })
 
+    def test_actions_directes_mobiles_conservent_la_semaine_et_respectent_les_droits(self):
+        passe = self.creer(self.autre, "2026-10-19T13:48", "2026-10-19T14:12")
+        futur = self.creer(self.autre, "2026-10-23T06:00", "2026-10-23T07:00")
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        page = self.ouvrir(date="2026-10-21", agent=self.autre.pk)
+        self.assertNotContains(page, f'data-creneau="{passe.pk}"')
+        self.assertNotContains(page, 'data-date-frise="2026-10-21"')
+        self.assertContains(page, 'data-date-frise="2026-10-23"')
+        ajout = self.client.get(page.context["url_ajout_frise"] + "&date=2026-10-24&heure=08:17", secure=True)
+        self.assertEqual(ajout.context["formulaire"].initial["debut"].isoformat(), "2026-10-24T08:17:00")
+        self.assertEqual(parse_qs(urlsplit(ajout.context["retour"]).query), {
+            "agent": [str(self.autre.pk)], "date": ["2026-10-21"], "vue": ["semaine"],
+        })
+        edition = page.context["frise_mobile"]["jours"][4]["segments"][0]["url"]
+        self.assertEqual(urlsplit(edition).path, reverse("modifier_disponibilite", args=[futur.pk]))
+        self.assertContains(page, f'href="{edition.replace("&", "&amp;")}"', count=3)
+        self.assertTrue(self.client.get(edition, secure=True).context["modification"])
+
+        self.auteur.user_permissions.clear()
+        self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
+        lecture = self.ouvrir(date="2026-10-21", agent=self.autre.pk)
+        self.assertContains(lecture, '<button type="button" data-detail-frise', count=2)
+        self.assertNotContains(lecture, 'data-date-frise=')
+        self.assertEqual(self.client.get(edition, secure=True).status_code, 403)
+
     def test_selecteur_repli_sans_javascript_et_vues_en_transition(self):
         self.autoriser(cat.DISPONIBILITES_AUTRUI)
         page = self.ouvrir(agent="", vue="jour", date="2026-10-22")
         self.assertEqual(page.status_code, 200)
         self.assertEqual(page.context["profil"], self.soi)
         self.assertContains(page, 'class="calendrier-selecteur-secours"')
-        self.assertContains(page, 'id="calendrier-personnel"')
+        self.assertContains(page, 'data-calendrier-mobile')
+        self.assertNotContains(page, 'vendor/fullcalendar')
         self.assertIsNone(page.context["semaine_horizontale"])
         suivante = self.ouvrir(agent=self.autre.pk, vue="mois", date="2026-10-22")
         self.assertEqual(suivante.context["calendrier"]["agent_id"], self.autre.pk)
         self.assertIsNone(suivante.context["semaine_horizontale"])
+        self.assertContains(suivante, 'id="calendrier-personnel"')

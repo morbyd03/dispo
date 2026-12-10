@@ -13,8 +13,9 @@
                  aria-labelledby="frise-date-{{ forloop.counter }}">
             <h2 class="frise-date" id="frise-date-{{ forloop.counter }}"{% if jour.aujourd_hui %} aria-current="date"{% endif %}>
                 <span>{{ jour.date|date:"l"|capfirst }}</span>
-                <time datetime="{{ jour.date|date:'Y-m-d' }}">{{ jour.date|date:"j M" }}</time>
-                {% if jour.date == contexte.ancre %}<small class="frise-ancre">Date sélectionnée</small>{% endif %}
+                <time datetime="{{ jour.date|date:'Y-m-d' }}">{{ jour.date|date:"j M"|lower }}</time>
+                {% if jour.aujourd_hui %}<small>Aujourd’hui</small>{% endif %}
+                {% if jour.date == contexte.ancre and not jour.aujourd_hui %}<small class="frise-ancre">Date sélectionnée</small>{% endif %}
                 {% if jour.zone %}
                 <small class="frise-duree">
                     {% if jour.duree_secondes == 82800 %}23 h · {% elif jour.duree_secondes == 90000 %}25 h · {% endif %}
@@ -51,11 +52,3 @@
         {% endfor %}
     </div>
 </section>
-{% if url_declarer %}
-<div class="calendrier-declaration">
-    <a class="dispo-bouton dispo-bouton-principal calendrier-plus" href="{{ url_declarer }}"
-       aria-label="Déclarer une disponibilité" title="Déclarer une disponibilité">
-        {% include "planning/_icone.html" with nom="plus" only %}
-    </a>
-</div>
-{% endif %}

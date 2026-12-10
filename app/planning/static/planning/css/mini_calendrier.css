@@ -59,6 +59,18 @@
 .mini-calendrier td a[aria-current="date"] { font-weight: 750; box-shadow: inset 0 0 0 1px var(--accent); }
 .mini-calendrier td a[data-selectionnee] { color: var(--primary-fg); background: var(--primary); font-weight: 700; }
 
+@container calendrier-personnel (min-width: 65rem) {
+    .calendrier-disposition > .mini-calendrier { padding: var(--espace-3); }
+    .mini-calendrier-entete { margin-block-end: var(--espace-2); }
+    .mini-calendrier-entete .dispo-bouton { min-block-size: 2rem; border-color: var(--border); }
+    .mini-calendrier-entete [data-pas] { min-inline-size: 2rem; }
+    .mini-calendrier table { border-collapse: separate; border-spacing: 3px; }
+    .mini-calendrier [data-semaine-affichee] { background: none; }
+    .mini-calendrier [data-semaine-affichee] a:not([data-selectionnee], :hover, :focus-visible) {
+        background: var(--primary-soft);
+    }
+}
+
 @media (max-width: 800px), (pointer: coarse) {
     .mini-calendrier td a { min-block-size: 2.5rem; }
 }
