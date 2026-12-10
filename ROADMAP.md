@@ -114,14 +114,20 @@ de protection des données.
           définitivement, recette humaine 4/4. Commit indépendant `da30a94`.
           [Livraison O02](docs/LIVRAISON_MISSION_05_B2B3_O02.md)
     - [x] B4 · générateur reproductible et mesures SQLite sur jeux de 15 et
-          100 agents. Validation technique acquise, commit en attente d’autorisation.
+          100 agents. Validé et commité dans `3aff342`.
           [Livraison B4](docs/LIVRAISON_MISSION_05_B4.md)
   - [ ] Lot C · calendriers personnels. Réserver le sélecteur d’agent aux
         titulaires du droit de gérer les disponibilités d’autrui. Afficher
         son propre calendrier par défaut, conserver autant que possible le
         contexte temporel au changement d’agent et signaler la consultation
         ou la gestion d’autrui. Appliquer séparément le droit de consulter
-        l’historique d’autrui. Ouverture soumise à autorisation.
+        l’historique d’autrui.
+    - [x] C0 · disponibilités fictives sur copie de sauvegarde, avec conservation
+          des comptes et des référentiels. Validation définitive et recette
+          humaine 4/4. Volume local de référence `dispo-local-recette-c0`,
+          volume original conservé. Commit en attente d’autorisation.
+          [Livraison C0](docs/LIVRAISON_MISSION_05_C0.md)
+    - [ ] C1 · prochain sous-lot, ouverture soumise à autorisation explicite.
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)

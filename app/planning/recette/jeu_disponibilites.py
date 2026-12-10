@@ -62,7 +62,7 @@ def est_actif(numero, total):
     return numero != total - 1 and numero % 17 != 0
 
 
-def programme(numero, parametres, calendrier):
+def programme(numero, parametres, calendrier, *, archives=True):
     """Produit des instants semi-ouverts et des rôles de statut."""
     profil = famille(numero, parametres.agents)
     if profil == "sans_declaration":
@@ -71,7 +71,7 @@ def programme(numero, parametres, calendrier):
     reprise = None
     for jour, fenetre in calendrier.items():
         debut, fin = fenetre.debut, fenetre.fin
-        if numero == 2 and jour == parametres.debut and fenetre.duree != JOUR:
+        if archives and numero == 2 and jour == parametres.debut and fenetre.duree != JOUR:
             yield debut, fin, "archive", "archive"
             continue
         if reprise is not None and debut < reprise:
@@ -117,7 +117,7 @@ def programme(numero, parametres, calendrier):
                 5: ((480, 600, "mobilisable", "contigu_identique"),
                     (600, 720, "mobilisable", "contigu_identique"),
                     (780, 960, "non_mobilisable", "partiel")),
-                6: ((510, 750, "archive", "archive"),),
+                6: ((510, 750, "archive", "archive") if archives else (510, 750, "non_mobilisable", "partiel"),),
                 7: ((480, 720, "non_mobilisable", "contigu_different"),
                     (720, 990, "mobilisable", "contigu_different")),
             }

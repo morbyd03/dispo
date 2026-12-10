@@ -1,15 +1,39 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 B4
+## Référence actuelle · Mission 05 C0
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`da30a949aa25d9bbb8aba23f967afe8e99bd98ba`, à 16 commits devant la
-référence locale d’origin. B2/B3 et O02 sont définitivement validés et commités.
-L’instance locale de recette utilise l’image
-`dispo-local-web:mission-05-b2b3-o02`, activée le 10 décembre 2026 à
-10:48:57. Les contrôles Django, SQLite et clés étrangères sont conformes.
-La base reste sous 0035, avec 53 migrations appliquées.
+`3aff34283d110e6157285f8ff1a5cc3702734251`, à 17 commits devant la
+référence locale d’origin. B2/B3, O02 et B4 sont validés et commités.
+L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
+le 10 décembre 2026 à 11:36:24. Ce volume externe est monté sur `/data`
+en lecture-écriture via la surcharge locale ignorée par Git.
+Le montage `/branding` reste en lecture seule. L’image locale reste
+`dispo-local-web:mission-05-b2b3-o02` et la base sous 0035 avec
+53 migrations. Les contrôles Django, SQLite et clés étrangères sont conformes.
 [Livraison B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
+
+Le volume original `dispo-local_dispo_data` est conservé. Pour toute
+sauvegarde ou recette, identifier systématiquement le volume réellement
+monté sur `/data`. Un retour arrière autorisé consiste à restaurer la
+surcharge locale originale depuis `avant-c0-<horodatage>` puis
+à recréer le service `web` et à vérifier le montage.
+[Procédure de retour arrière](LIVRAISON_MISSION_05_C0.md#retour-arrière-local)
+
+### C0 · Copie des données de recette
+
+`regenerer_disponibilites_fictives` réutilise les motifs B4 sur une
+copie neuve d’une sauvegarde fictive 0035. L’aperçu est en lecture seule.
+Le remplacement exige une confirmation explicite. La copie conserve
+les comptes, leurs mots de passe, les profils, les référentiels, les
+habilitations et le journal préexistant. Les reçus de disponibilités et
+les confirmations de statut sont invalidés et l’époque est renouvelée.
+C0 est définitivement validé. La recette humaine obtient 4/4. Le jeu
+maître vérifié, conservé dans `recette-c0-<horodatage>`,
+contient 4 261 créneaux pour 15 agents actifs. Le commit de clôture attend
+l’autorisation. C1 est le prochain sous-lot et son ouverture est soumise
+à autorisation explicite.
+[Livraison C0](LIVRAISON_MISSION_05_C0.md)
 
 ### Lot B4 · Jeux fictifs et mesures
 
@@ -21,7 +45,7 @@ Chaque jeu maître sert de source vérifiée pour des copies jetables.
 Réutiliser les jeux pour les prochains calendriers et conserver leur
 manifeste. La validation technique de B4 s’appuie sur les 66 tests ciblés
 réussis, les mesures reproductibles et les contrôles d’intégrité.
-La clôture documentaire est prête, en attente d’autorisation de commit.
+La clôture est commitée dans `3aff342`.
 Les mesures sont une référence locale. Conserver pour les prochains lots
 les observations sur les sélections éloignées, les lectures collectives,
 le plafond de 1 500 jours et les preuves valables 20 minutes.
@@ -34,7 +58,7 @@ titulaires du droit de gérer les disponibilités d’autrui. Lors du changement
 d’agent, conserver autant que possible la date et la période consultées.
 Signaler clairement la consultation ou la gestion d’un autre agent.
 L’accès à son historique reste soumis au droit indépendant de consultation
-de l’historique d’autrui. L’ouverture du lot C attend une autorisation.
+de l’historique d’autrui. L’ouverture de C1 attend une autorisation.
 
 ### Mission 07 réintégrée à la v0.2
 
