@@ -217,7 +217,9 @@ class EcrituresDisponibilitesTests(TestCase):
         donner(self.profil, cat.HISTORIQUE_DISPONIBILITES)
         self.assertContains(self.client.get(fiche, secure=True), "Consulter l’historique")
         resultat = self.client.get(url, secure=True)
-        self.assertEqual(resultat.context["disponibilites"][0].fin, REFERENCE)
+        portions = [p for jour in resultat.context["calendrier"]["jours"] for p in jour["portions"]]
+        self.assertEqual(portions[0]["fin"]["utc"], REFERENCE.isoformat())
+        self.assertFalse(portions[0]["modifiable"])
         self.assertEqual(
             self.client.post(reverse("ajouter_disponibilite") + f"?agent={self.autre.pk}", {}, secure=True).status_code,
             403,

@@ -73,7 +73,7 @@ def lire_disponibilites(*, auteur_id, debut=None, fin=None, profil_id=None, coll
     )
 
 
-def lire_pour_auteur(auteur, droits, *, debut=None, fin=None, profil_id=None, collectif=False):
+def lire_pour_auteur(auteur, droits, *, debut=None, fin=None, profil_id=None, collectif=False, reference=None):
     """Lecture avec l'utilisateur et les droits déjà chargés par la requête."""
     if not auteur.is_active or (auteur.is_staff and not auteur.is_superuser):
         raise PermissionDenied
@@ -82,7 +82,7 @@ def lire_pour_auteur(auteur, droits, *, debut=None, fin=None, profil_id=None, co
         requete = requete.filter(fin__gt=debut)
     if fin is not None:
         requete = requete.filter(debut__lt=fin)
-    reference = timezone.now()
+    reference = reference if reference is not None else timezone.now()
     aujourd_hui = intervalle_jour(timezone.localdate(reference), timezone.get_current_timezone())
     if collectif:
         if not peut_consulter_planning(auteur, droits=droits):

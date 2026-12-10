@@ -1,17 +1,24 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C0
+## Référence actuelle · Mission 05 C1
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`3aff34283d110e6157285f8ff1a5cc3702734251`, à 17 commits devant la
-référence locale d’origin. B2/B3, O02 et B4 sont validés et commités.
+`aa8cc24e22a440d24cfd5111646e3f01d42c51ef`, à 18 commits devant la
+référence locale d’origin. B2/B3, O02, B4 et C0 sont validés et commités.
+C1 est définitivement validé. La clôture documentaire attend
+l’autorisation de commit.
 L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
 le 10 décembre 2026 à 11:36:24. Ce volume externe est monté sur `/data`
 en lecture-écriture via la surcharge locale ignorée par Git.
-Le montage `/branding` reste en lecture seule. L’image locale reste
-`dispo-local-web:mission-05-b2b3-o02` et la base sous 0035 avec
-53 migrations. Les contrôles Django, SQLite et clés étrangères sont conformes.
-[Livraison B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
+Le montage `/branding` reste en lecture seule. L’image locale
+`dispo-local-web:mission-05-c1`
+(`sha256:920feb3128475712f119fb7c009abd724c1bd5746a48878f8638f502b9ffd198`)
+a été activée le 10 décembre 2026 à 12:13:45. La base reste sous 0035
+avec 53 migrations appliquées. Les contrôles Django, SQLite et clés
+étrangères sont conformes. La sauvegarde
+`<sauvegardes-locales>/avant-c1-<horodatage>` et l’image O02
+sont conservées.
+[Recette indépendante C1](LIVRAISON_MISSION_05_C1.md#recette-indépendante-et-validation-finale)
 
 Le volume original `dispo-local_dispo_data` est conservé. Pour toute
 sauvegarde ou recette, identifier systématiquement le volume réellement
@@ -30,9 +37,8 @@ habilitations et le journal préexistant. Les reçus de disponibilités et
 les confirmations de statut sont invalidés et l’époque est renouvelée.
 C0 est définitivement validé. La recette humaine obtient 4/4. Le jeu
 maître vérifié, conservé dans `recette-c0-<horodatage>`,
-contient 4 261 créneaux pour 15 agents actifs. Le commit de clôture attend
-l’autorisation. C1 est le prochain sous-lot et son ouverture est soumise
-à autorisation explicite.
+contient 4 261 créneaux pour 15 agents actifs. La clôture est commitée
+dans `aa8cc24`.
 [Livraison C0](LIVRAISON_MISSION_05_C0.md)
 
 ### Lot B4 · Jeux fictifs et mesures
@@ -51,14 +57,33 @@ les observations sur les sélections éloignées, les lectures collectives,
 le plafond de 1 500 jours et les preuves valables 20 minutes.
 [Livraison B4](LIVRAISON_MISSION_05_B4.md)
 
-### Lot C · Sélecteur d’agent
+### Lot C · Socle, navigation et sélecteur d’agent
+
+C0 fournit les données de recette. C1 a livré le contexte civil, la
+projection bornée et le sélecteur. La validation consolide 1 066 tests
+Django standard réussis (37 ignorés), 1 102 sur fichier SQLite
+(1 ignoré), 32 tests JavaScript et 9 scénarios humains sur 9, sans
+échec. La recette fonctionnelle couvre le rendu transitoire FullCalendar.
+
+C2, semaine horizontale sur ordinateur, est le prochain sous-lot
+et attend une autorisation explicite. C2, C3 (vues verticales Jour et
+Semaine sur smartphone) et C4 (mois sur ordinateur et smartphone)
+reprennent les contrats C1 et valident leurs propres représentations.
+C5 couvre les interactions et l’actualisation. C6 couvre
+l’harmonisation et la recette finale.
+[Navigation et mémorisation](LIVRAISON_MISSION_05_C1.md#navigation-et-mémorisation) ·
+[Contrat de données](LIVRAISON_MISSION_05_C1.md#contrat-réutilisable)
 
 Afficher son propre calendrier par défaut. Réserver le sélecteur aux
 titulaires du droit de gérer les disponibilités d’autrui. Lors du changement
 d’agent, conserver autant que possible la date et la période consultées.
 Signaler clairement la consultation ou la gestion d’un autre agent.
 L’accès à son historique reste soumis au droit indépendant de consultation
-de l’historique d’autrui. L’ouverture de C1 attend une autorisation.
+de l’historique d’autrui. La date de référence est mémorisée en session.
+L’URL conserve la date, la vue et la cible pendant la navigation et
+les retours de formulaire. Une nouvelle entrée depuis une autre rubrique
+revient au calendrier personnel à la dernière date consultée. Le
+délégué sans profil choisit volontairement un agent.
 
 ### Mission 07 réintégrée à la v0.2
 

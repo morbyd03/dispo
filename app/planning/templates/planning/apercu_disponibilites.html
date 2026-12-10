@@ -5,7 +5,7 @@
 {% block content %}
 <main class="dispo-page dispo-formulaire">
     <h1>Vérifier les disponibilités</h1>
-    {% if profil_cible %}<p>Agent concerné · {{ profil_cible }}</p>{% endif %}
+    {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
     {% if message %}<p role="alert">{{ message }}</p>{% endif %}
     {% if apercu %}
         {% if apercu.plan.sans_effet %}<p>Aucune disponibilité ne changera.</p>{% endif %}
@@ -38,7 +38,7 @@
         {% endif %}
     {% endif %}
     {% if preuve %}
-    <form method="post" action="{% url 'confirmer_disponibilite' %}" data-soumission-unique>
+    <form method="post" action="{{ url_confirmer }}" data-soumission-unique>
         {% csrf_token %}
         <input type="hidden" name="preuve" value="{{ preuve }}">
         <button type="submit" class="dispo-bouton dispo-bouton-principal">

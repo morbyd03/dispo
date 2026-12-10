@@ -4,460 +4,137 @@
 {% block title %}Mes disponibilités · {{ dispo_name }}{% endblock %}
 
 {% block extra_head %}
-<script src="{% static 'planning/vendor/fullcalendar/index.global.min.js' %}"></script>
-    <script src="{% static 'planning/vendor/fullcalendar/fr.global.min.js' %}"></script>
-
-    <style>
-        :root {
-            font-family: var(--font-interface);
-            color: var(--text);
-            background: var(--bg);
-        }
-
-        * { box-sizing: border-box; }
-
-        body { margin: 0; }
-
-        a { text-decoration: none; }
-
-        .topbar {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .topbar-inner {
-            margin: auto;
-            padding: 18px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .brand {
-            font-size: 19px;
-            font-weight: 750;
-            color: var(--text);
-        }
-
-        .account {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .logout {
-            background: transparent;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 9px 13px;
-            color: var(--text-muted);
-            cursor: pointer;
-            font: inherit;
-        }
-
-        .container {
-            margin: 0 auto;
-            padding: 35px 30px 60px;
-        }
-
-        .page-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
-        }
-
-        .eyebrow {
-            color: var(--text-muted);
-            font-size: 13px;
-            font-weight: 650;
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            margin: 0 0 8px;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(27px, 3vw, 35px);
-            letter-spacing: -.035em;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            margin: 10px 0 0;
-            font-size: 15px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px 17px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 650;
-            transition: background .15s;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .btn-primary:hover { background: var(--primary-hover); }
-
-        .btn-secondary {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text);
-        }
-
-        .btn-secondary:hover { background: var(--surface-alt); }
-
-        .calendar-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-        }
-
-        .calendar-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 23px;
-        }
-
-        .calendar-heading h2 {
-            margin: 0;
-            font-size: 19px;
-            letter-spacing: -.02em;
-        }
-
-        .hint {
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        #calendrier { width: 100%; }
-
-        .fc {
-            --fc-border-color: var(--border);
-            --fc-page-bg-color: var(--surface);
-            --fc-today-bg-color: var(--primary-soft);
-            --fc-button-bg-color: var(--surface);
-            --fc-button-border-color: var(--border);
-            --fc-button-text-color: var(--text);
-            --fc-button-hover-bg-color: var(--surface-hover);
-            --fc-button-hover-border-color: var(--border);
-            --fc-button-active-bg-color: var(--primary-soft);
-            --fc-button-active-border-color: var(--primary);
-            --fc-event-bg-color: var(--surface-alt);
-            --fc-event-border-color: var(--success);
-            --fc-event-text-color: var(--text);
-            font-size: 13px;
-        }
-
-        .fc .fc-toolbar-title {
-            font-size: 20px;
-            font-weight: 750;
-            letter-spacing: -.025em;
-        }
-
-        .fc .fc-button {
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-weight: 600;
-            box-shadow: none !important;
-        }
-
-        .fc .fc-button-primary:focus {
-            box-shadow: 0 0 0 3px var(--primary-soft) !important;
-        }
-
-        .fc .fc-col-header-cell {
-            background: var(--surface-alt);
-            padding: 10px 0;
-        }
-
-        .fc .fc-col-header-cell-cushion,
-        .fc .fc-daygrid-day-number {
-            color: var(--text);
-            text-decoration: none;
-        }
-
-        .fc .fc-daygrid-day-number { padding: 9px; }
-
-        .fc .fc-event {
-            cursor: pointer;
-            border-radius: 5px;
-            padding: 2px 4px;
-            font-weight: 550;
-        }
-
-        .fc .fc-timegrid-slot,
-        .fc .fc-daygrid-day-frame {
-            cursor: pointer;
-        }
-
-        .fc .fc-timegrid-event {
-            overflow: hidden;
-        }
-
-        .fc .fc-daygrid-more-link {
-            color: var(--primary);
-            font-weight: 650;
-        }
-
-        .footer-note {
-            margin-top: 18px;
-            font-size: 12px;
-            color: var(--text-muted);
-            text-align: center;
-        }
-
-        @media (max-width: 760px) {
-            .topbar-inner { padding: 15px; }
-            .container { padding: 22px 12px 35px; }
-            .calendar-card { padding: 14px 9px; }
-            .actions { width: 100%; }
-            .actions .btn { flex: 1; }
-            .fc .fc-toolbar {
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-            .fc .fc-toolbar-title { font-size: 17px; }
-            .fc .fc-button { padding: 7px 9px; }
-            .account { gap: 8px; }
-
-            .fc .fc-timeGridWeek-view .fc-timegrid-event:has([data-code-statut]) {
-                padding: 0;
-            }
-
-            .fc .fc-timeGridWeek-view [data-code-statut] {
-                padding: 1px;
-            }
-
-            .fc .fc-timeGridWeek-view [data-code-statut]::before {
-                content: attr(data-code-statut);
-                display: block;
-                font-size: 9px;
-                line-height: 1;
-                font-weight: 700;
-                letter-spacing: -.04em;
-                overflow-wrap: anywhere;
-            }
-
-            .fc .fc-timeGridWeek-view [data-code-statut] .fc-event-main-frame {
-                display: none;
-            }
-        }
-    </style>
-
-<style>
-.modal-overlay[hidden] { display: none; }
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: var(--overlay);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-.modal-dialog {
-    width: min(100%, 520px);
-    max-height: 90vh;
-    overflow-y: auto;
-    background: var(--surface);
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 24px 70px rgba(0,0,0,.25);
-}
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-.modal-header h2 { margin: 0; font-size: 22px; }
-#fermer-modal {
-    border: 0;
-    background: transparent;
-    font-size: 30px;
-    cursor: pointer;
-}
-.modal-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-.modal-field label {
-    display: block;
-    margin-bottom: 6px;
-    font-weight: 600;
-}
-.modal-field input,
-.modal-field select {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--input-bg);
-    color: var(--text);
-}
-.modal-field-statut { grid-column: 1 / -1; }
-.modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 24px;
-}
-.modal-actions button {
-    padding: 10px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-}
-</style>
+<link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
+{% if calendrier %}
+<script defer src="{% static 'planning/vendor/fullcalendar/index.global.min.js' %}"></script>
+<script defer src="{% static 'planning/vendor/fullcalendar/fr.global.min.js' %}"></script>
+<script defer src="{% static 'planning/js/calendrier_personnel.js' %}"></script>
+{% endif %}
 {% endblock %}
 
 {% block content %}
-<main class="container">
-        <div class="page-heading">
-            <div>
-                <p class="eyebrow">Espace personnel</p>
-                <h1>Mes disponibilités</h1>
-                <p class="subtitle">
-                    Consultez et organisez vos créneaux de disponibilité.
-                </p>
-            </div>
+<main class="dispo-page calendrier-personnel">
+    <h1 class="calendrier-lecteur">Mes disponibilités</h1>
+    {% if autrui %}
+    <p class="dispo-message dispo-ton-alerte" role="status">
+        {% if peut_modifier %}Gestion{% else %}Consultation{% endif %} des disponibilités de
+        <strong>{{ profil }}</strong> · {{ profil.utilisateur.username }}
+    </p>
+    {% if historique_autrui_limite %}
+    <p class="dispo-texte-secondaire">Accès à la journée courante et aux disponibilités futures.</p>
+    {% endif %}
+    {% endif %}
 
-            <div class="actions">
-
-                {% if url_copier %}<a class="btn btn-secondary" href="{{ url_copier }}">Copier une journée</a>{% endif %}
-                {% if url_ajouter %}<a class="btn btn-primary" href="{{ url_ajouter }}">+ Ajouter une disponibilité</a>{% endif %}
-            </div>
-        </div>
-
-        {% if autrui %}
-            <p class="dispo-message dispo-ton-alerte" role="status">Disponibilités de {{ profil }}</p>
+    {% if selecteur %}
+    <details class="dispo-surface calendrier-agent"{% if not profil or recherche_formulaire.recherche.value %} open{% endif %}>
+        <summary>Changer d’agent</summary>
+        <form method="get" action="{% url 'mes_disponibilites' %}" class="calendrier-commandes">
+            <input type="hidden" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}">
+            <input type="hidden" name="vue" value="{{ contexte.vue }}">
+            {% if agent_selectionne %}<input type="hidden" name="agent" value="{{ agent_selectionne }}">{% endif %}
+            <label for="recherche-agent">Nom, prénom ou matricule</label>
+            <input type="search" id="recherche-agent" name="recherche_agent"
+                   value="{{ recherche_formulaire.recherche.value|default_if_none:'' }}" maxlength="150">
+            <button type="submit" class="dispo-bouton">Rechercher</button>
+        </form>
+        {% if candidats %}
+        <form method="get" action="{% url 'mes_disponibilites' %}" class="calendrier-commandes">
+            <input type="hidden" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}">
+            <input type="hidden" name="vue" value="{{ contexte.vue }}">
+            <label for="agent-calendrier">Calendrier de</label>
+            <select id="agent-calendrier" name="agent" required>
+                <option value="">Choisir un agent</option>
+                {% for candidat in candidats %}
+                <option value="{{ candidat.pk }}"{% if candidat.pk == agent_selectionne %} selected{% endif %}>
+                    {{ candidat }} · {{ candidat.utilisateur.username }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="dispo-bouton">Ouvrir le calendrier</button>
+        </form>
+        {% else %}
+        <p>Aucun agent actif ne correspond.</p>
         {% endif %}
-        <section class="calendar-card">
-            <div class="calendar-heading">
-                <h2>Mon calendrier</h2>
-                <span class="hint">
-                    Cliquez sur un créneau pour ajouter une disponibilité.
-                </span>
-            </div>
+    </details>
+    {% endif %}
+    {% if not calendrier %}
+    <p class="dispo-message">Choisissez un agent pour afficher son calendrier.</p>
+    {% else %}
+    <nav class="calendrier-commandes" aria-label="Période">
+        <a class="dispo-bouton" href="{{ url_precedent }}">Précédent</a>
+        <a class="dispo-bouton" href="{{ url_aujourd_hui }}">Aujourd’hui</a>
+        <a class="dispo-bouton" href="{{ url_suivant }}">Suivant</a>
+        <details class="calendrier-date">
+        <summary class="dispo-bouton">Aller à une date</summary>
+        <form method="get" action="{% url 'mes_disponibilites' %}" class="calendrier-commandes">
+            <input type="hidden" name="vue" value="{{ contexte.vue }}">
+            {% if agent_selectionne %}<input type="hidden" name="agent" value="{{ agent_selectionne }}">{% endif %}
+            <label for="date-calendrier">Date de référence</label>
+            <input id="date-calendrier" type="date" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}" required>
+            <button type="submit" class="dispo-bouton">Afficher la date</button>
+        </form>
+        </details>
+    </nav>
+    <div class="calendrier-commandes">
+        <nav class="calendrier-commandes" aria-label="Représentation">
+            {% for cle, libelle, url in vues %}
+            <a class="dispo-bouton" href="{{ url }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{{ libelle }}</a>
+            {% endfor %}
+        </nav>
+        {% if autrui and possede_profil %}<a class="dispo-bouton" href="{{ url_soi }}">Mon calendrier</a>{% endif %}
+    </div>
 
-            <div id="calendrier"></div>
-        </section>
-
-        <p class="footer-note">
-            Cliquez sur une disponibilité existante pour la modifier.
-        </p>
-    </main>
-
+    {% if contexte.vue == "jour" %}
+    <nav class="calendrier-bandeau" aria-label="Semaine {{ semaine_iso }} de {{ annee_iso }}">
+        {% for jour in bandeau %}
+        <a href="{{ jour.url }}"{% if jour.date == calendrier.ancre %} aria-current="date"{% endif %}>
+            {{ jour.jour|date:"D d" }}
+            <span class="calendrier-points">
+                {% if not jour.lecture_autorisee %}<span class="dispo-texte-secondaire">—</span>{% endif %}
+                {% for statut in jour.statuts %}
+                <span class="calendrier-point" style="--couleur-statut: {{ statut.couleur }}"
+                      title="{{ statut.code }}"><span class="calendrier-lecteur">{{ statut.code }}</span></span>
+                {% endfor %}
+            </span>
+        </a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+    <section class="dispo-surface calendrier-surface" aria-label="Calendrier de disponibilités">
+        <h2>
+            {% if contexte.vue == "semaine" %}Semaine {{ semaine_iso }} · {{ annee_iso }}
+            {% elif contexte.vue == "mois" %}{{ contexte.ancre|date:"F Y"|capfirst }}
+            {% else %}{{ contexte.ancre|date:"l j F Y"|capfirst }}{% endif %}
+        </h2>
+        {% if contexte.vue != "jour" %}
+        <p class="dispo-texte-secondaire">Date de référence · <time datetime="{{ contexte.ancre|date:'Y-m-d' }}">{{ contexte.ancre|date:"l j F Y" }}</time></p>
+        {% endif %}
+        <div id="calendrier-personnel" data-url-ajout="{{ url_ajouter }}"></div>
+        <details>
+            <summary>Détail des créneaux affichés</summary>
+            {% if evenements %}
+            <ul class="calendrier-details">
+                {% for evenement in evenements %}
+                <li{% if evenement.passee %} class="dispo-texte-secondaire"{% endif %}>
+                    {{ evenement.jour }} · {{ evenement.start|slice:"11:16" }}{% if evenement.occurrence_debut %} (occurrence {{ evenement.occurrence_debut }}){% endif %}
+                    → {{ evenement.end|slice:"11:16" }}{% if evenement.occurrence_fin %} (occurrence {{ evenement.occurrence_fin }}){% endif %}
+                    · {% if evenement.url %}<a href="{{ evenement.url }}">{{ evenement.title }}</a>{% else %}{{ evenement.title }}{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% elif historique_autrui_limite and contexte.ancre < aujourd_hui %}
+            <p>Les journées passées d’un autre agent nécessitent le droit historique.</p>
+            {% else %}<p>Aucune déclaration sur la période accessible.</p>{% endif %}
+        </details>
+    </section>
+    {% if url_ajouter or url_copier %}
+    <div class="calendrier-commandes">
+        {% if url_ajouter %}<a class="dispo-bouton dispo-bouton-principal" href="{{ url_ajouter }}">Ajouter une disponibilité</a>{% endif %}
+        {% if url_copier %}<a class="dispo-bouton" href="{{ url_copier }}">Copier une journée</a>{% endif %}
+    </div>
+    {% endif %}
+    {{ calendrier|json_script:"donnees-calendrier-personnel" }}
     {{ evenements|json_script:"evenements-calendrier" }}
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const element = document.getElementById("calendrier");
-            const evenements = JSON.parse(
-                document.getElementById("evenements-calendrier").textContent
-            );
-
-            const urlAjout = "{{ url_ajouter|escapejs }}";
-            function ouvrirAjout(info) {
-                if (!urlAjout) return;
-                const valeur = info.dateStr || info.startStr;
-                const url = new URL(urlAjout, window.location.origin);
-                url.searchParams.set("date", valeur.slice(0, 10));
-                url.searchParams.set("heure", info.allDay ? "08:00" : valeur.slice(11, 16));
-                if (info.endStr) {
-                    url.searchParams.set("fin_date", info.endStr.slice(0, 10));
-                    url.searchParams.set("fin_heure", info.endStr.slice(11, 16));
-                }
-                sauvegarderVueCalendrier();
-                window.location.assign(url);
-            }
-
-            function sauvegarderVueCalendrier() {
-              sessionStorage.setItem("calendrier_vue", calendrier.view.type);
-              sessionStorage.setItem("calendrier_date", calendrier.getDate().toISOString());
-          }
-
-          const calendrier = new FullCalendar.Calendar(element, {
-                locale: "fr",
-                initialView: new URLSearchParams(window.location.search).get("vue") === "mois"
-                    ? "dayGridMonth"
-                    : (sessionStorage.getItem("calendrier_vue") || "timeGridWeek"),
-                initialDate: new URLSearchParams(window.location.search).get("vue") === "mois"
-                    ? new Date()
-                    : (sessionStorage.getItem("calendrier_date") || undefined),
-                firstDay: 1,
-                allDaySlot: false,
-                nowIndicator: true,
-                selectable: true,
-                selectMirror: true,
-                slotDuration: "00:30:00",
-                slotMinTime: "00:00:00",
-                slotMaxTime: "24:00:00",
-                height: "auto",
-                dayMaxEvents: 3,
-                eventDisplay: "block",
-                displayEventEnd: false,
-
-                headerToolbar: {
-                    left: "prev,next today",
-                    center: "title",
-                    right: "timeGridDay,timeGridWeek,dayGridMonth"
-                },
-
-                buttonText: {
-                    today: "Aujourd'hui",
-                    day: "Jour",
-                    week: "Semaine",
-                    month: "Mois"
-                },
-
-                events: evenements,
-                eventDidMount: function (info) {
-                    info.el.title = info.event.title;
-                    info.el.setAttribute(
-                        "aria-label", [info.timeText, info.event.title].filter(Boolean).join(" · ")
-                    );
-                    if (info.view.type === "timeGridWeek" && info.event.extendedProps.codeStatut) {
-                        const contenu = info.el.querySelector(".fc-event-main");
-                        if (contenu) contenu.dataset.codeStatut = info.event.extendedProps.codeStatut;
-                    }
-                },
-
-                dateClick: ouvrirAjout,
-                select: ouvrirAjout,
-                eventClick: function (info) {
-                    if (info.event.url) sauvegarderVueCalendrier();
-                }
-            });
-
-            calendrier.render();
-        });
-    </script>
-
+    {% endif %}
+</main>
 {% endblock %}

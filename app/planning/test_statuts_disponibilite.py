@@ -248,7 +248,7 @@ class StatutsDesDeclarationsTests(TestCase):
         self.assertContains(collectif, "--couleur-statut: #808080")
         self.assertContains(collectif, "&lt;script&gt;fictif&lt;/script&gt;")
         self.assertNotContains(collectif, "red;display:none")
-        individuel = self.client.get(reverse("mes_disponibilites"), secure=True)
+        individuel = self.client.get(reverse("mes_disponibilites"), {"date": "2027-01-04"}, secure=True)
         evenement = individuel.context["evenements"][0]
         self.assertEqual(evenement["backgroundColor"], "#808080")
         self.assertEqual(evenement["borderColor"], "#808080")
@@ -267,7 +267,7 @@ class StatutsDesDeclarationsTests(TestCase):
             )
             self.declarer(statut, instant(4, 8 + index), instant(4, 9 + index))
 
-        reponse = self.client.get(reverse("mes_disponibilites"), secure=True)
+        reponse = self.client.get(reverse("mes_disponibilites"), {"date": "2027-01-04"}, secure=True)
         self.assertEqual(len(reponse.context["evenements"]), len(couleurs))
         for index, (evenement, (couleur, texte)) in enumerate(zip(reponse.context["evenements"], couleurs)):
             with self.subTest(couleur=couleur):

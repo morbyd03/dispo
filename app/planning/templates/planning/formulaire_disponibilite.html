@@ -11,6 +11,7 @@
             Ajouter une disponibilité
         {% endif %}
     </h1>
+    {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
 
     <form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
         {% csrf_token %}

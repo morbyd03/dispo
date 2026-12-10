@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from types import SimpleNamespace
 from urllib.parse import urlencode
@@ -5,7 +6,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,6 +15,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import catalogue_habilitations as cat
 from .autorisations import exiger_cible_operationnelle, habilitations_requete, peut_consulter_planning
+from .calendrier_personnel import ContexteCalendrier, VUES, projeter_calendrier
+from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm, CopieJourneeForm
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
 from .services import ecritures_disponibilites as service
@@ -42,8 +45,10 @@ def _cible(request, *, ecriture=False):
     return profil
 
 
-def _url_cible(nom, profil, *, args=(), jour=None):
+def _url_cible(nom, profil, *, args=(), jour=None, contexte=None):
     parametres = {"agent": profil.pk}
+    if contexte:
+        parametres.update(ancre=contexte.ancre.isoformat(), vue=contexte.vue)
     if jour:
         parametres["jour"] = jour.isoformat()
     return reverse(nom, args=args) + "?" + urlencode(parametres)
@@ -61,57 +66,150 @@ def couleur_texte_evenement(couleur):
     return "#000000" if contraste_noir >= contraste_blanc else "#FFFFFF"
 
 
+CLE_DATE_CALENDRIER = "dispo_date_calendrier_personnel"
+
+
+def _vue_initiale(request):
+    mobile = request.headers.get("Sec-CH-UA-Mobile")
+    if mobile is not None:
+        return "jour" if mobile == "?1" else "semaine"
+    navigateur = request.headers.get("User-Agent", "")
+    return "jour" if any(mot in navigateur for mot in ("Mobile", "iPhone", "iPod")) else "semaine"
+
+
+def _date_calendrier(request, aujourd_hui):
+    valeur = request.GET.get("date") or request.session.get(CLE_DATE_CALENDRIER)
+    return date.fromisoformat(valeur) if valeur else aujourd_hui
+
+
+def _url_calendrier(contexte=None, agent=None):
+    parametres = {}
+    if contexte:
+        parametres.update(date=contexte.ancre.isoformat(), vue=contexte.vue)
+    if agent is not None:
+        parametres["agent"] = agent
+    chemin = reverse("mes_disponibilites")
+    return f"{chemin}?{urlencode(parametres)}" if parametres else chemin
+
+
+def _contexte_retour(request):
+    """Le contexte de présentation ne fait pas partie de la commande B2/B3."""
+    ancre, vue = request.GET.get("ancre"), request.GET.get("vue")
+    if ancre and vue in VUES:
+        try:
+            contexte = ContexteCalendrier(date.fromisoformat(ancre), vue)
+            contexte.limites()
+            return contexte
+        except (ValueError, OverflowError):
+            pass
+    return None
+
+
+def _evenements_transitoires(calendrier, profil, contexte):
+    evenements = []
+    for jour in calendrier["jours"]:
+        date_jour = date.fromisoformat(jour["date"])
+        for portion in jour["portions"]:
+            statut = portion["statut"]
+            titre = statut["code"]
+            if statut["libelle"] != titre:
+                titre += " — " + statut["libelle"]
+            if statut["archive"]:
+                titre += " (archivé)"
+            if not statut["mobilisable"]:
+                titre += " · Non mobilisable"
+            url = _url_cible("modifier_disponibilite", profil, args=[portion["creneau_id"]],
+                             jour=date_jour, contexte=contexte) if portion["modifiable"] else None
+            couleur = statut["couleur"]
+            evenements.append({
+                "id": f'{portion["creneau_id"]}:{jour["date"]}', "url": url, "title": titre,
+                "start": portion["debut"]["locale"], "end": portion["fin"]["locale"],
+                "backgroundColor": couleur, "borderColor": couleur,
+                "textColor": couleur_texte_evenement(couleur), "codeStatut": statut["code"],
+                "passee": portion["passee"], "jour": jour["date"],
+                "debut_utc": portion["debut"]["utc"], "fin_utc": portion["fin"]["utc"],
+                "occurrence_debut": portion["debut"]["occurrence"],
+                "occurrence_fin": portion["fin"]["occurrence"],
+            })
+    return evenements
+
+
 @login_required
 @never_cache
 def mes_disponibilites(request):
-    if request.GET.get("agent") is None and not ProfilAgent.objects.filter(utilisateur=request.user).exists():
-        return redirect("planning_hebdomadaire" if peut_consulter_planning(
-            request.user, profil_present=False,
-        ) else "mon_profil")
-    profil = _cible(request)
     droits = habilitations_requete(request)
-    peut_modifier = profil.utilisateur.is_active and (
-        profil.utilisateur_id == request.user.pk or cat.DISPONIBILITES_AUTRUI in droits
-    )
-    disponibilites = service.lire_pour_auteur(
-        request.user, droits, profil_id=profil.pk if profil.utilisateur_id != request.user.pk else None,
-    )
+    selecteur = cat.DISPONIBILITES_AUTRUI in droits
+    cible = request.GET.get("agent")
+    if cible is None:
+        profil = (ProfilAgent.objects.select_related("utilisateur").filter(utilisateur=request.user).first()
+                  if not request.user.is_staff and not request.user.is_superuser else None)
+        if profil is None and not selecteur:
+            return redirect("planning_hebdomadaire" if peut_consulter_planning(
+                request.user, profil_present=False, droits=droits,
+            ) else "mon_profil")
+    else:
+        profil = _cible(request)
 
-    evenements = []
+    fuseau = timezone.get_current_timezone()
+    reference = timezone.now()
+    aujourd_hui = reference.astimezone(fuseau).date()
+    vue = request.GET.get("vue", _vue_initiale(request))
+    if vue not in VUES:
+        return HttpResponseBadRequest("Représentation de calendrier inconnue.")
+    try:
+        ancre = _date_calendrier(request, aujourd_hui)
+        contexte = ContexteCalendrier(ancre, vue)
+        precedent, suivant = contexte.decaler(-1), contexte.decaler(1)
+        contexte.limites()
+        intervalle_jour(ancre, fuseau)
+        calendrier = projeter_calendrier(request.user, droits, profil, contexte, reference, fuseau) if profil else None
+    except (ValueError, OverflowError):
+        return HttpResponseBadRequest("Date civile ou période de calendrier invalide.")
 
-    for disponibilite in disponibilites:
-        debut = timezone.localtime(disponibilite.debut)
-        fin = timezone.localtime(disponibilite.fin)
+    recherche = request.GET.get("recherche_agent", "")
+    candidats = ()
+    recherche_formulaire = None
+    if selecteur:
+        recherche_formulaire = FiltresNomsComposesForm({"recherche": recherche})
+        candidats = recherche_formulaire.filtrer(
+            ProfilAgent.objects.select_related("utilisateur").filter(
+                utilisateur__is_active=True, utilisateur__is_staff=False, utilisateur__is_superuser=False,
+            ).exclude(utilisateur=request.user)
+        )
 
-        statut = disponibilite.statut
-        couleur = statut.couleur_affichage
-        titre = str(statut)
-        if not statut.mobilisable:
-            titre += " · Non mobilisable"
-        evenements.append({
-            "id": disponibilite.pk,
-            "url": _url_cible("modifier_disponibilite", profil, args=[disponibilite.pk]) if peut_modifier else None,
-            "title": titre,
-            "start": debut.isoformat(),
-            "end": fin.isoformat(),
-            "backgroundColor": couleur,
-            "borderColor": couleur,
-            "textColor": couleur_texte_evenement(couleur),
-            "codeStatut": statut.code,
-        })
+    if request.session.get(CLE_DATE_CALENDRIER) != ancre.isoformat():
+        request.session[CLE_DATE_CALENDRIER] = ancre.isoformat()
+    autrui = profil is not None and profil.utilisateur_id != request.user.pk
+    agent = profil.pk if autrui else None
+    peut_modifier = profil is not None and profil.utilisateur.is_active and (not autrui or selecteur)
+    liens_bandeau = [
+        {**jour, "jour": date.fromisoformat(jour["date"]),
+         "url": _url_calendrier(replace(contexte, ancre=date.fromisoformat(jour["date"])), agent)}
+        for jour in calendrier["bandeau"]
+    ] if calendrier else []
+    semaine = ancre.isocalendar()
+    return render(request, "planning/mes_disponibilites.html", {
+        "calendrier": calendrier, "contexte": contexte, "aujourd_hui": aujourd_hui,
+        "annee_iso": semaine.year, "semaine_iso": semaine.week,
+        "evenements": _evenements_transitoires(calendrier, profil, contexte) if calendrier else [],
+        "profil": profil, "autrui": autrui, "peut_modifier": peut_modifier,
+        "historique_autrui_limite": autrui and cat.HISTORIQUE_DISPONIBILITES not in droits,
+        "agent_selectionne": agent, "selecteur": selecteur,
+        "candidats": candidats, "recherche_formulaire": recherche_formulaire,
+        "possede_profil": profil is not None and (not autrui or ProfilAgent.objects.filter(
+            utilisateur=request.user, utilisateur__is_staff=False, utilisateur__is_superuser=False,
+        ).exists()),
+        "url_soi": _url_calendrier(contexte),
+        "url_precedent": _url_calendrier(replace(contexte, ancre=precedent), agent),
+        "url_suivant": _url_calendrier(replace(contexte, ancre=suivant), agent),
+        "url_aujourd_hui": _url_calendrier(replace(contexte, ancre=aujourd_hui), agent),
+        "vues": [(cle, libelle, _url_calendrier(replace(contexte, vue=cle), agent))
+                 for cle, libelle in VUES.items()],
+        "bandeau": liens_bandeau,
+        "url_ajouter": _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else "",
+        "url_copier": _url_cible("copier_journee", profil, contexte=contexte) if peut_modifier else "",
+    })
 
-    return render(
-        request,
-        "planning/mes_disponibilites.html",
-        {
-            "disponibilites": disponibilites,
-            "evenements": evenements,
-            "profil": profil,
-            "autrui": profil.utilisateur_id != request.user.pk,
-            "url_ajouter": _url_cible("ajouter_disponibilite", profil) if peut_modifier else "",
-            "url_copier": _url_cible("copier_journee", profil) if peut_modifier else "",
-        },
-    )
 
 def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None):
     avant, apres, jours = (), (), ()
@@ -148,9 +246,18 @@ def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None):
         jours = [SimpleNamespace(jour=j.jour, effet=j.effet, avant=presenter(j.avant), apres=presenter(j.apres))
                  for j in plan.apercus_jours
                  if limite is None or j.jour >= aujourd_hui]
+    contexte = _contexte_retour(request)
+    cible = profil_cible.pk if profil_cible else request.GET.get("agent")
+    parametres = {"agent": cible} if cible else {}
+    if contexte:
+        parametres.update(ancre=contexte.ancre.isoformat(), vue=contexte.vue)
+    url_confirmer = reverse("confirmer_disponibilite")
+    if parametres:
+        url_confirmer += "?" + urlencode(parametres)
     return render(request, "planning/apercu_disponibilites.html", {
         "apercu": apercu, "retour": retour, "message": message,
         "profil_cible": profil_cible,
+        "url_confirmer": url_confirmer,
         "preuve": apercu.preuve if apercu else preuve, "avant": avant, "apres": apres, "jours": jours,
     }, status=statut)
 
@@ -165,7 +272,8 @@ def _preparer_apercu(request, profil, commande, retour):
 @require_POST
 def confirmer_disponibilite(request):
     preuve = request.POST.get("preuve", "")
-    retour = reverse("mes_disponibilites")
+    contexte = _contexte_retour(request)
+    retour = _url_calendrier(contexte, request.GET.get("agent"))
     try:
         resultat = service.confirmer_disponibilites(auteur_id=request.user.pk, preuve=preuve)
     except service.ResultatDisponibilitesIncertain as erreur:
@@ -173,12 +281,13 @@ def confirmer_disponibilite(request):
     if isinstance(resultat, service.ConflitDisponibilites):
         return _apercu(request, resultat.apercu, retour, message=resultat.message, statut=409)
     messages.success(request, "Aucune disponibilité modifiée." if resultat["sans_effet"] else "Disponibilités enregistrées.")
-    return redirect(retour + "?" + urlencode({"agent": resultat["profil_id"]}))
+    return redirect(_url_calendrier(contexte, resultat["profil_id"]))
 
 
 def _formulaire_disponibilite(request, pk=None, *, suppression=False):
     profil = _cible(request, ecriture=True)
-    retour = _url_cible("mes_disponibilites", profil)
+    contexte = _contexte_retour(request)
+    retour = _url_calendrier(contexte, profil.pk)
     instant = timezone.now()
     initial, origine, jour = {}, None, None
     if pk is not None:
@@ -236,7 +345,9 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
             formulaire.add_error(None, erreur)
     return render(request, "planning/formulaire_disponibilite.html", {
         "formulaire": formulaire, "modification": origine is not None, "retour": retour,
-        "url_supprimer": _url_cible("supprimer_disponibilite", profil, args=[pk], jour=jour) if origine else None,
+        "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
+        "url_supprimer": _url_cible("supprimer_disponibilite", profil, args=[pk], jour=jour,
+                                   contexte=contexte) if origine else None,
     })
 
 
@@ -261,7 +372,8 @@ def supprimer_disponibilite(request, pk):
     try:
         return _formulaire_disponibilite(request, pk, suppression=True)
     except ValidationError as erreur:
-        return _apercu(request, None, reverse("mes_disponibilites"), message=erreur.message, statut=400)
+        retour = _url_calendrier(_contexte_retour(request), request.GET.get("agent"))
+        return _apercu(request, None, retour, message=erreur.message, statut=400)
 
 
 @login_required
@@ -325,7 +437,7 @@ def planning_hebdomadaire(request):
 @require_http_methods(["GET", "POST"])
 def copier_journee_disponibilites(request):
     profil = _cible(request, ecriture=True)
-    retour = _url_cible("mes_disponibilites", profil)
+    retour = _url_calendrier(_contexte_retour(request), profil.pk)
     formulaire = CopieJourneeForm(request.POST if request.method == "POST" else None)
     archives = []
     substitutions = {}
@@ -354,6 +466,7 @@ def copier_journee_disponibilites(request):
                     archive.substitution = substitutions.get(str(archive.pk))
     return render(request, "planning/copier_journee.html", {
         "formulaire": formulaire, "retour": retour, "gabarit_copie": "planning/base.html",
+        "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
         "archives": archives,
         "statuts_actifs": StatutDisponibilite.objects.filter(actif=True) if archives else (),
     })

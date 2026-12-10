@@ -107,6 +107,7 @@
 {% block content %}
 <main class="dispo-copie">
     <h1>Copier une journée</h1>
+    {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
 
     <p>
         Sélectionnez une date source, puis cliquez

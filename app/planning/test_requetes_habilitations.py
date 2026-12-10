@@ -35,6 +35,9 @@ class RequetesHabilitationsTests(BaseHabilitations, TestCase):
         return profils
 
     def test_lectures_bornees_independamment_du_nombre_d_agents(self):
+        # La première ouverture mémorise la date en session. Mesurer ensuite
+        # une lecture courante, sans confondre cette écriture avec le calendrier.
+        self.assertEqual(self.ordinaire.get(reverse("mes_disponibilites"), secure=True).status_code, 200)
         pages = (
             (self.ordinaire, "mes_disponibilites", [], 10),
             (self.ordinaire, "mon_profil", [], 11),

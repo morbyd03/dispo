@@ -35,6 +35,7 @@ PAGES_SECONDAIRES = {
     "modifier_disponibilite": ("mes_disponibilites", "Modifier la disponibilité"),
     "supprimer_disponibilite": ("mes_disponibilites", "Supprimer la disponibilité"),
     "copier_journee": ("mes_disponibilites", "Copier une journée"),
+    "confirmer_disponibilite": ("mes_disponibilites", "Vérifier les disponibilités"),
     "ajouter_agent": ("liste_agents", "Ajouter un agent"),
     "modifier_agent": ("liste_agents", "Fiche agent"),
     "qualifications_agent": ("liste_agents", "Qualifications de l’agent"),
@@ -124,7 +125,8 @@ def navigation(request, droits, acces, compteur):
         if autorise:
             destinations[cle] = destination(cle, titre, icone, **options)
 
-    ajouter(profil, "mes_disponibilites", "Mes disponibilités", "clock-3", titre_mobile="Mes dispos")
+    ajouter(profil or cat.DISPONIBILITES_AUTRUI in droits, "mes_disponibilites",
+            "Mes disponibilités", "clock-3", titre_mobile="Mes dispos")
     ajouter(acces["dispo_acces_planning_collectif"], "planning_hebdomadaire", "Planning de l’équipe",
             "calendar-days", titre_mobile="Planning")
     ajouter(acces["dispo_acces_annuaire"], "liste_agents", "Annuaire", "users")
@@ -200,7 +202,7 @@ def contexte_navigation(navigation, *, retour_matrice="", retour_annuaire="", re
         cle, url = "liste_agents", retour_annuaire
     elif retour_compte:
         url = retour_compte
-    elif retour and cle in {"demandes_a_traiter", "liste_habilitations"}:
+    elif retour and cle in {"demandes_a_traiter", "liste_habilitations", "mes_disponibilites"}:
         url = retour
     entree = destinations.get(cle, {})
     parent = navigation.get("parent_catalogue") or entree

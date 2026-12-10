@@ -1,0 +1,217 @@
+import re
+from datetime import date
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+from zoneinfo import ZoneInfo
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.db import connection
+from django.test import SimpleTestCase, TestCase
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+from django.utils import timezone
+
+from . import catalogue_habilitations as cat
+from .calendrier_personnel import ContexteCalendrier
+from .models import Disponibilite, ProfilAgent, StatutDisponibilite
+from .test_calcul_disponibilites import utc
+
+
+class PeriodesCalendrierTests(SimpleTestCase):
+    def test_semaine_iso_et_decalage_au_changement_annee(self):
+        contexte = ContexteCalendrier(date(2027, 1, 1), "semaine")
+        self.assertEqual(contexte.ancre.isocalendar(), (2026, 53, 5))
+        self.assertEqual(contexte.limites(), (date(2026, 12, 28), date(2027, 1, 4)))
+        self.assertEqual(contexte.decaler(1), date(2027, 1, 8))
+        self.assertEqual(ContexteCalendrier(date(2027, 1, 1), "jour").decaler(-1), date(2026, 12, 31))
+
+    def test_mois_bissextiles_et_semaines_adjacentes(self):
+        for annee, attendu in ((2023, 28), (2024, 29)):
+            with self.subTest(annee=annee):
+                janvier = ContexteCalendrier(date(annee, 1, 31), "mois")
+                self.assertEqual(janvier.decaler(1), date(annee, 2, attendu))
+                debut, fin = ContexteCalendrier(janvier.decaler(1), "mois").limites()
+                self.assertEqual(debut.weekday(), 0)
+                self.assertEqual(fin.weekday(), 0)
+                self.assertIn((fin - debut).days, (28, 35, 42))
+        self.assertEqual(ContexteCalendrier(date(2026, 2, 1), "mois").decaler(-2), date(2025, 12, 1))
+        self.assertEqual((ContexteCalendrier(date(2026, 8, 1), "mois").limites()),
+                         (date(2026, 7, 27), date(2026, 9, 7)))
+
+
+class CalendrierPersonnelTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        utilisateurs = get_user_model().objects
+        cls.auteur = utilisateurs.create_user("001")
+        cls.soi = ProfilAgent.objects.create(utilisateur=cls.auteur)
+        cls.autre = ProfilAgent.objects.create(utilisateur=utilisateurs.create_user(
+            "00042", first_name="Émile", last_name="Dûpré",
+        ))
+        cls.inactif = ProfilAgent.objects.create(utilisateur=utilisateurs.create_user(
+            "00043", first_name="Émile", last_name="Test désactivé", is_active=False,
+        ))
+        cls.statut = StatutDisponibilite.objects.get(code="A1")
+        cls.archive = StatutDisponibilite.objects.create(
+            code="ARCHIVEC1", libelle="Archive fictive", couleur="#557799", actif=False,
+        )
+
+    def setUp(self):
+        self.horloge = self.enterContext(patch("django.utils.timezone.now", return_value=utc("2027-01-03T11:00")))
+        self.enterContext(timezone.override(ZoneInfo("Europe/Paris")))
+        self.url = reverse("mes_disponibilites")
+        self.client.force_login(self.auteur)
+
+    def autoriser(self, *droits, utilisateur=None):
+        (utilisateur or self.auteur).user_permissions.add(*Permission.objects.filter(
+            content_type__app_label="planning", codename__in=[d.split(".")[1] for d in droits],
+        ))
+
+    def creer(self, debut, fin, *, profil=None, statut=None):
+        return Disponibilite.objects.create(profil=profil or self.soi, statut=statut or self.statut,
+                                            debut=utc(debut), fin=utc(fin))
+
+    def ouvrir(self, **params):
+        return self.client.get(self.url, params, secure=True)
+
+    def donnees(self, **params):
+        reponse = self.ouvrir(**params)
+        self.assertEqual(reponse.status_code, 200)
+        return reponse.context["calendrier"]
+
+    def test_lecture_jour_bornee_indicateurs_sans_details_des_jours_voisins(self):
+        visible = self.creer("2027-01-03T07:00", "2027-01-03T09:00")
+        self.creer("2027-01-02T07:00", "2027-01-02T09:00", statut=self.archive)
+        hors = self.creer("2025-01-01T07:00", "2025-01-01T09:00", statut=self.archive)
+        with CaptureQueriesContext(connection) as requetes:
+            donnees = self.donnees(vue="jour", date="2027-01-03")
+        requetes_dispos = [q["sql"] for q in requetes if 'FROM "planning_disponibilite"' in q["sql"]]
+        self.assertEqual(len(requetes_dispos), 1)
+        self.assertIn('"planning_disponibilite"."fin" >', requetes_dispos[0])
+        self.assertIn('"planning_disponibilite"."debut" <', requetes_dispos[0])
+        self.assertEqual([j["date"] for j in donnees["jours"]], ["2027-01-03"])
+        self.assertEqual([p["creneau_id"] for p in donnees["jours"][0]["portions"]], [visible.pk])
+        samedi = donnees["bandeau"][5]
+        self.assertEqual(samedi["statuts"][0]["code"], self.archive.code)
+        self.assertEqual(set(samedi), {"date", "lecture_autorisee", "statuts"})
+        self.assertNotContains(self.ouvrir(vue="jour", date="2027-01-03"), hors.debut.isoformat())
+
+    def test_mois_borne_aux_semaines_affichees(self):
+        visible = self.creer("2026-07-26T23:00", "2026-07-27T01:00")
+        self.creer("2026-07-26T07:00", "2026-07-26T10:00")
+        self.creer("2026-09-06T22:00", "2026-09-07T01:00")
+        donnees = self.donnees(vue="mois", date="2026-08-31")
+        self.assertEqual(len(donnees["jours"]), 42)
+        self.assertEqual(donnees["jours"][0]["date"], "2026-07-27")
+        self.assertEqual(donnees["jours"][-1]["date"], "2026-09-06")
+        self.assertEqual([p["creneau_id"] for j in donnees["jours"] for p in j["portions"]], [visible.pk])
+
+    def test_changements_heure_bornes_exactes_et_occurrences(self):
+        donnees = self.donnees(vue="jour", date="2026-03-29")
+        self.assertEqual(donnees["jours"][0]["duree_secondes"], 23 * 3600)
+        printemps, = donnees["jours"][0]["transitions"]
+        self.assertEqual(printemps["instant_utc"], "2026-03-29T01:00:00+00:00")
+        self.assertEqual(printemps["apres"], "2026-03-29T03:00:00+02:00")
+        self.assertEqual(printemps["saut_secondes"], 3600)
+        self.creer("2026-10-25T00:15", "2026-10-25T01:45", statut=self.archive)
+        donnees = self.donnees(vue="jour", date="2026-10-25")
+        jour = donnees["jours"][0]
+        self.assertEqual(jour["duree_secondes"], 25 * 3600)
+        automne, = jour["transitions"]
+        self.assertEqual(automne["apres"], "2026-10-25T02:00:00+01:00")
+        self.assertEqual(automne["saut_secondes"], -3600)
+        portion = jour["portions"][0]
+        self.assertEqual((portion["debut"]["occurrence"], portion["fin"]["occurrence"]), (1, 2))
+        self.assertEqual(portion["debut"]["utc"], "2026-10-25T00:15:00+00:00")
+        self.assertTrue(portion["statut"]["archive"])
+
+    def test_decoupage_multijour_et_contigus_conservent_identite(self):
+        premier = self.creer("2027-01-03T21:00", "2027-01-05T07:00")
+        second = self.creer("2027-01-05T07:00", "2027-01-05T08:00")
+        jours = self.donnees(vue="semaine", date="2027-01-05")["jours"]
+        self.assertEqual([p["creneau_id"] for p in jours[0]["portions"]], [premier.pk])
+        self.assertEqual([p["creneau_id"] for p in jours[1]["portions"]], [premier.pk, second.pk])
+        self.assertEqual(jours[0]["portions"][0]["debut"]["utc"], "2027-01-03T23:00:00+00:00")
+        self.assertIsNone(jours[0]["portions"][0]["originale"])
+        original = jours[1]["portions"][1]["originale"]
+        self.assertEqual(original["debut"]["utc"], "2027-01-05T07:00:00+00:00")
+
+    def test_droits_distincts_redaction_historique_et_desactivation(self):
+        ancien = self.creer("2027-01-02T07:00", "2027-01-03T13:00", profil=self.autre)
+        self.assertEqual(self.ouvrir(agent=self.autre.pk).status_code, 403)
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        donnees = self.donnees(agent=self.autre.pk, vue="jour", date="2027-01-03")
+        portion = donnees["jours"][0]["portions"][0]
+        self.assertEqual(portion["debut"]["utc"], "2027-01-02T23:00:00+00:00")
+        self.assertIsNone(portion["originale"])
+        self.assertTrue(portion["modifiable"])
+        self.assertNotContains(self.ouvrir(agent=self.autre.pk, vue="jour", date="2027-01-03"),
+                               ancien.debut.isoformat())
+        self.assertEqual(self.donnees(agent=self.autre.pk, vue="jour", date="2027-01-02")["jours"][0]["portions"], [])
+        self.auteur.user_permissions.clear()
+        self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
+        reponse = self.ouvrir(agent=self.autre.pk, vue="jour", date="2027-01-02")
+        self.assertFalse(reponse.context["selecteur"])
+        self.assertEqual(len(reponse.context["evenements"]), 1)
+        self.assertIsNone(reponse.context["evenements"][0]["url"])
+        self.autre.utilisateur.is_active = False
+        self.autre.utilisateur.save(update_fields=["is_active"])
+        portion = self.donnees(agent=self.autre.pk, vue="jour", date="2027-01-03")["jours"][0]["portions"][0]
+        self.assertEqual(portion["fin"]["utc"], self.horloge.return_value.isoformat())
+        self.assertFalse(portion["modifiable"])
+
+    def test_contexte_url_et_nouvelle_entree(self):
+        mobile = self.client.get(self.url, secure=True, HTTP_USER_AGENT="Mozilla Mobile")
+        self.assertEqual(mobile.context["calendrier"]["vue"], "jour")
+        self.assertEqual(mobile.context["calendrier"]["ancre"], "2027-01-03")
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        reponse = self.ouvrir(agent=self.autre.pk, vue="mois", date="2027-04-29")
+        self.assertEqual(reponse.context["calendrier"]["agent_id"], self.autre.pk)
+        self.assertEqual(reponse.context["calendrier"]["ancre"], "2027-04-29")
+        cible_jour = dict((vue, url) for vue, _, url in reponse.context["vues"])["jour"]
+        bascule = self.client.get(cible_jour, secure=True)
+        self.assertEqual(bascule.context["calendrier"]["ancre"], "2027-04-29")
+        self.assertEqual(bascule.context["calendrier"]["agent_id"], self.autre.pk)
+        recharge = self.client.get(cible_jour, secure=True)
+        self.assertEqual(recharge.context["calendrier"], bascule.context["calendrier"])
+        nouvelle = self.donnees()
+        self.assertEqual(nouvelle["agent_id"], self.soi.pk)
+        self.assertEqual(nouvelle["ancre"], "2027-04-29")
+
+    def test_selection_recherche_retrait_droit_et_compte_sans_profil(self):
+        delegue = get_user_model().objects.create_user("delegue-c1")
+        self.autoriser(cat.DISPONIBILITES_AUTRUI, utilisateur=delegue)
+        self.client.force_login(delegue)
+        self.assertIsNone(self.ouvrir().context["calendrier"])
+        reponse = self.ouvrir(recherche_agent="dupre emile")
+        self.assertEqual(list(reponse.context["candidats"]), [self.autre])
+        self.assertEqual(list(self.ouvrir(recherche_agent="00042").context["candidats"]), [self.autre])
+        self.assertEqual(list(self.ouvrir(recherche_agent="00043").context["candidats"]), [])
+        self.assertEqual(self.ouvrir(agent=self.inactif.pk).status_code, 403)
+        delegue.user_permissions.clear()
+        self.assertEqual(self.ouvrir(agent=self.autre.pk).status_code, 403)
+
+    def test_retour_formulaire_et_confirmation_conserve_agent_date_et_vue(self):
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        page = self.ouvrir(agent=self.autre.pk, vue="mois", date="2027-02-11")
+        url = page.context["url_ajouter"]
+        donnees = {"debut_0": "2027-02-11", "debut_1": "08:00",
+                   "fin_0": "2027-02-11", "fin_1": "09:00", "statut": self.statut.pk}
+        formulaire = self.client.get(url, secure=True)
+        self.assertContains(formulaire, "Agent concerné")
+        url_retour = re.escape(formulaire.context["retour"].replace("&", "&amp;"))
+        self.assertRegex(formulaire.content.decode(),
+                         rf'href="{url_retour}"\s+aria-label="Retour · Mes disponibilités"')
+        apercu = self.client.post(url, donnees, secure=True)
+        confirmation = self.client.post(apercu.context["url_confirmer"], {"preuve": apercu.context["preuve"]}, secure=True)
+        self.assertEqual(confirmation.status_code, 302)
+        self.assertEqual(parse_qs(urlsplit(confirmation["Location"]).query), {
+            "agent": [str(self.autre.pk)], "date": ["2027-02-11"], "vue": ["mois"],
+        })
+        retour = self.client.get(confirmation["Location"], secure=True)
+        self.assertEqual(retour.context["calendrier"]["agent_id"], self.autre.pk)
+
+    def test_demandes_invalides_rejetees_sans_lecture_avant_la_periode(self):
+        for params in ({"vue": "annee"}, {"date": "invalid"}, {"date": "9999-12-31"}, {"date": "0001-01-01"}):
+            self.assertEqual(self.ouvrir(**params).status_code, 400)

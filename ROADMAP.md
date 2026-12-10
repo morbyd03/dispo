@@ -125,9 +125,19 @@ de protection des données.
     - [x] C0 · disponibilités fictives sur copie de sauvegarde, avec conservation
           des comptes et des référentiels. Validation définitive et recette
           humaine 4/4. Volume local de référence `dispo-local-recette-c0`,
-          volume original conservé. Commit en attente d’autorisation.
+          volume original conservé. Clôture commitée dans `aa8cc24`.
           [Livraison C0](docs/LIVRAISON_MISSION_05_C0.md)
-    - [ ] C1 · prochain sous-lot, ouverture soumise à autorisation explicite.
+    - [x] C1 · socle commun, lectures bornées, navigation temporelle et
+          sélecteur d’agent. Validation définitive et recette humaine 9/9
+          sur le rendu transitoire FullCalendar. Autorisation de commit
+          attendue. Les contrats C1 servent de référence à C2, C3 et C4.
+          [Livraison C1](docs/LIVRAISON_MISSION_05_C1.md)
+    - [ ] C2 · calendrier hebdomadaire horizontal sur ordinateur.
+          Prochain sous-lot, soumis à autorisation explicite.
+    - [ ] C3 · calendriers journalier et hebdomadaire verticaux sur smartphone.
+    - [ ] C4 · calendrier mensuel sur ordinateur et smartphone.
+    - [ ] C5 · interactions graphiques et actualisation automatique.
+    - [ ] C6 · harmonisation et recette finale.
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
