@@ -1,17 +1,60 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 B2B3-O02
+## Référence actuelle · Mission 05 B4
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`a4835d506e5c671db6c560ba1bba45ca1603b16d`, à 15 commits devant la
-référence locale d’origin. B2/B3 est définitivement validé et commité.
+`da30a949aa25d9bbb8aba23f967afe8e99bd98ba`, à 16 commits devant la
+référence locale d’origin. B2/B3 et O02 sont définitivement validés et commités.
 L’instance locale de recette utilise l’image
 `dispo-local-web:mission-05-b2b3-o02`, activée le 10 décembre 2026 à
 10:48:57. Les contrôles Django, SQLite et clés étrangères sont conformes.
 La base reste sous 0035, avec 53 migrations appliquées.
 [Livraison B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
 
-### Clôture B2B3-O02 et prochain lot B4
+### Lot B4 · Jeux fictifs et mesures
+
+Les commandes Django `generer_disponibilites_fictives` et
+`mesurer_disponibilites` préparent et évaluent le moteur sur une base
+SQLite créée pour la recette. Les jeux de référence couvrent 15 et 100
+agents et les transitions Europe/Paris sur trois ans et demi.
+Chaque jeu maître sert de source vérifiée pour des copies jetables.
+Réutiliser les jeux pour les prochains calendriers et conserver leur
+manifeste. La validation technique de B4 s’appuie sur les 66 tests ciblés
+réussis, les mesures reproductibles et les contrôles d’intégrité.
+La clôture documentaire est prête, en attente d’autorisation de commit.
+Les mesures sont une référence locale. Conserver pour les prochains lots
+les observations sur les sélections éloignées, les lectures collectives,
+le plafond de 1 500 jours et les preuves valables 20 minutes.
+[Livraison B4](LIVRAISON_MISSION_05_B4.md)
+
+### Lot C · Sélecteur d’agent
+
+Afficher son propre calendrier par défaut. Réserver le sélecteur aux
+titulaires du droit de gérer les disponibilités d’autrui. Lors du changement
+d’agent, conserver autant que possible la date et la période consultées.
+Signaler clairement la consultation ou la gestion d’un autre agent.
+L’accès à son historique reste soumis au droit indépendant de consultation
+de l’historique d’autrui. L’ouverture du lot C attend une autorisation.
+
+### Mission 07 réintégrée à la v0.2
+
+Le responsable réintègre la confirmation individuelle et la fin de
+déclaration des disponibilités au périmètre obligatoire de la v0.2.
+Définir la mission après la mission 06 et avant la mission 08.
+
+Prévoir qu’un chef de centre ou un administrateur ou gestionnaire PO
+disposant de l’habilitation appropriée puisse fixer une date limite de
+déclaration. Cette échéance doit lui laisser le temps de vérifier
+l’adéquation entre les disponibilités prévisionnelles de diSPo et celles
+renseignées dans NexSIS. La vérification est manuelle.
+
+La conception distinguera la date limite de déclaration, l’horizon
+jusqu’auquel les disponibilités doivent être renseignées et la confirmation
+explicite de l’agent. Les modalités précises, les permissions, les rappels,
+la périodicité et l’ergonomie restent à définir. Aucun connecteur ni
+synchronisation automatique avec NexSIS ne relève de cette décision.
+
+### Clôture B2B3-O02
 
 Le correctif O02 applique les arbitrages S01 à S05. Les secrets définis par
 un tiers sont provisoires. Les changements de droits effectifs révoquent
@@ -26,8 +69,7 @@ connexion persistante sur smartphone physique. La sauvegarde antérieure,
 l’empreinte de l’image et les sept paramètres effectifs vérifiés figurent
 dans le rapport. Vérifier `SESSION_COOKIE_SECURE` à la mise en service HTTPS.
 
-Le commit indépendant d’O02 attend l’autorisation. B4 est le prochain lot,
-après ce commit et l’accord d’ouverture du responsable. Les interactions
+O02 est commité dans `da30a94`. Les interactions
 exclusivement Fetch ne prolongent actuellement pas la session persistante.
 Dans les calendriers dynamiques et la PWA, vérifier le renouvellement par
 les interactions utilisateur et l’absence de renouvellement par les
@@ -166,7 +208,8 @@ cahier consolidé et de la clôture A.
 Les transactions, les conflits, l’idempotence et les changements
 d’heure font partie des exigences de 05. La refonte du planning
 général relève de 06. La PWA et le push restent obligatoires pour la
-v0.2. La mission 07 demeure reportée après la v0.2.
+v0.2. À cette étape historique, la mission 07 était reportée.
+[Décision produit en vigueur](#mission-07-réintégrée-à-la-v02)
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
 
@@ -398,7 +441,9 @@ clôture.
   missions opérationnelles nécessaires, notamment la 09.
 
 La PWA et les notifications push sont obligatoires pour la v0.2.
-La mission 07 reste reportée après cette version. La mise en service
+À cette étape historique, la mission 07 était reportée.
+[Décision produit en vigueur](#mission-07-réintégrée-à-la-v02)
+La mise en service
 interviendra après validation fonctionnelle et de sécurité, sans
 échéance calendaire imposée.
 
@@ -2545,7 +2590,8 @@ de la livraison précédente. Aucune restauration réelle n'a été nécessaire.
 
 C4, puis sexies et les missions opérationnelles de la v0.2.0.
 La PWA est désormais obligatoire pour la v0.2.0.
-La mission 07 est reportée après la v0.2.0.
+À cette étape historique, la mission 07 était reportée.
+[Décision produit en vigueur](#mission-07-réintégrée-à-la-v02)
 Prévoir la documentation publique, la continuité des données lors
 des mises à jour et un audit final avant la mise en service réelle.
 

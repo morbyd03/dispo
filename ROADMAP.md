@@ -111,12 +111,17 @@ de protection des données.
           des données.
           [Proposition B1–B4](docs/AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b)
     - [x] Correctif transversal B2B3-O02 · arbitrages S01 à S05 validés
-          définitivement, recette humaine 4/4. Commit indépendant en attente
-          d’autorisation avant B4.
+          définitivement, recette humaine 4/4. Commit indépendant `da30a94`.
           [Livraison O02](docs/LIVRAISON_MISSION_05_B2B3_O02.md)
-    - [ ] B4 · prochain lot à réaliser après le commit d’O02 et l’accord
-          d’ouverture. Générateur de données fictives et mesures de charge.
-          [Périmètre B4](docs/AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b)
+    - [x] B4 · générateur reproductible et mesures SQLite sur jeux de 15 et
+          100 agents. Validation technique acquise, commit en attente d’autorisation.
+          [Livraison B4](docs/LIVRAISON_MISSION_05_B4.md)
+  - [ ] Lot C · calendriers personnels. Réserver le sélecteur d’agent aux
+        titulaires du droit de gérer les disponibilités d’autrui. Afficher
+        son propre calendrier par défaut, conserver autant que possible le
+        contexte temporel au changement d’agent et signaler la consultation
+        ou la gestion d’autrui. Appliquer séparément le droit de consulter
+        l’historique d’autrui. Ouverture soumise à autorisation.
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
@@ -125,6 +130,10 @@ de protection des données.
       et commandes secondaires à la demande. Collectif futur et
       journée courante accessibles aux agents ordinaires. Droit
       historique requis pour les journées passées d’autrui.
+- [ ] Mission 07 · confirmation individuelle et fin de déclaration des
+      disponibilités, réintégrées au périmètre obligatoire de la v0.2.
+      Cadrage détaillé après la mission 06, avant la mission 08.
+      [Décision produit](docs/PASSATION_CODEX.md#mission-07-réintégrée-à-la-v02)
 - [ ] Mission 08 · moteur générique de couverture à partir des exigences
       configurées, des qualifications valides et des statuts mobilisables.
 - [ ] Mission 09 · configuration des règles et périodes de surveillance,
@@ -145,9 +154,7 @@ de protection des données.
 
 [Références opérationnelles des missions 05, 06, 08 et 09](docs/design/mission-04-sexies-b/REFERENCES_OPERATIONNELLES.md)
 
-La mission 07, consacrée à la confirmation individuelle d’une période
-renseignée, reste prévue après la v0.2. Aucune échéance calendaire
-impérative n’est fixée pour la mise en service.
+Aucune échéance calendaire impérative n’est fixée pour la mise en service.
 
 Une couverture satisfaisante ne dispense jamais
 un agent de renseigner ses disponibilités.
