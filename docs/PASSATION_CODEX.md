@@ -1,29 +1,40 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 B2/B3
+## Référence actuelle · Mission 05 B2B3-O02
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`280d28111260b44bfd4f0433a69581e219aa6136`, à 14 commits devant la
-référence locale d’origin. B1 et Python 3.14 sont validés et commités.
-B2/B3 est définitivement validé. Le service d’écriture et la migration
-additive 0035 sont dans l’arbre de travail en attente d’autorisation
-de commit. Le calculateur B1 reste la source des règles métier.
-La migration 0035 a été exécutée exclusivement sur des bases isolées.
+`a4835d506e5c671db6c560ba1bba45ca1603b16d`, à 15 commits devant la
+référence locale d’origin. B2/B3 est définitivement validé et commité.
+L’instance locale de recette utilise l’image
+`dispo-local-web:mission-05-b2b3-o02`, activée le 10 décembre 2026 à
+10:48:57. Les contrôles Django, SQLite et clés étrangères sont conformes.
+La base reste sous 0035, avec 53 migrations appliquées.
 [Livraison B2/B3](LIVRAISON_MISSION_05_B2_B3.md)
 
-### Étape obligatoire avant B4 · Sécurité des comptes
+### Clôture B2B3-O02 et prochain lot B4
 
-L’observation B2B3-O02 relève d’une règle antérieure à B2/B3 et ne bloque
-pas sa clôture. Le gain d’un droit sensible révoque les sessions et impose
-un changement de mot de passe si le compte porte l’indicateur de mot de
-passe administré par un tiers.
+Le correctif O02 applique les arbitrages S01 à S05. Les secrets définis par
+un tiers sont provisoires. Les changements de droits effectifs révoquent
+les sessions. Le renouvellement obligatoire dépend de l’état du secret.
+Les sessions persistantes opérationnelles expirent après 30 jours
+d’inactivité, et le superutilisateur technique conserve le plafond de 8 h.
+La fenêtre de connexion reste de 15 minutes avec un seuil de 10 échecs par
+compte, 100 par source et un blocage de 5 minutes.
 
-Après le commit de B2/B3, étudier et réaliser un correctif transversal dans
-un **commit indépendant, impérativement avant B4**. Conserver la révocation
-lors des gains et pertes de droits effectifs et dissocier le renouvellement
-obligatoire du mot de passe. Préserver les garanties liées aux secrets
-administrés par des tiers et les obligations de renouvellement déjà actives.
-[Observation B2B3-O02](LIVRAISON_MISSION_05_B2_B3.md#observation-b2b3-o02)
+O02 est définitivement validé. La recette humaine obtient 4/4, dont la
+connexion persistante sur smartphone physique. La sauvegarde antérieure,
+l’empreinte de l’image et les sept paramètres effectifs vérifiés figurent
+dans le rapport. Vérifier `SESSION_COOKIE_SECURE` à la mise en service HTTPS.
+
+Le commit indépendant d’O02 attend l’autorisation. B4 est le prochain lot,
+après ce commit et l’accord d’ouverture du responsable. Les interactions
+exclusivement Fetch ne prolongent actuellement pas la session persistante.
+Dans les calendriers dynamiques et la PWA, vérifier le renouvellement par
+les interactions utilisateur et l’absence de renouvellement par les
+rafraîchissements automatiques. La recette de la PWA installée et l’envoi
+SMTP réel relèvent de leurs chantiers respectifs. Le 2FA, les passkeys et les
+politiques avancées sont reportés après la v0.2.
+[Livraison O02](LIVRAISON_MISSION_05_B2B3_O02.md)
 
 ### Recette de B1 et image de retour arrière
 

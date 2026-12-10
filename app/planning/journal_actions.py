@@ -67,9 +67,10 @@ ACTIONS = {
         "demande_profil.satisfaite": "Clôturer une demande déjà satisfaite",
     },
     "securite": {
-        "agent.definir_mot_de_passe": "Définir un mot de passe provisoire ou administré",
+        "agent.definir_mot_de_passe": "Définir un mot de passe provisoire",
         "compte.preparer_lien": "Préparer un lien de connexion",
         "compte.revoquer_sessions": "Révoquer les sessions d’un agent",
+        "compte.revoquer_sessions_habilitations": "Révoquer les sessions après modification des habilitations",
         "compte.deconnecter_sessions": "Fermer ses sessions",
         "compte.modifier_securite_technique": "Modifier un compte technique",
         "compte.recuperer_par_courriel": "Récupérer un compte par e-mail",
@@ -247,6 +248,13 @@ def presenter_details(evenement, fonctions, qualifications):
     if evenement.action == "agent.identite_validee" and isinstance(details.get("champ"), str):
         return (champs[details["champ"]],) if details["champ"] in champs else ()
     libelles = []
+    for cle, libelle in (
+        ("sessions_revoquees", "Sessions révoquées"),
+        ("reconnexion_requise", "Reconnexion nécessaire"),
+        ("changement_requis", "Changement de mot de passe obligatoire"),
+    ):
+        if details.get(cle) is True:
+            libelles.append(libelle)
     if evenement.action in {"agent.modifier", "agent.importer"}:
         changements = details.get("changements", ())
         if isinstance(changements, (list, dict)):

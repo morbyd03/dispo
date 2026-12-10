@@ -208,6 +208,8 @@ def responsabilites(auteur, droits):
         cat.ACTIVATION: "liste_agents", cat.RECUPERATION: "liste_agents",
         cat.MOT_DE_PASSE: "liste_agents", cat.REVOCATION: "liste_agents",
         cat.IMPORT: "import_agents", cat.EXPORT: "export_agents",
+        cat.DISPONIBILITES_AUTRUI: "planning_hebdomadaire",
+        cat.HISTORIQUE_DISPONIBILITES: "planning_hebdomadaire",
         cat.JOURNAL: "journal_actions",
     }
     outils.update(dict.fromkeys(cat.PERMISSIONS_QUALIFICATIONS, "qualifications_collectives"))

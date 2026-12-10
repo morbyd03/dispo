@@ -38,7 +38,12 @@ Le compteur par source reste commun aux personnes partageant le même accès.
 Les saisies inconnues ou ambiguës alimentent uniquement le compteur par
 source. La fenêtre démarre au premier échec. Au seuil, le blocage démarre
 pour la durée configurée. Les essais pendant le blocage conservent son
-échéance. Le message public reste générique. [Paramètres de configuration](CONFIGURATION.md)
+échéance. Par défaut, le seuil est de 10 échecs par compte et 100 par
+source, la fenêtre dure 15 minutes et le blocage 5 minutes. À l’échéance
+du blocage, le compteur expiré est ignoré même si la purge n’est pas encore
+passée. Un nouvel échec ouvre une fenêtre neuve pour ce compteur. Un autre
+compteur encore bloqué, notamment celui de la source, continue à s’appliquer.
+Le message public reste générique. [Paramètres de configuration](CONFIGURATION.md)
 
 Les sources IPv4 et les préfixes IPv6 /64 sont distribués dans 65 536
 compartiments HMAC par type de compteur. Les destinataires publics utilisent
@@ -99,10 +104,12 @@ demandes en attente.
 
 ## Mot de passe défini par un administrateur
 
-Depuis la fiche modifiable d’un agent, choisir **Définir un mot de passe**
-et saisir deux fois le nouveau mot de passe. Les validateurs Django utilisent
-le compte cible. L’option **Exiger le changement du mot de passe à la
-prochaine connexion** est cochée à l’ouverture. L’enregistrement fonctionne
+Privilégier l’activation personnelle par lien si le titulaire accède à son
+adresse officielle. Depuis la fiche modifiable d’un agent, choisir
+**Définir un mot de passe** et saisir deux fois le mot de passe provisoire.
+Les validateurs Django utilisent le compte cible. Tout secret défini par
+un tiers doit être remplacé par le titulaire à sa prochaine connexion.
+L’enregistrement fonctionne
 pour un premier mot de passe, pour un remplacement et pour un compte
 désactivé. Le statut, les droits et les données opérationnelles sont
 conservés. Si un changement est déjà exigé, seul le parcours personnel
@@ -111,11 +118,12 @@ l’interdiction d’auto-administration et la protection des comptes privilégi
 [Autorisations](AUTORISATIONS.md)
 
 L’aperçu est lié à l’état du compte et à son auteur pour 30 minutes. Il
-garde côté serveur uniquement l’empreinte salée produite par le
-programme de hachage Django et l’option de changement obligatoire.
+garde côté serveur l’empreinte salée produite par le programme de hachage
+Django. Il distingue la révocation, la reconnexion et le remplacement
+obligatoire du secret provisoire.
 La confirmation consomme le brouillon. Une modification concurrente
 pertinente impose une nouvelle préparation.
-La définition journalise l’auteur, la cible, la date et l’option retenue.
+La définition journalise l’auteur, la cible, la date et ses effets.
 La même transaction révoque les sessions, les jetons et les confirmations
 métier de la cible. Choisir un canal de transmission sûr pour communiquer
 un mot de passe temporaire.
@@ -126,7 +134,8 @@ compte de l’état de sécurité de l’auteur et du compte cible.
 Lorsqu’un changement est exigé, les vues fonctionnelles, techniques et
 JSON redirigent vers le formulaire personnel. Les parcours de changement,
 de récupération et de déconnexion restent accessibles. Un changement
-personnel valide choisit un mot de passe différent. Il conserve la session
+personnel valide choisit un mot de passe différent si le secret est marqué
+comme administré ou si son remplacement est exigé. Il conserve la session
 courante et ses échéances, actualise sa version et révoque les autres
 sessions ainsi que les anciens jetons. Une réinitialisation personnelle
 avec un lien encore valide lève aussi l’obligation. Une révocation
@@ -137,13 +146,25 @@ survenue depuis l’ouverture du lien empêche sa confirmation.
 La session ordinaire se termine à la fermeture du navigateur et le serveur
 l’accepte au maximum 12 heures après connexion. Certains navigateurs
 restaurent les cookies de session, auquel cas la limite serveur reste
-applicable. La case **Rester connecté** est facultative, décochée par défaut,
-et autorise un agent sans droit privilégié à conserver sa session jusqu’à
-30 jours. Une activité ultérieure ne décale pas l’échéance. Les comptes
-staff, superutilisateurs, administrateurs Dispo et titulaires d’habilitations
-effectives sensibles utilisent une session navigateur de 8 heures maximum.
-Une session persistante est refusée si le compte devient privilégié. Les
-connexions de Django Admin utilisent la politique navigateur.
+est applicable. La case **Rester connecté** est facultative et décochée par
+défaut. Elle permet aux comptes opérationnels, y compris les administrateurs
+Dispo et les agents qui détiennent des droits sensibles, de rester connectés
+jusqu’à 30 jours d’inactivité. Les navigations authentifiées renouvellent
+l’échéance du cookie et de la session, sans plafond absolu. Seuls les
+superutilisateurs techniques Django utilisent une session navigateur de
+8 heures maximum et restent exclus de l’option persistante.
+
+Une navigation principale du navigateur, y compris une soumission de
+formulaire, constitue une activité. Les requêtes Fetch, les appels JSON
+en arrière-plan, les préchargements et les sous-ressources ne prolongent
+pas la session. Pour les navigateurs sans Fetch Metadata, la détection
+repose sur une demande HTML hors XMLHttpRequest et préchargement. Une
+navigation admissible n’écrit que si l’échéance avance.
+
+Pour la future PWA, utiliser des requêtes dédiées, sans navigation de
+document, pour les interrogations périodiques et le travail en arrière-plan.
+Vérifier sur Android et iOS la réouverture après inactivité, la reconnexion
+après révocation et l’ouverture depuis une notification.
 
 Les cookies de session Django restent HttpOnly, SameSite=Lax et Secure
 en HTTPS. Django renouvelle la clé de session à la connexion et à un
@@ -234,13 +255,13 @@ gestion des agents. Arrêter le conteneur de recette isolé après les essais.
    puis la livraison au seul destinataire éligible au prochain passage
    du traitement. Vérifier l’origine du lien. Répéter pour vérifier les
    quotas et simuler un échec SMTP tout en consultant Dispo.
-5. Depuis le compte autorisé, définir le premier mot de passe avec
-   l’option cochée. Se connecter en tant qu’agent, tenter d’ouvrir une
+5. Depuis le compte autorisé, définir le premier mot de passe provisoire.
+   Se connecter en tant qu’agent, tenter d’ouvrir une
    URL du planning et une page technique, puis tester un mot de passe
    nouveau identique à l’ancien et un changement valide. Vérifier
    la conservation de la session courante. Tester aussi une réinitialisation
    personnelle depuis un lien récent.
-6. Remplacer le mot de passe d’un compte actif avec l’option décochée.
+6. Définir un mot de passe provisoire pour un compte actif.
    Vérifier la révocation d’une session ouverte et d’un ancien lien.
    Vérifier que la définition fonctionne pour le compte désactivé et
    qu’il ne se connecte qu’après réactivation. Depuis les comptes
@@ -307,15 +328,15 @@ effectives sensibles. Elle tient compte des droits que retrouverait un
 compte inactif à sa réactivation. Après la perte de ses derniers droits
 sensibles, le compte relève de nouveau de la politique ordinaire.
 
-Le gain d’une habilitation sensible est autorisé lorsque le mot de passe
-actuel a été défini par un tiers. La même transaction révoque les sessions
-et exige un changement de mot de passe avant l’accès aux fonctions
-applicatives. La réactivation d’un compte sensible suit ce principe.
+La modification des droits effectifs révoque les sessions. Le titulaire
+qui utilise un mot de passe personnel se reconnecte avec ce mot de passe.
+Pour les anciens comptes dont le secret administré est encore utilisable,
+un gain sensible ou une réactivation sensible exige son remplacement.
 Le changement personnel et la récupération personnelle par lien lèvent
-l’obligation et effacent l’indicateur de définition administrative.
-L’option de changement obligatoire reste disponible pour un compte
-ordinaire. La même restriction s’applique dans les services qui autorisent
-les opérations administratives et les actions métier.
+l’obligation et effacent l’indicateur de définition administrative après
+choix d’un secret différent. Le mode de réparation par e-mail conserve
+le marqueur pour permettre la récupération publique du compte dont le
+mot de passe est devenu inutilisable.
 
 L’administration fonctionnelle repose sur des personnes de confiance. Un
 administrateur malveillant pourrait retirer les droits d’un compte, définir

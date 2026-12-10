@@ -30,7 +30,6 @@ from .formulaires_securite import DefinitionMotDePasseForm
 from .securite_sessions import actualiser_utilisateur_session
 from .securite_vues import reponse_conflit_securite
 from .services.mots_de_passe import preparer_mot_de_passe_agent, preparer_definition_mot_de_passe
-from .services.securite import changement_mot_de_passe_requis
 from .services.agents import (
     creer_agent,
     verifier_gestion_statut,
@@ -279,7 +278,6 @@ def definir_mot_de_passe(request, pk):
             "form": formulaire,
             "agent": profil.utilisateur,
             "profil": profil,
-            "changement_requis": changement_mot_de_passe_requis(profil.utilisateur_id),
             "retour_fiche": url_fiche(request, profil, rubrique="compte-securite"),
         },
     )

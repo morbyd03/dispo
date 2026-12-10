@@ -40,7 +40,8 @@ Priorité : permettre l'intégration des agents d'un centre.
 - [ ] Limitation des tentatives de connexion.
 - [ ] Contrôle des accès aux données personnelles.
 - [ ] Journalisation des opérations administratives sensibles.
-- [ ] Authentification renforcée des administrateurs.
+- [ ] Protection des comptes administrateurs et révocation des accès lors
+      des changements d’habilitation.
 
 Les imports ne doivent jamais écraser les mots de passe,
 modifier implicitement les droits administratifs ou supprimer
@@ -101,7 +102,7 @@ de protection des données.
           fichier et 31/31 en JavaScript. B1 commité dans `b1e6a50`.
           [Livraison B1](docs/LIVRAISON_MISSION_05_B1.md#recette-indépendante-finale)
     - [x] B2 et B3 · service transactionnel, migration 0035 et
-          habilitations. Clôture définitive validée, commit en attente d’autorisation.
+          habilitations. Clôture définitive validée et commitée dans `a4835d5`.
           [Livraison B2/B3](docs/LIVRAISON_MISSION_05_B2_B3.md)
           La gestion complète des changements d’heure Europe/Paris est
           obligatoire pour la cible française, principalement Noyant-d’Allier.
@@ -109,11 +110,13 @@ de protection des données.
           de refus explicites et documentés, avec protection de l’intégrité
           des données.
           [Proposition B1–B4](docs/AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b)
-    - [ ] Avant B4 · étudier et réaliser le correctif transversal de sécurité
-          des comptes dans un commit indépendant. Dissocier la révocation des
-          sessions du renouvellement obligatoire du mot de passe, en préservant
-          les garanties liées aux secrets administrés par des tiers.
-          [Observation B2B3-O02](docs/LIVRAISON_MISSION_05_B2_B3.md#observation-b2b3-o02)
+    - [x] Correctif transversal B2B3-O02 · arbitrages S01 à S05 validés
+          définitivement, recette humaine 4/4. Commit indépendant en attente
+          d’autorisation avant B4.
+          [Livraison O02](docs/LIVRAISON_MISSION_05_B2B3_O02.md)
+    - [ ] B4 · prochain lot à réaliser après le commit d’O02 et l’accord
+          d’ouverture. Générateur de données fictives et mesures de charge.
+          [Périmètre B4](docs/AUDIT_MISSION_05_A.md#proposition-de-réalisation-du-lot-b)
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
@@ -131,7 +134,12 @@ de protection des données.
       opérationnelles nécessaires, notamment la mission 09.
 - [ ] Livrer la PWA et les notifications push dans la v0.2. Prévoir
       l’installation guidée Android et iOS, le consentement aux
-      notifications et une connexion persistante, sécurisée et révocable.
+      notifications et une connexion persistante, sécurisée et révocable,
+      avec expiration après 30 jours d’inactivité. Dans les calendriers
+      dynamiques et la PWA, vérifier que les interactions utilisateur
+      prolongent la session et que les rafraîchissements automatiques
+      ne modifient pas l’échéance. Tester la reprise de session dans
+      la PWA installée sur Android et iOS.
       Inclure l’icône du navigateur (favicon, report E-A02) avec les
       icônes d’installation.
 
@@ -155,6 +163,8 @@ Priorité : favoriser durablement l'adoption.
 - [ ] Configuration de l'adresse du serveur.
 - [ ] Étude des modalités de distribution.
 - [ ] Authentification à deux facteurs des agents.
+- [ ] Étudier les passkeys, la gestion avancée des appareils connectés et
+      les politiques de sécurité avancées après la v0.2.
 
 ## v0.3.1 — Faciliter les déclarations
 

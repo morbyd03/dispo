@@ -3,9 +3,11 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.models import Group
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
+from django.contrib.admin.utils import unquote
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.shortcuts import redirect
+from django.views.decorators.debug import sensitive_variables
 from .autorisations import GROUPE_ADMINISTRATEURS, permissions_catalogue
 from .identites import comptes_par_email, identifiants_par_email, verifier_identifiant_numerique_unique
 
@@ -197,6 +199,12 @@ class UtilisateurTechniqueAdmin(UserAdmin):
         champs = {
             "username", "email", "is_active", "is_staff", "is_superuser", "groups", "user_permissions",
         }.intersection(form.changed_data)
+        if not change and form.instance.has_usable_password():
+            revoquer_acces_compte(form.instance.pk, changement_requis=True, mot_de_passe_administre=True)
+            journaliser(
+                auteur=request.user, action="compte.modifier_securite_technique", objet=form.instance,
+                details={"champs": ["password"], "changement_requis": True},
+            )
         if change and champs:
             revoquer_acces_compte(form.instance.pk)
             journaliser(
@@ -225,18 +233,39 @@ class UtilisateurTechniqueAdmin(UserAdmin):
 
         return super().has_change_permission(request, obj)
 
+    @sensitive_variables("ancien")
     def user_change_password(self, request, id, form_url=""):
+        identifiant = unquote(id)
         if ProfilAgent.objects.filter(
-            utilisateur_id=id
+            utilisateur_id=identifiant
         ).exists():
             raise PermissionDenied(
                 "Les mots de passe des agents doivent etre "
                 "geres par les procedures dediees."
             )
 
-        return super().user_change_password(
-            request, id, form_url
-        )
+        if request.method != "POST" or str(request.user.pk) == identifiant:
+            return super().user_change_password(request, id, form_url)
+        with transaction.atomic():
+            cible = self.get_object(request, identifiant)
+            ancien = cible.password if cible else None
+            reponse = super().user_change_password(request, id, form_url)
+            if cible is not None:
+                cible.refresh_from_db(fields=["password"])
+                if cible.password != ancien:
+                    provisoire = cible.has_usable_password()
+                    revoquer_acces_compte(
+                        cible.pk, changement_requis=True if provisoire else None,
+                        mot_de_passe_administre=True if provisoire else None,
+                    )
+                    journaliser(
+                        auteur=request.user, action="compte.modifier_securite_technique", objet=cible,
+                        details={
+                            "champs": ["password"], "sessions_revoquees": True,
+                            "reconnexion_requise": provisoire, "changement_requis": provisoire,
+                        },
+                    )
+            return reponse
 
 
 admin.site.unregister(get_user_model())

@@ -5,11 +5,12 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, SetPasswordForm, UsernameField
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils import timezone
 
 from .identites import cle_matricule, comptes_par_email, comptes_par_matricule
 from .limitations_securite import atteint, cle_ip, enregistrer_tentative, lire_compteur
-from .services.securite import changement_mot_de_passe_requis
+from .models import SecuriteCompte
 
 
 def resoudre_identifiant(identifiant, technique=False):
@@ -93,10 +94,6 @@ class ConnexionTechniqueForm(LimitationConnexionMixin, AdminAuthenticationForm):
 
 class DefinitionMotDePasseForm(SetPasswordForm):
     confirmation = forms.CharField(widget=forms.HiddenInput)
-    exiger_changement = forms.BooleanField(
-        label="Exiger le changement du mot de passe à la prochaine connexion",
-        initial=True, required=False,
-    )
 
 
 class NouveauMotDePasseDifferentMixin:
@@ -105,7 +102,9 @@ class NouveauMotDePasseDifferentMixin:
         nouveau = donnees.get("new_password2")
         if (
             nouveau
-            and changement_mot_de_passe_requis(self.user.pk)
+            and SecuriteCompte.objects.filter(utilisateur=self.user).filter(
+                Q(changement_mot_de_passe_requis=True) | Q(mot_de_passe_administre=True),
+            ).exists()
             and check_password(nouveau, self.user.password)
         ):
             self.add_error("new_password2", "Choisissez un mot de passe différent du mot de passe actuel.")

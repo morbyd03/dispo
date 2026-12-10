@@ -45,7 +45,7 @@
                 <div><dt class="provenance-habilitations">{{ libelle }} · Héritage</dt><dd>{{ initial|join:", "|default:"Aucun" }} → {{ projet|join:", "|default:"Aucun" }}</dd></div>
                 {% endfor %}
             </dl>
-            {% if cible.gagnes or cible.perdus %}<p>Les sessions du compte seront révoquées.</p>{% endif %}
+            {% if cible.sessions_revoquees %}<p>Les sessions du compte seront révoquées. Le titulaire devra se reconnecter.</p>{% endif %}
             {% if cible.changement_mot_de_passe_requis %}<p>Le titulaire devra changer son mot de passe à la connexion.</p>{% endif %}
         </details>
         {% endfor %}

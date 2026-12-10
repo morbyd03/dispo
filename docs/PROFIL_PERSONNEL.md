@@ -1,5 +1,17 @@
 # Profil personnel et demandes de validation
 
+## Première connexion
+
+Utilisez le lien d’activation envoyé à votre adresse officielle pour
+choisir votre mot de passe. Si un responsable vous transmet un mot de
+passe provisoire, connectez-vous avec celui-ci puis choisissez un secret
+différent à l’écran de changement de mot de passe.
+
+Sur un appareil personnel, **Rester connecté** permet de conserver la
+session jusqu’à 30 jours d’inactivité. Si vos droits changent, reconnectez-vous.
+Le formulaire de renouvellement s’affiche lorsqu’un remplacement du secret
+est requis.
+
 ## Parcours de l’agent
 
 Dans **Mon profil**, le crayon **Identité** ouvre les champs modifiables

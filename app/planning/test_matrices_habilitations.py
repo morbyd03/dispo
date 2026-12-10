@@ -238,6 +238,9 @@ class MatricesHabilitationsTests(BaseHabilitations, TestCase):
         self.assertFalse(ConfirmationHabilitations.objects.exists())
 
     def test_gain_sensible_en_lot_revoque_et_exige_le_changement(self):
+        cible = self.cible.utilisateur
+        cible.set_password("Fictif-test-administre!4567")
+        cible.save(update_fields=["password"])
         securite, _ = SecuriteCompte.objects.get_or_create(utilisateur=self.cible.utilisateur)
         securite.mot_de_passe_administre = True
         securite.save()

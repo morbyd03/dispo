@@ -437,7 +437,7 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif, choix_disponibilites=N
             from .ecritures_disponibilites import effacer_futur_a_la_reactivation
             effacer_futur_a_la_reactivation(auteur, profil, reference, identifiant)
 
-    changement_requis = actif and compte_privilegie(utilisateur) and SecuriteCompte.objects.filter(
+    changement_requis = actif and utilisateur.has_usable_password() and compte_privilegie(utilisateur) and SecuriteCompte.objects.filter(
         utilisateur=utilisateur, mot_de_passe_administre=True,
     ).exists()
     configure = administrateurs_actifs().exists()
@@ -456,6 +456,11 @@ def modifier_statut_agent(*, auteur_id, profil_id, actif, choix_disponibilites=N
         details={
             "avant": ancien_statut,
             "apres": actif,
+            "sessions_revoquees": True,
+            "reconnexion_requise": actif,
+            "changement_requis": actif and SecuriteCompte.objects.filter(
+                utilisateur=utilisateur, changement_mot_de_passe_requis=True,
+            ).exists(),
         },
     )
 

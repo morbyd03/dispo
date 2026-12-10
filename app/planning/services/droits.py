@@ -134,18 +134,22 @@ def calculer_consequences(cibles, avant):
                 origines.append((droit.libelle, avant_profil, apres_profil))
         if gagnes or perdus:
             a_revoquer.append(utilisateur.pk)
-        if sensibilite_habilitations(gagnes):
+        if utilisateur.has_usable_password() and sensibilite_habilitations(gagnes):
             nouveaux_sensibles.append(utilisateur.pk)
         consequences.append({
             "utilisateur": utilisateur, "gagnes": sorted(gagnes), "perdus": sorted(perdus),
             "conserves": sorted(initial & final), "provenances": origines,
+            "sessions_revoquees": bool(gagnes or perdus),
         })
     changement_requis = set(SecuriteCompte.objects.filter(
         utilisateur_id__in=nouveaux_sensibles, mot_de_passe_administre=True,
     ).values_list("utilisateur_id", flat=True))
     revoquer_acces_comptes(a_revoquer, changement_requis_ids=changement_requis)
+    obligations = set(SecuriteCompte.objects.filter(
+        utilisateur_id__in=a_revoquer, changement_mot_de_passe_requis=True,
+    ).values_list("utilisateur_id", flat=True))
     for ligne in consequences:
-        ligne["changement_mot_de_passe_requis"] = ligne["utilisateur"].pk in changement_requis
+        ligne["changement_mot_de_passe_requis"] = ligne["utilisateur"].pk in obligations
     return consequences
 
 
@@ -367,13 +371,19 @@ def appliquer_operation(auteur, operation, *, request=None, apercu=False, identi
                 choix_disponibilites=choix, identifiant=identifiant,
             )
             apres = {"compte": nom, "etat": "Actif" if actif else "Désactivé", "sessions": "Révoquées"}
+            if actif:
+                apres["reconnexion"] = "Nécessaire"
             if actif and changement_mot_de_passe_requis(cible.pk):
                 apres["changement de mot de passe à la connexion"] = "Obligatoire"
             return [], {"compte": nom, "etat": "Actif" if cible.is_active else "Désactivé"}, apres
         exiger_gestion_compte(auteur, cible, cat.REVOCATION)
         revoquer_acces_compte(cible.pk)
-        journaliser(auteur=auteur, action="compte.revoquer_sessions", objet=agent)
-        return [], None, {"compte": nom, "sessions": "Révoquées"}
+        journaliser(auteur=auteur, action="compte.revoquer_sessions", objet=agent,
+                    details={"sessions_revoquees": True, "reconnexion_requise": cible.is_active})
+        apres = {"compte": nom, "sessions": "Révoquées"}
+        if cible.is_active:
+            apres["reconnexion"] = "Nécessaire"
+        return [], None, apres
 
     exiger_administrateur_dispo(auteur)
     configure = administrateurs_actifs().exists()
@@ -455,4 +465,16 @@ def confirmer_operation(*, auteur_id, identifiant, request=None):
     if brouillon.operation["type"] == "courriel" and request is None:
         raise ValidationError("La demande d’envoi doit être confirmée depuis la fiche.")
     brouillon.delete()
-    return appliquer_operation(auteur, brouillon.operation, request=request, identifiant=identifiant)
+    resultat = appliquer_operation(auteur, brouillon.operation, request=request, identifiant=identifiant)
+    if brouillon.operation["type"] in {"agent", "profil", "attributions", "lot"}:
+        JournalAction.objects.bulk_create([
+            JournalAction(**valeurs_action(
+                auteur=auteur, action="compte.revoquer_sessions_habilitations", objet=ligne["utilisateur"],
+                details={
+                    "sessions_revoquees": True, "reconnexion_requise": True,
+                    "changement_requis": ligne["changement_mot_de_passe_requis"],
+                },
+            ))
+            for ligne in resultat[0] if ligne["sessions_revoquees"]
+        ])
+    return resultat

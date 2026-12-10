@@ -4,10 +4,11 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.views import LoginView
 from django.db import connection, OperationalError
-from django.test import TransactionTestCase
+from django.test import Client, TransactionTestCase
 from django.urls import reverse
 
 from .securite_sessions import CLE_VERSION_SESSION
+from .models import SecuriteCompte
 from .services.securite import revoquer_acces_compte
 
 
@@ -65,6 +66,25 @@ class SecuriteAdminTechniqueTests(TransactionTestCase):
             "_auth_user_id",
             self.client.session,
         )
+
+    def test_mot_de_passe_technique_defini_par_un_tiers_est_provisoire(self):
+        cible = get_user_model().objects.create_superuser(
+            username="autre_technique", password=self.mot_de_passe,
+        )
+        ancien = Client()
+        ancien.force_login(cible)
+        self.connecter()
+        temporaire = "Temporaire-Technique!9832"
+        reponse = self.client.post(reverse("admin:auth_user_password_change", args=[cible.pk]), {
+            "password1": temporaire, "password2": temporaire, "usable_password": "true",
+        }, secure=True)
+        self.assertEqual(reponse.status_code, 302)
+        securite = SecuriteCompte.objects.get(utilisateur=cible)
+        self.assertTrue(securite.mot_de_passe_administre and securite.changement_mot_de_passe_requis)
+        self.assertEqual(ancien.get(reverse("admin:index"), secure=True).status_code, 302)
+        self.assertRedirects(ancien.post(reverse("login"), {
+            "username": cible.username, "password": temporaire,
+        }, secure=True), reverse("changer_mot_de_passe"), fetch_redirect_response=False)
 
     def test_authentification_technique_transactionnelle(self):
         original = ModelBackend.authenticate

@@ -8,7 +8,7 @@ from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 
-from .autorisations import compte_privilegie, habilitations_requete
+from .autorisations import habilitations_requete
 from .models import SecuriteCompte
 from .services.securite import version_securite_compte
 
@@ -19,9 +19,8 @@ CLE_PERSISTANCE_SESSION = "dispo_session_persistante"
 
 
 def configurer_duree_session(request, user, rester_connecte=False):
-    privilegie = compte_privilegie(user)
-    persistante = rester_connecte and not privilegie
-    if privilegie:
+    persistante = rester_connecte and not user.is_superuser
+    if user.is_superuser:
         duree = settings.DISPO_SESSION_PRIVILEGIEE
     elif persistante:
         duree = settings.DISPO_SESSION_PERSISTANTE
@@ -52,7 +51,7 @@ def lire_etat_session(utilisateur):
     ).first() or (0, False)
 
 
-def session_securite_valide(request, *, etat=None, lecture_http=False):
+def session_securite_valide(request, *, etat=None):
     utilisateur = request.user
 
     if not utilisateur.is_authenticated:
@@ -74,10 +73,20 @@ def session_securite_valide(request, *, etat=None, lecture_http=False):
     ):
         return False
 
-    if not request.session.get(CLE_PERSISTANCE_SESSION):
-        return True
-    droits = habilitations_requete(request) if lecture_http else None
-    return not compte_privilegie(utilisateur, droits=droits)
+    return not (utilisateur.is_superuser and request.session.get(CLE_PERSISTANCE_SESSION))
+
+
+def navigation_utilisateur(request):
+    """Les requêtes de fond et les préchargements ne prolongent pas la session."""
+    if request.method not in {"GET", "POST"} or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return False
+    if any(request.headers.get(nom) for nom in ("Sec-Purpose", "Purpose")):
+        return False
+    mode = request.headers.get("Sec-Fetch-Mode")
+    if mode is not None:
+        return mode == "navigate"
+    # Les navigateurs anciens ne fournissent pas toujours Fetch Metadata.
+    return "text/html" in request.headers.get("Accept", "")
 
 
 def actualiser_utilisateur_session(request):
@@ -133,7 +142,7 @@ class VerificationSecuriteSessionMiddleware:
             if request.method in {"GET", "HEAD"}:
                 habilitations_requete(request)
             etat = lire_etat_session(utilisateur)
-            if session_securite_valide(request, etat=etat, lecture_http=True):
+            if session_securite_valide(request, etat=etat):
                 request._dispo_changement_requis = etat[1]
             else:
                 logout(request)
@@ -141,7 +150,19 @@ class VerificationSecuriteSessionMiddleware:
         elif "_auth_user_id" in request.session:
             logout(request)
 
-        return self.get_response(request)
+        reponse = self.get_response(request)
+        if (
+            reponse.status_code < 400
+            and getattr(request, "_dispo_navigation_utilisateur", False)
+            and request.user.is_authenticated
+            and not request.user.is_superuser
+            and request.session.get(CLE_PERSISTANCE_SESSION)
+        ):
+            expiration = int(timezone.now().timestamp()) + settings.DISPO_SESSION_PERSISTANTE
+            if expiration > request.session[CLE_EXPIRATION_SESSION]:
+                request.session[CLE_EXPIRATION_SESSION] = expiration
+                request.session.set_expiry(datetime.fromtimestamp(expiration, fuseau.utc))
+        return reponse
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         exceptions = {
@@ -156,4 +177,6 @@ class VerificationSecuriteSessionMiddleware:
             reponse = redirect("changer_mot_de_passe")
             add_never_cache_headers(reponse)
             return reponse
+        if request.user.is_authenticated and request.session.get(CLE_PERSISTANCE_SESSION):
+            request._dispo_navigation_utilisateur = navigation_utilisateur(request)
         return None

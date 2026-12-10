@@ -23,7 +23,7 @@ from django.utils.http import urlsafe_base64_encode
 from .autorisations import GROUPE_ADMINISTRATEURS
 from .migrations import _declencheurs_matricules_0023 as protection_matricules
 from .journalisation_securite import MasquerLiensRecuperation
-from .limitations_securite import adresse_client, purger_compteurs_securite
+from .limitations_securite import adresse_client
 from .models import (
     CompteurSecurite, Competence, CompetenceAgent, DemandeRecuperation, Disponibilite,
     JournalAction, ProfilAgent, SecuriteCompte, StatutDisponibilite,
@@ -152,8 +152,54 @@ class ConnexionDispoTests(TestCase):
         self.assertEqual(connexion(Client(), "073").status_code, 200)
         self.assertEqual(CompteurSecurite.objects.get(pk=cle).expire_le, expiration)
         with patch("django.utils.timezone.now", return_value=expiration + timedelta(seconds=1)):
-            self.assertEqual(purger_compteurs_securite(), 1)
             self.assertEqual(connexion(Client(), self.agent.username).status_code, 302)
+            self.assertEqual(CompteurSecurite.objects.get(pk=cle).expire_le, expiration)
+
+    def test_seuil_par_defaut_et_nouvelle_fenetre_sans_purge(self):
+        debut = timezone.now()
+        cle = f"connexion:compte:{self.agent.pk}"
+        with patch("django.utils.timezone.now", return_value=debut):
+            for i in range(10):
+                identifiant = ("73", self.agent.email)[i % 2]
+                self.assertEqual(connexion(Client(), identifiant, "errone").status_code, 200)
+        expiration = debut + timedelta(minutes=5)
+        self.assertEqual(CompteurSecurite.objects.get(pk=cle).expire_le, expiration)
+        with patch("django.utils.timezone.now", return_value=expiration - timedelta(seconds=1)):
+            self.assertEqual(connexion(Client(), self.agent.email).status_code, 200)
+        with patch("django.utils.timezone.now", return_value=expiration):
+            self.assertEqual(connexion(Client(), "73", "errone").status_code, 200)
+            compteur = CompteurSecurite.objects.get(pk=cle)
+            self.assertEqual((compteur.nombre, compteur.expire_le), (1, expiration + timedelta(minutes=15)))
+            self.assertEqual(connexion(Client(), self.agent.email).status_code, 302)
+
+    def test_sessions_persistantes_glissantes_ordinaires_et_administrateur_dispo(self):
+        groupe, _ = Group.objects.get_or_create(name=GROUPE_ADMINISTRATEURS)
+        route = reverse("mon_profil")
+        debut = timezone.now()
+        for administrateur in (False, True):
+            with self.subTest(administrateur=administrateur):
+                if administrateur:
+                    self.agent.groups.add(groupe)
+                client = Client()
+                with patch("django.utils.timezone.now", return_value=debut):
+                    self.assertEqual(connexion(client, self.agent.email, persistante=True).status_code, 302)
+                for jours in (29, 58):
+                    with patch("django.utils.timezone.now", return_value=debut + timedelta(days=jours)):
+                        expiration = client.session[CLE_EXPIRATION_SESSION]
+                        for entetes in (
+                            {"HTTP_SEC_FETCH_MODE": "cors", "HTTP_ACCEPT": "text/html"},
+                            {"HTTP_SEC_FETCH_MODE": "navigate", "HTTP_SEC_PURPOSE": "prefetch"},
+                        ):
+                            reponse = client.get(route, secure=True, **entetes)
+                            self.assertNotIn(settings.SESSION_COOKIE_NAME, reponse.cookies)
+                        self.assertEqual(client.session[CLE_EXPIRATION_SESSION], expiration)
+                        reponse = client.get(route, secure=True, HTTP_SEC_FETCH_MODE="navigate")
+                        expiration = int((debut + timedelta(days=jours + 30)).timestamp())
+                        self.assertEqual(client.session[CLE_EXPIRATION_SESSION], expiration)
+                        self.assertIn(settings.SESSION_COOKIE_NAME, reponse.cookies)
+                with patch("django.utils.timezone.now", return_value=debut + timedelta(days=88)):
+                    self.assertEqual(client.get(route, secure=True, HTTP_SEC_FETCH_MODE="navigate").status_code, 302)
+                    self.assertNotIn(SESSION_KEY, client.session)
 
     @override_settings(DISPO_CONNEXION_SEUIL_COMPTE=1)
     def test_compteur_partage_avec_admin_technique(self):
@@ -205,9 +251,14 @@ class ConnexionDispoTests(TestCase):
 
         self.agent.is_staff = self.agent.is_superuser = True
         self.agent.save(update_fields=["is_staff", "is_superuser"])
-        for technique in (False, True):
-            reponse = connexion(Client(), self.agent.username, technique=technique, persistante=True)
-            self.assertFalse(reponse.cookies[settings.SESSION_COOKIE_NAME]["max-age"])
+        debut = timezone.now()
+        with patch("django.utils.timezone.now", return_value=debut):
+            for technique in (False, True):
+                client = Client()
+                reponse = connexion(client, self.agent.username, technique=technique, persistante=True)
+                self.assertFalse(reponse.cookies[settings.SESSION_COOKIE_NAME]["max-age"])
+                self.assertEqual(client.session[CLE_EXPIRATION_SESSION],
+                                 int(debut.timestamp()) + settings.DISPO_SESSION_PRIVILEGIEE)
 
     def test_deconnexion_locale_puis_globale_et_journal(self):
         client_a = Client()
@@ -244,7 +295,7 @@ class MotsDePasseAgentsTests(TestCase):
         reponse = (client or self.client).get(self.route, secure=True)
         self.assertEqual(reponse.status_code, 200)
         self.assertIn("no-store", reponse["Cache-Control"])
-        self.assertTrue(reponse.context["form"]["exiger_changement"].value())
+        self.assertNotIn("exiger_changement", reponse.context["form"].fields)
         return reponse.context["form"]["confirmation"].value()
 
     def definir(self, confirmation, *, mot_de_passe=TEMPORAIRE, second=None, obliger=True, client=None):
@@ -308,7 +359,7 @@ class MotsDePasseAgentsTests(TestCase):
         self.agent.refresh_from_db()
         self.assertFalse(self.agent.is_active)
         self.assertTrue(self.agent.check_password(TEMPORAIRE))
-        self.assertFalse(SecuriteCompte.objects.get(utilisateur=self.agent).changement_mot_de_passe_requis)
+        self.assertTrue(SecuriteCompte.objects.get(utilisateur=self.agent).changement_mot_de_passe_requis)
         reponse = self.definir(confirmation, mot_de_passe=NOUVEAU)
         self.assertContains(reponse, "le compte a changé")
 
@@ -336,7 +387,10 @@ class MotsDePasseAgentsTests(TestCase):
         self.assertFalse(generateur_jetons_compte.check_token(self.agent, ancien_jeton))
         self.assertEqual(autre.get(reverse("mon_profil"), secure=True).status_code, 302)
         journal = JournalAction.objects.get(action="agent.definir_mot_de_passe", auteur=self.admin)
-        self.assertEqual(journal.details, {"utilisateur_id": self.agent.pk, "changement_requis": False})
+        self.assertEqual(journal.details, {
+            "utilisateur_id": self.agent.pk, "changement_requis": True,
+            "sessions_revoquees": True, "reconnexion_requise": True,
+        })
 
     def test_refus_techniques_autoadministration_delegation_et_csrf(self):
         Qualifier = get_user_model()
@@ -370,6 +424,35 @@ class MotsDePasseAgentsTests(TestCase):
         }, secure=True).status_code, 302)
         self.assertFalse(SecuriteCompte.objects.get(utilisateur=self.agent).changement_mot_de_passe_requis)
         self.assertEqual(connexion(client, self.agent.username, NOUVEAU).status_code, 302)
+
+    def test_secret_administre_facultatif_ancien_ne_peut_pas_etre_reutilise(self):
+        self.agent.set_password(TEMPORAIRE)
+        self.agent.save(update_fields=["password"])
+        securite = SecuriteCompte.objects.create(utilisateur=self.agent, mot_de_passe_administre=True)
+        client = Client()
+        connexion(client, self.agent.username, TEMPORAIRE)
+        changer = reverse("changer_mot_de_passe")
+        donnees = {"new_password1": TEMPORAIRE, "new_password2": TEMPORAIRE}
+        self.assertContains(client.post(changer, {"old_password": TEMPORAIRE, **donnees}, secure=True),
+                            "Choisissez un mot de passe différent")
+        self.agent.refresh_from_db()
+        lien = reverse("password_reset_confirm", kwargs={
+            "uidb64": urlsafe_base64_encode(force_bytes(self.agent.pk)),
+            "token": generateur_jetons_compte.make_token(self.agent),
+        })
+        recuperation = Client()
+        destination = recuperation.get(lien, secure=True)["Location"]
+        self.assertContains(recuperation.post(destination, donnees, secure=True),
+                            "Choisissez un mot de passe différent")
+        securite.refresh_from_db()
+        self.assertTrue(securite.mot_de_passe_administre)
+        self.assertFalse(securite.changement_mot_de_passe_requis)
+        self.assertEqual(recuperation.post(destination, {
+            "new_password1": NOUVEAU, "new_password2": NOUVEAU,
+        }, secure=True).status_code, 302)
+        securite.refresh_from_db()
+        self.assertFalse(securite.mot_de_passe_administre or securite.changement_mot_de_passe_requis)
+        self.assertEqual(client.get(reverse("mon_profil"), secure=True).status_code, 302)
 
     def test_administrateur_fonctionnel_restreint_aux_comptes_ordinaires(self):
         administrateur = get_user_model().objects.create_user(username="administrateur-dispo")

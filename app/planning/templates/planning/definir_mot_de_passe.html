@@ -4,9 +4,7 @@
 {% block titre_formulaire %}Définir un mot de passe{% endblock %}
 {% block description_formulaire %}
     <p class="dispo-texte-secondaire">Compte de {{ agent.get_full_name|default:agent.username }} ({{ agent.username }}).</p>
-    {% if changement_requis %}
-        <p>Un changement est déjà exigé. Seul l’agent peut lever cette obligation en choisissant son mot de passe.</p>
-    {% endif %}
+    <p>Le titulaire devra remplacer ce mot de passe provisoire à sa prochaine connexion. Privilégiez le lien par e-mail s’il peut accéder à sa messagerie.</p>
 {% endblock %}
 {% block libelle_enregistrement %}Définir le mot de passe{% endblock %}
 {% block annulation_formulaire %}

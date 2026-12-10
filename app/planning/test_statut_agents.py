@@ -69,7 +69,10 @@ class StatutAgentTests(TestCase):
         self.assertEqual(journal.objet_id, self.profil.pk)
         self.assertEqual(
             journal.details,
-            {"avant": True, "apres": False},
+            {
+                "avant": True, "apres": False, "sessions_revoquees": True,
+                "reconnexion_requise": False, "changement_requis": False,
+            },
         )
 
         self.modifier(True)

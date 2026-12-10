@@ -12,7 +12,7 @@ from ..models import SecuriteCompte
 from .droits import empreinte_droits_agent, etat_securite, empreinte as empreinte_droits
 from .agents import charger_auteur
 from .journal import journaliser
-from .securite import changement_mot_de_passe_requis, revoquer_acces_compte
+from .securite import revoquer_acces_compte
 
 
 SIGNATURE = "planning.definition_mot_de_passe"
@@ -51,7 +51,6 @@ def preparer_mot_de_passe_agent(auteur, profil, donnees):
     return preparer_operation(auteur_id=auteur.pk, operation={
         "type": "mot_de_passe", "agent": profil.pk,
         "mot_de_passe_hache": make_password(donnees["new_password1"]),
-        "changement_requis": donnees["exiger_changement"] or changement_mot_de_passe_requis(profil.utilisateur_id),
     })
 
 
@@ -59,16 +58,17 @@ def preparer_mot_de_passe_agent(auteur, profil, donnees):
 def appliquer_mot_de_passe(auteur, profil, operation):
     cible = profil.utilisateur
     exiger_gestion_compte(auteur, cible, cat.MOT_DE_PASSE)
-    changement_requis = operation["changement_requis"]
     cible.password = operation["mot_de_passe_hache"]
     cible.save(update_fields=["password"])
-    revoquer_acces_compte(cible.pk, changement_requis=changement_requis, mot_de_passe_administre=True)
+    revoquer_acces_compte(cible.pk, changement_requis=True, mot_de_passe_administre=True)
     journaliser(auteur=auteur, action="agent.definir_mot_de_passe", objet=profil, details={
-        "utilisateur_id": cible.pk, "changement_requis": changement_requis,
+        "utilisateur_id": cible.pk, "changement_requis": True,
+        "sessions_revoquees": True, "reconnexion_requise": True,
     })
     return [], None, {
         "compte": cible.get_full_name() or cible.username,
-        "mot de passe": "Remplacé",
-        "changement à la connexion": "Obligatoire" if changement_requis else "Facultatif",
+        "mot de passe": "Provisoire",
+        "changement à la connexion": "Obligatoire",
+        "reconnexion": "Nécessaire",
         "sessions": "Révoquées",
     }

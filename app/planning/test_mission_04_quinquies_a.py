@@ -139,12 +139,13 @@ class MissionQuinquiesTests(BaseHabilitations, TestCase):
         self.assertTrue(cible.check_password(mot_de_passe))
         from .services.verification_email import preparer_changement_email
 
-        demande = preparer_changement_email(
-            auteur_id=cible.pk, valeur="nouvelle@example.test", mot_de_passe=mot_de_passe,
-        )
-        self.assertEqual(demande.etat, "verification")
+        self.assertTrue(SecuriteCompte.objects.get(utilisateur=cible).changement_mot_de_passe_requis)
+        with self.assertRaises(PermissionDenied):
+            preparer_changement_email(
+                auteur_id=cible.pk, valeur="nouvelle@example.test", mot_de_passe=mot_de_passe,
+            )
         self.accorder(self.cible)
-        self.assertFalse(SecuriteCompte.objects.get(utilisateur=cible).changement_mot_de_passe_requis)
+        self.assertTrue(SecuriteCompte.objects.get(utilisateur=cible).changement_mot_de_passe_requis)
         self.appliquer(self.operation_agent(administrateur_dispo=True))
         self.assertTrue(SecuriteCompte.objects.get(utilisateur=cible).changement_mot_de_passe_requis)
         with self.assertRaises(PermissionDenied):
@@ -161,6 +162,10 @@ class MissionQuinquiesTests(BaseHabilitations, TestCase):
         }, secure=True).status_code, 302)
         etat = SecuriteCompte.objects.get(utilisateur=cible)
         self.assertFalse(etat.mot_de_passe_administre or etat.changement_mot_de_passe_requis)
+        demande = preparer_changement_email(
+            auteur_id=cible.pk, valeur="nouvelle@example.test", mot_de_passe=mot_de_passe + "propre",
+        )
+        self.assertEqual(demande.etat, "verification")
         self.assertEqual(client.get(reverse("liste_habilitations"), secure=True).status_code, 200)
         self.assertEqual(self.client.get(url, secure=True).status_code, 403)
 

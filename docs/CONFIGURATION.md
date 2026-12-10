@@ -58,17 +58,17 @@ activés par défaut.
 
 | Variable | Valeur initiale | Limite de configuration | Effet |
 |---|---:|---:|---|
-| DISPO_CONNEXION_SEUIL_COMPTE | 5 | 1 000 | Échecs par compte |
+| DISPO_CONNEXION_SEUIL_COMPTE | 10 | 1 000 | Échecs par compte |
 | DISPO_CONNEXION_SEUIL_IP | 100 | 10 000 | Échecs par source, avec marge pour une connexion partagée |
 | DISPO_CONNEXION_FENETRE | 900 | 86 400 | Fenêtre des échecs, en secondes |
-| DISPO_CONNEXION_BLOCAGE | 900 | 86 400 | Blocage à partir de l’échec au seuil, en secondes |
+| DISPO_CONNEXION_BLOCAGE | 300 | 86 400 | Blocage à partir de l’échec au seuil, en secondes |
 | DISPO_COURRIEL_SEUIL_DESTINATAIRE | 3 | 1 000 | Demandes publiques par adresse ou administratives par cible, compteurs séparés |
 | DISPO_COURRIEL_SEUIL_IP | 30 | 10 000 | Demandes publiques par source |
 | DISPO_COURRIEL_SEUIL_ADMIN | 100 | 10 000 | Envois administratifs par auteur, pour plusieurs agents |
 | DISPO_COURRIEL_FENETRE | 900 | 86 400 | Fenêtre des demandes et envois, en secondes |
-| DISPO_SESSION_NAVIGATEUR | 43 200 | 86 400 | Durée maximale d’une session navigateur ordinaire, en secondes |
-| DISPO_SESSION_PRIVILEGIEE | 28 800 | 86 400 | Durée maximale d’une session privilégiée, en secondes |
-| DISPO_SESSION_PERSISTANTE | 2 592 000 | 7 776 000 | Durée maximale d’une session persistante, en secondes |
+| DISPO_SESSION_NAVIGATEUR | 43 200 | 86 400 | Plafond absolu de la session navigateur, en secondes |
+| DISPO_SESSION_PRIVILEGIEE | 28 800 | 86 400 | Plafond absolu du superutilisateur technique Django, en secondes |
+| DISPO_SESSION_PERSISTANTE | 2 592 000 | 7 776 000 | Délai glissant d’inactivité de la session persistante, en secondes |
 
 Les valeurs sont des entiers strictement positifs, vérifiés au démarrage.
 La durée privilégiée doit être inférieure ou égale à la durée navigateur,

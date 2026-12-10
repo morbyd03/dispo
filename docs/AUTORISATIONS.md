@@ -199,9 +199,11 @@ des titulaires en bloc. Les droits sont recalculés après l’écriture
 provisoire avant l’annulation de la prévisualisation.
 
 La protection d’un compte dépend de ses droits sensibles actuels et de son
-statut technique ou administrateur. Un compte dont le mot de passe a été
-défini par un tiers peut recevoir de nouveaux droits. Un gain sensible
-exige un changement personnel avant leur utilisation.
+statut technique ou administrateur. L’aperçu indique les sessions qui
+seront révoquées et la reconnexion attendue. Un titulaire au mot de passe
+personnel se reconnecte avec son secret. Un gain sensible exige le
+renouvellement d’un ancien secret administré encore utilisable. Toute
+obligation légitime en cours est conservée.
 [Sécurité des comptes](SECURITE_COMPTES.md)
 
 

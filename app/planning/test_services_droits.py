@@ -4,7 +4,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import Client, TestCase
+from django.urls import reverse
 
 from . import catalogue_habilitations as cat
 from .autorisations import (
@@ -158,6 +159,8 @@ class ServicesDroitsTests(BaseHabilitations, TestCase):
         self.appliquer(self.operation_agent(delegations=[]))
         self.assertFalse(compte_privilegie(cible))
         exiger_gestion_compte(self.admin.utilisateur, cible, cat.MOT_DE_PASSE)
+        cible.set_password("Fictif-test-administre!4567")
+        cible.save(update_fields=["password"])
         SecuriteCompte.objects.filter(utilisateur=cible).update(mot_de_passe_administre=True)
         brouillon, (lignes, _, _) = self.preparer(commande)
         self.assertTrue(lignes[0]["changement_mot_de_passe_requis"])
@@ -175,7 +178,9 @@ class ServicesDroitsTests(BaseHabilitations, TestCase):
         self.assertFalse(a_habilitation(self.cible.utilisateur, cat.CONSULTER))
         self.confirmer(brouillon)
         self.assertTrue(a_habilitation(self.cible.utilisateur, cat.CONSULTER))
-        self.assertEqual(JournalAction.objects.get().auteur, self.admin.utilisateur)
+        self.assertEqual(
+            JournalAction.objects.get(action="agent.modifier_droits").auteur, self.admin.utilisateur,
+        )
 
     def test_fausse_permission_et_groupe_mixte_non_attribuables(self):
         profil = self.creer_profil("Ordinaires", cat.CONSULTER)
@@ -189,6 +194,9 @@ class ServicesDroitsTests(BaseHabilitations, TestCase):
         # Une attribution inopérante devient sensible seulement avec son prérequis.
         profil = self.creer_profil("Qualification ciblée", cat.QUALIFICATION_AJOUT)
         self.appliquer(self.operation_agent(profils=[profil.pk]))
+        cible = self.cible.utilisateur
+        cible.set_password("Fictif-test-administre!4567")
+        cible.save(update_fields=["password"])
         SecuriteCompte.objects.filter(utilisateur=self.cible.utilisateur).update(mot_de_passe_administre=True)
         self.assertFalse(compte_privilegie(self.cible.utilisateur))
         operation = self.operation_profil(
@@ -199,6 +207,40 @@ class ServicesDroitsTests(BaseHabilitations, TestCase):
         self.assertFalse(SecuriteCompte.objects.get(utilisateur=self.cible.utilisateur).changement_mot_de_passe_requis)
         self.confirmer(brouillon)
         self.assertTrue(SecuriteCompte.objects.get(utilisateur=self.cible.utilisateur).changement_mot_de_passe_requis)
+
+    def test_o02_secret_personnel_droits_directs_heritage_et_provenance(self):
+        from .test_authentification import MOT_DE_PASSE, connexion
+
+        cible = self.cible.utilisateur
+        cible.set_password(MOT_DE_PASSE)
+        cible.save(update_fields=["password"])
+        profil = self.creer_profil("Disponibilités O02", cat.DISPONIBILITES_AUTRUI)
+        route = reverse("mon_profil")
+        clients = [Client(), Client()]
+        for client in clients:
+            self.assertEqual(connexion(client, cible.username, persistante=True).status_code, 302)
+
+        lignes, _, _ = self.appliquer(self.operation_agent(
+            profils=[profil.pk], delegations=[cat.HISTORIQUE_DISPONIBILITES],
+        ))
+        self.assertTrue(lignes[0]["sessions_revoquees"])
+        self.assertFalse(lignes[0]["changement_mot_de_passe_requis"])
+        for client in clients:
+            self.assertEqual(client.get(route, secure=True).status_code, 302)
+            self.assertEqual(connexion(client, cible.username, persistante=True).status_code, 302)
+            self.assertEqual(client.get(route, secure=True).status_code, 200)
+
+        version = version_securite_compte(cible.pk)
+        lignes, _, _ = self.appliquer(self.operation_agent(
+            profils=[], delegations=[cat.DISPONIBILITES_AUTRUI, cat.HISTORIQUE_DISPONIBILITES],
+        ))
+        self.assertFalse(lignes[0]["sessions_revoquees"])
+        self.assertEqual(version_securite_compte(cible.pk), version)
+        self.assertEqual(clients[0].get(route, secure=True).status_code, 200)
+        evenement = JournalAction.objects.get(action="compte.revoquer_sessions_habilitations", objet_id=cible.pk)
+        self.assertEqual(evenement.details, {
+            "sessions_revoquees": True, "reconnexion_requise": True, "changement_requis": False,
+        })
 
     def test_attribution_collective_annule_les_ecritures_si_le_journal_echoue(self):
         profil = self.creer_profil("Qualification ciblée", cat.CONSULTER)

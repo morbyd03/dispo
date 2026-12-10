@@ -455,7 +455,14 @@ def confirmer_habilitations(request, identifiant):
         else:
             if operation["type"] == "lot":
                 request.session["matrice_terminee_" + operation["mode"]] = str(identifiant)
-            messages.success(request, "Modification enregistrée.")
+            if operation["type"] == "mot_de_passe":
+                messages.success(request, "Mot de passe provisoire enregistré. Les sessions ont été révoquées. "
+                                 "Le titulaire devra se reconnecter et changer son mot de passe.")
+            elif any(ligne["sessions_revoquees"] for ligne in resultat[0]):
+                messages.success(request, "Habilitations enregistrées. Les sessions des titulaires dont les droits "
+                                 "effectifs ont changé ont été révoquées. Ils devront se reconnecter.")
+            else:
+                messages.success(request, "Modification enregistrée.")
     return redirect(retour)
 
 
