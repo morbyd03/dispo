@@ -156,9 +156,13 @@ de protection des données.
           automatique et renouvellement de session sur activité utilisateur réelle.
       - [x] C5.1-B01 · statut système IND, migration 0036 et protections.
             [Rapport B01 et recette ciblée](docs/LIVRAISON_MISSION_05_C5_1_B01.md)
-      - [ ] C5.1-B02 · composition du brouillon hebdomadaire en mémoire.
-            Livraison technique en attente de validation humaine.
+      - [x] C5.1-B02 · composition du brouillon hebdomadaire en mémoire,
+            validée et commitée dans `acfd43f`.
             [Rapport B02](docs/LIVRAISON_MISSION_05_C5_1_B02.md)
+      - [ ] C5.1-B03 · contexte signé, confirmation transactionnelle du
+            brouillon, application des cycles et consultation des reçus.
+            Livraison technique en attente de validation humaine.
+            [Rapport B03](docs/LIVRAISON_MISSION_05_C5_1_B03.md)
     - [ ] C6 · optimiser la hauteur de la barre temporelle mobile et
           rapprocher les trois ronds du libellé de période en préservant
           les cibles tactiles. Superposer le bouton `+` sur la semaine PC,
@@ -319,3 +323,13 @@ Consulter également [la vision du projet](docs/VISION.md).
 - [x] Régénération des disponibilités fictives.
 - [x] Recette complémentaire 4/4.
 - [x] Commit B01 `c6dad7f`.
+
+### Clôture technique C5.1 — 11 décembre 2026
+
+- [x] C5.1-A : audit technique.
+- [x] C5.1-B01 : statut système IND.
+- [x] C5.1-B02 : composition en mémoire.
+- [x] C5.1-B03 : confirmation transactionnelle.
+- [ ] C5.2 : raccordement HTTP et éditeur graphique PC.
+- [ ] C5.3 : rafraîchissement et synchronisation.
+- [ ] C5.4 : intégration et recette finale.

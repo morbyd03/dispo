@@ -1,14 +1,16 @@
 """Aperçus signés et application transactionnelle des plans de B1."""
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
 from uuid import uuid4
 
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import OperationalError, transaction
+from django.db import OperationalError, connections, transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -269,8 +271,13 @@ def _journal(profil):
 
 
 def _conflit_intermediaire(profil, curseur, plan):
-    fenetres = (*plan.portee.ecritures, *plan.portee.lectures)
-    for details in _journal(profil).filter(pk__gt=curseur).values_list("details", flat=True):
+    return _journal_recoupe(profil, curseur, (*plan.portee.ecritures, *plan.portee.lectures))
+
+
+def _journal_recoupe(profil, curseur, fenetres):
+    if not fenetres:
+        return False
+    for details in _journal(profil).filter(pk__gt=curseur).values_list("details", flat=True).iterator():
         plages = [Intervalle(datetime.fromisoformat(d), datetime.fromisoformat(f)) for d, f in details["plages"]]
         bornes = [datetime.fromisoformat(b) for b in details["bornes"]]
         if any(f.intersection(p) for f in fenetres for p in plages):
@@ -312,20 +319,72 @@ def preparer_disponibilites(*, auteur_id, profil_id, commande):
 
 def _appliquer_delta(profil, plan):
     lignes = Disponibilite.objects.filter(profil=profil)
+    ordre, cycles = _ordonner_modifications(plan.modifies)
+    dates_creation = dict(lignes.filter(pk__in=cycles).values_list("pk", "cree_le")) if cycles else {}
     if plan.supprimes:
         lignes.filter(pk__in=[c.pk for c in plan.supprimes]).delete()
-    # Libérer les extérieurs et les lignes supprimées avant les déplacements.
-    for avant, apres in sorted(plan.modifies, key=lambda paire: (
-        paire[0].intervalle.intersection(paire[1].intervalle) != paire[1].intervalle
-    )):
-        lignes.filter(pk=avant.pk).update(
+    if cycles:
+        lignes.filter(pk__in=cycles).delete()
+    maintenant = timezone.now()
+    for apres in ordre:
+        lignes.filter(pk=apres.pk).update(
             debut=apres.intervalle.debut, fin=apres.intervalle.fin,
-            statut_id=apres.statut_id, modifie_le=timezone.now(),
+            statut_id=apres.statut_id, modifie_le=maintenant,
         )
+    if cycles:
+        _reinserer_cycles(lignes.db, profil.pk, cycles, dates_creation, maintenant)
     Disponibilite.objects.bulk_create([
         Disponibilite(profil=profil, debut=c.intervalle.debut, fin=c.intervalle.fin, statut_id=c.statut_id)
         for c in plan.crees
     ])
+
+
+def _ordonner_modifications(modifies):
+    """Un arc impose la libération de l'ancienne plage d'une autre ligne."""
+    modifies = sorted(modifies, key=lambda paire: paire[0].intervalle)
+    debuts = [avant.intervalle.debut for avant, _ in modifies]
+    fins = [avant.intervalle.fin for avant, _ in modifies]
+    destinations = {apres.pk: apres for _, apres in modifies}
+    dependances = {}
+    for apres in destinations.values():
+        d = bisect_right(fins, apres.intervalle.debut)
+        f = bisect_left(debuts, apres.intervalle.fin, lo=d)
+        dependances[apres.pk] = {avant.pk for avant, _ in modifies[d:f] if avant.pk != apres.pk}
+
+    cycles = {}
+    while True:
+        try:
+            ordre = tuple(TopologicalSorter(dependances).static_order())
+        except CycleError as erreur:
+            # Libérer une ligne du cycle réel. Les lignes qui en dépendent
+            # pourront ensuite être mises à jour sur place.
+            pk = min(erreur.args[1])
+            cycles[pk] = destinations[pk]
+            del dependances[pk]
+            for voisins in dependances.values():
+                voisins.discard(pk)
+        else:
+            return tuple(destinations[pk] for pk in ordre), cycles
+
+
+def _reinserer_cycles(alias, profil_id, cycles, dates_creation, modification):
+    # L'insertion ORM applique auto_now_add. Préparer les valeurs par les
+    # champs Django puis insérer explicitement le PK et la date d'origine.
+    connexion = connections[alias]
+    modele = Disponibilite._meta
+    champs = tuple(modele.get_field(nom) for nom in ("id", "profil", "debut", "fin", "statut", "cree_le", "modifie_le"))
+    table = connexion.ops.quote_name(modele.db_table)
+    colonnes = ", ".join(connexion.ops.quote_name(champ.column) for champ in champs)
+    parametres = ", ".join(["%s"] * len(champs))
+    valeurs = [
+        tuple(champ.get_db_prep_save(valeur, connexion) for champ, valeur in zip(champs, (
+            pk, profil_id, apres.intervalle.debut, apres.intervalle.fin,
+            apres.statut_id, dates_creation[pk], modification,
+        ), strict=True))
+        for pk, apres in cycles.items()
+    ]
+    with connexion.cursor() as curseur:
+        curseur.executemany(f"INSERT INTO {table} ({colonnes}) VALUES ({parametres})", valeurs)
 
 
 def _journaliser_plan(auteur, profil, type_operation, plan, reference):
@@ -395,16 +454,22 @@ def _confirmer(auteur_id, donnees, preuve, profil_id):
         plan, _, _ = _calculer(profil, auteur, droits, commande, reference, origine=origine)
     except (ErreurPlan, ErreurTemporelle, OverflowError):
         return _renouveler(auteur, profil, droits, commande, reference, origine)
+    return _enregistrer_plan(auteur, profil, commande["type"], plan, reference, donnees["id"], empreinte)
+
+
+def _enregistrer_plan(auteur, profil, operation, plan, reference, identifiant, empreinte, *, contexte=None):
     resultat = {
         "sans_effet": plan.sans_effet, "profil_id": profil.pk,
         "creations": len(plan.crees), "modifications": len(plan.modifies), "suppressions": len(plan.supprimes),
         "avertissements": [a.code for a in plan.avertissements],
     }
+    if contexte is not None:
+        resultat.update(contexte)
     if not plan.sans_effet:
         _appliquer_delta(profil, plan)
-        _journaliser_plan(auteur, profil, commande["type"], plan, reference)
+        _journaliser_plan(auteur, profil, operation, plan, reference)
     RecuDisponibilite.objects.create(
-        identifiant=donnees["id"], auteur=auteur, profil=profil, empreinte=empreinte, resultat=resultat,
+        identifiant=identifiant, auteur=auteur, profil=profil, empreinte=empreinte, resultat=resultat,
     )
     return resultat
 

@@ -1,9 +1,9 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C5.1-B02
+## Référence actuelle · Mission 05 C5.1-B03
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`c6dad7fb73f92772d4e2eaabbdffbcaead058b0f`, à 23 commits devant la
+`acfd43fdb9ddc732a45e63fd1ac1d4b393654ec9`, à 24 commits devant la
 référence locale d’origin. B2/B3, O02, B4, C0 et C1 sont validés et
 commités. Le responsable a validé C2 et les correctifs R01 à R10.
 C2 est commité. C3 et les correctifs R01 à R17 sont définitivement
@@ -13,8 +13,13 @@ C4 et C4-01 sont validés sur PC et Android physique. Le bilan est de
 C4 est commité. B01 a livré le statut système IND avec la migration 0036.
 La recette humaine et la régénération du jeu local fictif ont été validées
 avant le commit B01. B02 livre le rejeu en mémoire des intentions sur une
-semaine ISO et le delta global B1. La validation humaine de B02 précède
-toute autorisation de B03. L’index Git est vide.
+semaine ISO et le delta global B1. B02 est validée et commitée. B03 livre
+les contrats serveur de contexte initial signé, de préparation, de
+confirmation et de consultation des reçus. Le service d’écriture commun
+applique les cycles sous les déclencheurs SQLite et préserve les PK et
+dates de création. La validation humaine de B03 précède C5.2.
+L’index Git est vide et la migration de référence est 0036.
+[Livraison B03 et contrats pour C5.2](LIVRAISON_MISSION_05_C5_1_B03.md)
 [Livraison B02 et point de reprise](LIVRAISON_MISSION_05_C5_1_B02.md)
 [Rapport B01 et procédure de reprise](LIVRAISON_MISSION_05_C5_1_B01.md)
 [Livraison C4, captures et grille de recette](LIVRAISON_MISSION_05_C4.md)
@@ -2870,6 +2875,30 @@ Ne pas surdimensionner les reprises de données des versions
 intermédiaires. Maintenir les exigences de qualité,
 de sécurité et d'intégrité du produit final.
 
-Le commit `c6dad7f` clôture B01. Le rapport B02 documente la livraison
-technique de la composition hebdomadaire et la limite du service B2/B3
-face aux échanges de positions sous les déclencheurs SQLite.
+Le commit `c6dad7f` clôture B01. Le commit `acfd43f` clôture B02.
+La confirmation B03 traite la limite relevée en B02 sur les échanges
+de positions. Les tests de concurrence utilisent exclusivement des bases
+jetables, dont le chemin exact demandé dans le conteneur de recette isolé.
+
+## Validation finale C5.1 — 11 décembre 2026
+
+B01, B02 et B03 validés.
+
+Le socle serveur de l'éditeur hebdomadaire est terminé.
+Prochaine phase : C5.2, raccordement HTTP et éditeur
+graphique PC conforme à la maquette V3.
+
+Points à reprendre :
+
+- Contrats serveur documentés dans la livraison B03.
+- Gestion explicite des expirations et des conflits.
+- Conservation du brouillon en cas de résultat incertain.
+- C5.3 : surveiller la contention SQLite IMMEDIATE
+  lors des lectures régulières.
+- C5.4 : tester explicitement le changement de fuseau
+  entre ouverture et confirmation du brouillon.
+- Maintenir les garanties transactionnelles existantes.
+
+Aucune migration supplémentaire après 0036.
+Aucune modification du volume de recette nécessaire
+pour clôturer le socle serveur.
