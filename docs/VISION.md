@@ -1,93 +1,88 @@
-# Vision du projet Dispo
+# Vision du projet diSPo
 
-## Notre philosophie
+Orientation stratégique actualisée le 11 décembre 2026.
 
-Déclarer simplement, anticiper collectivement.
+## Origine et ambition
 
-Dispo est une application libre et auto-hébergée
-de gestion prévisionnelle des disponibilités des
-sapeurs-pompiers volontaires.
+diSPo est une application libre et auto-hébergée, née d'un
+besoin concret de gestion et de visibilité des disponibilités
+des sapeurs-pompiers volontaires.
 
-Le projet est né d'un besoin concret au sein
-d'un centre de secours.
+Sa première vocation est de répondre aux besoins insuffisamment
+couverts par les outils institutionnels utilisés au sein du centre.
 
-## Objectif principal
+À long terme, diSPo a vocation à devenir une plateforme modulaire,
+autonome et évolutive de gestion interne des centres de secours.
 
-Disposer d'une visibilité prévisionnelle à un mois
-sur les disponibilités des agents et la couverture
-du centre.
+La gestion des disponibilités constitue son premier module,
+mais ne définit pas exclusivement son identité.
 
-Cette visibilité doit permettre aux responsables
-d'anticiper les manques d'effectifs ou de qualifications
-et de rechercher des solutions suffisamment tôt.
+Si NexSIS évolue favorablement, cette fonctionnalité pourra
+devenir secondaire, facultative ou interconnectée, sans remettre
+en cause la pertinence générale du projet.
 
-Dispo est un outil d'aide à la préparation.
-NEXSIS demeure l'outil opérationnel de référence.
+## Philosophie
 
-## Objectifs pour les agents
+- Répondre aux besoins réels des agents et des responsables.
+- Simplifier les tâches quotidiennes.
+- Favoriser l'autonomie et la responsabilisation collective.
+- Réduire les tâches administratives répétitives.
+- Privilégier la simplicité, la fiabilité et la maintenabilité.
+- Construire progressivement le produit à partir des usages.
+- Préserver la liberté de configuration des centres.
 
-- Déclarer leurs disponibilités simplement et rapidement.
-- Consulter et modifier leurs propres déclarations.
+La première mise en service reste prioritaire.
+
+Les ambitions à long terme ne doivent pas conduire à reporter
+indéfiniment la livraison des fonctionnalités essentielles.
+
+## Complémentarité avec NexSIS
+
+diSPo est un outil complémentaire des logiciels institutionnels.
+
+Il facilite la préparation et l'organisation interne du centre,
+sans se substituer aux systèmes officiels d'alerte, d'engagement,
+de commandement et de gestion des interventions.
+
+Les informations de couverture produites par diSPo sont
+prévisionnelles. Elles ne constituent pas une garantie de
+capacité opérationnelle réelle.
+
+Toute interopérabilité doit reposer sur des interfaces
+autorisées et documentées.
+
+Aucune intégration automatique avec NexSIS n'est présumée
+disponible.
+
+## Disponibilités et responsabilisation collective
+
+Les agents doivent pouvoir :
+
+- Déclarer simplement leurs disponibilités.
+- Consulter et modifier leurs déclarations.
 - Renseigner plusieurs semaines à l'avance.
-- Visualiser le planning collectif du centre.
-- Identifier les besoins de renfort.
-- Contribuer volontairement à la couverture collective.
-- Accéder facilement à l'application depuis leur téléphone.
+- Consulter le planning collectif.
+- Identifier les périodes où leur disponibilité serait utile.
+- Accéder facilement à l'application depuis leur smartphone.
 
-## Objectifs pour les responsables
-
-- Disposer d'un annuaire des agents.
-- Gérer leurs qualifications et leurs dates de validité.
-- Identifier les périodes de couverture insuffisante.
-- Anticiper les difficultés du mois à venir.
-- Identifier les qualifications manquantes.
-- Solliciter les agents susceptibles de renforcer la couverture.
-- Suivre les déclarations restant à compléter.
-- Faciliter le report des disponibilités dans NEXSIS.
-- Identifier les modifications intervenues après ce report.
-
-## Responsabilisation collective
+Les responsables doivent disposer d'une visibilité prévisionnelle
+sur les déclarations, notamment à l'échelle du mois.
 
 La disponibilité est une information individuelle.
 La couverture est un résultat collectif.
-L'une ne doit jamais conditionner la déclaration de l'autre.
 
-Le planning prévisionnel et les indicateurs de couverture
-sont accessibles à tous les agents connectés.
+Une couverture satisfaisante ne dispense jamais un agent
+de renseigner ses disponibilités.
 
-Une couverture insuffisante doit permettre aux agents
-d'identifier les périodes pendant lesquelles leur
-disponibilité serait particulièrement utile.
+L'application distingue une indisponibilité explicitement
+déclarée d'une absence de déclaration.
 
-Une couverture satisfaisante ne doit pas conduire
-les agents à cesser de renseigner leurs disponibilités.
-
-Les indicateurs envisagés sont :
-
-- Rouge : couverture insuffisante.
-- Orange : couverture fragile.
-- Vert : couverture satisfaisante avec une marge définie.
-- Gris : couverture non évaluée.
-
-Ces indicateurs reposent sur des déclarations
-prévisionnelles et ne garantissent pas une capacité
-opérationnelle réelle.
-
-## Déclarations individuelles
-
-L'état des déclarations individuelles doit rester
-indépendant de l'état de la couverture collective.
-
-L'application doit distinguer une période non renseignée
-d'une période sans disponibilité après confirmation
-du planning individuel.
-
-Chaque agent doit pouvoir confirmer ses déclarations
-jusqu'à une date choisie et les modifier ensuite.
+La confirmation individuelle constitue une information
+distincte de la disponibilité et de la couverture.
 
 ## Bienveillance
 
-Dispo ne doit pas devenir un outil de culpabilisation
+diSPo ne doit pas devenir un outil de culpabilisation
 ou de compétition entre les agents.
 
 Le projet exclut notamment :
@@ -97,113 +92,204 @@ Le projet exclut notamment :
 - Les objectifs individuels de disponibilité imposés
   par l'application.
 
-Les rappels et relances doivent rester proportionnés
-et respecter les contraintes personnelles des agents.
+Les notifications, rappels et relances doivent rester
+proportionnés et respecter les contraintes personnelles.
 
-## Gestion des agents
+## Domaines fonctionnels
 
-Les fiches agents doivent contenir les informations
-nécessaires à la gestion prévisionnelle :
+Les domaines suivants constituent la vision cible du projet,
+sans engagement de livraison dans une version particulière.
 
-- Matricule ou identifiant.
-- Nom et prénom.
-- Grade et représentation graphique du galon.
-- Fonction éventuelle dans le centre.
+### Personnel
+
+- Annuaire, profils, grades et fonctions.
 - Qualifications et dates de validité.
-- Coordonnées nécessaires à l'utilisation de l'application.
-- État du compte.
+- Habilitations et responsabilités.
+- Gestion personnelle des informations autorisées.
+- Demandes et validations administratives selon les champs.
+- Photos de profil facultatives.
 
-L'annuaire est accessible aux agents connectés.
-
-Les coordonnées personnelles et les informations
-administratives ne doivent être accessibles qu'aux
-personnes habilitées et à l'agent concerné.
-
-Les modifications de coordonnées proposées par un agent
-sont soumises à validation administrative.
-
-Les photos de profil ne sont pas prévues actuellement.
-
-Le grade, les qualifications, la fonction et les droits
+Le grade, les qualifications, les fonctions et les droits
 informatiques constituent des notions distinctes.
 
-## Adoption mobile
+### Disponibilités
 
-L'adoption par les agents constitue une priorité.
+- Déclarations individuelles.
+- Calendriers personnels et collectifs.
+- Historique et confirmations individuelles.
+- Comparaison avec les données institutionnelles.
+- Notifications et rappels adaptés.
 
-Dispo doit être utilisable depuis un ordinateur,
-un smartphone Android ou un iPhone.
+### Couverture opérationnelle prévisionnelle
 
-Une première étape consiste à fournir une application
-web installable (PWA), suivie de clients mobiles dédiés.
+- Analyse des effectifs et qualifications mobilisables.
+- Capacités théoriques d'armement individuel et simultané.
+- Profils de couverture et objectifs configurables.
+- Identification des besoins humains et matériels.
 
-La déclaration des disponibilités doit rester rapide,
-simple et accessible.
+Voir [la conception de la couverture](CONCEPTION_COUVERTURE_OPERATIONNELLE.md).
 
-## Complémentarité avec NEXSIS
+### Parc et moyens opérationnels
 
-Dispo fournit des informations prévisionnelles destinées
-à faciliter la préparation des disponibilités.
+- Référentiel des engins.
+- Configurations d'armement.
+- Indisponibilités temporaires.
+- Remplacements et renforts matériels.
+- Affectations et historique.
 
-Il ne doit pas être considéré comme une source de vérité
-opérationnelle en temps réel.
+### Matériel et inventaires
 
-Toute éventuelle interopérabilité avec NEXSIS devra
-reposer sur des interfaces autorisées et documentées.
+- Lots opérationnels et emplacements.
+- Dotations théoriques et inventaires réels.
+- Suivi quantitatif et individualisé.
+- Numéros de série et d'inventaire.
+- QR codes, mouvements et affectations.
 
-Aucune intégration automatique n'est présumée disponible.
+### Stocks et pharmacie
 
-## Périmètre volontairement exclu
+- Consommables et déclarations de consommation.
+- Quantités disponibles et dates de péremption.
+- Besoins de réapprovisionnement.
+- Préparation des commandes et exports.
 
-Dispo n'a pas vocation à assurer :
+### Maintenance et contrôles
 
-- Le traitement des alertes.
-- La mobilisation des secours.
-- La gestion des interventions.
-- La disponibilité opérationnelle en temps réel.
-- La gestion des véhicules et des équipements.
-- La gestion de la paie et des indemnités.
-- La gestion exhaustive des ressources humaines.
-- La conservation de données médicales.
+- Contrôles périodiques et fiches de vérification.
+- Signalement des anomalies.
+- Historique des opérations.
+- Échéances et rappels.
+- Conséquences des anomalies sur les capacités matérielles.
 
-## Confidentialité et sécurité
+Voir [la conception matériel et inventaires](CONCEPTION_MATERIEL_INVENTAIRE.md).
 
-Dispo traite des données personnelles et des informations
-relatives à la disponibilité prévisionnelle des agents.
+### Agenda et vie du centre
 
-Le projet doit respecter les principes suivants :
+- Manœuvres, réunions, formations et stages.
+- Invitations et suivi des participations.
+- Événements et calendriers partagés.
+- Rappels et notifications.
+- Consultation croisée avec les disponibilités.
+
+### Services et ressources utiles
+
+- Annuaire des services.
+- Contacts et liens utiles.
+- Ressources documentaires.
+- Informations configurables par le centre.
+
+## Architecture et modularité
+
+Privilégier un monolithe Django modulaire, adapté aux
+ressources des petits centres et facile à maintenir.
+
+Les modules doivent être activables selon les besoins.
+
+La désactivation d'un module ne doit pas empêcher le
+fonctionnement des fonctionnalités indépendantes.
+
+Les modules peuvent s'enrichir mutuellement lorsqu'ils
+sont activés conjointement.
+
+Les données communes ne doivent pas être dupliquées
+inutilement entre les modules.
+
+Le socle partagé comprend notamment les agents, les
+habilitations, les qualifications, les référentiels,
+l'authentification et la journalisation.
+
+Les futurs référentiels des engins, lots, équipements et
+emplacements serviront plusieurs domaines fonctionnels.
+
+## Autonomie des centres
+
+Une instance diSPo correspond à un centre de secours.
+
+Chaque centre maîtrise sa configuration, ses référentiels,
+ses modules et ses données.
+
+Une éventuelle interconnexion ou authentification commune
+entre instances pourra être étudiée ultérieurement.
+
+La gestion de plusieurs centres dans une même instance
+n'est pas prévue.
+
+## Mobilité
+
+L'ergonomie mobile est une exigence permanente.
+
+La PWA constitue la solution privilégiée pour Android
+et iOS et fait partie du périmètre obligatoire de la v0.2.
+
+Elle doit pouvoir évoluer vers un accès quotidien aux
+différents services du centre.
+
+Des applications natives ne seront étudiées que si les
+limites de la PWA le justifient.
+
+## Sécurité et confidentialité
+
+Les principes suivants sont transversaux :
 
 - Minimisation des données collectées.
-- Contrôle des accès.
-- Protection des communications.
-- Protection des sauvegardes.
+- Contrôle des accès côté serveur.
+- Habilitations granulaires.
+- Protection des communications et des sauvegardes.
 - Séparation des environnements.
 - Utilisation de données fictives pour le développement.
-- Journalisation proportionnée des actions sensibles.
+- Journalisation proportionnée des opérations sensibles.
 - Gestion du cycle de vie des comptes.
+- Révocation effective des accès.
 
-L'utilisation de données réelles doit être encadrée
-par les responsables compétents et les règles applicables.
+Les coordonnées personnelles et les informations
+administratives restent accessibles uniquement selon
+les habilitations applicables.
+
+L'utilisation de données réelles nécessite une validation
+préalable des conditions d'hébergement, de sécurité
+et de protection des données.
+
+## Limites du projet
+
+diSPo n'a pas vocation à assurer :
+
+- Le traitement des alertes.
+- La mobilisation officielle des secours.
+- La gestion ou le commandement des interventions.
+- La disponibilité opérationnelle officielle en temps réel.
+- La gestion de la paie et des indemnités.
+- La gestion exhaustive des ressources humaines.
+- La conservation de données médicales individuelles.
 
 ## Indicateurs de réussite
 
-La réussite de Dispo ne se mesure pas uniquement
+La réussite du projet ne se mesure pas uniquement
 au nombre de fonctionnalités développées.
 
-Les principaux résultats recherchés sont :
+Les résultats recherchés sont notamment :
 
 - L'adoption régulière par les agents.
-- La simplicité de déclaration.
-- La proportion de plannings individuels renseignés.
-- La visibilité prévisionnelle à un mois.
-- L'identification anticipée des manques.
-- La réduction du temps de préparation dans NEXSIS.
+- La simplicité d'utilisation.
+- La visibilité prévisionnelle des disponibilités.
+- La réduction du temps consacré aux tâches répétitives.
+- L'amélioration de la circulation des informations.
+- L'utilité concrète pour la vie quotidienne du centre.
+- La satisfaction des agents et des responsables.
 
-## Développement du projet
+## Développement et gouvernance
 
-Dispo est développé en collaboration avec ChatGPT (OpenAI),
-dans une démarche de développement assisté par intelligence
-artificielle, sous la responsabilité humaine du mainteneur.
+diSPo est développé sous licence AGPL-3.0.
 
-La feuille de route est disponible dans
-[ROADMAP.md](../ROADMAP.md).
+Le projet est réalisé en collaboration avec ChatGPT (OpenAI)
+et Codex, sous la responsabilité humaine du mainteneur.
+
+Les évolutions sont priorisées à partir des besoins réels,
+des retours des agents et de l'expérience d'utilisation.
+
+La vision décrit la direction à long terme.
+La [roadmap](../ROADMAP.md) définit les travaux à réaliser.
+
+La vision ne constitue pas un engagement de livraison
+pour une version particulière.
+
+diSPo : répondre aux besoins d'aujourd'hui,
+accompagner la vie des centres de secours de demain.

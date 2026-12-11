@@ -1,5 +1,45 @@
 # Références opérationnelles des missions 05, 06, 08 et 09
 
+## Actualisation du périmètre — 11 décembre 2026
+
+Les missions 05, 06 et 07 restent obligatoires pour la v0.2.
+
+Les missions 08 et 09 sont reportées après la première
+mise en service.
+
+Les références de couverture ci-dessous restent
+conservées pour les futurs travaux de conception.
+
+Pour la v0.2 :
+
+- Le planning collectif présente les disponibilités
+  et une synthèse élémentaire des effectifs mobilisables.
+- Aucun moteur avancé de couverture n'est requis.
+- L'accueil agent ne dépend plus de la mission 09.
+- L'onglet Couverture reste indisponible tant que
+  le module correspondant n'est pas livré.
+- Les illustrations de couverture de B08 ne doivent
+  pas être présentées comme des résultats calculés.
+
+La navigation cible à long terme reste valable.
+
+Pour la première livraison, seules les destinations
+effectivement disponibles sont proposées.
+
+Consulter en priorité :
+
+- [Roadmap actualisée](../../../ROADMAP.md)
+- [Vision du projet](../../VISION.md)
+- [Conception future de la couverture](../../CONCEPTION_COUVERTURE_OPERATIONNELLE.md)
+- [Conception future du matériel](../../CONCEPTION_MATERIEL_INVENTAIRE.md)
+
+Les exigences détaillées de la mission 05 restent
+applicables, sous réserve des arbitrages ultérieurs
+documentés dans les cahiers des charges et rapports
+de livraison.
+
+---
+
 Les décisions validées sont issues du cahier des charges 04 sexies B et
 de ses compléments B-R01 à B-R10, repris dans la
 [passation Codex](../../PASSATION_CODEX.md#références-à-reprendre-dans-les-missions-05-06-08-et-09).

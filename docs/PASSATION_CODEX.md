@@ -1,5 +1,118 @@
 # Passation du développement vers Codex
 
+## Orientation stratégique applicable depuis le 11 décembre 2026
+
+Cette section prévaut sur les orientations historiques
+contradictoires présentes dans cette passation.
+
+### Documents de référence
+
+- ROADMAP.md : périmètre et priorités de réalisation.
+- docs/VISION.md : vision stratégique à long terme.
+- docs/CONCEPTION_COUVERTURE_OPERATIONNELLE.md :
+  conception future des missions 08 et 09.
+- docs/CONCEPTION_MATERIEL_INVENTAIRE.md :
+  conception future du parc, des inventaires et du matériel.
+
+### Gel du périmètre v0.2
+
+Décision explicite du responsable du projet le 11 décembre 2026.
+
+La priorité est la première mise en service réelle à
+Noyant-d'Allier, pour environ 15 agents.
+
+Restent obligatoires :
+
+- Mission 05 dans son intégralité.
+- C5.2, C5.3 et C5.4.
+- C6 : harmonisations des calendriers.
+- D : formulaire commun de déclaration.
+- E : copie et suppression collective.
+- F : recette générale de la mission 05.
+- Mission 06 : planning collectif.
+- Mission 07 : confirmation individuelle diSPo/NexSIS.
+- Accueil agent.
+- PWA et notifications push.
+- Sécurité, documentation, sauvegardes et recette finale.
+- Préparation et validation de la mise en service.
+
+Les missions 08 et 09 sont reportées après la v0.2.
+
+Aucun moteur de composition des équipages, référentiel
+des engins ou calcul avancé de couverture ne doit être
+introduit dans les lots de la v0.2 sans nouvel arbitrage
+explicite du responsable.
+
+La mission 06 conserve une synthèse élémentaire
+des effectifs mobilisables et une mise en évidence
+simple des périodes de surveillance.
+
+L'accueil agent ne dépend plus de la mission 09.
+
+Les anciennes maquettes de couverture restent des
+références historiques et ne constituent pas une
+commande de développement pour la v0.2.
+
+### Évolutions ultérieures
+
+La priorité des futurs modules sera déterminée à partir
+des retours des agents et de l'expérience d'utilisation.
+
+Aucun contenu définitif n'est imposé à la v0.3.
+
+La PWA reste la solution mobile privilégiée.
+Des applications natives ne seront étudiées que si
+les limites de la PWA le justifient.
+
+Une instance correspond toujours à un centre de secours.
+
+### Discipline de réalisation
+
+Ne pas étendre spontanément le périmètre de la v0.2.
+
+Distinguer les corrections indispensables des nouvelles
+fonctionnalités différables.
+
+Les nouvelles idées doivent être documentées sans
+conditionner automatiquement la première mise en service.
+
+Toute utilisation de données réelles nécessite une
+autorisation explicite du responsable.
+
+### Point de reprise technique
+
+C5.1 intégralement clôturé au commit :
+
+903a44fab9349fef46079ea5d7d77163a7fdf1f0
+
+Dernière migration : 0036_statut_systeme_ind.
+
+B03 : 26 nouveaux tests, 1134 réussites Django globales,
+145 réussites ciblées SQLite fichier et test complémentaire
+Docker isolé réussi.
+
+Prochain chantier applicatif : C5.2.
+
+Références obligatoires pour ce chantier :
+
+- docs/CDC_MISSION_05_C5.md
+- docs/CDC_MISSION_05_C5_1.md
+- docs/LIVRAISON_MISSION_05_C5_1_B03.md
+- docs/design/mission-05-c5/diSPo-C5-V3.html
+
+C5.2 ne doit pas anticiper les missions ultérieures.
+
+Conserver les protections transactionnelles, les droits,
+les garanties temporelles et la gestion des reçus.
+
+C5.3 : surveiller la contention SQLite IMMEDIATE
+pendant le rafraîchissement régulier.
+
+C5.4 : tester explicitement un changement de fuseau
+entre ouverture et confirmation du brouillon.
+
+---
+
 ## Référence actuelle · Mission 05 C5.1-B03
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
