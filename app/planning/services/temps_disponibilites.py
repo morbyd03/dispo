@@ -38,6 +38,16 @@ class Intervalle:
         fin = min(self.fin, autre.fin)
         return Intervalle(debut, fin) if debut < fin else None
 
+    def sans(self, autre):
+        """Portions de cet intervalle extérieures à l'autre, dans l'ordre."""
+        if self.fin <= autre.debut or autre.fin <= self.debut:
+            return (self,)
+        return tuple(
+            Intervalle(debut, fin)
+            for debut, fin in ((self.debut, autre.debut), (autre.fin, self.fin))
+            if debut < fin
+        )
+
 
 @dataclass(frozen=True)
 class BorneCivile:
@@ -148,6 +158,20 @@ def resoudre_borne(borne: BorneCivile, fuseau: ZoneInfo) -> BorneResolue:
     instant = _candidats(horaire, fuseau)[-1]
     correction = instant.astimezone(fuseau).replace(tzinfo=None) - horaire
     return BorneResolue(instant, decalage=correction)
+
+
+def resoudre_saisie_stricte(borne: BorneCivile, fuseau: ZoneInfo, *, fin=False) -> datetime:
+    jour = borne.horaire.date()
+    if borne.horaire.second or borne.horaire.microsecond:
+        raise ErreurTemporelle("precision_saisie_invalide", jour)
+    if borne.fin_journee and (not fin or borne.horaire.time() != time.min or borne.occurrence is not None):
+        raise ErreurTemporelle("fin_journee_invalide", jour)
+    resolue = resoudre_borne(borne, fuseau)
+    if resolue.decalage:
+        raise ErreurTemporelle("heure_inexistante", jour)
+    if resolue.occurrence and borne.occurrence is None:
+        raise ErreurTemporelle("occurrence_requise", jour)
+    return resolue.instant
 
 
 def projeter_jours(intervalle: Intervalle, fuseau: ZoneInfo):

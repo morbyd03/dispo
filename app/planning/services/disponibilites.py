@@ -214,6 +214,13 @@ class CalculateurDisponibilites:
             raise ErreurPlan("statut_inconnu", statuts=(statut_id,))
         return self.statuts[statut_id]
 
+    def _verifier_statut(self, statut_id, plage, origine=None):
+        if not self._statut_actif(statut_id) and (
+            origine is None or statut_id != origine.statut_id
+            or plage.intersection(origine.intervalle) != plage
+        ):
+            raise ErreurPlan("statut_archive", statuts=(statut_id,))
+
     def _fragment_editable(self, pk, jour):
         origine = self._par_pk.get(pk)
         if origine is None:
@@ -279,10 +286,7 @@ class CalculateurDisponibilites:
         ancienne = origine.intervalle
         plage, avertissements = self._plage_saisie(debut, fin, origine=origine)
         meme_statut = statut_id == origine.statut_id
-        if not self._statut_actif(statut_id) and (
-            not meme_statut or plage.intersection(ancienne) != plage
-        ):
-            raise ErreurPlan("statut_archive", statuts=(statut_id,))
+        self._verifier_statut(statut_id, plage, origine)
         ecritures = (ancienne, plage) if meme_statut else (plage,)
         if meme_statut and plage == ancienne:
             return self._plan(ecritures, (), origine=origine, appliquer=(), avertissements=avertissements)
@@ -421,6 +425,14 @@ class CalculateurDisponibilites:
             apres.append(replace(ajout, pk=pk))
             occupees.add(pk)
         apres.sort(key=lambda c: c.intervalle)
+        return self._finaliser_plan(
+            apres, ecritures, lectures=lectures, origine=origine, apercus=apercus,
+            avertissements=avertissements, statuts={c.statut_id for c in ajouts},
+        )
+
+    def _finaliser_plan(
+        self, apres, ecritures, *, lectures=(), origine=None, apercus=(), avertissements=(), statuts=(),
+    ):
         intervalles, bornes = _changements(self.creneaux, apres)
         # Les limites de jour sont déjà des frontières éditables, même
         # lorsque la ligne stockée traverse ce minuit.
@@ -433,7 +445,7 @@ class CalculateurDisponibilites:
         crees = tuple(c for c in apres if c.pk is None)
         statuts = {
             c.statut_id for f in _fenetres_unies(lectures + ecritures) for c in self.portions(f)
-        } | {c.statut_id for c in ajouts}
+        } | set(statuts)
         if origine:
             statuts.add(origine.statut_id)
         return PlanDisponibilites(

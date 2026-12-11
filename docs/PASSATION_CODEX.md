@@ -1,33 +1,34 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C5.1-B01
+## Référence actuelle · Mission 05 C5.1-B02
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`e4c1e4019b0e256b34251ad6c5e3da041b2fce33`, à 22 commits devant la
+`c6dad7fb73f92772d4e2eaabbdffbcaead058b0f`, à 23 commits devant la
 référence locale d’origin. B2/B3, O02, B4, C0 et C1 sont validés et
 commités. Le responsable a validé C2 et les correctifs R01 à R10.
 C2 est commité. C3 et les correctifs R01 à R17 sont définitivement
 validés, avec huit contrôles humains finaux réussis. C3 est commité.
 C4 et C4-01 sont validés sur PC et Android physique. Le bilan est de
 19/19 scénarios fonctionnels validés et 4/4 contrôles correctifs réussis.
-C4 est commité. B01 ajoute le statut système IND par la migration 0036
-et reste en attente de recette humaine. La présence d’un code IND
-existant bloque la migration, quelle que soit sa casse. Le responsable
-a prévu de libérer ce code dans son environnement avant toute activation.
-L’index reste vide. B02 et B03 attendent leur autorisation respective.
+C4 est commité. B01 a livré le statut système IND avec la migration 0036.
+La recette humaine et la régénération du jeu local fictif ont été validées
+avant le commit B01. B02 livre le rejeu en mémoire des intentions sur une
+semaine ISO et le delta global B1. La validation humaine de B02 précède
+toute autorisation de B03. L’index Git est vide.
+[Livraison B02 et point de reprise](LIVRAISON_MISSION_05_C5_1_B02.md)
 [Rapport B01 et procédure de reprise](LIVRAISON_MISSION_05_C5_1_B01.md)
 [Livraison C4, captures et grille de recette](LIVRAISON_MISSION_05_C4.md)
 
 L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
 le 10 décembre 2026 à 11:36:24. Ce volume externe est monté sur `/data`
 en lecture-écriture via la surcharge locale ignorée par Git.
-Le montage `/branding` est en lecture seule. L’image locale au départ de C2,
+Le montage `/branding` est en lecture seule. Historiquement, l’image locale au départ de C2,
 `dispo-local-web:mission-05-c1`
 (`sha256:920feb3128475712f119fb7c009abd724c1bd5746a48878f8638f502b9ffd198`)
 a été activée le 10 décembre 2026 à 12:13:45. L’inspection en lecture
-seule au début de C2 a confirmé ce montage et cette image. La base reste sous 0035
-avec 53 migrations appliquées. Les contrôles Django, SQLite et clés
-étrangères sont conformes. La sauvegarde
+seule au début de C2 avait confirmé ce montage et cette image. Le contrôle
+historique portait sur la migration 0035 avec 53 migrations appliquées.
+Les contrôles Django, SQLite et clés étrangères étaient conformes. La sauvegarde
 `<sauvegardes-locales>/avant-c1-<horodatage>` et l’image O02
 sont conservées.
 [Recette indépendante C1](LIVRAISON_MISSION_05_C1.md#recette-indépendante-et-validation-finale)
@@ -2869,5 +2870,6 @@ Ne pas surdimensionner les reprises de données des versions
 intermédiaires. Maintenir les exigences de qualité,
 de sécurité et d'intégrité du produit final.
 
-Prochaine phase : C5.1-B02, composition en mémoire
-du brouillon hebdomadaire.
+Le commit `c6dad7f` clôture B01. Le rapport B02 documente la livraison
+technique de la composition hebdomadaire et la limite du service B2/B3
+face aux échanges de positions sous les déclencheurs SQLite.

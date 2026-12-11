@@ -154,8 +154,11 @@ de protection des données.
     - [ ] C5 · édition graphique intégrée PC après validation d’une
           maquette interactive, interactions sur zone libre, rafraîchissement
           automatique et renouvellement de session sur activité utilisateur réelle.
-      - [ ] C5.1-B01 · statut système IND, migration 0036 et protections.
+      - [x] C5.1-B01 · statut système IND, migration 0036 et protections.
             [Rapport B01 et recette ciblée](docs/LIVRAISON_MISSION_05_C5_1_B01.md)
+      - [ ] C5.1-B02 · composition du brouillon hebdomadaire en mémoire.
+            Livraison technique en attente de validation humaine.
+            [Rapport B02](docs/LIVRAISON_MISSION_05_C5_1_B02.md)
     - [ ] C6 · optimiser la hauteur de la barre temporelle mobile et
           rapprocher les trois ronds du libellé de période en préservant
           les cibles tactiles. Superposer le bouton `+` sur la semaine PC,
@@ -315,4 +318,4 @@ Consulter également [la vision du projet](docs/VISION.md).
 - [x] Adaptation du générateur C0 et tests 4/4.
 - [x] Régénération des disponibilités fictives.
 - [x] Recette complémentaire 4/4.
-- [ ] C5.1-B02 : composition du brouillon hebdomadaire.
+- [x] Commit B01 `c6dad7f`.
