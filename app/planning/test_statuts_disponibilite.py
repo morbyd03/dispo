@@ -118,6 +118,23 @@ class CatalogueStatutsTests(TestCase):
             StatutDisponibilite.objects.create(**donnees_doublon)
         self.assertEqual(JournalAction.objects.filter(action="statut_disponibilite.creer").count(), 1)
 
+    def test_longueur_du_code_a_la_creation_et_a_la_modification(self):
+        page = self.client.get(self.ajout, secure=True)
+        self.assertContains(page, 'maxlength="6"')
+        self.assertContains(page, "6 caractères maximum.")
+        autorise = {**DONNEES_STATUT, "code": "WWWWWW", "libelle": "L" * 100}
+        refuse = {**autorise, "code": "WWWWWWW"}
+        self.assertRedirects(self.client.post(self.ajout, autorise, secure=True), self.liste,
+                             fetch_redirect_response=False)
+        statut = StatutDisponibilite.objects.get(code="WWWWWW")
+        for reponse in (self.client.post(self.ajout, refuse, secure=True), self.modifier(statut, code=refuse["code"])):
+            self.assertEqual(reponse.context["formulaire"].errors.as_data()["code"][0].code, "max_length")
+        with self.assertRaises(ValidationError) as refus:
+            enregistrer_statut(auteur_id=self.administrateur.pk, donnees=refuse)
+        self.assertEqual(refus.exception.error_dict["code"][0].code, "max_length")
+        self.assertFalse(StatutDisponibilite.objects.filter(code=refuse["code"]).exists())
+        self.assertEqual(StatutDisponibilite.objects.get(pk=statut.pk).code, "WWWWWW")
+
     def test_modification_utilisee_confirmee_et_conflit_version(self):
         statut = StatutDisponibilite.objects.get(code="A1")
         declaration = Disponibilite.objects.create(
@@ -202,7 +219,7 @@ class StatutsDesDeclarationsTests(TestCase):
         cls.profil = ProfilAgent.objects.create(utilisateur=cls.utilisateur)
         cls.a1 = StatutDisponibilite.objects.get(code="A1")
         cls.a2 = StatutDisponibilite.objects.get(code="A2")
-        cls.indispo = StatutDisponibilite.objects.get(code="INDISPO")
+        cls.indispo = StatutDisponibilite.objects.get(code="INDISP")
 
     def setUp(self):
         horloge = patch("django.utils.timezone.now", return_value=instant(3))
@@ -379,7 +396,7 @@ class MigrationStatutsTests(TransactionTestCase):
             ("A1", "#008000", True, 1), ("A2", "#90EE90", True, 2),
             ("D1", "#007BFF", True, 3), ("D2", "#87CEFA", True, 4),
             ("CONV", "#FFA500", True, 5), ("IND", "#808080", False, None),
-            ("INDISPO", "#808080", False, None),
+            ("INDISP", "#808080", False, None),
         ])
         call_command("check", databases=["default"], verbosity=0)
         with connection.cursor() as curseur:

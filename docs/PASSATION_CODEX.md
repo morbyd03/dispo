@@ -79,6 +79,34 @@ conditionner automatiquement la première mise en service.
 Toute utilisation de données réelles nécessite une
 autorisation explicite du responsable.
 
+### Jalon obligatoire avant publication de la v0.2
+
+Après l’achèvement des fonctionnalités, mener une phase dédiée
+d’audit et de validation avant la publication et la première mise
+en service réelle, dans le périmètre v0.2 déjà arrêté.
+
+- Finaliser V02-UI-01 et instruire V02-REF-01.
+- Mener un audit interne technique, fonctionnel et de sécurité.
+  Examiner la maintenabilité, les performances, l’accessibilité
+  et la reproductibilité des constructions Docker.
+- Prévoir un audit indépendant, envisagé avec Claude, et confronter
+  ses observations à celles de l’audit interne. Corriger les anomalies
+  retenues.
+- Exécuter la recette générale et les contrôles de non-régression.
+- Valider le déploiement, les sauvegardes et la restauration.
+  Vérifier les documentations et les licences.
+- Obtenir l’autorisation humaine de publication.
+
+V02-REF-01 porte sur la possibilité de supprimer définitivement un
+statut de disponibilité anciennement utilisé si aucune dépendance
+encore présente ne nécessite sa conservation. Auditer les références
+directes et indirectes, les journaux historiques, les reçus
+transactionnels, les protections SQLite, le rôle et la pertinence
+de `deja_utilise` et les conséquences d’une réutilisation ultérieure
+du code. L’étude doit préserver l’intégrité de l’historique et la
+protection du statut système IND. Toute évolution fonctionnelle sur
+ce sujet relève de la finalisation v0.2.
+
 ### Point de reprise technique
 
 C5.1 intégralement clôturé au commit :
@@ -91,22 +119,53 @@ B03 : 26 nouveaux tests, 1134 réussites Django globales,
 145 réussites ciblées SQLite fichier et test complémentaire
 Docker isolé réussi.
 
-### C5.2-A validé techniquement
+### C5.2-A validé techniquement et commité
 
-Branche `fonctionnalite/profils-agents`, HEAD
-`91e1d357baaa691d7fbd68b7e905f3531b73a8e6`, migration 0036.
-L’index reste vide. Les quatre routes JSON de brouillon raccordent
+Branche `fonctionnalite/profils-agents`, commit
+`3237e73127b24820357acd01b6e19f27f2c7f196`, migration 0036.
+Les quatre routes JSON de brouillon raccordent
 l’ouverture, la préparation, la confirmation et la consultation des
 reçus B03. Le contrat inclut les identifiants sans perte de précision
 et le signal d’activité explicite compatible avec B2B3-O02.
 [Contrat HTTP et livraison C5.2-A](LIVRAISON_MISSION_05_C5_2_A.md)
 
 Revue technique C5.2-A terminée sans correctif.
-Attendre le commit et l'autorisation explicite avant C5.2-B.
 Reprendre les observations C52A-O01 à O04 du rapport.
-Les lots B, C et D couvrent respectivement la structure et la sélection,
-les interactions et la composition, puis l’enregistrement et le cycle
-de vie du brouillon.
+
+### C5.2-B terminé, commit de clôture en attente
+
+La semaine personnelle PC dispose du panneau et de la sélection
+raccordés à l’ouverture HTTP. Les champs et repères présentent la
+référence exacte de la portion sélectionnée. L’écriture reste
+accessible par le formulaire classique. Le correctif rapproche le
+rendu de V3, fixe la barre d’actions hors de la région défilante et
+compare les instants UTC à la microseconde. La version candidate
+reste au commit de départ, avec les modifications C5.2-B hors index.
+[Livraison C5.2-B, tests et captures](LIVRAISON_MISSION_05_C5_2_B.md)
+
+Les dernières finitions C52B-O07 uniformisent les tuiles avec un
+contour chaud comme repère visuel de sélection. La migration 0037
+réduit la longueur maximale des codes de statut à six caractères.
+Le responsable confirme l’activation locale de la candidate et de
+0037, la conservation des 4 261 disponibilités, des statuts et de
+leurs couleurs, ainsi que la conformité de Django.
+
+V02-UI-01 reste à vérifier avant la livraison v0.2. Les onglets
+des référentiels suivent partiellement les conventions harmonisées.
+Prévoir une revue transversale sur PC et mobile, en clair et en sombre.
+
+Le 11 décembre 2026, le responsable a validé C52B-O08 sur l’instance
+locale corrigée. L’infobulle disparaît dès que le pointeur quitte le
+créneau. La recette humaine générale de C5.2-B est favorable, sans
+réserve bloquante. Le commit de clôture reste en attente.
+
+C5.2-C est le prochain chantier, à ouvrir sur demande explicite.
+Il couvre les interactions et la composition, ainsi que C52B-O03
+et O05. C52B-O06 reste un point de vérification de la synchronisation
+de la navigation. C5.2-D couvre l’enregistrement et le cycle de vie,
+avec la résolution des résultats incertains et des UUID stables.
+Conserver les observations C52A-O01 à O04 et les points reportés
+à C5.3 et C5.4 ci-dessous.
 
 Références obligatoires pour la suite de C5.2 :
 

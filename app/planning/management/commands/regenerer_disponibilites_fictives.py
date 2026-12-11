@@ -44,8 +44,10 @@ def inventaire(db):
         "SELECT name FROM django_migrations WHERE app = 'planning' ORDER BY name DESC LIMIT 1",
     ).fetchone()
     ancienne = migration == ("0035_ecritures_disponibilites",)
-    if not ancienne and migration != ("0036_statut_systeme_ind",):
-        raise CommandError("La sauvegarde doit être à la migration planning 0035 ou 0036.")
+    if not ancienne and migration not in {
+        ("0036_statut_systeme_ind",), ("0037_longueur_code_statut_disponibilite",),
+    }:
+        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036 ou 0037.")
     if not ancienne:
         noms = {nom for nom, in db.execute(
             "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?",
@@ -56,7 +58,7 @@ def inventaire(db):
                AND actif = 1 AND mobilisable = 0""",
         ).fetchone()
         if not ind or not set(protection_ind.NOMS) <= noms:
-            raise CommandError("La sauvegarde à la migration 0036 ne contient pas le statut système IND protégé.")
+            raise CommandError("La sauvegarde ne contient pas le statut système IND protégé.")
     profils = db.execute(
         """SELECT p.id, u.is_active FROM planning_profilagent p
            JOIN auth_user u ON u.id = p.utilisateur_id

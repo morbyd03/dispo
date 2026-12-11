@@ -39,9 +39,13 @@ if (frisesPersonnelles.length) {
     document.body.append(infobulle);
 
     let cible = null;
+    let survol = false;
     let fermeture;
 
+    const fragmentEditeur = segment => segment?.hasAttribute("data-editeur-fragment");
+
     function masquer() {
+        clearTimeout(fermeture);
         cible = null;
         infobulle.hidden = true;
     }
@@ -50,7 +54,10 @@ if (frisesPersonnelles.length) {
         if (!cible) return;
         const rectangle = cible.getBoundingClientRect();
         const {clientWidth, clientHeight} = document.documentElement;
-        if (rectangle.bottom <= 0 || rectangle.top >= clientHeight || rectangle.width === 0) {
+        const espace = fragmentEditeur(cible)
+            ? cible.closest(".calendrier-espace-editeur").getBoundingClientRect() : null;
+        if (rectangle.bottom <= Math.max(0, espace?.top ?? 0) ||
+            rectangle.top >= Math.min(clientHeight, espace?.bottom ?? clientHeight) || rectangle.width === 0) {
             masquer();
             return;
         }
@@ -62,9 +69,11 @@ if (frisesPersonnelles.length) {
         infobulle.style.top = `${bas + hauteur <= clientHeight - 8 ? bas : Math.max(8, rectangle.top - hauteur - 5)}px`;
     }
 
-    function afficher(segment) {
+    function afficher(segment, parSurvol = false) {
         clearTimeout(fermeture);
         cible = segment;
+        survol = parSurvol;
+        infobulle.classList.toggle("frise-infobulle-editeur", fragmentEditeur(segment));
         infobulle.textContent = segment.getAttribute("aria-label");
         infobulle.hidden = false;
         positionner();
@@ -79,10 +88,19 @@ if (frisesPersonnelles.length) {
 
     for (const segment of segments) {
         segment.removeAttribute("title");
-        segment.addEventListener("mouseenter", () => afficher(segment));
-        segment.addEventListener("mouseleave", quitter);
+        segment.addEventListener("mouseenter", () => afficher(segment, true));
         segment.addEventListener("focus", () => afficher(segment));
-        segment.addEventListener("blur", quitter);
+        if (fragmentEditeur(segment)) {
+            segment.addEventListener("mouseleave", () => {
+                if (cible === segment) masquer();
+            });
+            segment.addEventListener("blur", () => {
+                if (cible === segment && !survol) masquer();
+            });
+        } else {
+            segment.addEventListener("mouseleave", quitter);
+            segment.addEventListener("blur", quitter);
+        }
         if (segment.hasAttribute("data-detail-frise")) {
             segment.addEventListener("click", () => {
                 segment.focus({preventScroll: true});
@@ -92,7 +110,19 @@ if (frisesPersonnelles.length) {
     }
     infobulle.addEventListener("mouseenter", () => clearTimeout(fermeture));
     infobulle.addEventListener("mouseleave", quitter);
+    document.querySelector("[data-editeur-hebdomadaire]")?.addEventListener("mouseenter", () => {
+        if (fragmentEditeur(cible)) masquer();
+    });
+    document.addEventListener("calendrier:fragment-selectionne", evenement => {
+        if (cible === evenement.target) masquer();
+    });
     document.addEventListener("keydown", evenement => { if (evenement.key === "Escape") masquer(); });
     window.addEventListener("resize", positionner);
-    document.addEventListener("scroll", positionner, {passive: true, capture: true});
+    document.addEventListener("scroll", () => {
+        if (fragmentEditeur(cible) && survol) masquer();
+        else positionner();
+    }, {passive: true, capture: true});
+    window.addEventListener("pagehide", () => {
+        if (fragmentEditeur(cible)) masquer();
+    });
 }

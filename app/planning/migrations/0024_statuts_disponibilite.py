@@ -15,7 +15,7 @@ def initialiser_statuts(apps, schema_editor):
         ("D1", "D1", "#007BFF", 3, True),
         ("D2", "D2", "#87CEFA", 4, True),
         ("CONV", "CONV", "#FFA500", 5, True),
-        ("INDISPO", "Indisponible", "#808080", None, False),
+        ("INDISP", "Indisponible", "#808080", None, False),
     ):
         statut = statuts.create(
             code=code, libelle=libelle, couleur=couleur, priorite=priorite, mobilisable=mobilisable,

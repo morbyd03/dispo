@@ -54,7 +54,7 @@ class CalendrierPersonnelTests(TestCase):
         ))
         cls.statut = StatutDisponibilite.objects.get(code="A1")
         cls.archive = StatutDisponibilite.objects.create(
-            code="ARCHIVEC1", libelle="Archive fictive", couleur="#557799", actif=False,
+            code="ARCC1", libelle="Archive fictive", couleur="#557799", actif=False,
         )
 
     def setUp(self):
@@ -79,6 +79,46 @@ class CalendrierPersonnelTests(TestCase):
         reponse = self.ouvrir(**params)
         self.assertEqual(reponse.status_code, 200)
         return reponse.context["calendrier"]
+
+    def test_editeur_reserve_a_la_semaine_editable_et_statuts_configures(self):
+        autre_archive = StatutDisponibilite.objects.create(
+            code="ARCC2", libelle="Archive non projetée", couleur="#445566", actif=False,
+        )
+        self.creer("2027-01-04T08:00", "2027-01-04T10:00", statut=self.archive)
+        params = {"date": "2027-01-04"}
+        page = self.ouvrir(vue="semaine", **params)
+        self.assertContains(page, 'data-editeur-hebdomadaire')
+        self.assertContains(page, f'data-ouverture="{reverse("ouvrir_brouillon")}"')
+        self.assertContains(page, f'data-profil="{self.soi.pk}"')
+        self.assertContains(page, 'data-lundi="2027-01-04"')
+        self.assertContains(page, f'data-editeur-statut="{self.archive.pk}" data-actif="false"')
+        self.assertNotContains(page, f'data-editeur-statut="{autre_archive.pk}"')
+        self.assertContains(page, 'data-statut-systeme')
+        self.assertContains(page, reverse("ajouter_disponibilite"))
+        for vue in ("jour", "mois"):
+            self.assertNotContains(self.ouvrir(vue=vue, **params), 'data-editeur-hebdomadaire')
+        self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
+        self.assertNotContains(self.ouvrir(vue="semaine", agent=self.autre.pk, **params), 'data-editeur-hebdomadaire')
+        self.assertNotContains(self.ouvrir(vue="semaine", agent=self.inactif.pk, **params), 'data-editeur-hebdomadaire')
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        page = self.ouvrir(vue="semaine", agent=self.autre.pk, **params)
+        self.assertContains(page, f'data-profil="{self.autre.pk}"')
+        self.assertContains(page, "Gestion d’autrui")
+
+    def test_editeur_conserve_portion_complete_et_bornes_exactes_sur_heure_repetee(self):
+        self.horloge.return_value = utc("2026-10-24T11:00")
+        Disponibilite.objects.create(
+            pk=2**53 + 1, profil=self.soi, statut=self.statut,
+            debut=utc("2026-10-25T00:15:00.123456"), fin=utc("2026-10-25T01:45:00.654321"),
+        )
+        page = self.ouvrir(vue="semaine", date="2026-10-25")
+        self.assertContains(page, f'data-creneau="{2**53 + 1}"')
+        self.assertContains(page, 'data-portion-debut="2026-10-25T00:15:00.123456+00:00"', count=2)
+        self.assertContains(page, 'data-portion-fin="2026-10-25T01:45:00.654321+00:00"', count=2)
+        self.assertContains(page, 'data-occurrence-segment="1"')
+        self.assertContains(page, 'data-occurrence-segment="2"')
+        self.assertContains(page, '25 h')
+        self.assertNotContains(page, 'data-contexte=')
 
     def test_lecture_jour_bornee_indicateurs_sans_details_des_jours_voisins(self):
         visible = self.creer("2027-01-03T07:00", "2027-01-03T09:00")

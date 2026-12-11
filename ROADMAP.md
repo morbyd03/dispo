@@ -167,8 +167,12 @@ Travaux restants :
 - [ ] C5.2 : raccordement HTTP et éditeur graphique PC,
       conformément à la maquette interactive V3.
   - [x] C5.2-A : raccordement HTTP, 16 tests HTTP et revue technique validés.
-  - [ ] C5.2-B : structure graphique et sélection.
+  - [x] C5.2-B : structure graphique et sélection terminées.
+        Recette humaine favorable et C52B-O08 validée le
+        11 décembre 2026. Migration 0037 appliquée en recette.
+        Commit de clôture en attente.
   - [ ] C5.2-C : interactions et composition du brouillon.
+        Prochain chantier, à ouvrir sur demande explicite.
   - [ ] C5.2-D : enregistrement et cycle de vie du brouillon.
 - [ ] C5.3 : rafraîchissement, synchronisation,
       conservation du brouillon et traitement des conflits.
@@ -183,6 +187,7 @@ Références :
 - [B02](docs/LIVRAISON_MISSION_05_C5_1_B02.md)
 - [B03](docs/LIVRAISON_MISSION_05_C5_1_B03.md)
 - [Contrat HTTP et livraison C5.2-A](docs/LIVRAISON_MISSION_05_C5_2_A.md)
+- [Livraison et captures Firefox C5.2-B](docs/LIVRAISON_MISSION_05_C5_2_B.md)
 
 Points de vigilance issus de la revue B03 :
 
@@ -350,12 +355,40 @@ en attente silencieusement.
 - [ ] Guides agents, référents et administrateurs.
 - [ ] Préparation du wiki.
 - [ ] Recette finale sur ordinateur et smartphone.
+- [ ] V02-UI-01 : revue transversale des onglets des référentiels
+      et de leur cohérence avec les conventions de diSPo sur PC
+      et mobile, en clair et en sombre.
+- [ ] V02-REF-01 : étude du cycle de vie des statuts de disponibilité
+      pendant la finalisation. Évaluer la suppression définitive d’un
+      statut anciennement utilisé si aucune dépendance restante ne
+      nécessite sa conservation. Examiner les références directes et
+      indirectes, les journaux historiques, les reçus transactionnels,
+      les protections SQLite, le rôle et la pertinence de `deja_utilise`
+      et les conséquences d’une réutilisation du code. Préserver
+      l’intégrité de l’historique et la protection d’IND.
 - [ ] Validation de préproduction.
 - [ ] Revue Git et intégration de la branche.
 - [ ] Publication de la version v0.2.0.
 - [ ] Autorisation explicite de la mise en service réelle.
 - [ ] Installation et configuration à Noyant-d'Allier.
 - [ ] Accompagnement des agents.
+
+#### Jalon obligatoire · audit final avant publication de la v0.2
+
+Ouvrir cette phase après l’achèvement des fonctionnalités et la terminer
+avant la publication et la première mise en service réelle. Le périmètre
+fonctionnel v0.2 déjà défini s’applique à l’ensemble du jalon.
+
+- [ ] Traiter V02-UI-01 et V02-REF-01 au cours de la finalisation.
+- [ ] Mener un audit interne technique, fonctionnel et de sécurité.
+      Examiner notamment la maintenabilité, les performances,
+      l’accessibilité et la reproductibilité des constructions Docker.
+- [ ] Mener un audit indépendant, envisagé avec Claude.
+- [ ] Confronter les constats des audits et corriger les anomalies retenues.
+- [ ] Exécuter la recette générale et les tests de non-régression.
+- [ ] Valider le déploiement, les sauvegardes et la restauration.
+- [ ] Vérifier les documentations et les licences.
+- [ ] Obtenir l’autorisation humaine de publication.
 
 Toutes les données de développement et de recette
 restent fictives.

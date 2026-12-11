@@ -48,8 +48,9 @@
         const precedent = calendrier.querySelector('[data-pas="-1"]');
         const suivant = calendrier.querySelector('[data-pas="1"]');
         const libelleMois = calendrier.querySelector("[data-mois-affiche]");
-        const {ancre, aujourdHui, semaine} = calendrier.dataset;
-        const jourReference = depuisIso(ancre);
+        const {aujourdHui, semaine} = calendrier.dataset;
+        let ancre = calendrier.dataset.ancre;
+        let jourReference = depuisIso(ancre);
         const finSemaine = semaine ? decalerJour(depuisIso(semaine), 6) : null;
         const destination = new URL(formulaire.action);
         destination.search = new URLSearchParams(new FormData(formulaire)).toString();
@@ -309,8 +310,23 @@
             }
         });
         corps.addEventListener("click", evenement => {
-            if (!panneau && evenement.target.closest("[data-date]") &&
-                !evenement.ctrlKey && !evenement.metaKey && !evenement.shiftKey && !evenement.altKey) ouvrir(false);
+            const lien = evenement.target.closest("[data-date]");
+            if (!lien || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
+            const navigation = calendrier.dispatchEvent(new CustomEvent("calendrier:choisir-date", {
+                detail: lien.dataset.date, cancelable: true,
+            }));
+            if (!navigation) {
+                evenement.preventDefault();
+                if (!panneau) fermerEtRevenir();
+            } else if (!panneau) ouvrir(false);
+        });
+        calendrier.addEventListener("calendrier:ancre", evenement => {
+            ancre = calendrier.dataset.ancre = evenement.detail;
+            jourReference = depuisIso(ancre);
+            const garderFocus = corps.contains(document.activeElement);
+            mois = dateCivile(jourReference.getUTCFullYear(), jourReference.getUTCMonth());
+            dessiner(garderFocus ? ancre : undefined);
+            afficherVue("jours");
         });
         window.addEventListener("pageshow", evenement => {
             if (evenement.persisted && !panneau) ouvrir(false);

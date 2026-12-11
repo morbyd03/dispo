@@ -19,6 +19,10 @@
 <link rel="stylesheet" href="{% static 'planning/css/mini_calendrier.css' %}">
 <script defer src="{% static 'planning/js/mini_calendrier.js' %}"></script>
 {% endif %}
+{% if editeur_hebdomadaire %}
+<link rel="stylesheet" href="{% static 'planning/css/editeur_hebdomadaire.css' %}">
+<script type="module" src="{% static 'planning/js/editeur_hebdomadaire.mjs' %}"></script>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -33,6 +37,7 @@
     <div class="calendrier-cadre{% if url_semaine_depuis_jour %} calendrier-jour-mobile{% endif %}">
         {% include "planning/_commandes_calendrier_personnel.html" %}
         {% if calendrier %}
+        {% if editeur_hebdomadaire %}<div class="calendrier-espace-editeur">{% endif %}
         <div class="calendrier-disposition">
             <div class="calendrier-contenu" data-geste-periode>
                 {% if semaine_horizontale %}{% include "planning/_semaine_personnelle.html" %}{% endif %}
@@ -44,6 +49,11 @@
             </div>
             {% include "planning/composants/mini_calendrier.html" with identifiant="mini-calendrier-personnel" ancre=contexte.ancre debut_semaine=mini_debut_semaine aujourd_hui=aujourd_hui only %}
         </div>
+        {% if editeur_hebdomadaire %}
+            {% include "planning/_editeur_hebdomadaire.html" %}
+            </div>
+            {% include "planning/_actions_editeur_hebdomadaire.html" %}
+        {% endif %}
         {% if url_declarer %}
             <div class="calendrier-declaration-mobile">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
         {% endif %}

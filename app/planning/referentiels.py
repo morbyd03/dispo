@@ -61,7 +61,10 @@ class StatutDisponibiliteForm(forms.ModelForm):
             "couleur": forms.TextInput(attrs={"placeholder": "#RRGGBB"}),
         }
         labels = {"priorite": "Ordre"}
-        help_texts = {"priorite": "Facultative. Définit l’ordre d’affichage."}
+        help_texts = {
+            "code": f"{StatutDisponibilite.LONGUEUR_CODE} caractères maximum.",
+            "priorite": "Facultative. Définit l’ordre d’affichage.",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -510,7 +510,7 @@ class ConcurrenceBrouillonTests(TransactionTestCase):
         self.profil = creer_profil("b03-concurrence")
         # Le statut IND conserve sa preuve d'usage à travers le flush Django.
         # Ces tests de concurrence utilisent un statut fictif recréé par test.
-        self.statut = StatutDisponibilite.objects.create(code="B03FICTIF", libelle="Concurrence", couleur="#AAAAAA")
+        self.statut = StatutDisponibilite.objects.create(code="B03FIC", libelle="Concurrence", couleur="#AAAAAA")
         EpoqueDisponibilites.objects.get_or_create(pk=1)
 
     def confirmer_en_parallele(self, jours):

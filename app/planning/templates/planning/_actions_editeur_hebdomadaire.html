@@ -1,0 +1,11 @@
+<div class="dispo-surface editeur-actions" role="group" aria-label="Actions du brouillon">
+    <button type="button" class="dispo-bouton" disabled>
+        {% include "planning/_icone.html" with nom="arrow-left" only %} Annuler l’action
+    </button>
+    <button type="button" class="dispo-bouton" disabled>
+        {% include "planning/_icone.html" with nom="arrow-right" only %} Rétablir
+    </button>
+    <output class="editeur-compteur" data-editeur-compteur>0 modification</output>
+    <button type="button" class="dispo-bouton" disabled>Tout annuler</button>
+    <button type="button" class="dispo-bouton dispo-bouton-principal" disabled>Enregistrer</button>
+</div>

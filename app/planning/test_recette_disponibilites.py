@@ -77,7 +77,7 @@ class GenerateurDisponibilitesTests(SimpleTestCase):
                 self.assertEqual(db.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
                 self.assertEqual(db.execute(
-                    "SELECT actif, deja_utilise FROM planning_statutdisponibilite WHERE code = ?", ("B4-ARCHIVE",),
+                    "SELECT actif, deja_utilise FROM planning_statutdisponibilite WHERE code = ?", ("B4-ARC",),
                 ).fetchone(), (0, 1))
                 self.assertEqual(db.execute(
                     "SELECT COUNT(*) FROM auth_user WHERE email LIKE '%@example.test' AND password LIKE '!%'",
@@ -204,7 +204,7 @@ with utiliser_base_isolee(Path({str(source)!r})):
                         f"EXCEPT SELECT {champs} FROM {b}.planning_statutdisponibilite"
                     ).fetchone())
                 self.assertEqual(db.execute(
-                    "SELECT deja_utilise FROM planning_statutdisponibilite WHERE code = 'B4-ARCHIVE'",
+                    "SELECT deja_utilise FROM planning_statutdisponibilite WHERE code = 'B4-ARC'",
                 ).fetchone(), (1,))
                 self.assertEqual(db.execute("""
                     SELECT COUNT(*) FROM planning_disponibilite d

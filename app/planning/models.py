@@ -124,9 +124,10 @@ valider_couleur_statut = RegexValidator(
 
 class StatutDisponibilite(models.Model):
     CODE_IND = "IND"
+    LONGUEUR_CODE = 6
 
     code = models.CharField(
-        max_length=32,
+        max_length=LONGUEUR_CODE,
         validators=[RegexValidator(
             r"\A[A-Za-z0-9][A-Za-z0-9_-]*\Z",
             "Le code doit commencer par une lettre ou un chiffre et peut contenir des tirets.",

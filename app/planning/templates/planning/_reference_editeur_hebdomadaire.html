@@ -1,0 +1,6 @@
+data-editeur-fragment data-creneau="{{ element.portion.creneau_id|stringformat:'s' }}"
+data-statut="{{ element.portion.statut.id|stringformat:'s' }}"
+data-portion-debut="{{ element.portion.debut.utc }}" data-portion-fin="{{ element.portion.fin.utc }}"
+data-debut-local="{{ element.portion.debut.locale }}" data-fin-local="{{ element.portion.fin.locale }}"
+data-occurrence-debut="{{ element.portion.debut.occurrence|default_if_none:'' }}"
+data-occurrence-fin="{{ element.portion.fin.occurrence|default_if_none:'' }}"

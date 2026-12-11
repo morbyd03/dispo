@@ -27,9 +27,12 @@
     const vues = [...indicateurs.querySelectorAll("[data-lien-vue]")];
     const indexVue = vues.findIndex(lien => lien.dataset.lienVue === indicateurs.dataset.vueActive);
     const mini = document.getElementById("mini-calendrier-personnel");
-    const defilement = page.querySelector(".calendrier-mois, [data-frise-mobile]");
+    const defilementCalendrier = page.querySelector(".calendrier-mois, [data-frise-mobile]");
+    const defilementEditeur = page.querySelector(".calendrier-espace-editeur");
+    const defilementActif = () => !mobile.matches && defilementEditeur?.clientHeight
+        ? defilementEditeur : defilementCalendrier;
     const cleRetour = "dispo-calendrier-position-retour";
-    const hauteurUtile = () => Math.max(0, defilement.scrollHeight - defilement.clientHeight);
+    const hauteurUtile = defilement => Math.max(0, defilement.scrollHeight - defilement.clientHeight);
     let geste = null;
     let ignorerClicJusqua = 0;
 
@@ -52,7 +55,8 @@
     mesurerPage();
 
     function memoriserPosition() {
-        const hauteur = hauteurUtile();
+        const defilement = defilementActif();
+        const hauteur = hauteurUtile(defilement);
         if (!hauteur || !defilement.clientHeight) return;
         try {
             sessionStorage.setItem(cleRetour, JSON.stringify({
@@ -63,6 +67,7 @@
 
     document.addEventListener("calendrier:memoriser-position", memoriserPosition);
     window.addEventListener("pageshow", evenement => {
+        const defilement = defilementActif();
         if (evenement.persisted || !defilement.clientHeight) return;
         let retour;
         try {
@@ -71,10 +76,11 @@
         } catch {}
         const position = window.history.state?.positionCalendrier ??
             (window.location.search && retour?.vue === indicateurs.dataset.vueActive ? retour.position : null);
-        if (Number.isFinite(position)) defilement.scrollTop = position * hauteurUtile();
+        if (Number.isFinite(position)) defilement.scrollTop = position * hauteurUtile(defilement);
     });
     window.addEventListener("pagehide", () => {
-        const hauteur = hauteurUtile();
+        const defilement = defilementActif();
+        const hauteur = hauteurUtile(defilement);
         if (!hauteur || !defilement.clientHeight) return;
         window.history.replaceState({
             ...window.history.state, positionCalendrier: defilement.scrollTop / hauteur,
@@ -84,7 +90,7 @@
     document.addEventListener("click", evenement => {
         if (!evenement.defaultPrevented && !evenement.metaKey && !evenement.ctrlKey &&
             !evenement.altKey && !evenement.shiftKey && evenement.target.closest(
-                ".calendrier-plus, a.frise-segment, [data-retour-calendrier]",
+                ".calendrier-plus, a.frise-segment, [data-retour-calendrier], [data-editeur-classique]",
             )) memoriserPosition();
         if (options.open && !options.contains(evenement.target)) options.open = false;
     });

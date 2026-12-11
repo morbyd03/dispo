@@ -40,11 +40,12 @@ déclarations lorsque la couverture est désactivée.
 Dans **Configuration → Référentiels → Statuts de disponibilité**, ouvrir le
 catalogue des statuts. La recherche et le filtre d’état affinent la liste.
 La liste est ordonnée par ordre croissant, puis code. Les statuts
-sans ordre sont affichés à la fin. Les codes acceptent des lettres
-ASCII, des chiffres, des tirets et des tirets bas et commencent par une
-lettre ou un chiffre. La casse ne distingue pas deux codes. Fournir un
-libellé et une couleur hexadécimale RGB `#RRGGBB`. L’ordre, si
-renseigné, est un entier positif.
+sans ordre sont affichés à la fin. Les codes acceptent jusqu’à six
+caractères parmi les lettres ASCII, les chiffres, les tirets et les
+tirets bas. Ils commencent par une lettre ou un chiffre. La casse
+ne distingue pas deux codes. Fournir un libellé de 100 caractères
+au plus et une couleur hexadécimale RGB `#RRGGBB`. La description
+est facultative. L’ordre, si renseigné, est un entier positif.
 
 Les modifications d’un statut utilisé nécessitent une confirmation. Le
 code, le libellé et la couleur changent aussi pour les créneaux déjà
@@ -78,12 +79,19 @@ personnalisé est conservé au démarrage.
 | D1 | `#007BFF` | Oui | 3 |
 | D2 | `#87CEFA` | Oui | 4 |
 | CONV | `#FFA500` | Oui | 5 |
-| INDISPO | `#808080` | Non | Aucune |
+| INDISP | `#808080` | Non | Aucune |
 
 La migration 0036 ajoute IND en conservant les statuts historiques, leurs
 identifiants et leurs déclarations. Si le code est occupé, même sous une
 autre casse, elle s’arrête avant toute modification. La procédure de
 résolution figure dans le [rapport B01](LIVRAISON_MISSION_05_C5_1_B01.md#reprise-et-collision).
+
+La migration 0037 ramène la longueur maximale du champ Code à six
+caractères. Le peuplement initial utilise `INDISP` dans les nouvelles
+bases. Dans une base déjà peuplée, vérifier le catalogue avant
+l’activation et raccourcir manuellement les codes au-delà de six
+caractères, par exemple l’ancien `INDISPO`. La migration du schéma
+conserve les codes stockés et leurs références.
 
 ## Recette humaine
 

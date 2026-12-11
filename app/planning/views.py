@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Q
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -258,6 +259,13 @@ def mes_disponibilites(request):
     evenements = _evenements_transitoires(calendrier, profil, contexte) if calendrier else []
     frise = _frise_personnelle(calendrier, evenements, fuseau, agent) if calendrier else None
     semaine_horizontale = frise if vue == "semaine" else None
+    editeur_hebdomadaire = None
+    if semaine_horizontale and peut_modifier and peut_consulter_planning(request.user, droits=droits):
+        statuts_visibles = [statut["id"] for statut in frise["statuts"]]
+        editeur_hebdomadaire = [
+            {"objet": statut, "texte": couleur_texte_evenement(statut.couleur_affichage)}
+            for statut in StatutDisponibilite.objects.filter(Q(actif=True) | Q(pk__in=statuts_visibles))
+        ]
     mois = _mois_personnel(frise, contexte, agent) if frise and vue == "mois" else None
     url_ajouter = _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else ""
     url_declarer = f"{url_ajouter}&declarer_ancre=1" if url_ajouter and frise else ""
@@ -267,6 +275,7 @@ def mes_disponibilites(request):
         "calendrier": calendrier, "contexte": contexte, "aujourd_hui": aujourd_hui,
         "annee_iso": semaine.year, "semaine_iso": semaine.week,
         "evenements": evenements, "semaine_horizontale": semaine_horizontale,
+        "editeur_hebdomadaire": editeur_hebdomadaire,
         "frise_mobile": frise if vue != "mois" else None, "mois_personnel": mois,
         "frise_personnelle": frise, "minute_locale": str(minute_locale),
         "url_ajout_frise": url_ajouter if frise else "",

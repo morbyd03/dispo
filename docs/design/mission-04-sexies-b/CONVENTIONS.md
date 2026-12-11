@@ -52,6 +52,7 @@ Une confirmation simple est superposée. Une opération complexe présente un ap
 - États de référence. Liste vide, aucun résultat, chargement, erreur de champ, conflit, accès interdit, page introuvable, erreur serveur, connexion indisponible.
 - Codes, libellés, couleurs, ordre et caractère mobilisable des statuts relèvent de la configuration du centre. A1, A2, D1, D2, CONV et INDISPO sont des exemples fictifs. L’absence de déclaration a une surface hachurée et un libellé accessible. L’ordre visuel n’indique aucune priorité opérationnelle. Le formulaire propose une sélection unique par rectangles colorés configurés et repère de sélection indépendant de la couleur, avec code visible et libellé complet accessible (B-R06).
 - Le catalogue identifie le statut système `IND` — Indisponible. Sa commande **Modifier la couleur** ouvre le formulaire de couleur réservé aux personnes habilitées. Une déclaration IND conserve son propre repère dans les calendriers.
+- Dans le panneau de l’éditeur hebdomadaire PC, les tuiles de statut ont des dimensions identiques et centrent les codes de six caractères au plus. Un contour chaud signale la sélection. Le nom accessible, l’infobulle et le détail identifient le statut et son éventuel archivage.
 - Couverture illustrative. Satisfaisante, fragile, insuffisante ou non évaluée, chacune porte un libellé et un repère distinct. Les missions 08 et 09 définissent l’évaluation et la présentation détaillée. Aucun classement d’agent, seuil d’effectif ou calcul de couverture dans la galerie.
 
 ## B07 · Recherche, tris et préférences

@@ -154,7 +154,7 @@ def peupler(parametres, calendrier):
     if not mobilisable or not non_mobilisable:
         raise ValueError("Il faut un statut actif mobilisable et un statut actif non mobilisable.")
     archive = StatutDisponibilite.objects.create(
-        code="B4-ARCHIVE", libelle="Déclaration fictive archivée", couleur="#65558f",
+        code="B4-ARC", libelle="Déclaration fictive archivée", couleur="#65558f",
         mobilisable=mobilisable.mobilisable,
     )
     statuts = {"mobilisable": mobilisable, "non_mobilisable": non_mobilisable, "archive": archive}

@@ -309,7 +309,7 @@ class ConcurrenceDisponibilitesTests(TransactionTestCase):
         self.assertEqual(Disponibilite.objects.count(), 1)
 
     def test_deux_fragments_disjoints_concurrents_d_une_meme_ligne(self):
-        statut = StatutDisponibilite.objects.create(code="DISJOINT", libelle="Fictif", couleur="#aaaaaa")
+        statut = StatutDisponibilite.objects.create(code="DISJNT", libelle="Fictif", couleur="#aaaaaa")
         profil = creer_profil("disjoint-fichier")
         ligne = Disponibilite.objects.create(
             profil=profil, statut=statut, debut=utc("2027-01-04T07:00"), fin=utc("2027-01-06T09:00"),

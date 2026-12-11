@@ -19,7 +19,7 @@ from .test_statuts_disponibilite import instant
 class SystemeIndTests(TestCase):
     def setUp(self):
         self.ind = StatutDisponibilite.objects.get(code="IND")
-        self.autre = StatutDisponibilite.objects.create(code="EXEMPLE", libelle="Exemple", couleur="#123456")
+        self.autre = StatutDisponibilite.objects.create(code="EXEMPL", libelle="Exemple", couleur="#123456")
 
     def test_installation_et_formulaire_classique(self):
         self.assertEqual(StatutDisponibilite.objects.filter(code__iexact="ind").count(), 1)
@@ -121,7 +121,40 @@ class MigrationIndTests(TransactionTestCase):
         executant = MigrationExecutor(connection)
         executant.migrate(self.ancienne)
         self.statuts = executant.loader.project_state(self.ancienne).apps.get_model("planning", "StatutDisponibilite").objects
-        self.addCleanup(lambda: MigrationExecutor(connection).migrate(self.nouvelle))
+        def restaurer_schema():
+            courant = MigrationExecutor(connection)
+            courant.migrate(courant.loader.graph.leaf_nodes("planning"))
+
+        self.addCleanup(restaurer_schema)
+
+    def test_reduction_de_longueur_conserve_les_donnees_et_les_declencheurs(self):
+        MigrationExecutor(connection).migrate(self.nouvelle)
+        # Ce code long représente une ligne existante avant 0037.
+        historique = self.statuts.create(code="INDISPO", libelle="Historique", couleur="#808080", mobilisable=False)
+        profil = creer_profil("recette-code-statut")
+        declaration = Disponibilite.objects.create(
+            profil=profil, statut_id=historique.pk, debut=instant(5), fin=instant(5, 2),
+        )
+        ind = self.statuts.get(code="IND")
+        cible = [("planning", "0037_longueur_code_statut_disponibilite")]
+        MigrationExecutor(connection).migrate(cible)
+        declaration.refresh_from_db()
+        self.assertEqual(declaration.statut_id, historique.pk)
+        self.assertEqual(declaration.statut.code, historique.code)
+        self.assertEqual(StatutDisponibilite.objects.get(code="IND").pk, ind.pk)
+        with connection.cursor() as curseur:
+            curseur.execute("PRAGMA table_info(planning_statutdisponibilite)")
+            self.assertEqual({colonne[1]: colonne[2] for colonne in curseur.fetchall()}["code"], "varchar(6)")
+            self.assertEqual(curseur.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
+            self.assertEqual(curseur.execute("PRAGMA foreign_key_check").fetchall(), [])
+        self.assertEqual(protection_dispo.lire_declencheurs(connection), set(protection_dispo.NOMS))
+        self.assertEqual(protection_ind.lire_declencheurs(connection), set(protection_ind.NOMS))
+        with self.assertRaisesRegex(IntegrityError, "IND est protege"), transaction.atomic():
+            StatutDisponibilite.objects.filter(pk=ind.pk).update(actif=False)
+        with self.assertRaisesRegex(IntegrityError, "IND est protege"), transaction.atomic():
+            StatutDisponibilite.objects.filter(pk=ind.pk).delete()
+        with self.assertRaisesRegex(IntegrityError, "Chevauchement"), transaction.atomic():
+            Disponibilite.objects.create(profil=profil, statut_id=ind.pk, debut=instant(5, 1), fin=instant(5, 3))
 
     def test_reprise_preserve_statuts_declarations_et_declencheurs(self):
         profil = creer_profil("recette-ind")

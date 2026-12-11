@@ -1,0 +1,58 @@
+<div class="editeur-hebdomadaire" data-editeur-hebdomadaire hidden
+     data-ouverture="{% url 'ouvrir_brouillon' %}" data-profil="{{ profil.pk|stringformat:'s' }}"
+     data-lundi="{{ contexte.lundi|date:'Y-m-d' }}" data-ancre="{{ contexte.ancre|date:'Y-m-d' }}"
+     data-fuseau="{{ calendrier.fuseau }}">
+    <section class="dispo-surface editeur-panneau" aria-labelledby="titre-editeur-hebdomadaire">
+        <h2 id="titre-editeur-hebdomadaire" class="calendrier-lecteur">Éditeur hebdomadaire</h2>
+        <div class="editeur-commandes">
+            <button type="button" class="dispo-bouton dispo-bouton-principal" disabled>
+                {% include "planning/_icone.html" with nom="plus" only %} Ajouter un créneau
+            </button>
+            <button type="button" class="dispo-bouton" disabled>Insérer à l’heure cliquée</button>
+            <button type="button" class="dispo-bouton" disabled>
+                {% include "planning/_icone.html" with nom="trash-2" only %} Supprimer
+            </button>
+            <p class="editeur-selection" role="status" data-editeur-selection></p>
+        </div>
+        <div class="editeur-declaration">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
+        <div class="editeur-champs" data-editeur-champs hidden>
+            <div class="editeur-borne">
+                <label for="editeur-debut">Début</label>
+                <input id="editeur-debut" type="text" inputmode="numeric" readonly>
+                <input type="range" min="0" max="1440" step="1" disabled aria-label="Curseur de début" data-editeur-curseur="debut">
+                <small data-editeur-occurrence="debut" hidden></small>
+            </div>
+            <div class="editeur-borne">
+                <label for="editeur-fin">Fin</label>
+                <input id="editeur-fin" type="text" inputmode="numeric" readonly>
+                <input type="range" min="0" max="1440" step="1" disabled aria-label="Curseur de fin" data-editeur-curseur="fin">
+                <small data-editeur-occurrence="fin" hidden></small>
+            </div>
+            <div class="editeur-statut">
+                <h3 id="editeur-libelle-statuts">Statut</h3>
+                <div class="editeur-statuts" role="group" aria-labelledby="editeur-libelle-statuts">
+                    {% for choix in editeur_hebdomadaire %}
+                    {% with statut=choix.objet %}
+                    <button type="button" class="editeur-choix-statut" disabled aria-pressed="false"
+                            data-editeur-statut="{{ statut.pk|stringformat:'s' }}" data-actif="{{ statut.actif|yesno:'true,false' }}"
+                            data-mobilisable="{{ statut.mobilisable|yesno:'true,false' }}"{% if statut.est_systeme %} data-statut-systeme{% endif %}
+                            {% if not statut.actif %}hidden{% endif %}
+                            style="--couleur-statut: {{ statut.couleur_affichage }}; --texte-statut: {{ choix.texte }}"
+                            aria-label="{{ statut.code }} · {{ statut.libelle }}{% if not statut.actif %} · Archivé{% endif %}{% if not statut.mobilisable %} · Non mobilisable{% endif %}{% if statut.est_systeme %} · Statut système{% endif %}"
+                            title="{{ statut.libelle }}{% if not statut.actif %} · Archivé{% endif %}">
+                        <span>{{ statut.code }}</span>
+                    </button>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+                <p class="dispo-texte-secondaire" data-editeur-statut-detail></p>
+            </div>
+        </div>
+        <p class="dispo-message dispo-ton-alerte" role="status" data-editeur-erreur hidden></p>
+        <p class="editeur-repli">
+            <button type="button" class="dispo-bouton" data-editeur-reprendre hidden>Réessayer l’ouverture</button>
+            <span>Les modifications passent par le formulaire classique.</span>
+            <a data-editeur-classique href="{{ url_declarer }}">Déclaration classique</a>
+        </p>
+    </section>
+</div>
