@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, demandes_profil
+from . import brouillon_http, views, demandes_profil
 from . import gestion_agents, habilitations, matrices_habilitations
 from . import import_export_agents
 from .journal_actions import consulter_journal
@@ -170,6 +170,10 @@ urlpatterns = [
         name="mes_disponibilites",
     ),
     path("disponibilites/confirmer/", views.confirmer_disponibilite, name="confirmer_disponibilite"),
+    path("api/disponibilites/brouillon/ouvrir/", brouillon_http.ouvrir, name="ouvrir_brouillon"),
+    path("api/disponibilites/brouillon/preparer/", brouillon_http.preparer, name="preparer_brouillon"),
+    path("api/disponibilites/brouillon/confirmer/", brouillon_http.confirmer, name="confirmer_brouillon"),
+    path("api/disponibilites/brouillon/recu/", brouillon_http.consulter_recu, name="consulter_recu_brouillon"),
     path(
         "ajouter/",
         views.ajouter_disponibilite,

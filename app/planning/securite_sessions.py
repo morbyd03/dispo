@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 
 from .autorisations import habilitations_requete
+from .brouillon_http import est_vue_brouillon, reponse_erreur
 from .models import SecuriteCompte
 from .services.securite import version_securite_compte
 
@@ -87,6 +88,15 @@ def navigation_utilisateur(request):
         return mode == "navigate"
     # Les navigateurs anciens ne fournissent pas toujours Fetch Metadata.
     return "text/html" in request.headers.get("Accept", "")
+
+
+def interaction_brouillon(request):
+    return (
+        request.headers.get("X-Dispo-Activite") == "utilisateur"
+        and request.headers.get("Sec-Fetch-Site", "same-origin") == "same-origin"
+        and request.headers.get("Sec-Fetch-Mode") in {None, "same-origin", "cors"}
+        and not any(request.headers.get(nom) for nom in ("Sec-Purpose", "Purpose"))
+    )
 
 
 def actualiser_utilisateur_session(request):
@@ -169,14 +179,19 @@ class VerificationSecuriteSessionMiddleware:
             "changer_mot_de_passe", "logout", "admin:logout", "password_reset",
             "password_reset_done", "password_reset_confirm", "password_reset_complete",
         }
+        vue_brouillon = est_vue_brouillon(view_func)
         if (
             request.user.is_authenticated
             and request.resolver_match.view_name not in exceptions
             and getattr(request, "_dispo_changement_requis", False)
         ):
+            if vue_brouillon:
+                return reponse_erreur("changement_mot_de_passe_requis", 403)
             reponse = redirect("changer_mot_de_passe")
             add_never_cache_headers(reponse)
             return reponse
         if request.user.is_authenticated and request.session.get(CLE_PERSISTANCE_SESSION):
-            request._dispo_navigation_utilisateur = navigation_utilisateur(request)
+            request._dispo_navigation_utilisateur = (
+                interaction_brouillon(request) if vue_brouillon else navigation_utilisateur(request)
+            )
         return None

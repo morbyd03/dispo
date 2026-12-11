@@ -1,0 +1,373 @@
+import json
+from datetime import timedelta
+from io import BytesIO
+from sqlite3 import SQLITE_BUSY
+from unittest.mock import patch
+from uuid import uuid4
+
+from django.conf import settings
+from django.core import signing
+from django.db import IntegrityError, OperationalError, connection
+from django.test import Client, TestCase
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+
+from . import catalogue_habilitations as cat
+from .brouillon_http import TAILLE_CORPS
+from .models import Disponibilite, RecuDisponibilite, SecuriteCompte, StatutDisponibilite
+from .securite_sessions import CLE_EXPIRATION_SESSION, CLE_PERSISTANCE_SESSION
+from .services import confirmation_brouillon as semaine
+from .services import ecritures_disponibilites as classique
+from .services.securite import revoquer_acces_compte
+from .test_brouillon_disponibilites import LUNDI, PARIS, instant
+from .test_confirmation_brouillon import AVANT, MARDI, MERCREDI, ajouter, journal, supprimer
+from .test_ecritures_disponibilites import creer_profil, donner
+
+
+class BrouillonHTTPTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.profil = creer_profil("http-auteur-fictif")
+        cls.autre = creer_profil("http-cible-fictive")
+        cls.actif = StatutDisponibilite.objects.get(code="A1")
+        cls.ind = StatutDisponibilite.objects.get(code="IND")
+
+    def setUp(self):
+        self.horloge = self.enterContext(patch("django.utils.timezone.now", return_value=AVANT))
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.force_login(self.profil.utilisateur)
+        self.perimetre = {"profil_id": str(self.profil.pk), "lundi": LUNDI.isoformat()}
+
+    def lire(self, route="ouvrir_brouillon", *, client=None, **parametres):
+        return (client or self.client).get(reverse(route), {**self.perimetre, **parametres}, secure=True)
+
+    def envoyer(self, route, corps, **options):
+        entetes = {"HTTP_ORIGIN": "https://testserver"}
+        if settings.CSRF_COOKIE_NAME in self.client.cookies:
+            entetes["HTTP_X_CSRFTOKEN"] = self.client.cookies[settings.CSRF_COOKIE_NAME].value
+        entetes.update(options)
+        return self.client.post(reverse(route), corps, content_type="application/json", secure=True, **entetes)
+
+    def commande(self, *intentions):
+        ouverture = self.lire()
+        self.assertEqual(ouverture.status_code, 200)
+        return {
+            **self.perimetre, "contexte": ouverture.json()["contexte"],
+            "intentions": list(intentions), "operation_id": str(uuid4()),
+        }
+
+    def preparer(self, commande):
+        preparation = self.envoyer("preparer_brouillon", commande)
+        self.assertEqual(preparation.status_code, 200, preparation.content)
+        return preparation.json()
+
+    def recu(self, commande, **parametres):
+        return self.lire("consulter_recu_brouillon", operation_id=commande["operation_id"], **parametres)
+
+    def verifier_erreur(self, reponse, statut, code, **details):
+        self.assertEqual(reponse.status_code, statut, reponse.content)
+        self.assertEqual(reponse.json(), {"erreur": {"code": code, **details}})
+        self.assertIn("no-store", reponse["Cache-Control"])
+
+    def test_authentification_methodes_et_csrf(self):
+        anonyme = Client(enforce_csrf_checks=True)
+        self.verifier_erreur(self.lire(client=anonyme), 401, "authentification_requise")
+        for route, methode in (("ouvrir_brouillon", "GET"), ("consulter_recu_brouillon", "GET"),
+                               ("preparer_brouillon", "POST"), ("confirmer_brouillon", "POST")):
+            url = reverse(route)
+            with self.subTest(route=route):
+                reponse = self.client.generic("PUT", url, secure=True)
+                self.verifier_erreur(reponse, 405, "methode_interdite")
+                self.assertEqual(reponse["Allow"], methode)
+                if methode == "POST":
+                    self.verifier_erreur(anonyme.post(url, {}, content_type="application/json", secure=True),
+                                         401, "authentification_requise")
+                    self.verifier_erreur(self.client.post(url, {}, content_type="application/json", secure=True),
+                                         403, "csrf_invalide")
+        commande = self.commande()
+        self.verifier_erreur(
+            self.envoyer("preparer_brouillon", commande, HTTP_ORIGIN="https://tiers.invalid"),
+            403, "csrf_invalide",
+        )
+        self.assertEqual(self.preparer(commande)["jours_modifies"], [])
+
+    def test_ouverture_et_preparation_sans_ecriture_et_confirmation_multijour(self):
+        with CaptureQueriesContext(connection) as requetes:
+            commande = self.commande(ajouter(str(self.ind.pk)), ajouter(str(self.actif.pk), jour=MERCREDI))
+            apercu = self.preparer(commande)
+        self.assertFalse(any(q["sql"].lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE"))
+                             for q in requetes))
+        self.assertEqual(apercu["jours_modifies"], [LUNDI.isoformat(), MERCREDI.isoformat()])
+        self.assertEqual(len(apercu["jours"]), 7)
+        self.assertEqual(apercu["jours"][0]["fragments"][0]["source"], commande["intentions"][0]["id"])
+        self.assertEqual(apercu["jours"][0]["fragments"][0]["debut"], instant("08:00").isoformat())
+
+        confirmation = {**commande, "preuve": apercu["preuve"]}
+        recu = self.envoyer("confirmer_brouillon", confirmation)
+        self.assertEqual(recu.status_code, 200)
+        self.assertIn("no-store", recu["Cache-Control"])
+        self.assertEqual(recu.json(), {
+            "operation": "brouillon_hebdomadaire", "operation_id": commande["operation_id"],
+            **self.perimetre, "sans_effet": False, "creations": 2, "modifications": 0,
+            "suppressions": 0, "avertissements": [],
+        })
+        self.assertEqual(self.recu(commande).json(), recu.json())
+        self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).json(), recu.json())
+        self.assertEqual(Disponibilite.objects.count(), 2)
+        self.assertEqual(journal(self.profil).count(), 1)
+        self.assertEqual(RecuDisponibilite.objects.count(), 1)
+
+    def test_annulation_transactionnelle_meme_apres_application_du_delta(self):
+        commande = self.commande(ajouter(str(self.actif.pk)), ajouter(str(self.actif.pk), jour=MERCREDI))
+        apercu = self.preparer(commande)
+        with patch.object(classique, "_journaliser_plan", side_effect=IntegrityError("détail confidentiel")):
+            reponse = self.envoyer("confirmer_brouillon", {**commande, "preuve": apercu["preuve"]})
+        self.verifier_erreur(reponse, 503, "ecriture_annulee")
+        self.assertFalse(Disponibilite.objects.exists())
+        self.assertFalse(journal(self.profil).exists())
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_resultat_incertain_consulte_et_rejoue_apres_perte_de_reponse(self):
+        commande = self.commande(ajouter(str(self.actif.pk)))
+        confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+        self.verifier_erreur(self.recu(commande), 404, "recu_introuvable")
+        appliquer = semaine._confirmer_brouillon
+
+        def perdre_reponse(*args):
+            appliquer(*args)
+            raise OperationalError("détail confidentiel")
+
+        with patch.object(semaine, "_confirmer_brouillon", side_effect=perdre_reponse):
+            reponse = self.envoyer("confirmer_brouillon", confirmation)
+        self.verifier_erreur(reponse, 503, "resultat_incertain")
+        self.assertEqual(reponse["Retry-After"], "5")
+        recu = self.recu(commande)
+        self.assertEqual(recu.status_code, 200)
+        self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).json(), recu.json())
+        self.assertEqual(journal(self.profil).count(), 1)
+
+    def test_contention_en_lecture_distincte_de_la_confirmation_incertaine(self):
+        class VerrouSQLite(Exception):
+            sqlite_errorcode = SQLITE_BUSY
+
+        def verrou(*args):
+            raise OperationalError("détail confidentiel") from VerrouSQLite()
+
+        commande = self.commande()
+        apercu = self.preparer(commande)
+        with patch.object(semaine, "_acces", side_effect=verrou):
+            self.verifier_erreur(self.lire(), 503, "contention")
+            self.verifier_erreur(self.recu(commande), 503, "contention")
+            self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 503, "contention")
+            self.verifier_erreur(self.envoyer("confirmer_brouillon", {**commande, "preuve": apercu["preuve"]}),
+                                 503, "resultat_incertain")
+
+    def test_reference_exacte_entier_64_bits_et_microsecondes(self):
+        pk = 2**53 + 1
+        debut = instant("08:00") + timedelta(microseconds=123456)
+        ligne = Disponibilite.objects.create(pk=pk, profil=self.profil, debut=debut,
+                                             fin=instant("10:00"), statut=self.actif)
+        ouverture = self.lire().json()
+        fragment, = ouverture["jours"][0]["fragments"]
+        self.assertEqual(fragment, {
+            "source": str(pk), "statut": str(self.actif.pk), "jour": LUNDI.isoformat(),
+            "debut": debut.isoformat(), "fin": ligne.fin.isoformat(),
+        })
+        commande = {**self.perimetre, "contexte": ouverture["contexte"],
+                    "intentions": [supprimer(fragment)], "operation_id": str(uuid4())}
+        apercu = self.preparer(commande)
+        self.assertEqual(apercu["jours"][0]["fragments"], [])
+        self.assertEqual(self.envoyer("confirmer_brouillon", {**commande, "preuve": apercu["preuve"]}).status_code,
+                         200)
+        self.assertFalse(Disponibilite.objects.exists())
+
+    def test_tiers_habilite_et_historique_masque_dans_le_json_et_le_contexte(self):
+        self.horloge.return_value = instant("01:00", MARDI)
+        self.client.force_login(self.profil.utilisateur)
+        historique = Disponibilite.objects.create(profil=self.autre, debut=instant("01:00"),
+                                                   fin=instant("04:00"), statut=self.actif)
+        traversante = Disponibilite.objects.create(profil=self.autre, debut=instant("21:00"),
+                                                   fin=instant("06:00", MARDI), statut=self.actif)
+        cible = {"profil_id": str(self.autre.pk)}
+        self.verifier_erreur(self.lire(**cible), 403, "acces_refuse")
+        donner(self.profil, cat.DISPONIBILITES_AUTRUI)
+        reponse = self.lire(**cible)
+        self.assertEqual(reponse.status_code, 200)
+        donnees = reponse.json()
+        self.assertEqual(donnees["fuseau"], str(PARIS))
+        self.assertEqual(donnees["reference"], self.horloge.return_value.isoformat())
+        self.assertFalse(donnees["jours"][0]["visible"])
+        self.assertEqual(donnees["jours"][0]["fragments"], [])
+        contexte = signing.loads(donnees["contexte"], salt=semaine.SEL_CONTEXTE)
+        self.assertEqual(contexte["lignes"], [[traversante.pk, self.actif.pk,
+                                               instant("00:00", MARDI).isoformat(), traversante.fin.isoformat()]])
+        self.assertNotIn(historique.debut.isoformat().encode(), reponse.content)
+        self.assertNotIn(self.autre.utilisateur.username.encode(), reponse.content)
+
+        commande = {**self.perimetre, **cible, "contexte": donnees["contexte"],
+                    "intentions": [ajouter(str(self.actif.pk), jour=MERCREDI)], "operation_id": str(uuid4())}
+        confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+        self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).status_code, 200)
+        self.assertEqual(self.recu(commande, **cible).status_code, 200)
+        self.profil.utilisateur.user_permissions.clear()
+        self.verifier_erreur(self.recu(commande, **cible), 403, "acces_refuse")
+        self.verifier_erreur(self.envoyer("confirmer_brouillon", confirmation), 403, "acces_refuse")
+
+    def test_cible_desactivee_et_cible_absente_memes_refus(self):
+        donner(self.profil, cat.DISPONIBILITES_AUTRUI)
+        self.perimetre["profil_id"] = str(self.autre.pk)
+        commande = self.commande(ajouter(str(self.actif.pk)))
+        confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+        self.autre.utilisateur.is_active = False
+        self.autre.utilisateur.save(update_fields=["is_active"])
+        self.verifier_erreur(self.envoyer("confirmer_brouillon", confirmation), 403, "acces_refuse")
+        self.verifier_erreur(self.lire(), 403, "acces_refuse")
+        self.verifier_erreur(self.lire(profil_id=str(2**63 - 1)), 403, "acces_refuse")
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_session_revoquee_et_changement_de_mot_de_passe_requis(self):
+        commande = self.commande()
+        SecuriteCompte.objects.update_or_create(utilisateur=self.profil.utilisateur,
+                                               defaults={"changement_mot_de_passe_requis": True})
+        self.verifier_erreur(self.lire(), 403, "changement_mot_de_passe_requis")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 403, "changement_mot_de_passe_requis")
+        revoquer_acces_compte(self.profil.utilisateur_id)
+        self.verifier_erreur(self.lire(), 401, "authentification_requise")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 401, "authentification_requise")
+
+    def test_session_persistante_seules_les_interactions_explicites_reussies_la_prolongent(self):
+        session = self.client.session
+        session[CLE_PERSISTANCE_SESSION] = True
+        session.save()
+        expiration = session[CLE_EXPIRATION_SESSION]
+        commande = self.commande()
+        self.horloge.return_value += timedelta(seconds=10)
+        for entetes in ({}, {"HTTP_SEC_FETCH_MODE": "navigate", "HTTP_ACCEPT": "text/html"},
+                        {"HTTP_X_DISPO_ACTIVITE": "utilisateur", "HTTP_SEC_FETCH_SITE": "cross-site"},
+                        {"HTTP_X_DISPO_ACTIVITE": "utilisateur", "HTTP_SEC_PURPOSE": "prefetch"}):
+            self.assertEqual(self.client.get(reverse("ouvrir_brouillon"), self.perimetre, secure=True,
+                                             **entetes).status_code,
+                             200)
+            self.assertEqual(self.client.session[CLE_EXPIRATION_SESSION], expiration)
+        interaction = {"HTTP_X_DISPO_ACTIVITE": "utilisateur", "HTTP_SEC_FETCH_SITE": "same-origin",
+                       "HTTP_SEC_FETCH_MODE": "same-origin"}
+        self.assertEqual(self.envoyer("preparer_brouillon", {}, **interaction).status_code, 400)
+        self.assertEqual(self.client.session[CLE_EXPIRATION_SESSION], expiration)
+        self.assertEqual(self.envoyer("preparer_brouillon", commande, **interaction).status_code, 200)
+        self.assertEqual(self.client.session[CLE_EXPIRATION_SESSION],
+                         int(self.horloge.return_value.timestamp()) + settings.DISPO_SESSION_PERSISTANTE)
+
+    def test_corps_parametres_et_formats_invalides(self):
+        commande = self.commande()
+        for corps in (b'{"contexte":"a","contexte":"b"}', b'\xff', b'{"a":NaN}', b'[' * 5000,
+                      {**commande, "auteur_id": str(self.autre.utilisateur_id)},
+                      {**commande, "intentions": '[ ]', "lundi": LUNDI.isoformat(), "autre": 1}):
+            with self.subTest(corps=type(corps)):
+                self.verifier_erreur(self.envoyer("preparer_brouillon", corps), 400, "requete_invalide")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", {**commande, "intentions": "[]"}),
+                             400, "intentions_invalides")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", {
+            **commande, "intentions": [ajouter(self.actif.pk)],
+        }), 400, "intention_invalide", index=0)
+        self.verifier_erreur(self.envoyer("preparer_brouillon", {**commande, "profil_id": True}),
+                             400, "profil_invalide")
+        self.verifier_erreur(self.lire(lundi=MARDI.isoformat()), 400, "semaine_invalide")
+        self.verifier_erreur(self.lire("consulter_recu_brouillon", operation_id="incorrect"),
+                             400, "identifiant_operation_invalide")
+        self.verifier_erreur(self.lire(lundi=[LUNDI.isoformat()] * 2), 400, "requete_invalide")
+        self.verifier_erreur(self.client.post(reverse("preparer_brouillon"), {"preuve": "formulaire"}, secure=True),
+                             415, "format_non_pris_en_charge")
+
+    def test_limites_du_transport_y_compris_le_flux_sans_longueur(self):
+        commande = self.commande()
+        self.verifier_erreur(self.lire(lundi="x" * 256), 414, "parametres_trop_volumineux")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", b" " * (TAILLE_CORPS + 1)),
+                             413, "corps_trop_volumineux")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", {
+            **commande, "contexte": "x" * (semaine.TAILLE_CONTEXTE + 1),
+        }), 413, "contexte_trop_volumineux")
+        self.verifier_erreur(self.envoyer("preparer_brouillon", {
+            **commande, "intentions": [{"champ": "x" * 65536}],
+        }), 413, "intentions_trop_volumineuses")
+
+        class Flux(BytesIO):
+            def read(self, taille):
+                if taille != TAILLE_CORPS + 1:
+                    raise AssertionError("lecture non bornée")
+                return super().read(taille)
+
+        flux = Flux(b" " * (TAILLE_CORPS + 100))
+        options = {"wsgi.input_terminated": True, "CONTENT_LENGTH": ""}
+        self.verifier_erreur(self.envoyer("preparer_brouillon", b" ", **options, **{"wsgi.input": flux}),
+                             413, "corps_trop_volumineux")
+        self.assertEqual(flux.tell(), TAILLE_CORPS + 1)
+        flux = Flux(json.dumps(commande).encode("utf-8"))
+        self.assertEqual(self.envoyer("preparer_brouillon", b" ", **options, **{"wsgi.input": flux}).status_code,
+                         200)
+
+    def test_contexte_et_preuve_alteres_expires_ou_hors_perimetre(self):
+        with patch("django.core.signing.time.time", return_value=70000) as signature:
+            commande = self.commande()
+            apercu = self.preparer(commande)
+            confirmation = {**commande, "preuve": apercu["preuve"]}
+            self.verifier_erreur(self.envoyer("preparer_brouillon", {
+                **commande, "contexte": "x" + commande["contexte"],
+            }), 400, "contexte_invalide")
+            self.verifier_erreur(self.envoyer("confirmer_brouillon", {
+                **confirmation, "preuve": "x" + confirmation["preuve"],
+            }), 400, "preuve_invalide")
+            autre_lundi = (LUNDI + timedelta(days=7)).isoformat()
+            self.verifier_erreur(self.envoyer("preparer_brouillon", {**commande, "lundi": autre_lundi}),
+                                 403, "acces_refuse")
+            signature.return_value += semaine.DUREE_PREUVE + 1
+            self.verifier_erreur(self.envoyer("confirmer_brouillon", confirmation), 409, "preuve_expire")
+            self.preparer(commande)
+            signature.return_value = 70000 + semaine.DUREE_CONTEXTE + 1
+            self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 409, "contexte_expire")
+
+    def test_recu_invisible_pour_un_autre_auteur_une_autre_cible_ou_semaine_et_uuid_reutilise(self):
+        commande = self.commande(ajouter(str(self.actif.pk)))
+        confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+        self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).status_code, 200)
+        different = {**confirmation, "intentions": [ajouter(str(self.actif.pk), jour=MARDI)]}
+        self.verifier_erreur(self.envoyer("confirmer_brouillon", different), 409, "operation_reutilisee")
+        self.verifier_erreur(self.recu(commande, lundi=(LUNDI + timedelta(days=7)).isoformat()),
+                             404, "recu_introuvable")
+        donner(self.profil, cat.DISPONIBILITES_AUTRUI)
+        self.verifier_erreur(self.recu(commande, profil_id=str(self.autre.pk)), 404, "recu_introuvable")
+
+        autre_client = Client()
+        donner(self.autre, cat.DISPONIBILITES_AUTRUI)
+        autre_client.force_login(self.autre.utilisateur)
+        self.verifier_erreur(self.lire("consulter_recu_brouillon", client=autre_client,
+                                      operation_id=commande["operation_id"]), 404, "recu_introuvable")
+
+    def test_conflit_sur_un_jour_annule_tout_et_changement_disjoint_accepte(self):
+        commande = self.commande(ajouter(str(self.actif.pk)), ajouter(str(self.actif.pk), jour=MERCREDI))
+        confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+        distante = Disponibilite.objects.create(profil=self.profil, statut=self.actif,
+                                               debut=instant("12:00", MERCREDI), fin=instant("14:00", MERCREDI))
+        self.verifier_erreur(self.envoyer("confirmer_brouillon", confirmation),
+                             409, "jour_modifie", jour=MERCREDI.isoformat())
+        self.assertEqual(list(Disponibilite.objects.values_list("pk", flat=True)), [distante.pk])
+        self.assertFalse(RecuDisponibilite.objects.exists())
+        distante.delete()
+        distante = Disponibilite.objects.create(profil=self.profil, statut=self.actif,
+                                               debut=instant("12:00", MARDI), fin=instant("14:00", MARDI))
+        self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).status_code, 200)
+        self.assertTrue(Disponibilite.objects.filter(pk=distante.pk, debut=distante.debut, fin=distante.fin).exists())
+
+    def test_effet_devenu_passe_refuse_et_ligne_conservee(self):
+        self.horloge.return_value = instant("07:00")
+        self.client.force_login(self.profil.utilisateur)
+        ligne = Disponibilite.objects.create(profil=self.profil, statut=self.actif,
+                                             debut=instant("08:00"), fin=instant("10:00"))
+        ouverture = self.lire().json()
+        commande = {**self.perimetre, "contexte": ouverture["contexte"], "operation_id": str(uuid4()),
+                    "intentions": [supprimer(ouverture["jours"][0]["fragments"][0])]}
+        confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+        self.horloge.return_value = instant("09:00")
+        self.verifier_erreur(self.envoyer("confirmer_brouillon", confirmation),
+                             409, "brouillon_devenu_passe", jour=LUNDI.isoformat())
+        self.assertEqual(Disponibilite.objects.get(pk=ligne.pk).fin, ligne.fin)
+        self.assertFalse(RecuDisponibilite.objects.exists())

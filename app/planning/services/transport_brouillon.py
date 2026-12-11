@@ -148,6 +148,17 @@ def _objet_sans_doublon(paires):
     return objet
 
 
+def _constante_invalide(valeur):
+    raise ValueError
+
+
+def lire_json(brut):
+    return json.loads(
+        brut.decode("utf-8"), object_pairs_hook=_objet_sans_doublon,
+        parse_constant=_constante_invalide,
+    )
+
+
 def lire_intentions(representation, lundi, fuseau):
     if not isinstance(representation, (str, bytes)):
         raise ErreurBrouillonServeur("intentions_invalides")
@@ -157,7 +168,7 @@ def lire_intentions(representation, lundi, fuseau):
         brut = representation if isinstance(representation, bytes) else representation.encode("utf-8")
         if len(brut) > TAILLE_INTENTIONS:
             raise ErreurBrouillonServeur("intentions_trop_volumineuses")
-        donnees = json.loads(brut.decode("utf-8"), object_pairs_hook=_objet_sans_doublon)
+        donnees = lire_json(brut)
     except ErreurBrouillonServeur:
         raise
     except (ValueError, RecursionError) as erreur:

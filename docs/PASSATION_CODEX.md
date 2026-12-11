@@ -91,9 +91,24 @@ B03 : 26 nouveaux tests, 1134 réussites Django globales,
 145 réussites ciblées SQLite fichier et test complémentaire
 Docker isolé réussi.
 
-Prochain chantier applicatif : C5.2.
+### C5.2-A validé techniquement
 
-Références obligatoires pour ce chantier :
+Branche `fonctionnalite/profils-agents`, HEAD
+`91e1d357baaa691d7fbd68b7e905f3531b73a8e6`, migration 0036.
+L’index reste vide. Les quatre routes JSON de brouillon raccordent
+l’ouverture, la préparation, la confirmation et la consultation des
+reçus B03. Le contrat inclut les identifiants sans perte de précision
+et le signal d’activité explicite compatible avec B2B3-O02.
+[Contrat HTTP et livraison C5.2-A](LIVRAISON_MISSION_05_C5_2_A.md)
+
+Revue technique C5.2-A terminée sans correctif.
+Attendre le commit et l'autorisation explicite avant C5.2-B.
+Reprendre les observations C52A-O01 à O04 du rapport.
+Les lots B, C et D couvrent respectivement la structure et la sélection,
+les interactions et la composition, puis l’enregistrement et le cycle
+de vie du brouillon.
+
+Références obligatoires pour la suite de C5.2 :
 
 - docs/CDC_MISSION_05_C5.md
 - docs/CDC_MISSION_05_C5_1.md
@@ -113,7 +128,7 @@ entre ouverture et confirmation du brouillon.
 
 ---
 
-## Référence actuelle · Mission 05 C5.1-B03
+## Référence historique · Mission 05 C5.1-B03
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
 `acfd43fdb9ddc732a45e63fd1ac1d4b393654ec9`, à 24 commits devant la

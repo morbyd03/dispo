@@ -166,6 +166,10 @@ Travaux restants :
 
 - [ ] C5.2 : raccordement HTTP et éditeur graphique PC,
       conformément à la maquette interactive V3.
+  - [x] C5.2-A : raccordement HTTP, 16 tests HTTP et revue technique validés.
+  - [ ] C5.2-B : structure graphique et sélection.
+  - [ ] C5.2-C : interactions et composition du brouillon.
+  - [ ] C5.2-D : enregistrement et cycle de vie du brouillon.
 - [ ] C5.3 : rafraîchissement, synchronisation,
       conservation du brouillon et traitement des conflits.
 - [ ] C5.4 : intégration, recettes et validation finale.
@@ -178,6 +182,7 @@ Références :
 - [B01](docs/LIVRAISON_MISSION_05_C5_1_B01.md)
 - [B02](docs/LIVRAISON_MISSION_05_C5_1_B02.md)
 - [B03](docs/LIVRAISON_MISSION_05_C5_1_B03.md)
+- [Contrat HTTP et livraison C5.2-A](docs/LIVRAISON_MISSION_05_C5_2_A.md)
 
 Points de vigilance issus de la revue B03 :
 

@@ -3,6 +3,8 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
 
+from .brouillon_http import est_vue_brouillon, reponse_erreur
+
 
 def afficher_erreur(code, titre, description, *, authentifie=False):
     # Le rendu fonctionne sans requête, session ni processeur de contexte.
@@ -38,6 +40,8 @@ def erreur_interne(request):
 
 
 def formulaire_interdit(request, reason=""):
+    if request.resolver_match and est_vue_brouillon(request.resolver_match.func):
+        return reponse_erreur("csrf_invalide", 403)
     return afficher_erreur(
         403, "Formulaire à rouvrir", "La vérification de sécurité du formulaire a échoué. Rouvrez la page avant de réessayer.",
         authentifie=request.user.is_authenticated,

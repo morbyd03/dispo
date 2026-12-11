@@ -146,7 +146,7 @@ survenue depuis l’ouverture du lien empêche sa confirmation.
 La session ordinaire se termine à la fermeture du navigateur et le serveur
 l’accepte au maximum 12 heures après connexion. Certains navigateurs
 restaurent les cookies de session, auquel cas la limite serveur reste
-est applicable. La case **Rester connecté** est facultative et décochée par
+applicable. La case **Rester connecté** est facultative et décochée par
 défaut. Elle permet aux comptes opérationnels, y compris les administrateurs
 Dispo et les agents qui détiennent des droits sensibles, de rester connectés
 jusqu’à 30 jours d’inactivité. Les navigations authentifiées renouvellent
@@ -155,11 +155,14 @@ superutilisateurs techniques Django utilisent une session navigateur de
 8 heures maximum et restent exclus de l’option persistante.
 
 Une navigation principale du navigateur, y compris une soumission de
-formulaire, constitue une activité. Les requêtes Fetch, les appels JSON
-en arrière-plan, les préchargements et les sous-ressources ne prolongent
-pas la session. Pour les navigateurs sans Fetch Metadata, la détection
-repose sur une demande HTML hors XMLHttpRequest et préchargement. Une
-navigation admissible n’écrit que si l’échéance avance.
+formulaire, constitue une activité. Pour les navigateurs sans Fetch
+Metadata, la détection repose sur une demande HTML hors XMLHttpRequest
+et préchargement. Le raccordement du brouillon hebdomadaire accepte aussi
+les requêtes de même origine marquées `X-Dispo-Activite: utilisateur`
+lorsqu’elles aboutissent. Les appels JSON automatiques, les
+préchargements et les sous-ressources laissent l’échéance intacte.
+Une activité admissible écrit uniquement si l’échéance avance.
+[Contrat HTTP C5.2-A](LIVRAISON_MISSION_05_C5_2_A.md)
 
 Pour la future PWA, utiliser des requêtes dédiées, sans navigation de
 document, pour les interrogations périodiques et le travail en arrière-plan.

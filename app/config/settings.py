@@ -152,6 +152,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "planning.reception_import.ReceptionImportMiddleware",
+    "planning.brouillon_http.ReceptionBrouillonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "planning.securite_sessions.VerificationSecuriteSessionMiddleware",

@@ -32,6 +32,7 @@ SEL_PREUVE = "planning.brouillon.confirmation.v1"
 SEL_PROVENANCE = "planning.brouillon.provenance.v1"
 DUREE_CONTEXTE = 8 * 60 * 60
 TAILLE_CONTEXTE = 512 * 1024
+TAILLE_PREUVE = 4 * 1024
 MAX_STATUTS = 4096
 
 
@@ -388,7 +389,7 @@ def _confirmer_brouillon(auteur_id, profil_id, lundi, contexte, intentions, oper
     auteur, profil, droits, lundi = _acces(auteur_id, profil_id, lundi)
     operation_id = _identifiant_operation(operation_id)
     donnees, actions, empreinte = _ouvrir_demande(auteur, profil, lundi, contexte, intentions)
-    autorisation = _signature(preuve, SEL_PREUVE, "preuve", taille=4096)
+    autorisation = _signature(preuve, SEL_PREUVE, "preuve", taille=TAILLE_PREUVE)
     if autorisation["id"] != str(operation_id):
         raise ErreurBrouillonServeur("preuve_incompatible")
     recu = _recu(auteur, profil, lundi, operation_id, empreinte=empreinte)
@@ -397,7 +398,7 @@ def _confirmer_brouillon(auteur_id, profil_id, lundi, contexte, intentions, oper
     if recu is not None:
         return recu
     _signature(contexte, SEL_CONTEXTE, "contexte", age=DUREE_CONTEXTE)
-    _signature(preuve, SEL_PREUVE, "preuve", taille=4096, age=DUREE_PREUVE)
+    _signature(preuve, SEL_PREUVE, "preuve", taille=TAILLE_PREUVE, age=DUREE_PREUVE)
     maintenant = en_utc(timezone.now())
     _, plan = _recomposer(auteur, profil, droits, lundi, donnees, actions, maintenant)
     return _enregistrer_plan(
