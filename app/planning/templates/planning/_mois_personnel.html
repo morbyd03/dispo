@@ -1,0 +1,42 @@
+<section class="dispo-surface calendrier-mois" aria-label="Calendrier de {{ contexte.ancre|date:'F Y' }}" tabindex="0">
+    <div class="calendrier-mois-grille" role="table" aria-label="{{ contexte.ancre|date:'F Y' }}">
+        <div class="calendrier-mois-ligne calendrier-mois-entete" role="row">
+            <span role="columnheader" aria-label="Semaine ISO">Sem.</span>
+            <span role="columnheader" aria-label="Lundi">Lun</span>
+            <span role="columnheader" aria-label="Mardi">Mar</span>
+            <span role="columnheader" aria-label="Mercredi">Mer</span>
+            <span role="columnheader" aria-label="Jeudi">Jeu</span>
+            <span role="columnheader" aria-label="Vendredi">Ven</span>
+            <span role="columnheader" aria-label="Samedi">Sam</span>
+            <span role="columnheader" aria-label="Dimanche">Dim</span>
+        </div>
+        {% for semaine in mois_personnel.semaines %}
+        <div class="calendrier-mois-ligne" role="row">
+            <div class="calendrier-mois-semaine" role="rowheader">
+                <a href="{{ semaine.url }}" aria-label="Semaine ISO {{ semaine.numero }} de {{ semaine.annee }} · du {{ semaine.lundi|date:'j F Y' }} au {{ semaine.dimanche|date:'j F Y' }}">{{ semaine.numero }}</a>
+            </div>
+            {% for jour in semaine.jours %}
+            <div role="cell" class="calendrier-mois-jour{% if jour.hors_mois %} calendrier-mois-hors{% endif %}{% if jour.date.weekday >= 5 %} calendrier-mois-weekend{% endif %}{% if jour.date < aujourd_hui %} calendrier-mois-passe{% endif %}{% if jour.aujourd_hui %} calendrier-mois-aujourdhui{% endif %}{% if jour.date == contexte.ancre %} calendrier-mois-selection{% endif %}"
+                 data-jour-mois="{{ jour.date|date:'Y-m-d' }}">
+                <span class="calendrier-lecteur" id="mois-{{ jour.date|date:'Y-m-d' }}">
+                    {{ jour.date|date:"l j F Y" }}{% if jour.aujourd_hui %} · Aujourd’hui{% endif %}{% if jour.date == contexte.ancre %} · Date sélectionnée{% endif %}{% if jour.hors_mois %} · Jour hors du mois affiché{% endif %}
+                    · {{ jour.etat }}{% for statut in jour.statuts %} · {{ statut.code }}{% if statut.libelle != statut.code %}, {{ statut.libelle }}{% endif %}{% if statut.archive %}, archivé{% endif %}{% endfor %}
+                    {% if jour.zone %} · {{ jour.zone.libelle }}{% if jour.zone.type == "repetition" %}, première occurrence en haut, seconde en bas{% endif %}{% elif jour.axe_indisponible %} · Transition atypique, consulter le détail{% endif %}
+                </span>
+                {% if jour.url_jour %}
+                <a class="calendrier-mois-lien calendrier-mois-lien-pc" href="{{ jour.url_semaine }}" aria-labelledby="mois-{{ jour.date|date:'Y-m-d' }}"
+                   title="{{ jour.date|date:'l j F Y' }} · {{ jour.etat }}{% if jour.zone %} · {{ jour.zone.libelle }}{% endif %}"></a>
+                <a class="calendrier-mois-lien calendrier-mois-lien-mobile" href="{{ jour.url_jour }}" aria-labelledby="mois-{{ jour.date|date:'Y-m-d' }}"></a>
+                {% endif %}
+                <time datetime="{{ jour.date|date:'Y-m-d' }}" aria-hidden="true">{{ jour.date|date:"j" }}</time>
+                {% include "planning/_mini_frise_personnelle.html" %}
+                <div class="calendrier-mois-heures" aria-hidden="true"><span>00h</span><span>12h</span><span>24h</span></div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    {% if url_declarer %}
+        <div class="calendrier-declaration-mois">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
+    {% endif %}
+</section>

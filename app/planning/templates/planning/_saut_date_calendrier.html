@@ -1,0 +1,7 @@
+<form method="get" action="{% url 'mes_disponibilites' %}" class="dispo-surface calendrier-menu">
+    <input type="hidden" name="vue" value="{{ contexte.vue }}">
+    {% if agent_selectionne %}<input type="hidden" name="agent" value="{{ agent_selectionne }}">{% endif %}
+    <label for="{{ identifiant }}">Date de référence</label>
+    <input id="{{ identifiant }}" type="date" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}" required>
+    <button type="submit" class="dispo-bouton">Afficher la date</button>
+</form>

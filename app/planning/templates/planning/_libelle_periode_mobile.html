@@ -1,0 +1,10 @@
+<span class="calendrier-libelle-periode">
+    {% if contexte.vue == "jour" %}{{ contexte.ancre|date:"l j M"|capfirst }}
+    {% elif contexte.vue == "semaine" %}
+        {% with debut=semaine_horizontale.jours.0.date fin=semaine_horizontale.jours.6.date %}
+            {% if debut.month == fin.month %}{{ debut|date:"j" }}–{{ fin|date:"j M"|lower }}
+            {% else %}{{ debut|date:"j M"|lower }} – {{ fin|date:"j M"|lower }}{% endif %}
+        {% endwith %}
+        <span class="calendrier-lecteur"> · Semaine ISO {{ semaine_iso }} de {{ annee_iso }}</span>
+    {% else %}{{ contexte.ancre|date:"F Y"|capfirst }}{% endif %}
+</span>

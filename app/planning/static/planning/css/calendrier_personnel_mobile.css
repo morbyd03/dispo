@@ -1,149 +1,186 @@
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
-    .calendrier-avec-frise-mobile {
-        --espace-page: var(--espace-2);
-        padding-block-start: var(--espace-1);
-        padding-inline: max(var(--espace-page), env(safe-area-inset-left)) max(var(--espace-page), env(safe-area-inset-right));
+    .dispo-calendrier-personnel {
+        --dispo-hauteur-entete: calc(3.125rem + env(safe-area-inset-top));
+    }
+    .dispo-calendrier-personnel .dispo-entete { touch-action: pan-y pinch-zoom; }
+    .dispo-calendrier-personnel .dispo-marque strong { font-size: .94rem; }
+    .dispo-calendrier-personnel .dispo-marque small { font-size: .68rem; }
+    .dispo-calendrier-personnel:has(.calendrier-options[open]) .dispo-entete { touch-action: auto; }
+    .calendrier-avec-surface {
+        --espace-page: var(--espace-1);
         --hauteur-calendrier: calc(100dvh - var(--dispo-hauteur-entete) - var(--dispo-hauteur-bandeau) - var(--dispo-reserve-bas));
-        block-size: max(18rem, var(--hauteur-calendrier-mobile, var(--hauteur-calendrier)));
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr);
-        gap: var(--espace-1);
-    }
-    .calendrier-avec-frise-mobile .calendrier-outils { position: relative; z-index: 3; }
-    .calendrier-avec-frise-mobile .calendrier-commandes-principales {
-        display: grid;
+        block-size: var(--hauteur-calendrier-mobile, var(--hauteur-calendrier));
+        padding-block: var(--espace-1) 0;
+        padding-inline: max(var(--espace-page), env(safe-area-inset-left)) max(var(--espace-page), env(safe-area-inset-right));
         grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        grid-template-areas: "surface surface" "agent declaration" "temps temps";
         gap: var(--espace-1);
     }
-    .calendrier-avec-frise-mobile .calendrier-vues {
-        grid-area: 1 / 1;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--espace-1);
+    .calendrier-avec-surface :is(.calendrier-outils, .calendrier-commandes-principales) { display: contents; }
+    .calendrier-avec-surface :is(.calendrier-periode, .calendrier-vues, .calendrier-acces-date, .calendrier-commandes-secondaires) {
+        display: none;
     }
-    .calendrier-avec-frise-mobile .calendrier-outils .dispo-bouton,
-    .calendrier-avec-frise-mobile .calendrier-combobox-liste {
-        border-color: var(--border);
-        font-size: var(--taille-secondaire);
+    .calendrier-avec-surface .calendrier-disposition {
+        grid-area: surface;
+        min-block-size: 0;
+        grid-template-rows: minmax(0, 1fr);
     }
-    .calendrier-avec-frise-mobile .calendrier-vues .dispo-bouton {
+    .calendrier-avec-surface .calendrier-contenu {
         position: relative;
-        isolation: isolate;
-        padding-inline: var(--espace-1);
-        border-color: transparent;
-        background: transparent;
+        min-block-size: 0;
+        grid-template-rows: minmax(0, 1fr);
+        touch-action: pan-y pinch-zoom;
     }
-    .calendrier-vues .dispo-bouton::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: 3px 0;
-        border: 1px solid var(--border);
-        border-radius: inherit;
-        background: var(--surface);
-        pointer-events: none;
-    }
-    .calendrier-vues .dispo-bouton[aria-current]::before {
-        border-color: var(--accent);
-        background: var(--primary-soft);
-    }
-    .calendrier-avec-frise-mobile .calendrier-acces-date { grid-area: 2 / 2; }
-    .calendrier-avec-frise-mobile .calendrier-periode {
-        grid-area: 2 / 1;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
+    .dispo-calendrier-personnel .calendrier-options { display: block; }
+    .calendrier-options-navigation {
+        display: flex;
+        flex-wrap: wrap;
         gap: var(--espace-1);
     }
-    .calendrier-avec-frise-mobile .calendrier-pas {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+    .calendrier-options-navigation nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espace-1);
+        width: 100%;
+    }
+    .calendrier-options-legende { display: block; }
+    .calendrier-options .calendrier-options-copie { display: inline-flex; }
+    .calendrier-menu-mobile > details > summary { min-block-size: 44px; align-content: center; }
+    .calendrier-menu-mobile .dispo-bouton { min-block-size: 44px; }
+
+    .calendrier-agent-actif {
+        grid-area: agent;
+        display: flex;
+        flex-wrap: nowrap;
         align-items: center;
         gap: var(--espace-1);
-    }
-    .calendrier-avec-frise-mobile .calendrier-periode .dispo-bouton,
-    .calendrier-avec-frise-mobile .calendrier-acces-date .dispo-bouton,
-    .calendrier-options-mobile > summary { min-inline-size: var(--hauteur-controle); padding-inline: var(--espace-1); }
-    .calendrier-avec-frise-mobile .calendrier-outils .calendrier-aujourd-hui {
-        font-size: .75rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-    .calendrier-avec-frise-mobile .calendrier-periode-semaine,
-    .calendrier-avec-frise-mobile .calendrier-commande-pc,
-    .calendrier-avec-frise-mobile .calendrier-commandes-secondaires { display: none; }
-    .calendrier-avec-frise-mobile .calendrier-commande-mobile { display: inline-flex; }
-    .calendrier-periode-mobile {
-        display: block;
-        text-align: center;
-        font-size: var(--taille-secondaire);
-        font-weight: 700;
-        line-height: 1.15;
-        overflow-wrap: anywhere;
-    }
-    .calendrier-avec-frise-mobile .calendrier-date > form { inset-inline: auto 0; }
-    .calendrier-options-mobile { display: block; grid-area: 1 / 2; justify-self: end; position: relative; }
-    .calendrier-options-mobile > summary { list-style: none; }
-    .calendrier-options-mobile > summary::-webkit-details-marker { display: none; }
-    .calendrier-menu-mobile {
-        inset-inline: auto 0;
-        display: grid;
-        gap: var(--espace-2);
-        inline-size: min(19rem, calc(100vw - 2 * var(--espace-page)));
-        max-block-size: min(23rem, 55dvh);
-        overflow: auto;
-    }
-    .calendrier-menu-mobile li, .calendrier-menu-mobile p { font-size: var(--taille-secondaire); }
-    .calendrier-menu-mobile ul { padding-inline-start: var(--espace-4); margin-block: var(--espace-1); }
-    .calendrier-menu-mobile li { margin-block-end: var(--espace-2); }
-    .calendrier-details-mobile:has(ul) .calendrier-details-vides { display: none; }
-
-    .calendrier-avec-frise-mobile .calendrier-commandes-principales > :is(.calendrier-selecteur, .calendrier-cible) {
-        grid-area: 3 / 1 / auto / -1;
-    }
-    .calendrier-avec-frise-mobile .calendrier-cible {
-        flex-wrap: nowrap;
-        padding: 0 var(--espace-1);
-        gap: var(--espace-1);
-    }
-    .calendrier-contexte-autrui { flex: 0 0 auto; font-size: .73rem; line-height: 1.1; max-inline-size: 6rem; }
-    .calendrier-avec-frise-mobile .calendrier-cible > strong {
-        flex: 1;
         min-inline-size: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
-    .calendrier-avec-frise-mobile .calendrier-selecteur { flex: 1; flex-wrap: nowrap; gap: var(--espace-1); }
-    .calendrier-avec-frise-mobile .calendrier-combobox { flex: 1; }
-    .calendrier-avec-frise-mobile .calendrier-combobox-liste {
+    .calendrier-avec-surface:not(.calendrier-avec-selecteur) .calendrier-agent-actif { grid-column-end: -1; }
+    .calendrier-cible { padding: 0 var(--espace-1); }
+    .calendrier-contexte-autrui { flex: 0 0 min-content; font-size: .72rem; line-height: 1.1; }
+    .calendrier-cible > strong, .calendrier-combobox-liste > span {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.15;
+    }
+    .calendrier-cible > strong { flex: 1; }
+    .calendrier-matricule-cible { display: none; }
+    .calendrier-selecteur { flex: 1; flex-wrap: nowrap; gap: var(--espace-1); }
+    .calendrier-selecteur-secours { flex: 1; min-inline-size: 0; }
+    .calendrier-selecteur-secours select { flex: 1; min-inline-size: 0; }
+    .calendrier-combobox { flex: 1; }
+    .calendrier-combobox .calendrier-combobox-liste {
         display: flex;
         justify-content: space-between;
         inline-size: 100%;
         min-inline-size: 0;
+        min-block-size: var(--hauteur-controle);
         font-size: var(--taille-secondaire);
     }
-    .calendrier-avec-frise-mobile .calendrier-combobox-liste span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .calendrier-avec-frise-mobile .calendrier-retour-soi {
+    .calendrier-combobox-liste > span { text-align: start; }
+    .calendrier-combobox-liste > svg { flex: none; }
+    .calendrier-retour-soi {
         display: grid;
         place-items: center;
-        flex: 0 0 var(--hauteur-controle);
-        block-size: var(--hauteur-controle);
+        flex: 0 0 44px;
+        block-size: 44px;
     }
-    .calendrier-avec-frise-mobile .calendrier-cible .calendrier-combobox {
-        --largeur-menu-agent: min(17rem, calc(100vw - 8rem));
+    .calendrier-commande-pc { display: none; }
+    .calendrier-commande-mobile { display: inline-flex; }
+    .calendrier-combobox .calendrier-menu {
+        display: flex;
+        flex-direction: column;
+        inset-block: var(--selecteur-agent-haut, auto) var(--selecteur-agent-bas, calc(100% + var(--espace-1)));
+        inline-size: min(20rem, calc(100vw - 2 * var(--espace-page)));
+        padding-block: clamp(var(--espace-1), calc(var(--selecteur-agent-hauteur, 7rem) - 6.5rem), var(--espace-2));
+        max-block-size: var(--selecteur-agent-hauteur, 55dvh);
+        z-index: 6;
     }
-    .calendrier-avec-frise-mobile .calendrier-cible .calendrier-combobox li { color: var(--text); }
-
-    .calendrier-avec-frise-mobile .calendrier-disposition { min-block-size: 0; }
-    .calendrier-avec-frise-mobile .calendrier-contenu {
-        position: relative;
+    .calendrier-personnel:not(.calendrier-avec-surface) .calendrier-combobox .calendrier-menu {
+        inset-block: var(--selecteur-agent-haut, calc(100% + var(--espace-1))) var(--selecteur-agent-bas, auto);
+    }
+    .calendrier-cible .calendrier-combobox .calendrier-menu {
+        inline-size: min(18rem, calc(100vw - 6rem));
+    }
+    .calendrier-combobox .calendrier-menu input {
+        flex: none;
+        width: 100%;
+        margin-block-end: var(--espace-1);
+        min-block-size: 44px;
+        background: var(--surface);
+    }
+    .calendrier-resultats-agent {
         min-block-size: 0;
-        grid-template-rows: minmax(0, 1fr);
+        max-block-size: 16rem;
+        overflow: auto;
+        overscroll-behavior-y: contain;
     }
+    .calendrier-combobox .calendrier-resultats-agent ul { max-block-size: none; overflow: visible; }
+    .calendrier-combobox li { min-block-size: 44px; align-content: center; }
+
+    .calendrier-barre-temporelle {
+        grid-area: temps;
+        display: grid;
+        justify-items: center;
+        position: relative;
+        z-index: 4;
+        border-block-start: 1px solid var(--border);
+        background: var(--surface);
+        touch-action: pan-y pinch-zoom;
+    }
+    .calendrier-barre-periode {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        align-items: center;
+        width: 100%;
+    }
+    .calendrier-barre-periode > :is(a, button), .calendrier-barre-periode summary {
+        min-block-size: 44px;
+        border-color: transparent;
+        justify-content: center;
+        padding-inline: var(--espace-1);
+    }
+    .calendrier-barre-periode .calendrier-date { width: 100%; }
+    .calendrier-barre-periode .calendrier-date > form {
+        inset: auto var(--espace-1) calc(100% + var(--espace-1));
+    }
+    .calendrier-libelle-periode { min-width: 0; font-weight: 700; }
+    .calendrier-indicateurs-vue { display: flex; }
+    .calendrier-indicateurs-vue a {
+        display: grid;
+        place-items: center;
+        inline-size: 44px;
+        min-block-size: 44px;
+        border-radius: var(--rayon-controle);
+    }
+    .calendrier-indicateurs-vue a::after {
+        content: "";
+        inline-size: 8px;
+        block-size: 8px;
+        border: 1px solid var(--text-muted);
+        border-radius: 50%;
+    }
+    .calendrier-indicateurs-vue a[aria-current] { background: transparent; }
+    .calendrier-indicateurs-vue a[aria-current]::after {
+        inline-size: 10px;
+        block-size: 10px;
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    .calendrier-avec-surface .calendrier-disposition > .mini-calendrier {
+        position: absolute;
+        inset: auto 0 0;
+        margin-inline: auto;
+        min-block-size: 0;
+        max-block-size: 100%;
+        overflow: auto;
+        z-index: 6;
+    }
+    .calendrier-avec-surface .mini-calendrier-entete .dispo-bouton { min-block-size: 44px; }
+    .calendrier-avec-surface .mini-calendrier-choix [data-choisir-mois] { font-weight: 700; }
     .calendrier-mobile {
         --frise-largeur-axe: 2.45rem;
         --frise-jour-mobile: 1;
@@ -154,23 +191,40 @@
         min-block-size: 0;
     }
     .calendrier-mobile-semaine { --frise-jour-mobile: 7; --frise-largeur-axe: 2.15rem; }
+
     .calendrier-declaration-mobile {
-        display: block;
-        position: absolute;
+        display: flex;
+        grid-area: surface;
+        position: relative;
         z-index: 2;
-        inset-block-end: var(--espace-2);
-        inset-inline-end: var(--espace-2);
+        align-self: end;
+        justify-self: end;
+        margin: 0 var(--espace-2) var(--espace-2) 0;
+        pointer-events: none;
     }
-    .calendrier-declaration-mobile .calendrier-plus {
-        inline-size: var(--hauteur-controle);
-        block-size: var(--hauteur-controle);
-        padding: 0;
+    .calendrier-avec-selecteur .calendrier-declaration-mobile {
+        grid-area: declaration;
+        margin: 0 var(--espace-1) 0 0;
+        align-self: center;
     }
-    .calendrier-avec-frise-mobile .mini-calendrier-entete .dispo-bouton {
-        min-block-size: var(--hauteur-controle);
-        min-inline-size: var(--hauteur-controle);
+    .calendrier-avec-mois:not(.calendrier-avec-selecteur) .calendrier-declaration-mobile,
+    .calendrier-avec-selecteur .calendrier-declaration-mois { display: none; }
+    .calendrier-avec-selecteur .calendrier-mois { --hauteur-derniere-cellule: 0px; }
+    .calendrier-mois {
+        --largeur-semaine: 22px;
+        --hauteur-mini-frise: 12px;
+        --marge-cellule: 3px;
+        --hauteur-reperes-mois: 0px;
+        --hauteur-cellule-mois: 3rem;
+        touch-action: pan-y pinch-zoom;
     }
-    .calendrier-avec-frise-mobile .mini-calendrier-choix [data-choisir-mois] { font-weight: 700; }
+    .calendrier-mois-entete { font-size: .68rem; }
+    .calendrier-mois-entete > span { padding-block: var(--espace-1); }
+    .calendrier-mois-entete > span:first-child { font-size: 0; }
+    .calendrier-mois-semaine a { font-size: .72rem; }
+    .calendrier-mois-jour time { font-size: .86rem; }
+    .calendrier-mois-heures, .calendrier-mois-lien-pc { display: none; }
+    .calendrier-mois-lien-mobile { display: block; }
     .calendrier-bandeau {
         grid-template-columns: repeat(7, minmax(0, 1fr));
         font-size: .76rem;
@@ -197,27 +251,6 @@
     .frise-mobile-reperes > :is(a, span) { grid-template-rows: 1em 1.15em .7rem; }
     .frise-mobile-reperes small { font-size: .65rem; }
     .frise-mobile-reperes a[aria-current] small { color: inherit; }
-
-    .mini-frise-personnelle {
-        position: relative;
-        display: block;
-        min-inline-size: 0;
-        border: 1px solid var(--border);
-        border-radius: 2px;
-        background: var(--surface-alt);
-        overflow: hidden;
-    }
-    .mini-frise-sans-axe { background: var(--surface-hover); border-style: dashed; }
-    .calendrier-bandeau a[aria-current] .mini-frise-personnelle { border-color: var(--primary-fg); }
-    .mini-frise-disponibilites { position: absolute; inset: 0; }
-    .mini-frise-zone, .mini-frise-segment {
-        position: absolute;
-        inset: 0 auto 0 var(--gauche);
-        inline-size: var(--largeur);
-    }
-    .mini-frise-segment { background: var(--couleur-statut); }
-    .mini-frise-occurrence-1 { inset-block-end: 50%; }
-    .mini-frise-occurrence-2 { inset-block-start: 50%; }
 
     .frise-mobile-transition { font-size: .75rem; color: var(--warning); }
     .frise-mobile-defilement {
@@ -311,4 +344,18 @@
         color: var(--text-muted);
         padding-block-start: var(--espace-2);
     }
+}
+
+@media (max-width: 350px) {
+    .dispo-calendrier-personnel .dispo-marque strong { font-size: .82rem; }
+    .dispo-calendrier-personnel .dispo-marque small { font-size: .63rem; }
+    .calendrier-mois { --hauteur-mini-frise: 10px; }
+    .calendrier-mois-jour time { font-size: .78rem; }
+}
+@media (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
+    .calendrier-barre-temporelle {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--espace-3);
+    }
+    .calendrier-indicateurs-vue { margin-inline-end: var(--espace-2); }
 }

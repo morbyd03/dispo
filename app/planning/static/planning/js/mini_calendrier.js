@@ -30,8 +30,12 @@
 
     for (const calendrier of document.querySelectorAll("[data-mini-calendrier]")) {
         const bouton = document.getElementById(calendrier.id + "-bouton");
+        const emplacement = calendrier.parentElement;
+        const supportBouton = bouton.parentElement;
         const boutonPanneau = document.getElementById(calendrier.id + "-panneau");
-        const commandes = boutonPanneau ? [bouton, boutonPanneau] : [bouton];
+        const commandesMobiles = [...document.querySelectorAll(`[data-commande-mini="${calendrier.id}"]`)];
+        const commandes = [bouton, ...(boutonPanneau ? [boutonPanneau] : []), ...commandesMobiles];
+        const secoursMobiles = document.querySelectorAll(`[data-secours-mini="${calendrier.id}"]`);
         const secours = document.getElementById(calendrier.id + "-secours");
         const formulaire = secours.querySelector("form");
         const boutonMois = calendrier.querySelector("[data-choisir-mois]");
@@ -50,7 +54,7 @@
         const destination = new URL(formulaire.action);
         destination.search = new URLSearchParams(new FormData(formulaire)).toString();
         let mois = dateCivile(jourReference.getUTCFullYear(), jourReference.getUTCMonth());
-        let panneau, vue = "jours";
+        let mode, panneau, vue = "jours", dernierDeclencheur;
         let groupeAnnees;
         let replie = false;
         try { replie = localStorage.getItem(preference) === "true"; } catch {}
@@ -197,6 +201,16 @@
             return corps.querySelector('[tabindex="0"]');
         }
 
+        function positionnerSousBouton() {
+            if (mode !== "ancre" || calendrier.hidden) return;
+            const support = supportBouton.getBoundingClientRect();
+            const largeur = calendrier.getBoundingClientRect().width;
+            const marge = parseFloat(getComputedStyle(document.documentElement).fontSize) / 2;
+            const decalage = Math.min(0, document.documentElement.clientWidth - marge - support.left - largeur);
+            calendrier.style.setProperty("--mini-calendrier-decalage", `${decalage}px`);
+            calendrier.style.setProperty("--mini-calendrier-hauteur", `${Math.max(0, window.innerHeight - support.bottom - 2 * marge)}px`);
+        }
+
         function ouvrir(visible) {
             calendrier.hidden = !visible;
             for (const commande of commandes) commande.setAttribute("aria-expanded", String(visible));
@@ -205,13 +219,20 @@
                 boutonPanneau.setAttribute("aria-label", libelle);
                 boutonPanneau.title = libelle;
             }
-            if (!visible) afficherVue("jours");
+            if (visible) positionnerSousBouton();
+            else afficherVue("jours");
         }
 
         function adapter() {
-            const mode = getComputedStyle(calendrier).getPropertyValue("--mini-calendrier-mode").trim() === "panneau";
-            if (mode === panneau) return;
-            panneau = mode;
+            const nouveauMode = getComputedStyle(emplacement).getPropertyValue("--mini-calendrier-mode").trim();
+            if (mode === nouveauMode) {
+                positionnerSousBouton();
+                return;
+            }
+            mode = nouveauMode;
+            panneau = mode === "panneau";
+            const conteneur = mode === "ancre" ? supportBouton : emplacement;
+            if (calendrier.parentElement !== conteneur) conteneur.append(calendrier);
             bouton.hidden = panneau && Boolean(boutonPanneau);
             if (boutonPanneau) boutonPanneau.hidden = !panneau;
             ouvrir(panneau && !replie);
@@ -219,10 +240,14 @@
 
         function fermerEtRevenir() {
             ouvrir(false);
-            bouton.focus();
+            [dernierDeclencheur, ...commandes].find(commande => commande?.getClientRects().length)?.focus();
         }
 
-        function basculer() {
+        function basculer(evenement) {
+            const commande = evenement.currentTarget;
+            const options = commande.closest(".calendrier-options");
+            if (options) options.open = false;
+            dernierDeclencheur = options ? options.querySelector("summary") : commande;
             const visible = calendrier.hidden;
             ouvrir(visible);
             if (panneau) {
@@ -235,7 +260,11 @@
         for (const commande of commandes) commande.addEventListener("click", basculer);
         document.addEventListener("pointerdown", evenement => {
             if (!panneau && !calendrier.hidden && !calendrier.contains(evenement.target) &&
-                !bouton.contains(evenement.target)) ouvrir(false);
+                !commandes.some(commande => commande.contains(evenement.target))) ouvrir(false);
+        });
+        supportBouton.addEventListener("focusout", evenement => {
+            if (mode === "ancre" && !calendrier.hidden && evenement.relatedTarget &&
+                !supportBouton.contains(evenement.relatedTarget)) ouvrir(false);
         });
         calendrier.addEventListener("keydown", evenement => {
             if (evenement.key !== "Escape") return;
@@ -289,7 +318,13 @@
 
         dessiner();
         secours.hidden = true;
+        for (const repli of secoursMobiles) repli.hidden = true;
+        for (const commande of commandesMobiles) commande.hidden = false;
         adapter();
-        new ResizeObserver(adapter).observe(calendrier.parentElement);
+        new ResizeObserver(adapter).observe(emplacement);
+        if (emplacement.closest(".calendrier-avec-mois")) {
+            window.addEventListener("resize", adapter);
+            window.addEventListener("scroll", positionnerSousBouton, {passive: true});
+        }
     }
 })();

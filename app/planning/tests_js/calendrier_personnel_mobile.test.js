@@ -19,7 +19,7 @@ function installer(surcharge = {}) {
     const observateurs = new Map();
     const grille = {get offsetHeight() { return donnees.densite === "compacte" ? hauteur : 2 * hauteur; }};
     const defilement = {
-        scrollTop: 0, get clientHeight() { return hauteur; }, querySelector: () => grille,
+        dispatchEvent() {}, scrollTop: 0, get clientHeight() { return hauteur; }, querySelector: () => grille,
         getBoundingClientRect: () => ({top: 0}),
         addEventListener: (nom, action) => mouvements.set(nom, action),
     };
@@ -28,13 +28,14 @@ function installer(surcharge = {}) {
     runInNewContext(script, {
         document: {querySelector: selecteur => ({
             "[data-calendrier-mobile]": calendrier, ".calendrier-avec-frise-mobile": page,
-        })[selecteur]},
+        })[selecteur], addEventListener() {}},
         window: {
+            addEventListener() {},
             matchMedia: () => ({matches: true, addEventListener() {}}),
             location: {origin: "https://dispo.example.test", assign: adresse => destination.push(adresse)},
         },
         localStorage: {getItem: cle => preferences.get(cle), setItem: (cle, val) => preferences.set(cle, val)},
-        URL, performance: {now: () => horloge},
+        Event, URL, performance: {now: () => horloge},
         ResizeObserver: class {
             constructor(action) { this.action = action; }
             observe(element) { observateurs.set(element, this.action); }
@@ -56,7 +57,7 @@ function installer(surcharge = {}) {
             } : null,
             "[data-zone-civile]": zone,
             "a, .frise-segment, button": segment,
-        })[selecteur]},
+        })[selecteur], addEventListener() {}},
     });
     function redimensionner(taille) {
         hauteur = taille;

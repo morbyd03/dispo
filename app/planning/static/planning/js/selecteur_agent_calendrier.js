@@ -5,11 +5,16 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
     const boutonListe = combobox.querySelector(".calendrier-combobox-liste");
     const champ = combobox.querySelector("input");
     const liste = combobox.querySelector("[role=listbox]");
-    const menu = liste.parentElement;
+    const menu = combobox.querySelector(".calendrier-menu");
     const annonce = menu.querySelector("[role=status]");
     const secours = selecteur.querySelector("form");
     const choix = [...liste.querySelectorAll("[role=option]")];
     const libelleInitial = champ.value;
+    const mobile = window.matchMedia("(max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape)");
+    const viewport = window.visualViewport;
+    const entete = document.querySelector(".dispo-entete");
+    const navigationPrincipale = document.querySelector(".dispo-barre-mobile");
+    const versLeBas = !selecteur.closest(".calendrier-avec-surface");
     let visibles = choix;
     let actif = null;
 
@@ -42,12 +47,37 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
         activer(null);
     }
 
+    function positionner() {
+        if (!mobile.matches || menu.hidden) return;
+        const marge = parseFloat(getComputedStyle(menu).paddingInlineStart) / 2;
+        const support = combobox.getBoundingClientRect();
+        const hautVisible = viewport?.offsetTop ?? 0;
+        const basVisible = hautVisible + (viewport?.height ?? window.innerHeight);
+        const haut = Math.max(hautVisible, entete?.getBoundingClientRect().bottom ?? hautVisible) + marge;
+        const basNavigation = navigationPrincipale?.getBoundingClientRect().top || basVisible;
+        const bas = Math.min(basVisible, basNavigation) - marge;
+        const hautAncre = versLeBas ? Math.max(haut, support.bottom + marge) : haut;
+        const basAncre = versLeBas ? bas : Math.min(bas, support.top - marge);
+        // Garder le champ et des résultats ensemble lorsque la place près du bouton se réduit.
+        const espaceAncre = basAncre - hautAncre >= Math.min(3 * champ.offsetHeight, bas - haut);
+        const hauteur = espaceAncre ? basAncre - hautAncre : bas - haut;
+        const sousBouton = espaceAncre && versLeBas;
+        menu.style.setProperty("--selecteur-agent-haut", sousBouton ? `${hautAncre - support.top}px` : "auto");
+        menu.style.setProperty("--selecteur-agent-bas", sousBouton ? "auto" : `${support.bottom - (espaceAncre ? basAncre : bas)}px`);
+        menu.style.setProperty("--selecteur-agent-hauteur", `${Math.max(0, hauteur)}px`);
+    }
+
+    function ajusterPosition() {
+        if (mobile.matches && !menu.hidden) window.requestAnimationFrame(positionner);
+    }
+
     function ouvrir() {
         menu.hidden = false;
         boutonListe.setAttribute("aria-expanded", "true");
         champ.setAttribute("aria-expanded", "true");
         champ.value = "";
         filtrer("");
+        positionner();
     }
 
     function fermer() {
@@ -59,12 +89,19 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
         activer(null);
     }
 
+    function adapter() {
+        fermer();
+        if (mobile.matches) menu.prepend(champ);
+        else combobox.insertBefore(champ, menu.previousElementSibling);
+    }
+
     function choisir(option) {
         const url = new URL(secours.action);
         url.searchParams.set("date", secours.elements.date.value);
         url.searchParams.set("vue", secours.elements.vue.value);
         if (option.dataset.agent) url.searchParams.set("agent", option.dataset.agent);
         fermer();
+        selecteur.dispatchEvent(new Event("calendrier:memoriser-position", {bubbles: true}));
         window.location.assign(url);
     }
 
@@ -113,6 +150,12 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
         if (!selecteur.contains(evenement.target)) fermer();
     });
 
+    adapter();
+    mobile.addEventListener("change", adapter);
+    window.addEventListener("resize", ajusterPosition);
+    window.addEventListener("scroll", ajusterPosition, {passive: true});
+    viewport?.addEventListener("resize", ajusterPosition);
+    viewport?.addEventListener("scroll", ajusterPosition);
     secours.hidden = true;
     combobox.hidden = false;
 }

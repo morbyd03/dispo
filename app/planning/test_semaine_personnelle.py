@@ -233,7 +233,7 @@ class SemainePersonnelleTests(TestCase):
         self.assertNotContains(lecture, 'data-date-frise=')
         self.assertEqual(self.client.get(edition, secure=True).status_code, 403)
 
-    def test_selecteur_repli_sans_javascript_et_vues_en_transition(self):
+    def test_selecteur_repli_sans_javascript_et_vue_mensuelle(self):
         self.autoriser(cat.DISPONIBILITES_AUTRUI)
         page = self.ouvrir(agent="", vue="jour", date="2026-10-22")
         self.assertEqual(page.status_code, 200)
@@ -245,4 +245,4 @@ class SemainePersonnelleTests(TestCase):
         suivante = self.ouvrir(agent=self.autre.pk, vue="mois", date="2026-10-22")
         self.assertEqual(suivante.context["calendrier"]["agent_id"], self.autre.pk)
         self.assertIsNone(suivante.context["semaine_horizontale"])
-        self.assertContains(suivante, 'id="calendrier-personnel"')
+        self.assertContains(suivante, 'class="calendrier-mois-grille"')

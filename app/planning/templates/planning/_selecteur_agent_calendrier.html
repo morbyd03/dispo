@@ -2,7 +2,7 @@
     <div class="calendrier-combobox" hidden>
         <button type="button" class="dispo-bouton calendrier-combobox-liste"
                 aria-controls="agents-calendrier" aria-expanded="false">
-            <span>{% if autrui %}{{ profil }} · {{ profil.utilisateur.username }}{% elif profil %}Mon calendrier{% else %}Choisir un agent{% endif %}</span>
+            <span>{% if autrui %}{{ profil }}<span class="calendrier-matricule-cible"> · {{ profil.utilisateur.username }}</span>{% elif profil %}Mon calendrier{% else %}Choisir un agent{% endif %}</span>
             {% include "planning/_icone.html" with nom="chevron-down" only %}
         </button>
         <input type="text" role="combobox" aria-expanded="false" aria-controls="agents-calendrier"
@@ -11,16 +11,18 @@
                placeholder="Nom, prénom ou matricule" autocomplete="off" maxlength="150">
         <span class="calendrier-selecteur-icone">{% include "planning/_icone.html" with nom="chevron-down" only %}</span>
         <div class="dispo-surface calendrier-menu" hidden>
-            {% if autrui %}<p class="dispo-texte-secondaire">Calendrier affiché · <strong>{{ profil }} · {{ profil.utilisateur.username }}</strong></p>{% endif %}
-            <ul id="agents-calendrier" role="listbox" aria-label="Agents actifs">
-                {% if possede_profil %}<li id="agent-option-soi" role="option" aria-selected="{% if autrui %}false{% else %}true{% endif %}">Mon calendrier</li>{% endif %}
-                {% for candidat in candidats %}
-                <li id="agent-option-{{ candidat.pk }}" role="option" aria-selected="{% if candidat.pk == agent_selectionne %}true{% else %}false{% endif %}"
-                    data-agent="{{ candidat.pk }}" data-nom="{{ candidat.utilisateur.last_name }}"
-                    data-prenom="{{ candidat.utilisateur.first_name }}" data-matricule="{{ candidat.utilisateur.username }}">{{ candidat }} · {{ candidat.utilisateur.username }}</li>
-                {% endfor %}
-            </ul>
-            <p role="status" hidden>Aucun agent actif ne correspond.</p>
+            <div class="calendrier-resultats-agent">
+                {% if autrui %}<p class="dispo-texte-secondaire">Calendrier affiché · <strong>{{ profil }} · {{ profil.utilisateur.username }}</strong></p>{% endif %}
+                <ul id="agents-calendrier" role="listbox" aria-label="Agents actifs">
+                    {% if possede_profil %}<li id="agent-option-soi" role="option" aria-selected="{% if autrui %}false{% else %}true{% endif %}">Mon calendrier</li>{% endif %}
+                    {% for candidat in candidats %}
+                    <li id="agent-option-{{ candidat.pk }}" role="option" aria-selected="{% if candidat.pk == agent_selectionne %}true{% else %}false{% endif %}"
+                        data-agent="{{ candidat.pk }}" data-nom="{{ candidat.utilisateur.last_name }}"
+                        data-prenom="{{ candidat.utilisateur.first_name }}" data-matricule="{{ candidat.utilisateur.username }}">{{ candidat }} · {{ candidat.utilisateur.username }}</li>
+                    {% endfor %}
+                </ul>
+                <p role="status" hidden>Aucun agent actif ne correspond.</p>
+            </div>
         </div>
     </div>
     <form method="get" action="{% url 'mes_disponibilites' %}" class="calendrier-selecteur-secours">
@@ -37,7 +39,7 @@
         <button type="submit" class="dispo-bouton">Afficher</button>
     </form>
     {% if autrui and possede_profil %}
-    <a href="{{ url_soi }}" class="calendrier-retour-soi" aria-label="Mon calendrier" title="Mon calendrier">
+    <a href="{{ url_soi }}" class="calendrier-retour-soi" aria-label="Mon calendrier" title="Mon calendrier" data-retour-calendrier>
         <span class="calendrier-commande-pc">Mon calendrier</span>
         <span class="calendrier-commande-mobile">{% include "planning/_icone.html" with nom="user-round" only %}</span>
     </a>

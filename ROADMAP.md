@@ -145,18 +145,20 @@ de protection des données.
           deux densités par vue et bandeau à mini-frises proportionnelles.
           Mini-calendrier commun avec sélection du mois et de l’année.
           Validation définitive des correctifs R01 à R17, avec huit
-          contrôles humains finaux réussis. Clôture documentaire avant commit.
+          contrôles humains finaux réussis. Clôture commitée dans `59f9339`.
           [Livraison C3](docs/LIVRAISON_MISSION_05_C3.md)
-    - [ ] C4 · calendrier mensuel sur ordinateur et smartphone avec
-          les mini-frises de C3 et ouverture directe des vues détaillées.
-          [Arbitrages C4](docs/LIVRAISON_MISSION_05_C2.md#c4--vue-mois-sur-ordinateur-et-smartphone)
-    - [ ] C5 · interactions graphiques et actualisation automatique.
-    - [ ] C6 · harmonisation et recette finale. Harmoniser le bouton `+`
-          sur PC, intégrer une légende unique, examiner les libellés
-          tronqués en mode détaillé et effectuer la recette humaine complète
-          des changements d’heure. Préserver la pleine largeur et le bouton
-          flottant mobiles de R17.
-          [Points reportés à C6](docs/LIVRAISON_MISSION_05_C3.md#points-non-bloquants-reportés-à-c6)
+    - [x] C4 · calendrier mensuel sur PC et smartphone, semaines ISO
+          cliquables (C4-01) et navigation mobile commune. Recette définitive
+          à 19/19, et 4/4 pour R01, R02, R02-B et R03. Commit en attente
+          d’autorisation. [Livraison et inventaire C4](docs/LIVRAISON_MISSION_05_C4.md)
+    - [ ] C5 · édition graphique intégrée PC après validation d’une
+          maquette interactive, interactions sur zone libre, rafraîchissement
+          automatique et renouvellement de session sur activité utilisateur réelle.
+    - [ ] C6 · optimiser la hauteur de la barre temporelle mobile et
+          rapprocher les trois ronds du libellé de période en préservant
+          les cibles tactiles. Superposer le bouton `+` sur la semaine PC,
+          unifier la légende, affiner les libellés horaires et approfondir
+          la recette des changements d’heure.
 - [x] Python 3.14 adopté dans le Dockerfile après validation sur image
       expérimentale. Commit distinct `280d281`.
       [Recette et image de retour arrière](docs/PASSATION_CODEX.md#recette-de-b1-et-image-de-retour-arrière)
@@ -213,7 +215,9 @@ ultérieurement.
   formations et autres activités.
 - Affichage des événements et des disponibilités dans les calendriers
   personnels et collectifs, avec des couches et des interactions
-  distinctes sur un axe temporel commun.
+  distinctes sur un axe temporel commun. Dans les cellules mensuelles,
+  prévoir des événements nommés sur PC et des indicateurs visibles sur mobile,
+  avec des interactions distinctes de celles des disponibilités.
 - Invitations individuelles et collectives, suivi des réponses et
   des participants, relances manuelles ou automatiques.
 - Inscription dans l’agenda des stages pour lesquels des agents

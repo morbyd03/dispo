@@ -111,6 +111,100 @@ class CalendrierPersonnelTests(TestCase):
         self.assertEqual(donnees["jours"][-1]["date"], "2026-09-06")
         self.assertEqual([p["creneau_id"] for j in donnees["jours"] for p in j["portions"]], [visible.pk])
 
+    def test_grille_mensuelle_et_liens_iso_conservent_exactement_la_cible(self):
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        for ancre, lignes in (("2021-02-20", 4), ("2028-02-29", 5), ("2026-08-31", 6)):
+            with self.subTest(ancre=ancre):
+                page = self.ouvrir(vue="mois", date=ancre, agent=self.autre.pk)
+                semaines = page.context["mois_personnel"]["semaines"]
+                self.assertEqual(len(semaines), lignes)
+                self.assertTrue(all(len(s["jours"]) == 7 for s in semaines))
+                self.assertContains(page, 'role="rowheader"', count=lignes)
+                self.assertContains(page, 'data-jour-mois=', count=7 * lignes)
+                self.assertNotContains(page, 'vendor/fullcalendar')
+
+        page = self.ouvrir(vue="mois", date="2027-01-03", agent=self.autre.pk)
+        premiere, suivante, *_ = page.context["mois_personnel"]["semaines"]
+        self.assertContains(page, "Semaine ISO 53 de 2026")
+        self.assertContains(page, "Semaine ISO 1 de 2027")
+        self.assertEqual((premiere["numero"], premiere["annee"]), (53, 2026))
+        cible = [str(self.autre.pk)]
+        for url, ancre, vue in (
+            (premiere["url"], "2027-01-03", "semaine"),
+            (suivante["url"], "2027-01-04", "semaine"),
+            (premiere["jours"][0]["url_semaine"], "2026-12-28", "semaine"),
+            (premiere["jours"][0]["url_jour"], "2026-12-28", "jour"),
+        ):
+            self.assertEqual(parse_qs(urlsplit(url).query), {"date": [ancre], "vue": [vue], "agent": cible})
+            self.assertContains(page, url.replace("&", "&amp;"))
+        detail = self.client.get(premiere["url"], secure=True)
+        self.assertEqual(detail.context["contexte"].ancre, date(2027, 1, 3))
+        self.assertEqual(self.ouvrir().context["calendrier"]["agent_id"], self.soi.pk)
+
+    def test_mois_etats_civils_et_absence_de_fuite_hors_mois(self):
+        self.creer("2026-12-28T07:08", "2026-12-28T08:13", profil=self.autre, statut=self.archive)
+        self.creer("2027-01-02T23:00", "2027-01-03T23:00", profil=self.autre)
+        self.creer("2027-01-04T06:00", "2027-01-04T07:00", profil=self.autre)
+        self.assertEqual(self.ouvrir(vue="mois", agent=self.autre.pk).status_code, 403)
+        self.autoriser(cat.DISPONIBILITES_AUTRUI)
+        page = self.ouvrir(vue="mois", date="2027-01-04", agent=self.autre.pk)
+        jours = {j["date"].isoformat(): j for j in page.context["mois_personnel"]["jours"]}
+        self.assertTrue(jours["2026-12-28"]["hors_mois"])
+        self.assertEqual(jours["2026-12-28"]["etat"], "Consultation non autorisée")
+        self.assertEqual(jours["2026-12-28"]["mini_frise"]["segments"], [])
+        self.assertEqual(jours["2027-01-03"]["etat"], "Entièrement renseigné")
+        self.assertTrue(jours["2027-01-03"]["aujourd_hui"])
+        self.assertEqual(jours["2027-01-04"]["etat"], "Partiellement renseigné")
+        self.assertEqual(jours["2027-01-05"]["etat"], "Non renseigné")
+        self.assertContains(page, "calendrier-mois-selection")
+        self.assertNotContains(page, self.archive.code)
+        self.assertNotContains(page, "2026-12-28T07:08")
+        self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
+        historique = self.ouvrir(vue="mois", date="2027-01-04", agent=self.autre.pk)
+        self.assertContains(historique, f"{self.archive.code}, {self.archive.libelle}, archivé")
+        self.assertContains(historique, "08:08 (UTC+01:00)")
+        formulaire = self.client.get(historique.context["url_declarer"], secure=True)
+        self.assertContains(formulaire, "Agent concerné")
+        self.assertEqual(formulaire.context["form"].initial["debut"].date(), date(2027, 1, 4))
+
+    def test_mini_frises_mensuelles_changements_heure_et_frontieres(self):
+        for jour in ("2026-10-25", "2027-10-31"):
+            self.creer(f"{jour}T00:15", f"{jour}T00:30")
+            self.creer(f"{jour}T00:30", f"{jour}T01:45", statut=self.archive)
+        self.creer("2027-03-27T23:00", "2027-03-28T22:00")
+        for jour, type_zone in (("2026-10-25", "repetition"), ("2027-03-28", "saut"), ("2027-10-31", "repetition")):
+            with self.subTest(jour=jour):
+                page = self.ouvrir(vue="mois", date=jour)
+                donnees = next(j for j in page.context["mois_personnel"]["jours"] if j["date"].isoformat() == jour)
+                mini = donnees["mini_frise"]
+                self.assertEqual(mini["zone"]["type"], type_zone)
+                self.assertAlmostEqual(float(mini["zone"]["largeur"].removesuffix("%")), 100 / 24)
+                if type_zone == "repetition":
+                    self.assertEqual([s["niveau"] for s in mini["segments"]], [1, 1, 2])
+                    self.assertTrue(mini["segments"][1]["frontiere"])
+                    self.assertContains(page, "2ᵉ occurrence, UTC+01:00")
+                    self.assertContains(page, "mini-frise-frontiere")
+                else:
+                    self.assertEqual(donnees["etat"], "Entièrement renseigné")
+                    self.assertEqual(len(mini["segments"]), 2)
+                    self.assertContains(page, "02:00–03:00 · Heure inexistante")
+
+    def test_budget_de_lecture_mensuelle_a_15_et_100_agents(self):
+        util = get_user_model()
+        for total in (15, 100):
+            with self.subTest(total=total):
+                manque = total - ProfilAgent.objects.count()
+                comptes = util.objects.bulk_create([util(username=f"fictif-{total}-{i}") for i in range(manque)])
+                ProfilAgent.objects.bulk_create([ProfilAgent(utilisateur=u) for u in comptes])
+                self.ouvrir(vue="mois", date="2026-08-31")
+                with CaptureQueriesContext(connection) as requetes:
+                    self.ouvrir(vue="mois", date="2026-08-31")
+                sql = [q["sql"] for q in requetes.captured_queries if 'FROM "planning_disponibilite"' in q["sql"]]
+                self.assertEqual(len(sql), 1)
+                self.assertIn('"planning_disponibilite"."fin" >', sql[0])
+                self.assertIn('"planning_disponibilite"."debut" <', sql[0])
+                self.assertLessEqual(len(requetes), 10)
+
     def test_changements_heure_bornes_exactes_et_occurrences(self):
         donnees = self.donnees(vue="jour", date="2026-03-29")
         self.assertEqual(donnees["jours"][0]["duree_secondes"], 23 * 3600)
@@ -190,7 +284,7 @@ class CalendrierPersonnelTests(TestCase):
         self.autoriser(cat.DISPONIBILITES_AUTRUI)
         hors_historique = self.creer("2026-12-30T06:00", "2026-12-30T07:00", profil=self.autre)
         page = self.ouvrir(agent=self.autre.pk, vue="jour", date="2027-01-03")
-        self.assertContains(page, 'class="calendrier-jour-mobile"')
+        self.assertContains(page, 'class="calendrier-cadre calendrier-jour-mobile"')
         self.assertContains(page, "Afficher la semaine correspondante")
         url_semaine = page.context["url_semaine_depuis_jour"]
         self.assertEqual(parse_qs(urlsplit(url_semaine).query), {

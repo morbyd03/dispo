@@ -21,8 +21,8 @@ function noeud(proprietes = {}) {
     };
 }
 
-function installer() {
-    const champ = noeud({value: "Mon calendrier"});
+function installer(formatMobile = false, avecCalendrier = true) {
+    const champ = noeud({value: "Mon calendrier", offsetHeight: 44});
     let focusDemande = false;
     champ.focus = () => { focusDemande = true; };
     const bouton = noeud({getClientRects: () => [], focus() {}});
@@ -32,24 +32,48 @@ function installer() {
         noeud({id: "agent-19", dataset: {nom: "Exemple", prenom: "Hélène", matricule: "00019", agent: "19"}}),
     ];
     const annonce = {hidden: true};
-    const menu = {hidden: true, querySelector: () => annonce};
+    let champDansMenu = false;
+    const geometrie = new Map();
+    const menu = {
+        hidden: true, querySelector: () => annonce, prepend: () => { champDansMenu = true; },
+        style: {setProperty: (nom, valeur) => geometrie.set(nom, valeur)},
+    };
     const liste = noeud({parentElement: menu, querySelectorAll: () => options});
-    const elements = {"input": champ, ".calendrier-combobox-liste": bouton, "[role=listbox]": liste};
-    const combobox = noeud({hidden: true, querySelector: nom => elements[nom]});
+    const elements = {"input": champ, ".calendrier-combobox-liste": bouton, "[role=listbox]": liste, ".calendrier-menu": menu};
+    const support = {top: 600, bottom: 644};
+    const entete = {bottom: 90};
+    const navigation = {top: 680};
+    const viewport = noeud({offsetTop: 0, height: 740});
+    const combobox = noeud({
+        hidden: true, querySelector: nom => elements[nom], insertBefore: () => { champDansMenu = false; },
+        getBoundingClientRect: () => support,
+    });
     const secours = {action: "https://dispo.example.test/dispos/", elements: {
         date: {value: "2026-10-25"}, vue: {value: "semaine"},
     }};
-    const selecteur = {querySelector: nom => nom === "form" ? secours : combobox, contains: cible => cible === champ};
-    const document = noeud({querySelectorAll: () => [selecteur]});
+    const selecteur = {
+        closest: () => avecCalendrier, querySelector: nom => nom === "form" ? secours : combobox,
+        contains: cible => cible === champ, dispatchEvent() {},
+    };
+    const document = noeud({querySelectorAll: () => [selecteur], querySelector: nom => ({
+        getBoundingClientRect: () => nom === ".dispo-entete" ? entete : navigation,
+    })});
     let destination;
-    runInNewContext(script, {document, URL, window: {location: {assign: url => { destination = url; }}}});
+    runInNewContext(script, {
+        document, URL, Event, getComputedStyle: () => ({paddingInlineStart: "8px"}), window: {
+            visualViewport: viewport, requestAnimationFrame: action => action(), addEventListener() {},
+            matchMedia: () => ({matches: formatMobile, addEventListener() {}}),
+            location: {assign: url => { destination = url; }},
+        },
+    });
     const touche = key => (key === "Escape" ? combobox : champ).emettre("keydown", {key});
     const saisir = valeur => {
         champ.value = valeur;
         champ.emettre("input");
     };
     return {options, champ, bouton, annonce, touche, saisir, secours, combobox, document, liste,
-        destination: () => destination, focusDemande: () => focusDemande};
+        viewport, support, navigation, geometrie,
+        destination: () => destination, focusDemande: () => focusDemande, champDansMenu: () => champDansMenu};
 }
 
 test("ouverture complète, recherche composée et choix clavier conservent le contexte", () => {
@@ -96,7 +120,8 @@ test("choix direct et retour au calendrier personnel", () => {
 });
 
 test("le bouton mobile expose la liste complète sans donner le focus à la recherche", () => {
-    const {champ, bouton, options, liste, focusDemande, destination} = installer();
+    const {champ, bouton, options, liste, focusDemande, destination, champDansMenu} = installer(true);
+    assert.equal(champDansMenu(), true);
     bouton.emettre("click");
     assert.equal(bouton.attribut("aria-expanded"), "true");
     assert.equal(champ.attribut("aria-expanded"), "true");
@@ -105,4 +130,40 @@ test("le bouton mobile expose la liste complète sans donner le focus à la rech
     liste.emettre("click", {target: {closest: () => options[1]}});
     assert.equal(bouton.attribut("aria-expanded"), "false");
     assert.equal(destination().searchParams.get("agent"), "17");
+});
+
+test("le panneau mobile suit la hauteur et le décalage du viewport sans réinitialiser la recherche", () => {
+    const {bouton, saisir, champ, geometrie, viewport, support, navigation} = installer(true);
+    bouton.emettre("click");
+    assert.equal(geometrie.get("--selecteur-agent-bas"), "48px");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "502px");
+    saisir("00017");
+    Object.assign(support, {top: 174, bottom: 218});
+    navigation.top = 302;
+    viewport.height = 340;
+    viewport.emettre("resize");
+    assert.equal(geometrie.get("--selecteur-agent-bas"), "-80px");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "204px");
+    viewport.offsetTop = 118;
+    viewport.emettre("scroll");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "176px");
+    assert.equal(champ.value, "00017");
+    Object.assign(support, {top: 600, bottom: 644});
+    navigation.top = 680;
+    Object.assign(viewport, {offsetTop: 0, height: 740});
+    viewport.emettre("resize");
+    assert.equal(geometrie.get("--selecteur-agent-bas"), "48px");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "502px");
+});
+
+test("une première cible s’ouvre sous le bouton et le panneau PC conserve son positionnement CSS", () => {
+    const {bouton, geometrie, support} = installer(true, false);
+    Object.assign(support, {top: 105, bottom: 149});
+    bouton.emettre("click");
+    assert.equal(geometrie.get("--selecteur-agent-haut"), "48px");
+    assert.equal(geometrie.get("--selecteur-agent-bas"), "auto");
+    const pc = installer();
+    pc.champ.emettre("click");
+    pc.viewport.emettre("resize");
+    assert.equal(pc.geometrie.size, 0);
 });

@@ -4,7 +4,7 @@
         <span class="mini-frise-zone frise-{{ jour.mini_frise.zone.type }}" style="--gauche: {{ jour.mini_frise.zone.gauche }}; --largeur: {{ jour.mini_frise.zone.largeur }}"></span>
         {% endif %}
         {% for segment in jour.mini_frise.segments %}
-        <span class="mini-frise-segment{% if segment.niveau %} mini-frise-occurrence-{{ segment.niveau }}{% endif %}"
+        <span class="mini-frise-segment{% if segment.niveau %} mini-frise-occurrence-{{ segment.niveau }}{% endif %}{% if segment.frontiere %} mini-frise-frontiere{% endif %}{% if segment.archive %} mini-frise-archive{% endif %}"
               style="--gauche: {{ segment.gauche }}; --largeur: {{ segment.largeur }}; --couleur-statut: {{ segment.couleur }}"></span>
         {% endfor %}
     </span>

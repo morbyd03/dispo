@@ -5,50 +5,7 @@ const test = require("node:test");
 const {runInNewContext} = require("node:vm");
 
 const script = readFileSync(path.join(__dirname, "../static/planning/js/calendrier_personnel.js"), "utf8");
-
-test("l’adaptateur conserve l’ancre, le fuseau et la cible du serveur", () => {
-    let options;
-    let destination;
-    let rendu = false;
-    const elements = {
-        "calendrier-personnel": {
-            dataset: {urlAjout: "/ajouter/?agent=42&ancre=2026-10-25&vue=mois"},
-        },
-        "donnees-calendrier-personnel": {
-            textContent: JSON.stringify({
-                vue: "mois", ancre: "2026-10-25", fuseau: "Europe/Paris", aujourd_hui: "2026-10-24",
-            }),
-        },
-        "evenements-calendrier": {textContent: "[]"},
-    };
-    class Calendar {
-        constructor(_element, configuration) {
-            options = configuration;
-        }
-        render() {
-            rendu = true;
-        }
-    }
-    runInNewContext(script, {
-        document: {getElementById: id => elements[id]},
-        window: {
-            FullCalendar: {Calendar},
-            location: {origin: "https://dispo.example.test", assign: url => { destination = url; }},
-        },
-        URL,
-    });
-    assert.equal(rendu, true);
-    assert.equal(options.initialView, "dayGridMonth");
-    assert.equal(options.initialDate, "2026-10-25");
-    assert.equal(options.timeZone, "Europe/Paris");
-    options.select({startStr: "2026-10-25T09:00:00+01:00", endStr: "2026-10-25T09:30:00+01:00"});
-    assert.equal(destination.searchParams.get("agent"), "42");
-    assert.equal(destination.searchParams.get("ancre"), "2026-10-25");
-    assert.equal(destination.searchParams.get("vue"), "mois");
-    assert.equal(destination.searchParams.get("date"), "2026-10-25");
-    assert.equal(destination.searchParams.get("heure"), "09:00");
-    assert.equal(destination.searchParams.get("fin_heure"), "09:30");
-});
+const commandesBasses = ["rond", "libelle", "fleche-precedente", "fleche-suivante"];
 
 function simulerJour(formatMobile) {
     const mediaActions = new Map(), fenetreActions = new Map();
@@ -59,7 +16,7 @@ function simulerJour(formatMobile) {
         addEventListener: (nom, action) => mediaActions.set(nom, action),
     };
     runInNewContext(script, {
-        document: {getElementById: id => id === "calendrier-page" ? {dataset: {urlSemaine}} : null},
+        document: {getElementById: id => id === "calendrier-page" ? {dataset: {urlSemaine}, querySelector: () => null} : null},
         window: {
             matchMedia: () => media,
             addEventListener: (nom, action) => fenetreActions.set(nom, action),
@@ -86,4 +43,150 @@ test("Jour est conservé au format mobile et bascule une seule fois après agran
     media.matches = true;
     mediaActions.get("change")();
     assert.deepEqual(replis, [urlSemaine]);
+});
+
+function simulerGestes(vueActive = "semaine") {
+    const actions = new Map(), destinations = [];
+    const liens = ["jour", "semaine", "mois"].map(vue => ({
+        dataset: {lienVue: vue}, href: `/?date=2026-10-25&vue=${vue}&agent=42`,
+    }));
+    const indicateurs = {dataset: {vueActive}, querySelectorAll: () => liens};
+    const barre = {
+        contains: cible => commandesBasses.includes(cible.zone) || cible.zone === "formulaire-date",
+        querySelector: selecteur => selecteur === "[data-vue-active]" ? indicateurs : {href: selecteur},
+    };
+    const options = {open: false, addEventListener() {}};
+    const page = {dataset: {}, querySelector: () => barre, style: {removeProperty() {}}};
+    const mini = {hidden: true};
+    const entete = {querySelector: () => options};
+    let dialogue = false;
+    runInNewContext(script, {
+        document: {
+            getElementById: id => id === "calendrier-page" ? page : mini,
+            querySelector: selecteur => selecteur === ".dispo-entete" ? entete : dialogue,
+            documentElement: {clientWidth: 390},
+            addEventListener: (nom, action) => actions.set(nom, action),
+        },
+        window: {
+            addEventListener() {},
+            matchMedia: () => ({matches: true, addEventListener() {}}),
+            location: {assign: adresse => destinations.push(adresse)},
+        },
+        ResizeObserver: class { observe() {} },
+        performance: {now: () => 100},
+    });
+    function emettre(nom, zone, donnees) {
+        const target = {
+            zone,
+            closest: selecteur => (
+                (["bouton", "menu", "libelle", "formulaire-date"].includes(zone) && selecteur.startsWith("button")) ||
+                (zone === "formulaire-date" && selecteur === "form") ||
+                (zone === "navigation-principale" && selecteur.includes(".dispo-barre-mobile")) ||
+                (["surface", "numero"].includes(zone) && selecteur.includes("[data-geste-periode]")) ||
+                ((zone === "en-tete" || commandesBasses.includes(zone)) && selecteur.includes("[data-geste-vue]"))
+            ),
+        };
+        let annule = false;
+        actions.get(nom)({
+            target, cancelable: true, preventDefault() { annule = true; }, stopImmediatePropagation() {}, ...donnees,
+        });
+        return annule;
+    }
+    const doigt = (clientX, clientY, identifier = 1) => ({clientX, clientY, identifier});
+    const debut = (zone, x = 180, y = 100) => emettre("touchstart", zone, {touches: [doigt(x, y)]});
+    const bouger = (zone, x, y) => emettre("touchmove", zone, {touches: [doigt(x, y)]});
+    const fin = (zone, x, y) => emettre("touchend", zone, {touches: [], changedTouches: [doigt(x, y)]});
+    const clic = (zone, detail = 1, pointerType) => emettre("click", zone, {detail, pointerType});
+    return {destinations, debut, bouger, fin, clic, emettre, doigt, mini, options,
+        ouvrirDialogue: () => { dialogue = true; }};
+}
+
+test("un balayage horizontal conserve son mode d’origine et neutralise le clic sur une semaine ISO", () => {
+    const {debut, bouger, fin, clic, destinations} = simulerGestes();
+    debut("numero");
+    assert.equal(bouger("en-tete", 104, 106), true);
+    fin("en-tete", 80, 107);
+    assert.deepEqual(destinations, ['[data-pas-periode="1"]']);
+    assert.equal(clic("numero"), true);
+    assert.equal(clic("numero", 0), false);
+    debut("numero");
+    fin("numero", 180, 100);
+    assert.equal(clic("numero"), false);
+});
+
+test("l’en-tête change de vue sans changer d’ancre ni boucler aux extrémités", () => {
+    const {debut, fin, destinations} = simulerGestes("mois");
+    debut("en-tete");
+    fin("surface", 90, 101);
+    assert.deepEqual(destinations, []);
+    debut("en-tete");
+    fin("surface", 255, 104);
+    assert.deepEqual(destinations, ["/?date=2026-10-25&vue=semaine&agent=42"]);
+});
+
+test("les quatre types de commandes basses permettent le balayage et gardent l’appui simple", () => {
+    for (const zone of commandesBasses) {
+        const {destinations, debut, bouger, fin, clic} = simulerGestes();
+        debut(zone);
+        assert.equal(bouger(zone, 105, 106), true, zone);
+        assert.equal(fin(zone, 90, 106), true, zone);
+        assert.deepEqual(destinations, ["/?date=2026-10-25&vue=mois&agent=42"], zone);
+        assert.equal(clic(zone), true, zone);
+        assert.equal(clic(zone, 0, "touch"), true, zone);
+        assert.equal(clic(zone, 0), false, zone);
+        debut(zone);
+        assert.equal(fin(zone, 183, 101), false, zone);
+        assert.equal(clic(zone), false, zone);
+        assert.equal(destinations.length, 1, zone);
+    }
+});
+
+test("en bout de parcours un balayage reconnu neutralise aussi la commande de départ", () => {
+    const {destinations, debut, fin, clic} = simulerGestes("jour");
+    debut("fleche-suivante");
+    assert.equal(fin("fleche-suivante", 255, 104), true);
+    assert.equal(clic("fleche-suivante"), true);
+    assert.deepEqual(destinations, []);
+});
+
+test("le scroll vertical, la diagonale, les bords et les commandes ne changent pas le calendrier", () => {
+    const {debut, bouger, fin, destinations} = simulerGestes();
+    for (const [zone, x, y] of [
+        ["surface", 160, 190], ["surface", 235, 148], ["bouton", 260, 100], ["menu", 260, 100],
+        ["libelle", 160, 190], ["rond", 235, 148], ["navigation-principale", 260, 100], ["formulaire-date", 260, 100],
+    ]) {
+        debut(zone);
+        assert.equal(bouger(zone, x, y), false);
+        assert.equal(fin(zone, x, y), false);
+    }
+    for (const zone of ["surface", "fleche-precedente"]) {
+        debut(zone, 10);
+        assert.equal(bouger(zone, 95, 102), false);
+        assert.equal(fin(zone, 95, 102), false);
+    }
+    assert.deepEqual(destinations, []);
+});
+
+test("multitouch, touchcancel, menu, dialogue et mini-calendrier interrompent ou excluent le balayage", () => {
+    const {debut, emettre, doigt, fin, destinations, mini, options, ouvrirDialogue} = simulerGestes();
+    for (const zone of ["surface", "rond"]) {
+        debut(zone);
+        emettre("touchstart", zone, {touches: [doigt(160, 100), doigt(190, 100, 2)]});
+        fin(zone, 251, 100);
+        debut(zone);
+        emettre("touchcancel", zone, {});
+        fin(zone, 252, 100);
+    }
+    mini.hidden = false;
+    debut("surface");
+    fin("surface", 255, 100);
+    mini.hidden = true;
+    options.open = true;
+    debut("surface");
+    fin("surface", 255, 100);
+    options.open = false;
+    ouvrirDialogue();
+    debut("surface");
+    fin("surface", 255, 100);
+    assert.deepEqual(destinations, []);
 });

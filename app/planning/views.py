@@ -157,6 +157,53 @@ def _frise_personnelle(calendrier, evenements, fuseau, agent):
     }
 
 
+def _mois_personnel(frise, contexte, agent):
+    """Regroupe les jours projetés en lignes ISO sans élargir la lecture."""
+    jours = frise["jours"]
+    semaines = []
+    for debut in range(0, len(jours), 7):
+        ligne = jours[debut:debut + 7]
+        lundi, dimanche = ligne[0]["date"], ligne[-1]["date"]
+        iso = lundi.isocalendar()
+        ancre = contexte.ancre if lundi <= contexte.ancre <= dimanche else lundi
+        semaines.append({
+            "numero": iso.week, "annee": iso.year, "lundi": lundi, "dimanche": dimanche,
+            "url": _url_calendrier(ContexteCalendrier(ancre, "semaine"), agent),
+            "jours": ligne,
+        })
+        for jour in ligne:
+            portions = jour["portions"]
+            date_jour = jour["date"]
+            duree = sum(
+                (datetime.fromisoformat(p["fin"]["utc"]) - datetime.fromisoformat(p["debut"]["utc"])
+                 for p in portions), timedelta(),
+            )
+            if jour.get("inexistante"):
+                etat = "Date civile inexistante"
+            elif not jour["lecture_autorisee"]:
+                etat = "Consultation non autorisée"
+            elif not portions:
+                etat = "Non renseigné"
+            elif duree == timedelta(seconds=jour["duree_secondes"]):
+                etat = "Entièrement renseigné"
+            else:
+                etat = "Partiellement renseigné"
+            jour.update(
+                etat=etat, hors_mois=date_jour.month != contexte.ancre.month,
+                url_semaine=_url_calendrier(ContexteCalendrier(date_jour, "semaine"), agent),
+                statuts={p["statut"]["id"]: p["statut"] for p in portions}.values(),
+                mini_frise={
+                    "zone": jour["zone"], "axe_indisponible": jour["axe_indisponible"],
+                    "segments": [{
+                        "gauche": s["gauche"], "largeur": s["largeur"], "niveau": s["niveau"],
+                        "couleur": s["portion"]["statut"]["couleur"],
+                        "archive": s["portion"]["statut"]["archive"], "frontiere": s.get("frontiere"),
+                    } for s in jour["segments"]],
+                },
+            )
+    return {**frise, "semaines": semaines}
+
+
 @login_required
 @never_cache
 def mes_disponibilites(request):
@@ -209,8 +256,9 @@ def mes_disponibilites(request):
     ] if calendrier else []
     semaine = ancre.isocalendar()
     evenements = _evenements_transitoires(calendrier, profil, contexte) if calendrier else []
-    frise = _frise_personnelle(calendrier, evenements, fuseau, agent) if calendrier and vue != "mois" else None
+    frise = _frise_personnelle(calendrier, evenements, fuseau, agent) if calendrier else None
     semaine_horizontale = frise if vue == "semaine" else None
+    mois = _mois_personnel(frise, contexte, agent) if frise and vue == "mois" else None
     url_ajouter = _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else ""
     url_declarer = f"{url_ajouter}&declarer_ancre=1" if url_ajouter and frise else ""
     heure_locale = reference.astimezone(fuseau)
@@ -219,7 +267,8 @@ def mes_disponibilites(request):
         "calendrier": calendrier, "contexte": contexte, "aujourd_hui": aujourd_hui,
         "annee_iso": semaine.year, "semaine_iso": semaine.week,
         "evenements": evenements, "semaine_horizontale": semaine_horizontale,
-        "frise_mobile": frise, "minute_locale": str(minute_locale),
+        "frise_mobile": frise if vue != "mois" else None, "mois_personnel": mois,
+        "frise_personnelle": frise, "minute_locale": str(minute_locale),
         "url_ajout_frise": url_ajouter if frise else "",
         "profil": profil, "autrui": autrui, "peut_modifier": peut_modifier,
         "historique_autrui_limite": autrui and cat.HISTORIQUE_DISPONIBILITES not in droits,

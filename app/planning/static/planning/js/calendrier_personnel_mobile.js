@@ -6,10 +6,7 @@
 
     const defilement = calendrier.querySelector("[data-frise-mobile]");
     const grille = defilement.querySelector(".frise-mobile-grille");
-    const page = document.querySelector(".calendrier-avec-frise-mobile");
-    const entete = document.querySelector(".dispo-entete");
-    const barre = document.querySelector(".dispo-barre-mobile");
-    const options = document.querySelector(".calendrier-options-mobile");
+    const options = document.querySelector(".calendrier-options");
     const bouton = options?.querySelector("[data-basculer-densite]");
     const {vue, date, aujourdHui, minute, urlAjout} = calendrier.dataset;
     const prefixe = "dispo-calendrier-personnel-densite-";
@@ -22,17 +19,6 @@
     let hauteurFrise = 0;
     let hauteurVisible = 0;
     let centre = .5;
-
-    function mesurerPage() {
-        const fenetre = window.visualViewport;
-        if (!mobile.matches || !fenetre || fenetre.scale !== 1) {
-            page.style.removeProperty("--hauteur-calendrier-mobile");
-            return;
-        }
-        const haut = page.getBoundingClientRect().top + window.scrollY;
-        const bas = barre?.getBoundingClientRect().height ?? 0;
-        page.style.setProperty("--hauteur-calendrier-mobile", `${fenetre.height - haut - bas}px`);
-    }
 
     function memoriserCentre() {
         if (!hauteurFrise) return;
@@ -70,7 +56,6 @@
     function initialiser() {
         if (!mobile.matches || initialise) return;
         initialise = true;
-        mesurerPage();
         try {
             const preference = localStorage.getItem(cle);
             if (preference === "compacte" || preference === "detaillee") calendrier.dataset.densite = preference;
@@ -93,6 +78,7 @@
     defilement.addEventListener("touchstart", evenement => {
         if (evenement.touches.length === 1) {
             const doigt = evenement.touches[0];
+            ignorerClicJusqua = 0;
             appui = {x: doigt.clientX, y: doigt.clientY, deplace: false};
             return;
         }
@@ -146,6 +132,7 @@
         const destination = new URL(urlAjout, window.location.origin);
         destination.searchParams.set("date", jour);
         destination.searchParams.set("heure", deuxChiffres(Math.floor(heure / 60)) + ":" + deuxChiffres(heure % 60));
+        defilement.dispatchEvent(new Event("calendrier:memoriser-position", {bubbles: true}));
         window.location.assign(destination);
     }, {capture: true});
     defilement.addEventListener("scroll", () => {
@@ -157,10 +144,6 @@
             positionner(centre, defilement.clientHeight / 2);
         }
     }).observe(defilement);
-    const cadre = new ResizeObserver(mesurerPage);
-    if (entete) cadre.observe(entete);
-    if (barre) cadre.observe(barre);
-    window.visualViewport?.addEventListener("resize", mesurerPage);
-    mobile.addEventListener("change", () => { mesurerPage(); initialiser(); });
+    mobile.addEventListener("change", initialiser);
     initialiser();
 })();

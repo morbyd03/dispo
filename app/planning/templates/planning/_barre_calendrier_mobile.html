@@ -1,0 +1,29 @@
+<nav class="calendrier-barre-temporelle" aria-label="Navigation dans le calendrier" data-geste-vue>
+    <div class="calendrier-barre-periode">
+        <a class="dispo-bouton dispo-bouton-neutre" href="{{ url_precedent }}" aria-label="Période précédente" data-pas-periode="-1">
+            {% include "planning/_icone.html" with nom="chevron-left" only %}
+        </a>
+        <button type="button" class="dispo-bouton calendrier-mini-bouton" data-commande-mini="mini-calendrier-personnel"
+                aria-expanded="false" aria-controls="mini-calendrier-personnel" hidden>
+            {% include "planning/_libelle_periode_mobile.html" %}
+            {% include "planning/_icone.html" with nom="calendar-days" only %}
+            <span class="calendrier-lecteur"> · Choisir une date</span>
+        </button>
+        <details class="calendrier-date" data-secours-mini="mini-calendrier-personnel">
+            <summary class="dispo-bouton">
+                {% include "planning/_libelle_periode_mobile.html" %}
+                {% include "planning/_icone.html" with nom="calendar-days" only %}
+                <span class="calendrier-lecteur"> · Aller à une date</span>
+            </summary>
+            {% include "planning/_saut_date_calendrier.html" with identifiant="date-calendrier-mobile" %}
+        </details>
+        <a class="dispo-bouton dispo-bouton-neutre" href="{{ url_suivant }}" aria-label="Période suivante" data-pas-periode="1">
+            {% include "planning/_icone.html" with nom="chevron-right" only %}
+        </a>
+    </div>
+    <div class="calendrier-indicateurs-vue" role="group" aria-label="Vues du calendrier" data-vue-active="{{ contexte.vue }}">
+        {% for cle, libelle, url in vues %}
+        <a href="{{ url }}" data-lien-vue="{{ cle }}" aria-label="{{ libelle }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}></a>
+        {% endfor %}
+    </div>
+</nav>

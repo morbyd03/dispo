@@ -63,10 +63,3 @@
         </div>
     </div>
 </section>
-{% if url_declarer %}
-<div class="calendrier-declaration-mobile">
-    <a class="dispo-bouton dispo-bouton-principal calendrier-plus" href="{{ url_declarer }}" aria-label="Déclarer une disponibilité" title="Déclarer une disponibilité">
-        {% include "planning/_icone.html" with nom="plus" only %}
-    </a>
-</div>
-{% endif %}

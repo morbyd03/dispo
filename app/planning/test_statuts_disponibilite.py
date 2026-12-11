@@ -253,8 +253,13 @@ class StatutsDesDeclarationsTests(TestCase):
         self.assertEqual(evenement["backgroundColor"], "#808080")
         self.assertEqual(evenement["borderColor"], "#808080")
         self.assertIn("(archivé) · Non mobilisable", evenement["title"])
-        self.assertContains(individuel, r"\u003Cscript\u003E")
+        self.assertContains(individuel, "&lt;script&gt;fictif&lt;/script&gt;")
         self.assertNotContains(individuel, "<script>fictif</script>")
+        mois = self.client.get(reverse("mes_disponibilites"), {"date": "2027-01-04", "vue": "mois"}, secure=True)
+        self.assertContains(mois, "&lt;script&gt;fictif&lt;/script&gt;")
+        self.assertContains(mois, "mini-frise-archive")
+        self.assertNotContains(mois, "<script>fictif</script>")
+        self.assertNotContains(mois, "red;display:none")
 
     def test_couleur_personnalisee_et_texte_contraste_dans_le_calendrier(self):
         couleurs = (

@@ -95,9 +95,10 @@ Réserver le sélecteur aux gestionnaires habilités. Le bouton circulaire
 de déclaration garde une place qui laisse les créneaux accessibles.
 
 Le mini-calendrier commun présente des semaines du lundi au dimanche.
-Son panneau latéral se replie sur ordinateur et conserve cet état
-localement. À largeur réduite, l’icône ouvre directement la grille
-à la demande. Parcourir ses mois conserve la période principale
+Son panneau latéral se replie dans la semaine PC et conserve cet état
+localement. Dans Mois sur PC, un panneau flottant s’ouvre sous sa
+commande. Sur smartphone, la grille s’ouvre à la demande. Parcourir
+ses mois conserve la période principale
 jusqu’au choix d’une journée. Sur smartphone, ouvrir la liste d’agents
 laisse le clavier virtuel fermé jusqu’à l’appui dans la recherche.
 
@@ -132,16 +133,9 @@ l’écartement agissent dans la frise. Les options donnent une alternative
 au geste. Les mini-frises du bandeau partagent des repères de taille
 constante et restent une couche distincte des futurs indicateurs Agenda.
 
-Sur smartphone, les représentations et le menu secondaire forment
-une ligne. Aujourd’hui, la date encadrée de flèches et l’accès au
-mini-calendrier forment la ligne suivante. Le sélecteur d’agent, si
-accessible, occupe sa propre ligne. Le contexte d’autrui reste visible
-pendant le défilement. Déclarer flotte dans l’angle inférieur droit de la
-frise, au-dessus de la navigation du bas. La superposition préserve la
-largeur de la grille et sa hauteur utile. Le Jour sélectionné est signalé
-dans le bandeau. En Semaine, la colonne sélectionnée reste repérable dans la frise. Le rendu
-reprend la palette P2 et les cibles tactiles B08. Les créneaux conservent
-leurs couleurs métier.
+Le Jour sélectionné est signalé dans le bandeau. En Semaine, la colonne
+sélectionnée reste repérable dans la frise. Le rendu reprend la palette
+P2 et les cibles tactiles B08. Les créneaux conservent leurs couleurs métier.
 Dans le mini-calendrier, le libellé combiné mois et année ouvre les
 mois, dont l’en-tête donne accès aux années. Sur PC, les onglets
 Semaine et Mois se placent près du sélecteur. Les flèches encadrent la
@@ -158,3 +152,39 @@ superposition dans l’angle inférieur droit de la frise, et intégrer une
 légende commandée par un seul bouton. Examiner les libellés tronqués en
 mode détaillé et effectuer la recette humaine complète des deux
 changements d’heure. [Livraison C3](../../LIVRAISON_MISSION_05_C3.md)
+
+## Mois personnel et navigation mobile commune · C4
+
+Sur PC et smartphone, Mois présente quatre à six semaines complètes
+du lundi au dimanche. Une colonne de numéros ISO permet d’ouvrir
+Semaine. Le lien garde l’ancre lorsqu’elle appartient à la ligne et
+choisit son lundi dans les autres cas. Sur mobile, la colonne mesure
+environ 22 px. Chaque numéro occupe toute la hauteur disponible et son
+libellé accessible annonce l’année ISO. Les cellules de date ouvrent
+Jour sur smartphone et Semaine sur PC.
+
+Les mini-frises de 22 px sur PC et de 10 à 12 px sur smartphone
+occupent le bas de la cellule sur l’axe civil de 00 h à 24 h. Le numéro
+du jour reste en haut. Aujourd’hui et la sélection ont des repères
+distincts. Les horaires exacts, les archives et les droits de lecture
+restent identifiables au-delà des couleurs.
+
+L’en-tête mobile associe l’identité du centre et les options du calendrier.
+La barre temporelle est commune à Jour, Semaine et Mois. Elle présente
+les flèches, le libellé de période ouvrant le sélecteur, et trois
+indicateurs de vue à cibles tactiles de 44 px. Elle se trouve au-dessus
+de la navigation principale. Les commandes secondaires, dont Aujourd’hui
+et la légende, sont dans le menu. Le sélecteur d’agent ouvre sa liste
+vers le haut, à gauche du bouton de déclaration sur la ligne habilitée.
+En contexte d’autrui, le nom reste visible avec un avertissement orange
+et le lien de retour à soi lorsqu’il est disponible.
+
+Le balayage change la période dans la surface du calendrier, et la vue
+dans les zones libres de l’en-tête ainsi que sur toute la barre
+temporelle, commandes comprises. Un appui simple garde l’action de
+la commande. Le panneau de sélection d’agent mobile s’adapte à la
+hauteur visible avec le clavier logiciel. Le champ reste au-dessus
+des résultats qui défilent. Le
+défilement vertical et le pincement des frises horaires gardent leur
+usage. Le bouton `+` du mois flotte dans la surface et dégage la dernière
+mini-frise et ses repères. [Livraison C4](../../LIVRAISON_MISSION_05_C4.md)

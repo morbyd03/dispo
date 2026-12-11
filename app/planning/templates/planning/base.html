@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{% static 'planning/css/composants.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="dispo-authentifie{% if dispo_preproduction %} dispo-with-preproduction{% endif %}{% if dispo_navigation.mobile %} dispo-avec-barre{% endif %}">
+<body class="dispo-authentifie{% block body_classes %}{% endblock %}{% if dispo_preproduction %} dispo-with-preproduction{% endif %}{% if dispo_navigation.mobile %} dispo-avec-barre{% endif %}">
     {% include "planning/_bandeau_preproduction.html" %}
     {% emplacement_navigation as emplacement %}
     <a class="dispo-acces-contenu" href="#dispo-contenu">Aller au contenu</a>

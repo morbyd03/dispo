@@ -1,23 +1,33 @@
-<details class="calendrier-options-mobile">
+<details class="calendrier-options">
     <summary class="dispo-bouton" aria-label="Options du calendrier" title="Options du calendrier">
         {% include "planning/_icone.html" with nom="ellipsis" only %}
     </summary>
     <div class="dispo-surface calendrier-menu calendrier-menu-mobile">
-        <button type="button" class="dispo-bouton" data-basculer-densite hidden></button>
+        <div class="calendrier-options-navigation">
+            <a class="dispo-bouton" href="{{ url_aujourd_hui }}">Aujourd’hui</a>
+            <button type="button" class="dispo-bouton" data-commande-mini="mini-calendrier-personnel"
+                    aria-expanded="false" aria-controls="mini-calendrier-personnel" hidden>Choisir une date</button>
+            <nav aria-label="Vues du calendrier">
+                {% for cle, libelle, url in vues %}
+                <a class="dispo-bouton" href="{{ url }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{{ libelle }}</a>
+                {% endfor %}
+            </nav>
+            {% if frise_mobile %}<button type="button" class="dispo-bouton" data-basculer-densite hidden></button>{% endif %}
+        </div>
         {% if url_copier %}
-        <a class="dispo-bouton" href="{{ url_copier }}">
+        <a class="dispo-bouton calendrier-options-copie" href="{{ url_copier }}" data-retour-calendrier>
             {% include "planning/_icone.html" with nom="copy" only %} Copier une journée
         </a>
         {% endif %}
         <details class="calendrier-details-mobile">
             <summary>Détail des créneaux</summary>
-            {% for jour in frise_mobile.jours %}
+            {% for jour in frise_personnelle.jours %}
                 {% if jour.details %}
                 <p><strong>{{ jour.date|date:"l j M"|capfirst }}</strong></p>
                 <ul>
                     {% for element in jour.details %}
                     <li>
-                        {% if element.url %}<a href="{{ element.url }}">{% endif %}
+                        {% if element.url %}<a href="{{ element.url }}" data-retour-calendrier>{% endif %}
                         {{ element.portion.statut.code }} · {{ element.portion.statut.libelle }}{% if element.portion.statut.archive %} · Archivé{% endif %}
                         · {{ element.horaires }}
                         {% if element.url %}</a>{% endif %}
@@ -28,10 +38,10 @@
             {% endfor %}
             <p class="calendrier-details-vides">Aucune déclaration accessible.</p>
         </details>
-        <details>
+        <details class="calendrier-options-legende">
             <summary>Légende</summary>
-            {% for statut in frise_mobile.statuts %}
-            <p><span class="frise-echantillon" style="--couleur-statut: {{ statut.couleur }}"></span>
+            {% for statut in frise_personnelle.statuts %}
+            <p><span class="frise-echantillon{% if mois_personnel and statut.archive %} mini-frise-archive{% endif %}" style="--couleur-statut: {{ statut.couleur }}"></span>
                {{ statut.code }} · {{ statut.libelle }} · {% if statut.mobilisable %}Disponibilité{% else %}Indisponibilité{% endif %}{% if statut.archive %} · Archivé{% endif %}
             </p>
             {% endfor %}

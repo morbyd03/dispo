@@ -1,14 +1,18 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C3
+## Référence actuelle · Mission 05 C4 validée
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`bc12742caec408c0faa0b291279da67db7f32c1c`, à 20 commits devant la
+`59f93394429b1143626bd27111425495b6df64f3`, à 21 commits devant la
 référence locale d’origin. B2/B3, O02, B4, C0 et C1 sont validés et
 commités. Le responsable a validé C2 et les correctifs R01 à R10.
 C2 est commité. C3 et les correctifs R01 à R17 sont définitivement
-validés, avec huit contrôles humains finaux réussis. Le commit de C3
-reste à préparer à partir du périmètre du rapport. C4 reste à ouvrir.
+validés, avec huit contrôles humains finaux réussis. C3 est commité.
+C4 et C4-01 sont validés sur PC et Android physique. Le bilan est de
+19/19 scénarios fonctionnels validés et 4/4 contrôles correctifs réussis.
+L’index reste vide. Le commit attend une autorisation distincte.
+[Livraison C4, captures et grille de recette](LIVRAISON_MISSION_05_C4.md)
+
 L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
 le 10 décembre 2026 à 11:36:24. Ce volume externe est monté sur `/data`
 en lecture-écriture via la surcharge locale ignorée par Git.
@@ -92,9 +96,8 @@ Les dernières captures ont confirmé la conformité de la surbrillance,
 de la grille d’années et de la position du bouton du mini-calendrier.
 C2, C3 et C4 reprennent les contrats C1.
 C3 introduit Jour et Semaine verticaux sur smartphone, deux densités
-et le bandeau à mini-frises. C4 partagera la miniature pour la grille
-mensuelle sur les deux formats et ouvrira directement la vue détaillée
-appropriée.
+et le bandeau à mini-frises. C4 reprend ce composant pour la grille
+mensuelle sur les deux formats et ouvre directement la vue détaillée.
 La recette sur smartphone physique a relevé la place des commandes,
 la largeur du sélecteur, les titres et dates répétés, le début trop
 bas de la frise, les dates de la semaine serrées et le positionnement
@@ -131,16 +134,40 @@ sont validées graphiquement. La recette de la PWA réelle reste à faire
 dans son lot. Le bandeau de l’instance reste inchangé. Les références
 fournies à la racine et dans `maquettes-c3-pc/`, ainsi que la capture
 intermédiaire non suivie de C2, sont conservées hors du futur commit.
-C5 couvre les interactions et l’actualisation. En C6, harmoniser le
-`+` sur PC, idéalement en superposition dans l’angle inférieur droit de
-la frise principale, intégrer une légende unique affichable à la
-demande, examiner les libellés tronqués pendant le défilement détaillé
-et vérifier les représentations d’été et d’hiver sur appareil. Préserver
-la pleine largeur et le bouton flottant mobiles validés en R17.
 [Navigation et mémorisation](LIVRAISON_MISSION_05_C1.md#navigation-et-mémorisation) ·
 [Contrat de données](LIVRAISON_MISSION_05_C1.md#contrat-réutilisable) ·
 [Livraison C2 et décisions C3/C4](LIVRAISON_MISSION_05_C2.md) ·
 [Livraison C3](LIVRAISON_MISSION_05_C3.md)
+
+### Lot C4 · Mois et navigation mobile commune
+
+C4 reprend les projections civiles de C1 et C3 dans la grille mensuelle
+du lundi au dimanche, avec accès au jour sur smartphone et à la semaine
+sur PC. Les numéros ISO ouvrent Semaine sur les deux formats, y compris
+en changement d’année ISO. La ligne garde l’ancre lorsqu’elle la
+contient et utilise son lundi dans les autres cas. La V3 et C4-01
+fixent la structure graphique du mois et la navigation mobile commune.
+La barre du bas porte la période, le sélecteur commun et les trois
+indicateurs de vue. Les zones de départ différencient gestes de période
+et gestes de vue. Le menu regroupe les autres actions disponibles.
+
+La recette humaine initiale donne 18 OK, H13 avec observation et aucun KO.
+La recette corrective sur PC et Android physique valide R01, R02, R02-B
+et R03. H13 est validé à l’issue des correctifs. La revue des captures
+confirme le sélecteur d’agent avec le clavier virtuel, sur son propre
+calendrier et en gestion d’autrui. Les fichiers de mission et les
+références locales sont conservés hors inventaire.
+[Rapport C4 et inventaire exact du commit](LIVRAISON_MISSION_05_C4.md#inventaire-exact-du-futur-commit)
+
+- **C5** · Édition graphique intégrée PC après validation d’une maquette
+  interactive, interactions sur zone libre, rafraîchissement automatique
+  et renouvellement de session sur activité utilisateur réelle.
+- **C6** · Optimiser la hauteur de la barre temporelle mobile et rapprocher
+  les trois ronds du libellé de période en préservant les cibles tactiles.
+  Superposer le bouton `+` sur la semaine PC, unifier la légende, affiner
+  les libellés horaires et approfondir la recette des changements d’heure.
+- **Agenda** · Événements nommés sur PC, indicateurs visibles sur mobile
+  et interactions distinctes dans les cellules mensuelles.
 
 Pour les prochains lots d’interface, privilégier la validation des
 maquettes PC et mobiles avant réalisation. Les transmettre en captures

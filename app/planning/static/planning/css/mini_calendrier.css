@@ -8,6 +8,14 @@
     font-size: var(--taille-secondaire);
 }
 
+.calendrier-acces-date > .mini-calendrier {
+    inset-block-start: calc(100% + var(--espace-1));
+    inset-inline: var(--mini-calendrier-decalage, 0px) auto;
+    inline-size: min(19.5rem, calc(100vw - 2 * var(--espace-2)));
+    max-block-size: var(--mini-calendrier-hauteur);
+    overflow: auto;
+}
+
 .mini-calendrier-entete {
     display: flex;
     align-items: center;
@@ -60,7 +68,7 @@
 .mini-calendrier td a[data-selectionnee] { color: var(--primary-fg); background: var(--primary); font-weight: 700; }
 
 @container calendrier-personnel (min-width: 65rem) {
-    .calendrier-disposition > .mini-calendrier { padding: var(--espace-3); }
+    :is(.calendrier-disposition, .calendrier-acces-date) > .mini-calendrier { padding: var(--espace-3); }
     .mini-calendrier-entete { margin-block-end: var(--espace-2); }
     .mini-calendrier-entete .dispo-bouton { min-block-size: 2rem; border-color: var(--border); }
     .mini-calendrier-entete [data-pas] { min-inline-size: 2rem; }
