@@ -149,7 +149,8 @@ def caracteristiques(parametres, calendrier):
 @transaction.atomic
 def peupler(parametres, calendrier):
     mobilisable = StatutDisponibilite.objects.filter(actif=True, mobilisable=True).first()
-    non_mobilisable = StatutDisponibilite.objects.filter(actif=True, mobilisable=False).first()
+    non_mobilisables = StatutDisponibilite.objects.filter(actif=True, mobilisable=False)
+    non_mobilisable = non_mobilisables.exclude(code=StatutDisponibilite.CODE_IND).first() or non_mobilisables.first()
     if not mobilisable or not non_mobilisable:
         raise ValueError("Il faut un statut actif mobilisable et un statut actif non mobilisable.")
     archive = StatutDisponibilite.objects.create(

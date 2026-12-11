@@ -5,6 +5,16 @@ aux calculs prévisionnels de couverture. Un statut non mobilisable
 indique une indisponibilité déclarée. Les périodes sans déclaration
 restent vides.
 
+## Statut système IND
+
+`IND` — Indisponible est présent dans chaque installation à partir de la
+migration planning 0036. Il est actif et non mobilisable. Sa couleur initiale
+est `#808080`. Le catalogue propose **Modifier la couleur** aux personnes
+habilitées, avec confirmation si des déclarations utilisent ce statut.
+Le formulaire classique propose IND parmi les choix actifs et conserve
+son choix initial vide. Une plage IND correspond à une indisponibilité
+déclarée. Une période sans ligne reste non renseignée.
+
 ## Déclarer et copier
 
 Sélectionner un statut dans le formulaire de déclaration. Dans le calendrier
@@ -69,6 +79,11 @@ personnalisé est conservé au démarrage.
 | D2 | `#87CEFA` | Oui | 4 |
 | CONV | `#FFA500` | Oui | 5 |
 | INDISPO | `#808080` | Non | Aucune |
+
+La migration 0036 ajoute IND en conservant les statuts historiques, leurs
+identifiants et leurs déclarations. Si le code est occupé, même sous une
+autre casse, elle s’arrête avant toute modification. La procédure de
+résolution figure dans le [rapport B01](LIVRAISON_MISSION_05_C5_1_B01.md#reprise-et-collision).
 
 ## Recette humaine
 

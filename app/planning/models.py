@@ -123,6 +123,8 @@ valider_couleur_statut = RegexValidator(
 
 
 class StatutDisponibilite(models.Model):
+    CODE_IND = "IND"
+
     code = models.CharField(
         max_length=32,
         validators=[RegexValidator(
@@ -163,6 +165,10 @@ class StatutDisponibilite(models.Model):
 
         if not (self.libelle or "").strip():
             raise ValidationError({"libelle": "Le libellé est obligatoire."})
+
+    @property
+    def est_systeme(self):
+        return self.code == self.CODE_IND
 
     @property
     def couleur_affichage(self):

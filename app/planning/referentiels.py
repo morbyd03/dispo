@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import OperationalError
 from django.db.models import Exists, OuterRef, Q, Value
 from django.http import Http404
@@ -13,7 +13,7 @@ from .autorisations import exiger_gestion_statuts
 from .filtres_agents import CleAlphabetique
 from .models import Disponibilite, StatutDisponibilite
 from .services.statuts_disponibilite import (
-    CHAMPS_STATUT, OPERATIONS_STATUT, ConflitStatut, appliquer_operation_statut, enregistrer_statut,
+    CHAMPS_STATUT, MESSAGE_IND, OPERATIONS_STATUT, ConflitStatut, appliquer_operation_statut, enregistrer_statut,
 )
 
 
@@ -68,6 +68,16 @@ class StatutDisponibiliteForm(forms.ModelForm):
         if self.instance.pk:
             self.fields["version"].required = True
             self.initial["version"] = self.instance.version
+        if self.instance.est_systeme:
+            for champ in CHAMPS_STATUT:
+                if champ != "couleur":
+                    del self.fields[champ]
+
+    def clean(self):
+        donnees = super().clean()
+        if self.instance.est_systeme and self.data.keys() - {"couleur", "version", "confirmer", "csrfmiddlewaretoken"}:
+            raise ValidationError(MESSAGE_IND)
+        return donnees
 
 
 @login_required
@@ -116,7 +126,7 @@ def formulaire_statut_disponibilite(request, pk=None):
             return redirect("liste_statuts_disponibilite")
 
     return render(request, "planning/formulaire_statut_disponibilite.html", {
-        "formulaire": formulaire, "modification": statut is not None, "utilise": utilise,
+        "formulaire": formulaire, "modification": statut is not None, "utilise": utilise, "statut": statut,
     }, status=code_http)
 
 
@@ -128,6 +138,8 @@ def operation_statut_disponibilite(request, pk, operation):
         raise Http404
     exiger_gestion_statuts(request.user, OPERATIONS_STATUT[operation])
     statut = get_object_or_404(StatutDisponibilite, pk=pk)
+    if statut.est_systeme:
+        raise PermissionDenied(MESSAGE_IND)
     formulaire = ConfirmationStatutForm(
         request.POST if request.method == "POST" else None, initial={"version": statut.version},
     )

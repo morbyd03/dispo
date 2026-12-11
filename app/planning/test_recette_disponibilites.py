@@ -182,7 +182,7 @@ with utiliser_base_isolee(Path({str(source)!r})):
                 self.assertEqual(effectif["confirmations_statut_invalidees"], 1)
             cible = dossier / BASE
             self.assertEqual(sha256_fichier(source), avant)
-            with sqlite3.connect(cible) as db:
+            with sqlite3.connect(cible, uri=True) as db:
                 db.execute("ATTACH DATABASE ? AS ancien", (f"{source.as_uri()}?mode=ro",))
                 exceptions = {
                     "planning_disponibilite", "planning_recudisponibilite", "planning_epoquedisponibilites",

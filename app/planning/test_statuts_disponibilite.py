@@ -378,7 +378,8 @@ class MigrationStatutsTests(TransactionTestCase):
         )), [
             ("A1", "#008000", True, 1), ("A2", "#90EE90", True, 2),
             ("D1", "#007BFF", True, 3), ("D2", "#87CEFA", True, 4),
-            ("CONV", "#FFA500", True, 5), ("INDISPO", "#808080", False, None),
+            ("CONV", "#FFA500", True, 5), ("IND", "#808080", False, None),
+            ("INDISPO", "#808080", False, None),
         ])
         call_command("check", databases=["default"], verbosity=0)
         with connection.cursor() as curseur:

@@ -1,16 +1,21 @@
 # Passation du développement vers Codex
 
-## Référence actuelle · Mission 05 C4 validée
+## Référence actuelle · Mission 05 C5.1-B01
 
 La branche `fonctionnalite/profils-agents` reste au HEAD
-`59f93394429b1143626bd27111425495b6df64f3`, à 21 commits devant la
+`e4c1e4019b0e256b34251ad6c5e3da041b2fce33`, à 22 commits devant la
 référence locale d’origin. B2/B3, O02, B4, C0 et C1 sont validés et
 commités. Le responsable a validé C2 et les correctifs R01 à R10.
 C2 est commité. C3 et les correctifs R01 à R17 sont définitivement
 validés, avec huit contrôles humains finaux réussis. C3 est commité.
 C4 et C4-01 sont validés sur PC et Android physique. Le bilan est de
 19/19 scénarios fonctionnels validés et 4/4 contrôles correctifs réussis.
-L’index reste vide. Le commit attend une autorisation distincte.
+C4 est commité. B01 ajoute le statut système IND par la migration 0036
+et reste en attente de recette humaine. La présence d’un code IND
+existant bloque la migration, quelle que soit sa casse. Le responsable
+a prévu de libérer ce code dans son environnement avant toute activation.
+L’index reste vide. B02 et B03 attendent leur autorisation respective.
+[Rapport B01 et procédure de reprise](LIVRAISON_MISSION_05_C5_1_B01.md)
 [Livraison C4, captures et grille de recette](LIVRAISON_MISSION_05_C4.md)
 
 L’instance locale de recette a basculé sur **`dispo-local-recette-c0`**
@@ -2846,3 +2851,23 @@ et l’habilitation indépendante est validée.
 [Rapport du correctif](LIVRAISON_MISSION_04_QUINQUIES_C4BIS_CORRECTIF.md)
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+
+## Complément de passation — C5.1-B01
+
+B01 validé le 11 décembre 2026.
+
+Migration 0036 appliquée à l'environnement local fictif.
+Recette humaine 12/12 et complémentaire 4/4 réussies.
+Générateur C0 adapté et ses quatre tests réussis.
+Nouveau jeu fictif de 4 261 disponibilités pour 15 agents.
+
+Règle générale de développement :
+tant que le responsable n'a pas explicitement annoncé
+la mise en service d'une base réelle, les données diSPo
+sont considérées comme fictives et recréables.
+Ne pas surdimensionner les reprises de données des versions
+intermédiaires. Maintenir les exigences de qualité,
+de sécurité et d'intégrité du produit final.
+
+Prochaine phase : C5.1-B02, composition en mémoire
+du brouillon hebdomadaire.

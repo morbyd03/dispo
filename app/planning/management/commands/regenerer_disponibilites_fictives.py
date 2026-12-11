@@ -18,6 +18,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from ...migrations._declencheurs_disponibilites_0035 import NOMS, lire_declencheurs
+from ...migrations import _protection_ind_0036 as protection_ind
 from ...models import ConfirmationHabilitations, Disponibilite, EpoqueDisponibilites, RecuDisponibilite
 from ...recette.isolation import BASE, dossier_neuf, exiger_recette_isolee, utiliser_base_isolee
 from ...recette.jeu_disponibilites import Parametres, famille, fenetres, programme, verifier_base
@@ -42,8 +43,20 @@ def inventaire(db):
     migration = db.execute(
         "SELECT name FROM django_migrations WHERE app = 'planning' ORDER BY name DESC LIMIT 1",
     ).fetchone()
-    if migration != ("0035_ecritures_disponibilites",):
-        raise CommandError("La sauvegarde doit être à la migration planning 0035.")
+    ancienne = migration == ("0035_ecritures_disponibilites",)
+    if not ancienne and migration != ("0036_statut_systeme_ind",):
+        raise CommandError("La sauvegarde doit être à la migration planning 0035 ou 0036.")
+    if not ancienne:
+        noms = {nom for nom, in db.execute(
+            "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?",
+            (protection_ind.TABLE,),
+        )}
+        ind = db.execute(
+            """SELECT 1 FROM planning_statutdisponibilite WHERE code = 'IND' AND libelle = 'Indisponible'
+               AND actif = 1 AND mobilisable = 0""",
+        ).fetchone()
+        if not ind or not set(protection_ind.NOMS) <= noms:
+            raise CommandError("La sauvegarde à la migration 0036 ne contient pas le statut système IND protégé.")
     profils = db.execute(
         """SELECT p.id, u.is_active FROM planning_profilagent p
            JOIN auth_user u ON u.id = p.utilisateur_id
@@ -52,16 +65,30 @@ def inventaire(db):
     ).fetchall()
     if not profils or not profils[0][1]:
         raise CommandError("La sauvegarde doit contenir au moins un profil opérationnel actif.")
-    statuts = {}
+    statuts = {"mobilisable": []}
+    ordre = "priorite IS NULL, priorite, code, id"
+    if not ancienne:
+        ordre = "(code = 'IND') DESC, " + ordre
     for pk, mobilisable in db.execute(
-        """SELECT id, mobilisable FROM planning_statutdisponibilite WHERE actif
-           ORDER BY priorite IS NULL, priorite, code, id""",
+        f"SELECT id, mobilisable FROM planning_statutdisponibilite WHERE actif ORDER BY {ordre}",
     ):
-        statuts.setdefault("mobilisable" if mobilisable else "non_mobilisable", pk)
-    if len(statuts) != 2:
+        if mobilisable:
+            statuts["mobilisable"].append(pk)
+        else:
+            statuts.setdefault("non_mobilisable", pk)
+    if not statuts["mobilisable"] or "non_mobilisable" not in statuts:
         raise CommandError("Il faut un statut actif mobilisable et un statut actif non mobilisable.")
     anciennes = db.execute("SELECT COUNT(*) FROM planning_disponibilite").fetchone()[0]
     return profils, statuts, anciennes
+
+
+def choisir_statut(statuts, statut, profil, debut):
+    if statut != "mobilisable":
+        return statuts[statut]
+    choix = statuts["mobilisable"]
+    cle = f"{profil}:{debut.date().isoformat()}"
+    indice = int(sha256(cle.encode()).hexdigest(), 16)
+    return choix[indice % len(choix)]
 
 
 def compter_jeu(profils, parametres, calendrier, statuts):
@@ -72,7 +99,7 @@ def compter_jeu(profils, parametres, calendrier, statuts):
         for debut, fin, statut, motif in programme(numero, parametres, calendrier, archives=False):
             volumes["creneaux"] += 1
             volumes[motif] += 1
-            digest.update(f"{pk},{debut.isoformat()},{fin.isoformat()},{statuts[statut]}\n".encode())
+            digest.update(f"{pk},{debut.isoformat()},{fin.isoformat()},{choisir_statut(statuts, statut, pk, debut)}\n".encode())
     return {
         "volumes": dict(volumes), "familles": dict(familles), "empreinte_disponibilites": digest.hexdigest(),
         "jours_atypiques": {
@@ -94,7 +121,7 @@ def remplacer(profils, parametres, calendrier, statuts):
     with patch("django.utils.timezone.now", return_value=calendrier[parametres.reference].debut):
         for numero, (pk, _) in enumerate(profils, 1):
             Disponibilite.objects.bulk_create([
-                Disponibilite(profil_id=pk, statut_id=statuts[statut], debut=debut, fin=fin)
+                Disponibilite(profil_id=pk, statut_id=choisir_statut(statuts, statut, pk, debut), debut=debut, fin=fin)
                 for debut, fin, statut, _ in programme(numero, parametres, calendrier, archives=False)
             ], batch_size=500)
     verifier_base()

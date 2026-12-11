@@ -2,18 +2,26 @@ from unicodedata import category, normalize
 
 from django.db import transaction
 from django.db.backends.sqlite3.base import DatabaseWrapper as SQLiteDatabaseWrapper
+from django.db.backends.sqlite3.operations import DatabaseOperations as SQLiteDatabaseOperations
 from django.db.backends.sqlite3.schema import DatabaseSchemaEditor as SQLiteSchemaEditor
 from django.db.utils import DatabaseError
 
 from planning.migrations import _declencheurs_disponibilites_0035 as protection_dispo
 from planning.migrations import _declencheurs_import_0020 as protection
 from planning.migrations import _declencheurs_matricules_0023 as protection_matricules
+from planning.migrations import _protection_ind_0036 as protection_ind
 
 
 class DatabaseSchemaEditor(SQLiteSchemaEditor):
     def _remake_table(self, model, *args, **kwargs):
         if model._meta.db_table in {protection_dispo.TABLE, "planning_statutdisponibilite"}:
             with transaction.atomic(using=self.connection.alias):
+                ind = (protection_ind.lire_declencheurs(self.connection)
+                       if model._meta.db_table == protection_ind.TABLE else set())
+                if ind:
+                    if ind != set(protection_ind.NOMS):
+                        raise DatabaseError("Déclencheurs du statut système IND incomplets.")
+                    protection_ind.retirer(self.execute)
                 installes = protection_dispo.lire_declencheurs(self.connection)
                 if installes:
                     if installes != set(protection_dispo.NOMS):
@@ -22,6 +30,8 @@ class DatabaseSchemaEditor(SQLiteSchemaEditor):
                 super()._remake_table(model, *args, **kwargs)
                 if installes:
                     protection_dispo.creer(self.execute)
+                if ind:
+                    protection_ind.creer(self.execute)
             return
         if model._meta.db_table not in protection.TABLES:
             return super()._remake_table(model, *args, **kwargs)
@@ -70,8 +80,24 @@ def cle_alphabetique(texte):
     )
 
 
+class DatabaseOperations(SQLiteDatabaseOperations):
+    def sql_flush(self, style, tables, *, reset_sequences=False, allow_cascade=False):
+        commandes = super().sql_flush(
+            style, tables, reset_sequences=reset_sequences, allow_cascade=allow_cascade,
+        )
+        effacer_statuts = "{} {} {};".format(
+            style.SQL_KEYWORD("DELETE"), style.SQL_KEYWORD("FROM"),
+            style.SQL_FIELD(self.quote_name(protection_ind.TABLE)),
+        )
+        if effacer_statuts in commandes and protection_ind.lire_declencheurs(self.connection):
+            # La remise à zéro Django conserve la ligne native sans désarmer les protections.
+            commandes[commandes.index(effacer_statuts)] = effacer_statuts[:-1] + " WHERE code <> 'IND';"
+        return commandes
+
+
 class DatabaseWrapper(SQLiteDatabaseWrapper):
     SchemaEditorClass = DatabaseSchemaEditor
+    ops_class = DatabaseOperations
 
     def get_new_connection(self, conn_params):
         connexion = super().get_new_connection(conn_params)

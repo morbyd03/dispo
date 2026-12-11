@@ -17,6 +17,7 @@
     <li class="carte-interface-agents carte-statut">
         <div>
             <h2>{% include "planning/_etiquette_statut_disponibilite.html" %}</h2>
+            {% if statut.est_systeme %}<p>Statut système</p>{% endif %}
             {% if statut.description %}<p>{{ statut.description }}</p>{% endif %}
         </div>
         <dl>
@@ -26,14 +27,16 @@
         </dl>
         <div class="actions-interface-agents actions-referentiel">
             {% if droit_statuts %}
-                <a class="bouton-agents" href="{% url 'modifier_statut_disponibilite' statut.pk %}">Modifier</a>
-                {% if statut.actif %}
-                    <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'archiver' %}">Archiver</a>
-                {% else %}
-                    <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'reactiver' %}">Réactiver</a>
+                <a class="bouton-agents" href="{% url 'modifier_statut_disponibilite' statut.pk %}">{% if statut.est_systeme %}Modifier la couleur{% else %}Modifier{% endif %}</a>
+                {% if not statut.est_systeme %}
+                    {% if statut.actif %}
+                        <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'archiver' %}">Archiver</a>
+                    {% else %}
+                        <a class="bouton-agents" href="{% url 'operation_statut_disponibilite' statut.pk 'reactiver' %}">Réactiver</a>
+                    {% endif %}
                 {% endif %}
             {% endif %}
-            {% if droit_statuts and not statut.utilise and statut.deja_utilise == False %}
+            {% if droit_statuts and not statut.est_systeme and not statut.utilise and statut.deja_utilise == False %}
                 <a class="bouton-agents action-supprimer" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">Supprimer</a>
             {% endif %}
         </div>

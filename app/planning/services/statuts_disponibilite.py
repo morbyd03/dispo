@@ -10,6 +10,7 @@ from .journal import differences_etats, journaliser
 
 
 CHAMPS_STATUT = ("code", "libelle", "description", "couleur", "priorite", "mobilisable")
+MESSAGE_IND = "Seule la couleur du statut système IND peut être modifiée."
 OPERATIONS_STATUT = {
     "archiver": "change",
     "reactiver": "change",
@@ -39,7 +40,17 @@ def enregistrer_statut(*, auteur_id, donnees, statut_id=None, version=None, conf
     exiger_gestion_statuts(auteur, "add" if creation else "change")
     statut = StatutDisponibilite() if creation else charger_statut_a_modifier(statut_id, version)
     avant = etat_statut(statut)
-    for champ in CHAMPS_STATUT:
+    if not creation and statut.est_systeme:
+        proteges = {**avant, "id": statut.pk, "pk": statut.pk}
+        if any(champ != "couleur" and champ in donnees and donnees[champ] != valeur
+               for champ, valeur in proteges.items()):
+            raise ValidationError(MESSAGE_IND)
+        champs = ("couleur",)
+    else:
+        if donnees["code"].upper() == StatutDisponibilite.CODE_IND:
+            raise ValidationError("Le code IND est réservé au statut système.")
+        champs = CHAMPS_STATUT
+    for champ in champs:
         setattr(statut, champ, donnees[champ])
     statut.full_clean()
     apres = etat_statut(statut)
@@ -65,6 +76,8 @@ def appliquer_operation_statut(*, auteur_id, statut_id, version, operation, conf
     auteur = charger_auteur(auteur_id)
     exiger_gestion_statuts(auteur, OPERATIONS_STATUT[operation])
     statut = charger_statut_a_modifier(statut_id, version)
+    if statut.est_systeme:
+        raise ValidationError(MESSAGE_IND)
     if confirmer is not True:
         raise ValidationError("Confirmez cette opération.")
 

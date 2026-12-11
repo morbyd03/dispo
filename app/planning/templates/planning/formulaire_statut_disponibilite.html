@@ -2,7 +2,8 @@
 
 {% block referentiel %}
 <header class="entete-interface-agents">
-    <h1>{% if modification %}Modifier le statut{% else %}Ajouter un statut{% endif %}</h1>
+    <h1>{% if statut.est_systeme %}Modifier la couleur · IND{% elif modification %}Modifier le statut{% else %}Ajouter un statut{% endif %}</h1>
+    {% if statut.est_systeme %}<p>Indisponible · Statut système actif et non mobilisable</p>{% endif %}
 </header>
 <form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %} class="carte-interface-agents formulaire-statut dispo-formulaire-vertical">
     {% csrf_token %}
@@ -16,7 +17,7 @@
     {% if utilise %}
         <div class="confirmation-statut">
             <p>Les changements s’appliquent à toutes les déclarations qui utilisent ce statut.
-               Modifier le caractère mobilisable change aussi leur prise en compte par les calculs de couverture.</p>
+               {% if not statut.est_systeme %}Modifier le caractère mobilisable change aussi leur prise en compte par les calculs de couverture.{% endif %}</p>
             <label class="case-interface-agents">{{ formulaire.confirmer }} {{ formulaire.confirmer.label }}</label>
         </div>
     {% endif %}

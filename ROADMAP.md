@@ -149,11 +149,13 @@ de protection des données.
           [Livraison C3](docs/LIVRAISON_MISSION_05_C3.md)
     - [x] C4 · calendrier mensuel sur PC et smartphone, semaines ISO
           cliquables (C4-01) et navigation mobile commune. Recette définitive
-          à 19/19, et 4/4 pour R01, R02, R02-B et R03. Commit en attente
-          d’autorisation. [Livraison et inventaire C4](docs/LIVRAISON_MISSION_05_C4.md)
+          à 19/19, et 4/4 pour R01, R02, R02-B et R03. Commit `e4c1e40`.
+          [Livraison et inventaire C4](docs/LIVRAISON_MISSION_05_C4.md)
     - [ ] C5 · édition graphique intégrée PC après validation d’une
           maquette interactive, interactions sur zone libre, rafraîchissement
           automatique et renouvellement de session sur activité utilisateur réelle.
+      - [ ] C5.1-B01 · statut système IND, migration 0036 et protections.
+            [Rapport B01 et recette ciblée](docs/LIVRAISON_MISSION_05_C5_1_B01.md)
     - [ ] C6 · optimiser la hauteur de la barre temporelle mobile et
           rapprocher les trois ronds du libellé de période en préservant
           les cibles tactiles. Superposer le bouton `+` sur la semaine PC,
@@ -304,3 +306,13 @@ la documentation et la maintenabilité sont des
 exigences transversales à toutes les versions.
 
 Consulter également [la vision du projet](docs/VISION.md).
+
+### Validation C5.1-B01 — 11 décembre 2026
+
+- [x] Statut système IND et migration 0036.
+- [x] Protections applicatives et SQLite.
+- [x] Recette humaine 12/12.
+- [x] Adaptation du générateur C0 et tests 4/4.
+- [x] Régénération des disponibilités fictives.
+- [x] Recette complémentaire 4/4.
+- [ ] C5.1-B02 : composition du brouillon hebdomadaire.
