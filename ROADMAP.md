@@ -221,17 +221,50 @@ Points de vigilance issus de la revue B03 :
 - C5.4 a vérifié le changement de fuseau entre l’ouverture et la
   confirmation du brouillon, ainsi qu’à la préparation et à la reprise.
 
-##### C6 — Dernières harmonisations
+##### C6 — Consolidation graphique, ergonomique et fonctionnelle
 
-C6 reste reporté. Les harmonisations prévues restent inscrites dans la v0.2.
+C6 est le prochain lot à cadrer dans la mission 05. Sa réalisation
+suit la validation du périmètre par le responsable. Les lots E et F,
+puis la clôture de la mission 05, précèdent la mission 06. Le périmètre
+général de la v0.2 reste celui défini ci-dessus.
+[Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
-- [ ] Optimiser la hauteur de la barre temporelle mobile.
-- [ ] Rapprocher les indicateurs de vue du libellé de période
-      sans réduire les cibles tactiles.
-- [ ] Superposer le bouton de déclaration sur la semaine PC.
-- [ ] Unifier les légendes.
-- [ ] Affiner les libellés horaires.
-- [ ] Approfondir les contrôles des changements d'heure.
+**Identité visuelle.** Examiner avec le responsable le nouvel emblème
+diSPo, les variantes du logo et leurs usages avant leur intégration
+définitive. Harmoniser les éléments d’identité, réexaminer le favicon
+et anticiper l’icône de la future PWA. La validation des choix de logo
+reste ouverte.
+
+**Harmonisation avec B08.** Le responsable retient le rendu de B08
+comme référence graphique prioritaire. Comparer les sources de la
+maquette et de l’application sur PC et smartphone, en clair et sombre.
+Examiner les proportions et l’épaisseur des frises, la hiérarchie
+visuelle, la typographie, les espacements, la densité, le regroupement
+des commandes, les boutons et formulaires, la navigation des calendriers,
+les légendes, les panneaux et bordures, l’usage de l’espace et l’ergonomie
+tactile. Privilégier les composants partagés et les styles mutualisés.
+Préserver les fonctionnalités, les protections, les habilitations et
+les exigences d’accessibilité acquises. Soumettre les choix graphiques
+structurants à la validation du responsable avant leur réalisation.
+[Galerie B08](https://morbyd03.github.io/dispo-demo/b08/) ·
+[Dépôt de la galerie](https://github.com/morbyd03/dispo-demo) ·
+[Sources locales](docs/design/mission-04-sexies-b/)
+
+**Harmonisations déjà prévues.** Optimiser la hauteur de la barre
+temporelle mobile et rapprocher les indicateurs de vue du libellé de
+période en préservant les cibles tactiles. Superposer le bouton de
+déclaration sur la semaine PC, unifier les légendes, affiner les libellés
+horaires et approfondir les contrôles des changements d’heure.
+
+**Suites du lot D.** Traiter D-O07 et les autres corrections résiduelles
+de D éventuellement identifiées. Terminer la recette sur
+smartphone physique. [Suivi du lot D](docs/LIVRAISON_MISSION_05_D.md#observations)
+
+**Préparation.** Recueillir le bilan de la présentation aux agents du
+13 décembre 2026. Soumettre les nouvelles demandes à arbitrage.
+Commencer l’analyse par un inventaire exhaustif en lecture seule des
+observations ouvertes ou reportées depuis le début du projet. Proposer
+leur classement pour validation avant d’arrêter le périmètre C6.
 
 #### Lot D — Formulaire commun de déclaration
 
@@ -261,11 +294,10 @@ conséquences sur les créneaux. [Complément au cahier des charges du lot D](do
 - [x] Déploiement de l’image finale sur Morbox. Démarrage, HTTPS,
       migrations et contrôles Django confirmés par le responsable.
 - [ ] Recette tactile sur smartphone physique en HTTPS commencée.
-      Résultats détaillés et validation finale à confirmer.
+      Poursuite et validation finale prévues en C6.
 
-D-O07, priorité donnée aux roues horaires sur smartphone avec accès
-dédié à la saisie libre, est une amélioration ergonomique non bloquante
-reportée.
+D-O07, amélioration ergonomique non bloquante de la saisie horaire,
+est affectée à C6.
 
 [Livraison D, captures et recette ciblée](docs/LIVRAISON_MISSION_05_D.md)
 
@@ -312,8 +344,12 @@ copies entre agents restent des évolutions ultérieures.
 
 Mission obligatoire pour la v0.2.
 
-Le responsable souhaite anticiper un premier lot consacré au planning
-collectif. Son lancement fera l’objet d’une demande séparée.
+La mission 06 commence après la clôture complète de la mission 05.
+L’anticipation 06-A est annulée. Les résultats de la lecture préalable
+sont conservés pour la reprise. La galerie B08 peut servir à présenter le
+planning collectif aux agents. La présentation V6 destinée à la manœuvre
+du 13 décembre 2026 constitue un support distinct.
+[Analyse préalable 06-A](docs/PASSATION_CODEX.md#mission-06-a--analyse-préalable-conservée)
 
 - [ ] Planning général en jour, semaine et mois.
 - [ ] Adaptation PC et smartphone.
@@ -406,9 +442,12 @@ en attente silencieusement.
 - [ ] Guides agents, référents et administrateurs.
 - [ ] Préparation du wiki.
 - [ ] Recette finale sur ordinateur et smartphone.
-- [ ] V02-UI-01 : revue transversale des onglets des référentiels
-      et de leur cohérence avec les conventions de diSPo sur PC
-      et mobile, en clair et en sombre.
+- [ ] V02-UI-01 · Vérifier et finaliser la cohérence graphique de
+      l’ensemble de diSPo avant la v0.2, y compris les onglets des
+      référentiels, sur PC et smartphone, en clair et sombre. C6 établit
+      la direction graphique commune et stabilise les composants
+      partagés nécessaires aux prochains développements. Réaliser dès C6
+      les corrections de composants communs retenues lors du cadrage.
 - [ ] V02-REF-01 : étude du cycle de vie des statuts de disponibilité
       pendant la finalisation. Évaluer la suppression définitive d’un
       statut anciennement utilisé si aucune dépendance restante ne

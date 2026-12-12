@@ -24,7 +24,7 @@ Noyant-d'Allier, pour environ 15 agents.
 Restent obligatoires :
 
 - Mission 05 dans son intégralité.
-- C6 : harmonisations des calendriers.
+- C6 · Consolidation graphique, ergonomique et fonctionnelle de la mission 05.
 - D : formulaire commun de déclaration.
 - E : copie et suppression collective.
 - F : recette générale de la mission 05.
@@ -80,6 +80,49 @@ autorisation explicite du responsable.
 
 Le responsable a décidé de différer tout push vers GitHub jusqu’à la v0.2.
 
+### Ordre de reprise de la mission 05
+
+L’anticipation de la mission 06-A est annulée. La mission 06 reprendra
+après la clôture intégrale de la mission 05. L’analyse préalable 06-A
+reste disponible pour cette reprise. La galerie B08 peut servir à
+présenter le planning collectif aux agents. La présentation V6 destinée
+à la manœuvre du 13 décembre 2026 constitue un support distinct.
+[Analyse préalable 06-A](#mission-06-a--analyse-préalable-conservée)
+
+1. Faire le bilan des retours des agents sur la présentation du
+   13 décembre 2026. Analyser les nouvelles demandes et soumettre leur
+   intégration à l’arbitrage du responsable.
+2. Ouvrir le travail d’analyse de la prochaine session par un inventaire
+   exhaustif en lecture seule des observations ouvertes ou reportées
+   depuis le début du projet. Examiner la feuille de route, les passations,
+   les livraisons et les suivis, ainsi que les corrections différées,
+   les anomalies mineures temporairement acceptées, les limitations
+   ergonomiques et la dette technique documentée. Indiquer pour chaque
+   observation son origine, son état actuel et ses dépendances. Proposer
+   l’une des échéances suivantes pour chacune. Soumettre
+   le classement au responsable avant de fixer le périmètre C6.
+
+   - À traiter dans C6.
+   - À traiter avant la livraison v0.2.
+   - À traiter ultérieurement.
+
+3. Comparer les sources de B08 et de l’application réelle sur les parcours
+   concernés. B08 est la référence graphique prioritaire.
+4. Cadrer C6 en détail et faire valider le périmètre, l’identité visuelle
+   et les choix graphiques structurants par le responsable.
+5. Réaliser C6, dont les corrections résiduelles de D et les recettes
+   associées. Terminer la recette physique du lot D.
+6. Réaliser le lot E.
+7. Réaliser le lot F.
+8. Clôturer la mission 05.
+9. Commencer la mission 06.
+
+[Cadrage de C6 dans la feuille de route](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
+
+Le dernier commit applicatif est
+`fc26ec45e7b0eeb0b7e67ea3e9251ec88b982abc`. Conserver la préproduction D
+actuellement déployée sur Morbox dans son état actuel.
+
 ### Jalon obligatoire avant publication de la v0.2
 
 Après l’achèvement des fonctionnalités, mener une phase dédiée
@@ -97,6 +140,13 @@ en service réelle, dans le périmètre v0.2 déjà arrêté.
 - Valider le déploiement, les sauvegardes et la restauration.
   Vérifier les documentations et les licences.
 - Obtenir l’autorisation humaine de publication.
+
+V02-UI-01 reste la vérification et la finalisation transversales de la
+cohérence graphique de diSPo, y compris les onglets des référentiels,
+sur PC et smartphone en clair et sombre. C6 établit en amont la direction
+graphique commune et stabilise les composants utiles aux prochains lots.
+Les corrections de composants communs retenues lors du cadrage sont à
+réaliser dans C6.
 
 V02-REF-01 porte sur la possibilité de supprimer définitivement un
 statut de disponibilité anciennement utilisé si aucune dépendance
@@ -310,9 +360,8 @@ La clôture C5.4 est committée dans `d734077`.
 
 ## Mission 05 D · Formulaire classique
 
-Le lot D est déployé en préproduction HTTPS sur Morbox. C6 reste reporté.
-Le responsable souhaite anticiper un premier lot de la mission 06 consacré
-au planning collectif. Son lancement fera l’objet d’une demande séparée.
+Le lot D est déployé en préproduction HTTPS sur Morbox. La reprise de
+la mission 05 passe par le cadrage de C6.
 
 Le formulaire commun couvre la création, la modification et la
 suppression, avec déclaration continue multijour, mini-calendriers,
@@ -344,15 +393,14 @@ l’absence de migration en attente et les contrôles Django satisfaisants.
 La préproduction utilise exclusivement des données fictives.
 
 La recette sur smartphone physique est commencée. Les résultats par
-scénario et la validation finale restent à confirmer. D-O07 est reportée
-et non bloquante. Elle prévoit les roues en priorité sur smartphone sans
-ouverture du clavier virtuel, une commande dédiée pour la saisie libre,
-sa priorité sur PC et la synchronisation à la minute entre les deux modes.
-C52D-O06 reste au programme de l’audit de sécurité avant v0.2.
+scénario et la validation finale sont à compléter en C6, avec D-O07 et
+les autres corrections résiduelles éventuellement identifiées. D-O07
+reste non bloquante pour la livraison D. C52D-O06 reste au programme de
+l’audit de sécurité avant v0.2.
 
-Le commit D attend l’autorisation du responsable.
+Le lot D a été committé localement dans `fc26ec4`.
 [Rapport D, vérifications et recette ciblée](LIVRAISON_MISSION_05_D.md)
-[Inventaire exact du futur commit](LIVRAISON_MISSION_05_D.md#inventaire-exact-du-futur-commit)
+[Inventaire exact du commit D](LIVRAISON_MISSION_05_D.md#inventaire-exact-du-commit-d)
 
 ## Suivi de la contre-expertise avant v0.2
 
@@ -371,7 +419,7 @@ déconnexion reste une orientation à arbitrer.
 
 | Point | Échéance existante |
 | --- | --- |
-| OBS-002 et OBS-019 | Volet déclaration traité techniquement en D. Recette sur smartphone physique commencée, résultats à confirmer. La copie relève de E. |
+| OBS-002 et OBS-019 | Volet déclaration traité techniquement en D. Recette sur smartphone physique commencée, résultats à confirmer en C6. La copie relève de E. |
 | OBS-022 | Mission 06, planning collectif. |
 | OBS-033 | PWA et notifications push obligatoires pour la v0.2. |
 | OBS-032 et écart ARIA C52C-O02 | Accessibilité, lot F et audit final. |
@@ -576,10 +624,9 @@ références locales sont conservés hors inventaire.
 - **C5** · Édition graphique intégrée PC après validation d’une maquette
   interactive, interactions sur zone libre, rafraîchissement automatique
   et renouvellement de session sur activité utilisateur réelle.
-- **C6** · Optimiser la hauteur de la barre temporelle mobile et rapprocher
-  les trois ronds du libellé de période en préservant les cibles tactiles.
-  Superposer le bouton `+` sur la semaine PC, unifier la légende, affiner
-  les libellés horaires et approfondir la recette des changements d’heure.
+- **C6** · Les harmonisations des calendriers sont intégrées à la
+  consolidation graphique, ergonomique et fonctionnelle de la mission 05.
+  [Cadrage de C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 - **Agenda** · Événements nommés sur PC, indicateurs visibles sur mobile
   et interactions distinctes dans les cellules mensuelles.
 
@@ -598,6 +645,34 @@ L’URL conserve la date, la vue et la cible pendant la navigation et
 les retours de formulaire. Une nouvelle entrée depuis une autre rubrique
 revient au calendrier personnel à la dernière date consultée. Le
 délégué sans profil choisit volontairement un agent.
+
+### Mission 06-A · Analyse préalable conservée
+
+La lecture seule du planning collectif a confirmé que `/planning/` et
+le paramètre `semaine` peuvent être conservés. Une lecture collective
+bornée avec les habilitations existantes peut alimenter les frises
+depuis la même projection. Réutiliser les bornes civiles, les projections
+de frises et les couleurs configurées de la mission 05. Garder distincts
+les créneaux déclarés, les périodes sans déclaration et les journées
+dont l’historique est masqué.
+[Vue actuelle](../app/planning/views.py) ·
+[Service de lecture](../app/planning/services/ecritures_disponibilites.py) ·
+[Projections des frises](../app/planning/frise_civile.py)
+
+La proposition à reprendre était une semaine synthétique sur PC et une
+journée par agent sur smartphone, avec une date commune et le détail
+des créneaux accessible. La semaine est de complexité moyenne, la vue
+Jour représente un coût faible à moyen avec la projection commune et
+un comptage instantané des agents distincts à statut mobilisable est
+de faible coût. Le périmètre de présentation étudié pouvait tenir dans
+la vue, le gabarit, une projection collective, des styles et des tests,
+sans migration ni réécriture du moteur.
+
+Les contrôles identifiés couvrent la confidentialité de l’historique,
+les agents inactifs, les statuts, les passages à minuit, les journées de
+23 h et 25 h, les créneaux courts, le nombre de lectures en base et le
+rendu sur ordinateur et smartphone. L’analyse est conservée comme
+base de discussion pour la future mission 06.
 
 ### Mission 06 · Accès à l’historique collectif à arbitrer
 

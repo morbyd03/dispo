@@ -24,9 +24,9 @@ contrôles Django satisfaisants. L’instance utilise exclusivement des
 données fictives. [Préproduction](https://dispo.pompiers-noyant.fr)
 
 La mise en service opérationnelle suit son propre calendrier de
-validation. C6 reste reporté. Le responsable souhaite anticiper un
-premier lot de la mission 06 consacré au planning collectif. Le lancement
-de ce lot fera l’objet d’une demande séparée.
+validation. La préproduction reste sur l’image finale D pendant la
+préparation de C6. Les corrections résiduelles et la suite de la recette
+physique du lot D relèvent de C6. [Cadrage de C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 
 ## Images des recettes locales
 
@@ -217,7 +217,7 @@ qu’elle se présentait lors de la contre-recette D-O01 à D-O05.
 | D-O04 | Avant et Après sur le même axe civil par journée modifiée, y compris après conflit. Les frises distinguent le fond hachuré non déclaré d’IND. Les détails indiquent les occurrences, les décalages et les secondes utiles. Composant prévu pour être réutilisé en E. |
 | D-O05 | Un titre visible par étape et un bandeau d’agent pour la gestion d’autrui. Avertissements identifiés. Confirmer, Revenir à la saisie et Annuler sont regroupés. Contre-recette validée. |
 | D-O06 | Validée visuellement par le responsable et vérifiée par des tests ciblés. Un bandeau de recouvrement et une légende « Non déclaré » par aperçu. Les corrections temporelles restent affichées et l’écart entre les journées est réduit. |
-| D-O07 | Reportée, non bloquante. Sur smartphone, l’appui sur le champ horaire doit ouvrir la roue sans afficher le clavier virtuel. Une commande dédiée doit donner accès à la saisie libre. Sur PC, la saisie libre doit rester prioritaire. Les deux modes doivent rester synchronisés à la minute. |
+| D-O07 | À traiter en C6, non bloquante pour la livraison D. Sur smartphone, l’appui sur le champ horaire doit ouvrir la roue en priorité, sans ouvrir simultanément le clavier virtuel. Une commande dédiée doit donner accès à la saisie libre. Sur PC, la saisie libre doit rester prioritaire. Les deux modes doivent rester synchronisés et conserver la précision à la minute. |
 | OBS-002 | Volet déclaration traité techniquement avec les composants communs et l’aperçu signé. Résultats de la recette physique à confirmer. Le parcours de copie relève de E. |
 | OBS-019 | Correction technique à 320 et 390 px, en clair et sombre, avec restitution du focus à la fermeture des sélecteurs. Résultat du contrôle sur smartphone physique à confirmer. |
 | C52D-O06 | Audit de sécurité pré-v0.2 maintenu pour les brouillons hebdomadaires. |
@@ -286,11 +286,12 @@ restent à consigner par scénario.
 Les contrôles sur appareil physique portent notamment sur le clavier
 virtuel, les gestes de défilement et la valeur reportée à la fermeture
 des roues, la lisibilité en clair et sombre, le focus et le retour au
-calendrier. La validation finale de cette recette reste ouverte.
+calendrier. Les résultats détaillés et la validation finale de cette
+recette restent ouverts et sont à compléter en C6.
 
-## Inventaire exact du futur commit
+## Inventaire exact du commit D
 
-Le commit D regroupe 46 fichiers. La relecture couvre le formulaire,
+Le commit `fc26ec4` regroupe 46 fichiers. La relecture couvre le formulaire,
 les sélecteurs, la modale, les écritures et les tests associés. Pour
 D-O06, le gabarit d’aperçu regroupe les recouvrements et conserve les
 messages de correction temporelle. Le composant de comparaison affiche

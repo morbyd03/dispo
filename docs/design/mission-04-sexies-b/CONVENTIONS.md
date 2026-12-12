@@ -2,6 +2,13 @@
 
 Ces conventions reprennent les arbitrages validés du cahier des charges du 8 décembre 2026, du correctif ergonomique B-R01 à B-R09 et de l’ajustement B-R10. Elles servent de référence pour l’intégration du socle commun en sexies C, son extension en sexies D et la recette en sexies E.
 
+Le responsable retient la galerie B08 comme référence graphique
+prioritaire pour la consolidation C6. L’analyse comparative portera sur
+les sources de la galerie et de l’application. Les décisions
+structurantes, dont l’emblème et les variantes du logo, restent à valider
+avec le responsable. [Galerie locale B08](index.html) ·
+[Cadrage de C6](../../../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
+
 Pour les prochains lots d’interface, privilégier la validation préalable
 des maquettes PC et mobiles. Les transmettre à Codex sous forme de
 captures et, lorsque pertinent, de sources HTML/CSS/JS autonomes.

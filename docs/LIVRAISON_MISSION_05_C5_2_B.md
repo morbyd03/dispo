@@ -430,8 +430,10 @@ suppression dans la même transaction.
 
 **V02-UI-01** est inscrit dans la feuille de route et la passation.
 Les onglets des référentiels suivent partiellement les conventions
-graphiques harmonisées de diSPo. Leur revue transversale PC/mobile
-et clair/sombre reste à faire avant la v0.2.
+graphiques harmonisées de diSPo. Ils font partie de la vérification et
+de la finalisation transversales de la cohérence graphique de diSPo
+avant la v0.2, sur PC et smartphone en clair et sombre.
+[Jalon de finalisation](PASSATION_CODEX.md#jalon-obligatoire-avant-publication-de-la-v02)
 
 ### Vérifications des dernières finitions
 

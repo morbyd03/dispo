@@ -8,7 +8,13 @@ chaque repère sur ordinateur et smartphone selon le rôle et la
 configuration de l’observation.
 
 La mission 05 D consigne ses propres observations, dont la validation
-visuelle de D-O06 et le report de D-O07. [Suivi du lot D de la mission 05](LIVRAISON_MISSION_05_D.md#observations)
+visuelle de D-O06 et D-O07, désormais affectée à C6. La recette physique
+du lot D se poursuit en C6. [Suivi du lot D de la mission 05](LIVRAISON_MISSION_05_D.md#observations)
+
+À la reprise, l’inventaire en lecture seule croisera ce suivi avec les
+autres sources du projet. Les échéances déjà consignées servent de
+point de départ au classement soumis au responsable.
+[Ordre de reprise](PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 ## OBS-001 · Débordement de la page des formulaires autonomes
 
@@ -22,7 +28,7 @@ Repère de recette · formulaire_disponibilite.html · rendu « disponibilité-a
 
 L’écran autonome de saisie et celui de suppression emploient un titre sérif, des marges de navigateur et des contrôles de 22 px relevés à 320. Le calendrier emploie cartes et actions larges. La copie autonome utilise encore une autre structure centrée.
 
-**Volet déclaration réalisé dans le lot D de la mission 05.** Le formulaire partagé sur PC et smartphone utilise le mini-calendrier, la palette de la semaine et l’aperçu signé de suppression. Les captures Firefox documentent ce volet. La recette sur smartphone physique a commencé en préproduction HTTPS. Les résultats pour ce volet restent à confirmer. Le parcours de copie relève du lot E. [Livraison D](LIVRAISON_MISSION_05_D.md)
+**Volet déclaration réalisé dans le lot D de la mission 05.** Le formulaire partagé sur PC et smartphone utilise le mini-calendrier, la palette de la semaine et l’aperçu signé de suppression. Les captures Firefox documentent ce volet. La recette sur smartphone physique a commencé en préproduction HTTPS. Les résultats pour ce volet restent à confirmer en C6. Le parcours de copie relève du lot E. [Livraison D](LIVRAISON_MISSION_05_D.md)
 
 Repère de recette · formulaire_disponibilite.html, copier_journee.html · références 05. [Capture A](audit/mission-04-sexies-a/captures/DIS-01/initial-320x740-sombre.png)
 
@@ -158,7 +164,7 @@ Repère de recette · _resultats_journal.html, journal_actions.html, profil.css 
 
 À 320 sombre, le dialogue fait 280 px de largeur intérieure pour 321 px de contenu mesuré. Le document reste à 320. Échap ferme le dialogue mais le focus relevé ensuite n’est pas clairement restitué au bouton d’ouverture.
 
-**Correction technique dans le lot D de la mission 05.** Le formulaire commun et ses sélecteurs escamotables ont été mesurés à 320 et 390 px en clair et sombre sous Firefox. Le geste tactile a été vérifié en émulation Chromium. La recette sur smartphone physique a commencé et la validation de ce point reste à confirmer. D-O07 suit le choix du mode de saisie horaire. [Livraison D](LIVRAISON_MISSION_05_D.md#observations)
+**Correction technique dans le lot D de la mission 05.** Le formulaire commun et ses sélecteurs escamotables ont été mesurés à 320 et 390 px en clair et sombre sous Firefox. Le geste tactile a été vérifié en émulation Chromium. La recette sur smartphone physique a commencé et la validation de ce point reste à confirmer en C6. D-O07 suit le choix du mode de saisie horaire dans ce même lot. [Livraison D](LIVRAISON_MISSION_05_D.md#observations)
 
 Repère de recette · mes_disponibilites.html · références 05. [Capture A](audit/mission-04-sexies-a/captures/DIS-07/dialogue-ajout-320x740-sombre.png)
 

@@ -215,8 +215,8 @@ Les corrections sont dans les services de composition et de confirmation
 du brouillon et dans le module de l’éditeur hebdomadaire. Les vérifications
 visent les modules HTTP, la confirmation et la synchronisation JavaScript.
 La procédure de validation est dans `CONTRIBUTING.md`. La clôture
-fonctionnelle est acquise. Le commit reste soumis à l’autorisation du
-responsable. La prochaine étape est C6, limitée aux harmonisations
-ergonomiques déjà prévues.
+fonctionnelle est acquise et consignée dans le commit `d734077`. Après
+la livraison D, la mission 05 reprend par le cadrage de C6.
+[Cadrage de C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 
 Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
