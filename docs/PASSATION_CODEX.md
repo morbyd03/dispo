@@ -78,6 +78,8 @@ conditionner automatiquement la première mise en service.
 Toute utilisation de données réelles nécessite une
 autorisation explicite du responsable.
 
+Le responsable a décidé de différer tout push vers GitHub jusqu’à la v0.2.
+
 ### Jalon obligatoire avant publication de la v0.2
 
 Après l’achèvement des fonctionnalités, mener une phase dédiée
@@ -304,10 +306,55 @@ des décorateurs d’exclusion reste à examiner. Aucune migration.
 [Rapport C5.4 et recette ciblée](LIVRAISON_MISSION_05_C5_4.md)
 [Procédure de validation globale](../CONTRIBUTING.md)
 
-Le commit attend l’autorisation du responsable. La prochaine étape est
-C6, limitée aux harmonisations ergonomiques prévues.
+La clôture C5.4 est committée dans `d734077`.
 
-### Suivi de la contre-expertise avant v0.2
+## Mission 05 D · Formulaire classique
+
+Le lot D est déployé en préproduction HTTPS sur Morbox. C6 reste reporté.
+Le responsable souhaite anticiper un premier lot de la mission 06 consacré
+au planning collectif. Son lancement fera l’objet d’une demande séparée.
+
+Le formulaire commun couvre la création, la modification et la
+suppression, avec déclaration continue multijour, mini-calendriers,
+roues à la minute et palette de statuts. La semaine PC ouvre également
+le formulaire de création avec son ancre et son heure sélectionnée.
+Le serveur B2/B3 prépare et confirme le plan signé. L’aperçu reste
+obligatoire pour une suppression, un effet sur une autre déclaration
+ou une correction nécessitant une validation explicite. Le résultat
+incertain est résolu avec la preuve exacte conservée sous forme
+chiffrée dans l’onglet.
+
+La recette fonctionnelle humaine initiale du 12 décembre 2026 a
+obtenu **17/17**. La candidate activée pour cette recette est
+`sha256:f89e382a5d0eed4016473eee0febe198d457d9d5b4ebe3e8993ee5ee8f04b9ae`.
+Activation locale et intégrité confirmées. La sauvegarde vérifiée est
+`~/Projets/dispo-recettes/d-20261212-211605/`.
+
+La contre-recette D-O01 à D-O05 a donné **7/7**. Le responsable a
+validé visuellement D-O06 après cinq tests Django ciblés réussis.
+Les suites complètes consignées dans le rapport datent de la validation
+D-O01 à D-O05.
+
+L’image finale est `dispo-local-web:mission-05-d-final`, identifiée
+localement par
+`sha256:b64ee4f7e2e23b4ce4aac90468fb9449bf0c0a7236f3ff02a2a75ce982f92aab`.
+Le responsable confirme l’accès à `https://dispo.pompiers-noyant.fr`
+avec un certificat Let's Encrypt valide, le démarrage sans erreur,
+l’absence de migration en attente et les contrôles Django satisfaisants.
+La préproduction utilise exclusivement des données fictives.
+
+La recette sur smartphone physique est commencée. Les résultats par
+scénario et la validation finale restent à confirmer. D-O07 est reportée
+et non bloquante. Elle prévoit les roues en priorité sur smartphone sans
+ouverture du clavier virtuel, une commande dédiée pour la saisie libre,
+sa priorité sur PC et la synchronisation à la minute entre les deux modes.
+C52D-O06 reste au programme de l’audit de sécurité avant v0.2.
+
+Le commit D attend l’autorisation du responsable.
+[Rapport D, vérifications et recette ciblée](LIVRAISON_MISSION_05_D.md)
+[Inventaire exact du futur commit](LIVRAISON_MISSION_05_D.md#inventaire-exact-du-futur-commit)
+
+## Suivi de la contre-expertise avant v0.2
 
 La contre-expertise indépendante de Claude Code était une lecture
 statique et reste suspendue jusqu’à décision du responsable. Les
@@ -324,7 +371,7 @@ déconnexion reste une orientation à arbitrer.
 
 | Point | Échéance existante |
 | --- | --- |
-| OBS-002 et OBS-019 | Mission 05, lot D. |
+| OBS-002 et OBS-019 | Volet déclaration traité techniquement en D. Recette sur smartphone physique commencée, résultats à confirmer. La copie relève de E. |
 | OBS-022 | Mission 06, planning collectif. |
 | OBS-033 | PWA et notifications push obligatoires pour la v0.2. |
 | OBS-032 et écart ARIA C52C-O02 | Accessibilité, lot F et audit final. |

@@ -1,28 +1,30 @@
 from dataclasses import replace
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import catalogue_habilitations as cat
 from .autorisations import exiger_cible_operationnelle, habilitations_requete, peut_consulter_planning
-from .calendrier_personnel import ContexteCalendrier, VUES, projeter_calendrier
+from .calendrier_personnel import ContexteCalendrier, VUES, decrire_borne, projeter_calendrier, transitions_du_jour
 from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm, CopieJourneeForm
 from .frise_civile import couleur_texte_evenement, projeter_frise
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
 from .services import ecritures_disponibilites as service
-from .services.temps_disponibilites import Intervalle, intervalle_jour
+from .services.temps_disponibilites import ErreurTemporelle, Intervalle, intervalle_jour, projeter_jours, resoudre_borne
 
 
 def _cible(request, *, ecriture=False):
@@ -288,8 +290,54 @@ def mes_disponibilites(request):
     })
 
 
-def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None):
+def _frises_apercu(comparaison, limite):
+    fuseau = timezone.get_current_timezone()
+    fenetres, avant, apres = comparaison
+    fenetre_globale = Intervalle(fenetres[0][1].debut, fenetres[-1][1].fin)
+    jours_visibles = {jour for jour, fenetre in fenetres if not limite or fenetre.fin > limite}
+    statuts = StatutDisponibilite.objects.in_bulk({c.statut_id for c in (*avant, *apres)})
+    couleurs = {pk: couleur_texte_evenement(statut.couleur_affichage) for pk, statut in statuts.items()}
+
+    def par_jour(creneaux):
+        morceaux = {}
+        for numero, creneau in enumerate(creneaux, 1):
+            plage = creneau.intervalle.intersection(fenetre_globale)
+            if not plage or limite and plage.fin <= limite:
+                continue
+            if limite and plage.debut < limite:
+                plage = Intervalle(limite, plage.fin)
+            for jour, portion in projeter_jours(plage, fuseau):
+                if jour not in jours_visibles:
+                    continue
+                statut = statuts[creneau.statut_id]
+                morceaux.setdefault(jour, []).append({
+                    "creneau_id": numero, "debut": decrire_borne(portion.debut, fuseau),
+                    "fin": decrire_borne(portion.fin, fuseau),
+                    "statut": {"code": statut.code, "libelle": statut.libelle, "couleur": statut.couleur_affichage,
+                               "archive": not statut.actif, "mobilisable": statut.mobilisable},
+                    "texte": couleurs[statut.pk],
+                })
+        for portions in morceaux.values():
+            portions.sort(key=lambda portion: portion["debut"]["utc"])
+        return morceaux
+
+    avant, apres = par_jour(avant), par_jour(apres)
+    for jour, fenetre in fenetres:
+        if limite and fenetre.fin <= limite:
+            continue
+        axe = {"date": jour.isoformat(), "debut_utc": fenetre.debut.isoformat(), "fin_utc": fenetre.fin.isoformat(),
+               "lecture_autorisee": True, "transitions": transitions_du_jour(fenetre, fuseau), "bornes_precises": True}
+        frises = [projeter_frise({**axe, "portions": portions.get(jour, [])}, fuseau) for portions in (avant, apres)]
+        for frise in frises:
+            for element in frise["segments"]:
+                element["texte"] = element["portion"]["texte"]
+        yield {"date": jour, "duree": int(fenetre.duree.total_seconds() // 3600),
+               "frises": tuple(zip(("Avant", "Après"), frises))}
+
+
+def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None, restauration_base=False, direct=False):
     avant, apres, jours = (), (), ()
+    comparaison = ()
     profil_cible = None
     if apercu:
         profil_cible = ProfilAgent.objects.select_related("utilisateur").get(pk=apercu.profil_id)
@@ -299,6 +347,8 @@ def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None):
                 and cat.HISTORIQUE_DISPONIBILITES not in habilitations_requete(request)):
             limite = intervalle_jour(aujourd_hui, timezone.get_current_timezone()).debut
         plan = apercu.plan
+        if apercu.comparaison:
+            comparaison = tuple(_frises_apercu(apercu.comparaison, limite))
         avant = (*plan.supprimes, *(a for a, _ in plan.modifies))
         apres = (*plan.crees, *(b for _, b in plan.modifies))
         ids = {c.statut_id for c in (*avant, *apres)}
@@ -331,11 +381,18 @@ def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None):
     url_confirmer = reverse("confirmer_disponibilite")
     if parametres:
         url_confirmer += "?" + urlencode(parametres)
+    classique = request.POST.get("parcours") == "classique" or request.resolver_match.url_name == "supprimer_disponibilite"
     return render(request, "planning/apercu_disponibilites.html", {
         "apercu": apercu, "retour": retour, "message": message,
-        "profil_cible": profil_cible,
+        "profil_cible": profil_cible if profil_cible and (not classique or profil_cible.utilisateur_id != request.user.pk) else None,
         "url_confirmer": url_confirmer,
         "preuve": apercu.preuve if apercu else preuve, "avant": avant, "apres": apres, "jours": jours,
+        "conflit": statut == 409, "restauration_base": restauration_base,
+        "classique": classique,
+        "cle_confirmation": _cle_confirmation_classique(request.user.pk) if classique else None,
+        "touche_autrui": bool(apercu and service.touche_autre_declaration(apercu.plan)),
+        "direct": direct,
+        "comparaison": comparaison,
     }, status=statut)
 
 
@@ -351,14 +408,88 @@ def confirmer_disponibilite(request):
     preuve = request.POST.get("preuve", "")
     contexte = _contexte_retour(request)
     retour = _url_calendrier(contexte, request.GET.get("agent"))
+    classique = request.headers.get("Accept") == "application/json" and request.POST.get("parcours") == "classique"
     try:
-        resultat = service.confirmer_disponibilites(auteur_id=request.user.pk, preuve=preuve)
+        resultat = service.confirmer_disponibilites(
+            auteur_id=request.user.pk, preuve=preuve,
+            automatique=classique and request.POST.get("automatique") == "1",
+        )
+    except PermissionDenied:
+        if classique:
+            return JsonResponse({"etat": "acces_refuse"}, status=403)
+        raise
     except service.ResultatDisponibilitesIncertain as erreur:
+        if classique:
+            return JsonResponse({"etat": "incertain"}, status=503)
         return _apercu(request, None, retour, message=erreur.message, statut=503, preuve=preuve)
     if isinstance(resultat, service.ConflitDisponibilites):
-        return _apercu(request, resultat.apercu, retour, message=resultat.message, statut=409)
-    messages.success(request, "Aucune disponibilité modifiée." if resultat["sans_effet"] else "Disponibilités enregistrées.")
-    return redirect(_url_calendrier(contexte, resultat["profil_id"]))
+        return _apercu(request, resultat.apercu, retour, message=resultat.message, statut=409,
+                       restauration_base=resultat.restauration_base)
+    retour_message = "Aucune disponibilité modifiée." if resultat["sans_effet"] else "Disponibilités enregistrées."
+    if not classique or request.headers.get("X-Dispo-Affichage") != "modale":
+        messages.success(request, retour_message)
+    destination = _url_calendrier(contexte, resultat["profil_id"])
+    if classique:
+        return JsonResponse({"etat": "confirme", "retour": destination, "message": retour_message})
+    return redirect(destination)
+
+
+SEL_FORMULAIRE = "planning.formulaire-disponibilite.v1"
+
+
+def _cle_confirmation_classique(compte):
+    return salted_hmac("planning.confirmation-classique.v1", str(compte), algorithm="sha256").hexdigest()
+
+
+def _borne_affichee(instant):
+    local = timezone.localtime(instant)
+    return [local.date().isoformat(), local.strftime("%H:%M")]
+
+
+def _initialiser_declaration(request, contexte, local):
+    explicite = request.GET.get("date")
+    jour = contexte.ancre if contexte else local.date()
+    if explicite:
+        jour = date.fromisoformat(explicite)
+    passe = jour < local.date()
+    if passe or (not contexte and not explicite):
+        debut = [local.date(), local.strftime("%H:%M")]
+    else:
+        debut = [jour, request.GET.get("heure", "")]
+    fin = [debut[0], ""]
+    if request.GET.get("fin_date") and request.GET.get("fin_heure"):
+        fin = [date.fromisoformat(request.GET["fin_date"]), request.GET["fin_heure"]]
+    return {"debut": debut, "fin": fin}, passe
+
+
+def _mesurer_bornes(commande, initial, instant):
+    fuseau = timezone.get_current_timezone()
+    try:
+        bornes = []
+        for nom in ("debut", "fin"):
+            saisie = commande[nom]
+            civil = service.borne_civile_saisie(saisie, fuseau, fin=nom == "fin")
+            bornes.append(resoudre_borne(civil, fuseau).instant if civil else initial[nom])
+        debut, fin = bornes
+        duree_saisie = Intervalle(debut, fin).duree.total_seconds()
+        if all(commande[nom] for nom in ("debut", "fin")) and duree_saisie < 60:
+            raise ErreurTemporelle("duree_saisie_inferieure_minute")
+        if fin <= instant:
+            raise ErreurTemporelle("fin_ecoulee")
+        return JsonResponse({
+            "secondes": Intervalle(max(debut, instant), fin).duree.total_seconds(),
+            "debut_rabattu": debut < instant,
+        })
+    except (ErreurTemporelle, OverflowError) as erreur:
+        return JsonResponse({"erreur": service.message_erreur_saisie(erreur).message}, status=422)
+
+
+def _occurrence_du_point_entree(request, nom, borne):
+    prefixe = "fin_" if nom == "fin" else ""
+    occurrence = request.GET.get(prefixe + "occurrence")
+    if borne == [request.GET.get(prefixe + "date"), request.GET.get(prefixe + "heure")] and occurrence in ("1", "2"):
+        return [*borne, int(occurrence)]
+    return borne
 
 
 def _formulaire_disponibilite(request, pk=None, *, suppression=False):
@@ -366,7 +497,7 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
     contexte = _contexte_retour(request)
     retour = _url_calendrier(contexte, profil.pk)
     instant = timezone.now()
-    initial, origine, jour = {}, None, None
+    initial, origine, jour, jeton = {}, None, None, None
     ancre_passee = False
     if pk is not None:
         lignes = Disponibilite.objects.filter(profil=profil)
@@ -385,24 +516,21 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
                 "retour": retour, "message": "Cette portion est accessible en lecture seule.",
             })
         initial = {"debut": debut, "fin": fin, "statut": origine.statut_id}
-    elif request.method == "GET" and contexte and request.GET.get("declarer_ancre") == "1":
+        jeton = {
+            "auteur": request.user.pk, "profil": profil.pk, "jour": jour.isoformat(),
+            "fuseau": str(timezone.get_current_timezone()), "source": service.identite_ligne_classique(origine),
+            "bornes": {nom: _borne_affichee(initial[nom]) for nom in ("debut", "fin")},
+        }
+        initial["origine"] = signing.dumps(jeton, salt=SEL_FORMULAIRE)
+    elif request.method == "GET":
         local = timezone.localtime(instant)
-        ancre_passee = contexte.ancre < local.date()
-        initial["debut"] = (local.replace(second=0, microsecond=0) if contexte.ancre <= local.date()
-                            else datetime.combine(contexte.ancre, time.min))
-    elif request.method == "GET" and request.GET.get("date"):
         try:
-            initial["debut"] = datetime.combine(
-                date.fromisoformat(request.GET["date"]), time.fromisoformat(request.GET.get("heure", "08:00")),
-            )
-            if request.GET.get("fin_date") and request.GET.get("fin_heure"):
-                initial["fin"] = datetime.combine(
-                    date.fromisoformat(request.GET["fin_date"]), time.fromisoformat(request.GET["fin_heure"]),
-                )
-        except ValueError:
-            pass
+            initial, ancre_passee = _initialiser_declaration(request, contexte, local)
+        except (ValueError, OverflowError):
+            return HttpResponseBadRequest("Dates de préremplissage invalides.")
+        initial["statut"] = StatutDisponibilite.objects.get(code=StatutDisponibilite.CODE_IND).pk
     if suppression:
-        commande = {"type": "supprimer", "pk": pk, "jour": jour.isoformat()}
+        commande = {"type": "supprimer", "pk": pk, "jour": jour.isoformat(), "fuseau_classique": jeton["fuseau"]}
         return _preparer_apercu(request, profil, commande, retour)
 
     formulaire = DisponibiliteForm(
@@ -411,24 +539,41 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
     )
     if request.method == "POST" and formulaire.is_valid():
         donnees = formulaire.cleaned_data
-        # Le formulaire ne réinterprète pas les bornes que l'utilisateur n'a pas changées.
-        commande = {"type": "modifier" if origine else "declarer", "statut": donnees["statut"].pk}
-        if origine:
-            commande.update(pk=pk, jour=jour.isoformat())
-        for nom in ("debut", "fin"):
-            valeur = donnees[nom]
-            if origine:
-                local = timezone.localtime(initial[nom])
-                if valeur == [local.date().isoformat(), local.strftime("%H:%M")]:
-                    valeur = None
-            commande[nom] = valeur
+        commande = {"type": "modifier" if origine else "declarer", "statut": donnees["statut"].pk,
+                    "fuseau_classique": str(timezone.get_current_timezone())}
         try:
-            return _preparer_apercu(request, profil, commande, retour)
+            if origine:
+                ouvert = signing.loads(donnees["origine"], salt=SEL_FORMULAIRE, max_age=service.DUREE_PREUVE)
+                if any(ouvert[champ] != jeton[champ] for champ in ("auteur", "profil", "jour", "fuseau", "source")):
+                    raise signing.BadSignature
+                commande.update(pk=pk, jour=jour.isoformat())
+            for nom in ("debut", "fin"):
+                valeur = donnees[nom]
+                commande[nom] = (None if valeur == ouvert["bornes"][nom] else valeur) if origine else (
+                    _occurrence_du_point_entree(request, nom, valeur)
+                )
+            if request.POST.get("mesurer") == "1":
+                return _mesurer_bornes(commande, initial, instant)
+            apercu = service.preparer_disponibilites(
+                auteur_id=request.user.pk, profil_id=profil.pk, commande=commande,
+                source_classique=jeton["source"] if origine else None,
+            )
+            direct = request.POST.get("parcours") == "classique" and not service.apercu_classique_requis(apercu.plan)
+            return _apercu(request, apercu, retour, direct=direct)
+        except signing.BadSignature:
+            formulaire.add_error(None, "Le créneau ou le contexte d’ouverture a changé ou a expiré. Revenez au calendrier pour rouvrir le créneau.")
         except ValidationError as erreur:
             formulaire.add_error(None, erreur)
+    if request.POST.get("mesurer") == "1":
+        erreur = next(iter(formulaire.non_field_errors()), "Complétez les dates, les heures et le statut.")
+        return JsonResponse({"erreur": erreur}, status=422)
     return render(request, "planning/formulaire_disponibilite.html", {
         "formulaire": formulaire, "modification": origine is not None, "retour": retour,
         "ancre_passee": ancre_passee,
+        "aujourd_hui": timezone.localdate(instant),
+        "cle_confirmation": _cle_confirmation_classique(request.user.pk),
+        "statuts": [{"objet": statut, "texte": couleur_texte_evenement(statut.couleur_affichage)}
+                    for statut in formulaire.fields["statut"].queryset],
         "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
         "url_supprimer": _url_cible("supprimer_disponibilite", profil, args=[pk], jour=jour,
                                    contexte=contexte) if origine else None,

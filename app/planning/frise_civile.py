@@ -40,10 +40,14 @@ def _offset(instant):
     return f"UTC{signe}{heures:02d}:{reste // 60:02d}{precision}"
 
 
-def _decrire_borne(borne, minuit, *, fin=False):
+def _decrire_borne(borne, minuit, *, fin=False, precis=False):
     local = datetime.fromisoformat(borne["locale"])
     heure = ("24:00" if fin and local.replace(tzinfo=None) == minuit + timedelta(days=1)
              else local.strftime("%H:%M"))
+    if precis and (local.second or local.microsecond):
+        heure += f":{local.second:02d}"
+        if local.microsecond:
+            heure += f".{local.microsecond:06d}"
     occurrence = borne["occurrence"]
     return f"{heure} ({occurrence}ᵉ occurrence, {_offset(local)})" if occurrence else f"{heure} ({_offset(local)})"
 
@@ -140,8 +144,9 @@ def projeter_frise(jour, fuseau):
     segments, details = [], []
     for portion in jour["portions"]:
         debut, fin = (datetime.fromisoformat(portion[cle]["utc"]) for cle in ("debut", "fin"))
-        detail = (f'{_decrire_borne(portion["debut"], minuit)} → '
-                  f'{_decrire_borne(portion["fin"], minuit, fin=True)}')
+        precis = jour.get("bornes_precises", False)
+        detail = (f'{_decrire_borne(portion["debut"], minuit, precis=precis)} → '
+                  f'{_decrire_borne(portion["fin"], minuit, fin=True, precis=precis)}')
         details.append({"portion": portion, "horaires": detail})
         for premier, dernier, position, droite, niveau, offset in _intersections(debut, fin, bandes):
             horaire = f"{_heure(position)}–{_heure(droite)}"

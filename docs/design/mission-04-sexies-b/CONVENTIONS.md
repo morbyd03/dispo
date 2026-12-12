@@ -47,6 +47,13 @@ Comparer le rendu réel aux références avant livraison.
 
 Une confirmation simple est superposée. Une opération complexe présente un aperçu avant/après et les conséquences sur une page dédiée. Champs obligatoires identifiés, libellés au-dessus, aides utiles, erreur rattachée au champ, lecture seule explicite. La saisie est conservée après erreur. Protection contre le double envoi et l’abandon d’une saisie utile, retour au contexte précédent, focus et clavier pris en charge.
 
+Pour le formulaire classique de disponibilité, la décision D-O01
+prévoit une modale au-dessus du calendrier sur PC et un parcours plein
+écran sur smartphone. Les aperçus et les conflits restent dans le
+même parcours que la saisie. Comparer les états Avant et Après sur un
+axe civil commun, avec les horaires exacts disponibles dans le détail.
+[Livraison D](../../LIVRAISON_MISSION_05_D.md)
+
 ## B05 · Listes, tableaux et matrices
 
 - T01. Listes enrichies pour l’annuaire et les demandes. Le téléphone et l’adresse électronique accessibles apparaissent dans chaque résultat d’annuaire sous forme de liens directs. La fiche reste une destination distincte (B-R02).

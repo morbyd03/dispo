@@ -1,0 +1,15 @@
+{% include "planning/composants/mini_calendrier.html" with identifiant=identifiant ancre=aujourd_hui aujourd_hui=aujourd_hui saisie=True only %}
+<div id="{{ borne }}-roues" class="dispo-surface declaration-roues" data-roues hidden>
+    <div class="declaration-cadrans">
+        <div>
+            <span id="{{ borne }}-heure-roue">Heures</span>
+            <div class="declaration-roue" tabindex="0" role="spinbutton" aria-labelledby="{{ borne }}-heure-roue"
+                 aria-valuemin="0" aria-valuemax="23" aria-valuenow="0" data-roue="heure"></div>
+        </div>
+        <div>
+            <span id="{{ borne }}-minute-roue">Minutes</span>
+            <div class="declaration-roue" tabindex="0" role="spinbutton" aria-labelledby="{{ borne }}-minute-roue"
+                 aria-valuemin="0" aria-valuemax="59" aria-valuenow="0" data-roue="minute"></div>
+        </div>
+    </div>
+</div>

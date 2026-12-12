@@ -223,7 +223,7 @@ Points de vigilance issus de la revue B03 :
 
 ##### C6 — Dernières harmonisations
 
-Prochaine étape. Limiter le lot aux harmonisations ergonomiques prévues.
+C6 reste reporté. Les harmonisations prévues restent inscrites dans la v0.2.
 
 - [ ] Optimiser la hauteur de la barre temporelle mobile.
 - [ ] Rapprocher les indicateurs de vue du libellé de période
@@ -235,21 +235,39 @@ Prochaine étape. Limiter le lot aux harmonisations ergonomiques prévues.
 
 #### Lot D — Formulaire commun de déclaration
 
+Le lot D est déployé en préproduction HTTPS sur Morbox avec des
+données exclusivement fictives. La mise en service opérationnelle
+suit son propre calendrier de validation.
+
 Maintenu intégralement dans la v0.2. Les décisions du 12 décembre 2026
 précisent le formulaire compact V2 commun sur PC et mobile, ses valeurs
 par défaut, le parcours multijours et la validation selon les
 conséquences sur les créneaux. [Complément au cahier des charges du lot D](docs/LIVRAISON_MISSION_05_C5_2_C.md#décisions-du-12-décembre-2026-pour-le-futur-lot-d)
 
-- [ ] Harmonisation du formulaire PC et smartphone.
-- [ ] Déclaration continue, y compris sur plusieurs jours.
-- [ ] Sélection graphique des statuts.
-- [ ] Saisie à la minute et alternatives accessibles.
-- [ ] Roues tactiles sur smartphone.
-- [ ] Préremplissage depuis les calendriers.
-- [ ] Modification et suppression.
-- [ ] Aperçu des recouvrements et corrections.
-- [ ] Gestion des conflits et réponses incertaines.
-- [ ] Conservation de la saisie et du contexte.
+- [x] Harmonisation du formulaire PC et smartphone.
+- [x] Déclaration continue, y compris sur plusieurs jours.
+- [x] Sélection graphique des statuts.
+- [x] Saisie à la minute et alternatives accessibles.
+- [x] Roues tactiles sur smartphone.
+- [x] Préremplissage depuis les calendriers.
+- [x] Modification et suppression.
+- [x] Aperçu des recouvrements et corrections.
+- [x] Gestion des conflits et réponses incertaines.
+- [x] Conservation de la saisie et du contexte.
+- [x] Recette fonctionnelle humaine initiale du 12 décembre 2026 · 17/17.
+- [x] Contre-recette des correctifs D-O01 à D-O05 · 7/7.
+- [x] Validation visuelle de D-O06 par le responsable et vérifications
+      techniques ciblées.
+- [x] Déploiement de l’image finale sur Morbox. Démarrage, HTTPS,
+      migrations et contrôles Django confirmés par le responsable.
+- [ ] Recette tactile sur smartphone physique en HTTPS commencée.
+      Résultats détaillés et validation finale à confirmer.
+
+D-O07, priorité donnée aux roues horaires sur smartphone avec accès
+dédié à la saisie libre, est une amélioration ergonomique non bloquante
+reportée.
+
+[Livraison D, captures et recette ciblée](docs/LIVRAISON_MISSION_05_D.md)
 
 Le formulaire reste le parcours principal de déclaration
 sur smartphone et le complément de l'éditeur graphique PC,
@@ -293,6 +311,9 @@ copies entre agents restent des évolutions ultérieures.
 ### Mission 06 — Planning collectif
 
 Mission obligatoire pour la v0.2.
+
+Le responsable souhaite anticiper un premier lot consacré au planning
+collectif. Son lancement fera l’objet d’une demande séparée.
 
 - [ ] Planning général en jour, semaine et mois.
 - [ ] Adaptation PC et smartphone.
@@ -402,6 +423,8 @@ en attente silencieusement.
 - [ ] Autorisation explicite de la mise en service réelle.
 - [ ] Installation et configuration à Noyant-d'Allier.
 - [ ] Accompagnement des agents.
+
+Le responsable a décidé de différer tout push vers GitHub jusqu’à la v0.2.
 
 #### Jalon obligatoire · audit final avant publication de la v0.2
 

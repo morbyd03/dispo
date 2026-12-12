@@ -1,6 +1,7 @@
 {% with statut=element.portion.statut %}
-{% if element.url %}<a href="{{ element.url }}"{% elif detail_tactile %}<button type="button" data-detail-frise{% else %}<span tabindex="0" role="img"{% endif %}
+{% if element.url %}<a href="{{ element.url }}"{% if not editeur %} data-formulaire-calendrier{% endif %}{% elif detail_tactile %}<button type="button" data-detail-frise{% else %}<span tabindex="0" role="img"{% endif %}
    class="frise-segment{% if element.niveau %} frise-occurrence-{{ element.niveau }}{% endif %}{% if element.frontiere %} frise-frontiere{% endif %}"
+   {% if apercu %}data-longueur-code="{{ statut.code|length }}"{% endif %}
    data-debut-utc="{{ element.debut_utc }}" data-fin-utc="{{ element.fin_utc }}"
    {% if editeur %}
    {% include "planning/_reference_editeur_hebdomadaire.html" with element=element only %}

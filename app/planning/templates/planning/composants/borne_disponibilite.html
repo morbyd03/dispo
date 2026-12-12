@@ -1,0 +1,25 @@
+<div class="declaration-borne">
+    {% for sous_widget in widget.subwidgets %}
+    <div class="declaration-champ">
+        <label for="{{ sous_widget.attrs.id }}">{% if forloop.first %}Date{% else %}Heure{% endif %}</label>
+        <div class="declaration-controle">
+            {% include sous_widget.template_name with widget=sous_widget %}
+            <button type="button" class="dispo-bouton declaration-selecteur{% if forloop.first %} declaration-date{% else %} dispo-bouton-neutre{% endif %}" hidden
+                    {% if forloop.first %}
+                    id="{{ widget.name }}-calendrier-bouton" aria-controls="{{ widget.name }}-calendrier"
+                    aria-label="Choisir la date"
+                    {% else %}
+                    data-ouvrir-roues aria-controls="{{ widget.name }}-roues" aria-label="Choisir l’heure"
+                    {% endif %}
+                    aria-expanded="false">
+                {% if forloop.first %}
+                    <span data-date-affichee></span>
+                    {% include "planning/_icone.html" with nom="calendar-days" only %}
+                {% else %}
+                    {% include "planning/_icone.html" with nom="clock-3" only %}
+                {% endif %}
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>

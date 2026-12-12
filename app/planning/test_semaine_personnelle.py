@@ -194,15 +194,15 @@ class SemainePersonnelleTests(TestCase):
 
     def test_ancre_du_plus_et_retour_conservent_la_cible(self):
         self.autoriser(cat.DISPONIBILITES_AUTRUI)
-        for ancre, attendu in (("2026-10-21", "2026-10-22T11:34"), ("2026-10-22", "2026-10-22T11:34"),
-                               ("2026-10-23", "2026-10-23T00:00")):
+        for ancre, jour, heure in (("2026-10-21", 22, "11:34"), ("2026-10-22", 22, ""),
+                                   ("2026-10-23", 23, "")):
             with self.subTest(ancre=ancre):
                 calendrier = self.ouvrir(agent=self.autre.pk, date=ancre)
                 page = self.client.get(calendrier.context["url_declarer"], secure=True)
                 initial = page.context["formulaire"].initial
-                self.assertEqual(initial["debut"].strftime("%Y-%m-%dT%H:%M"), attendu)
-                self.assertFalse(initial.get("fin"))
-                self.assertFalse(initial.get("statut"))
+                self.assertEqual(initial["debut"], [date(2026, 10, jour), heure])
+                self.assertEqual(initial["fin"], [date(2026, 10, jour), ""])
+                self.assertEqual(StatutDisponibilite.objects.get(pk=initial["statut"]).code, "IND")
                 self.assertEqual(page.context["ancre_passee"], ancre == "2026-10-21")
                 self.assertEqual(parse_qs(urlsplit(page.context["retour"]).query), {
                     "agent": [str(self.autre.pk)], "date": [ancre], "vue": ["semaine"],
@@ -217,7 +217,7 @@ class SemainePersonnelleTests(TestCase):
         self.assertNotContains(page, 'data-date-frise="2026-10-21"')
         self.assertContains(page, 'data-date-frise="2026-10-23"')
         ajout = self.client.get(page.context["url_ajout_frise"] + "&date=2026-10-24&heure=08:17", secure=True)
-        self.assertEqual(ajout.context["formulaire"].initial["debut"].isoformat(), "2026-10-24T08:17:00")
+        self.assertEqual(ajout.context["formulaire"].initial["debut"], [date(2026, 10, 24), "08:17"])
         self.assertEqual(parse_qs(urlsplit(ajout.context["retour"]).query), {
             "agent": [str(self.autre.pk)], "date": ["2026-10-21"], "vue": ["semaine"],
         })

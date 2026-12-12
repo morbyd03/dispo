@@ -1,34 +1,74 @@
 {% extends "planning/base.html" %}
+{% load static %}
 
-{% block title %}{% if modification %}Modifier une disponibilité{% else %}Ajouter une disponibilité{% endif %} · {{ dispo_name }}{% endblock %}
+{% block title %}{% if modification %}Modifier une disponibilité{% else %}Déclarer une disponibilité{% endif %} · {{ dispo_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/mini_calendrier.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/declaration_disponibilite.css' %}">
+<script defer src="{% static 'planning/js/mini_calendrier.js' %}"></script>
+<script type="module" src="{% static 'planning/js/declaration_disponibilite.mjs' %}"></script>
+{% endblock %}
 
 {% block content %}
-<main class="dispo-page dispo-formulaire">
-    <h1>
-        {% if modification %}
-            Modifier une disponibilité
-        {% else %}
-            Ajouter une disponibilité
-        {% endif %}
-    </h1>
-    {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
-    {% if ancre_passee %}<p class="dispo-message dispo-ton-info">La date consultée est passée. Le début proposé est aujourd’hui, à l’heure actuelle.</p>{% endif %}
+<main class="dispo-page dispo-formulaire declaration-disponibilite" data-declaration
+      data-protection-saisie data-protection-navigation
+      data-aujourd-hui="{{ aujourd_hui|date:'Y-m-d' }}" data-url-confirmer="{% url 'confirmer_disponibilite' %}"
+      data-cle-confirmation="{{ cle_confirmation }}">
+    <header data-entete-declaration>
+        <h1 tabindex="-1">{% if modification %}Modifier une disponibilité{% else %}Déclarer une disponibilité{% endif %}</h1>
+        {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
+        {% if ancre_passee %}<p class="dispo-message dispo-ton-info">La date consultée est passée. Le début proposé est aujourd’hui, à l’heure actuelle.</p>{% endif %}
+    </header>
 
-    <form method="post" data-protection-saisie data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
+    <form method="post" action="{{ request.get_full_path }}" class="dispo-surface declaration-saisie" data-formulaire-declaration
+          data-modifications{% if formulaire.errors %}="en-cours"{% endif %}>
         {% csrf_token %}
+        {{ formulaire.origine }}
+        <input type="hidden" name="parcours" value="classique">
+        <div data-erreurs-declaration role="alert">{{ formulaire.non_field_errors }}{{ formulaire.origine.errors }}{{ formulaire.debut.errors }}{{ formulaire.fin.errors }}{{ formulaire.statut.errors }}</div>
 
-        {{ formulaire.as_p }}
+        <fieldset data-borne="debut" aria-describedby="horaires-declaration">
+            <legend>Début</legend>
+            {{ formulaire.debut }}
+            {% include "planning/composants/selecteurs_disponibilite.html" with identifiant="debut-calendrier" borne="debut" aujourd_hui=aujourd_hui only %}
+        </fieldset>
+        <fieldset data-borne="fin" aria-describedby="horaires-declaration">
+            <legend>Fin</legend>
+            {{ formulaire.fin }}
+            {% include "planning/composants/selecteurs_disponibilite.html" with identifiant="fin-calendrier" borne="fin" aujourd_hui=aujourd_hui only %}
+        </fieldset>
+        <p class="declaration-aide" id="horaires-declaration">Par exemple 6:53 ou 653. Pour terminer à minuit, saisissez 24:00.</p>
+        <output data-duree-declaration aria-live="polite" hidden></output>
 
-        <button type="submit" class="dispo-bouton dispo-bouton-principal">
-            Vérifier les modifications
-        </button>
+        <fieldset>
+            <legend>Statut</legend>
+            {% with selection=formulaire.statut.value|stringformat:"s" %}
+            <div class="dispo-tuiles-statuts declaration-statuts">
+                {% for statut in statuts %}
+                    {% with objet=statut.objet cle=statut.objet.pk|stringformat:"s" %}
+                    <label class="declaration-statut">
+                        <input type="radio" name="statut" value="{{ cle }}" required
+                               aria-label="{{ objet }}" data-libelle="{{ objet.libelle }}{% if not objet.actif %} (archivé){% endif %}"
+                               {% if cle == selection %}checked{% endif %}>
+                        <span class="dispo-tuile-statut" style="--couleur-statut:{{ objet.couleur_affichage }};--texte-statut:{{ statut.texte }}">{{ objet.code }}</span>
+                    </label>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+            <p class="declaration-aide" data-libelle-statut aria-live="polite">
+                {% for statut in statuts %}{% if statut.objet.pk|stringformat:"s" == selection %}{{ statut.objet.libelle }}{% if not statut.objet.actif %} (archivé){% endif %}{% endif %}{% endfor %}
+            </p>
+            {% endwith %}
+        </fieldset>
+
+        <div class="declaration-actions">
+            <button type="submit" class="dispo-bouton dispo-bouton-principal" data-enregistrer-declaration>Enregistrer</button>
+            <a class="dispo-bouton dispo-bouton-neutre" href="{{ retour }}" data-annuler-declaration>Annuler</a>
+            {% if url_supprimer %}<a class="declaration-supprimer" href="{{ url_supprimer }}" data-supprimer-declaration>Supprimer</a>{% endif %}
+        </div>
     </form>
-
-    <p>
-        {% if url_supprimer %}<a href="{{ url_supprimer }}">Supprimer la portion éditable</a>{% endif %}
-        <a href="{{ retour }}">
-            Retour à mes disponibilités
-        </a>
-    </p>
+    <section data-zone-apercu hidden></section>
 </main>
 {% endblock %}

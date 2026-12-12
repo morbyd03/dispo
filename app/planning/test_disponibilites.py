@@ -503,7 +503,8 @@ class PreRemplissageCalendrierTests(TestCase):
         ProfilAgent.objects.create(utilisateur=self.agent, grade=Grade.objects.get(code="SAP1"))
         self.client.force_login(self.agent)
 
-    def test_date_et_heure_pre_remplies(self):
+    @patch("django.utils.timezone.now", return_value=datetime(2026, 11, 24, tzinfo=timezone.get_default_timezone()))
+    def test_date_et_heure_pre_remplies(self, maintenant):
         reponse = self.client.get(
             reverse("ajouter_disponibilite"),
             {
@@ -519,10 +520,10 @@ class PreRemplissageCalendrierTests(TestCase):
 
         self.assertEqual(
             formulaire["debut"].value(),
-            datetime(2026, 11, 25, 14, 0),
+            [date(2026, 11, 25), "14:00"],
         )
         # Le clic ponctuel ne présume plus la durée.
-        self.assertIsNone(formulaire["fin"].value())
+        self.assertEqual(formulaire["fin"].value(), [date(2026, 11, 25), ""])
 
 
 class DisponibilitesFonctionnellesTests(TestCase):
@@ -601,11 +602,9 @@ class DisponibilitesFonctionnellesTests(TestCase):
             "2027-01-04T12:00",
         )
 
-        reponse = self.client.post(
-            reverse("modifier_disponibilite", args=[dispo.pk]),
-            self.donnees,
-            secure=True,
-        )
+        url = reverse("modifier_disponibilite", args=[dispo.pk])
+        origine = self.client.get(url, secure=True).context["formulaire"]["origine"].value()
+        reponse = self.client.post(url, self.donnees | {"origine": origine}, secure=True)
 
         self.assertEqual(confirmer_vue(self.client, reponse).status_code, 302)
         dispo.refresh_from_db()

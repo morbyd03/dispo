@@ -213,7 +213,7 @@ class CalendrierPersonnelTests(TestCase):
         self.assertContains(historique, "08:08 (UTC+01:00)")
         formulaire = self.client.get(historique.context["url_declarer"], secure=True)
         self.assertContains(formulaire, "Agent concerné")
-        self.assertEqual(formulaire.context["form"].initial["debut"].date(), date(2027, 1, 4))
+        self.assertEqual(formulaire.context["formulaire"].initial["debut"], [date(2027, 1, 4), ""])
 
     def test_mini_frises_mensuelles_changements_heure_et_frontieres(self):
         for jour in ("2026-10-25", "2027-10-31"):

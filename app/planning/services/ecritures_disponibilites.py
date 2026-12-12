@@ -23,7 +23,7 @@ from ..models import (
 from .agents import charger_auteur
 from .disponibilites import CalculateurDisponibilites, Creneau, ErreurPlan, PlanDisponibilites, motif_copie
 from .journal import journaliser
-from .temps_disponibilites import BorneCivile, ErreurTemporelle, Intervalle, intervalle_jour, resoudre_borne
+from .temps_disponibilites import BorneCivile, ErreurTemporelle, Intervalle, intervalle_jour, projeter_jours, resoudre_borne
 
 
 SEL = "planning.disponibilites.v1"
@@ -35,6 +35,7 @@ class ApercuDisponibilites:
     preuve: str
     plan: PlanDisponibilites
     profil_id: int
+    comparaison: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class ConflitDisponibilites:
     apercu: ApercuDisponibilites | None
     message: str
     commande: dict
+    restauration_base: bool = False
 
 
 class ResultatDisponibilitesIncertain(ValidationError):
@@ -127,7 +129,7 @@ def _creneau(ligne):
     return Creneau(Intervalle(ligne.debut, ligne.fin), ligne.statut_id, ligne.pk)
 
 
-def _civil(donnees, fuseau, *, fin=False):
+def borne_civile_saisie(donnees, fuseau, *, fin=False):
     if donnees is None:
         return None
     return BorneCivile.depuis_saisie(
@@ -136,11 +138,13 @@ def _civil(donnees, fuseau, *, fin=False):
     )
 
 
-def _message_erreur(erreur):
+def message_erreur_saisie(erreur):
     messages = {
         "fragment_passe": "La portion passée est accessible en lecture seule.",
         "fin_ecoulee": "La fin de la disponibilité est déjà passée.",
         "duree_invalide": "La fin doit être postérieure au début.",
+        "duree_saisie_inferieure_minute": "La plage saisie doit durer au moins une minute.",
+        "date_civile_inexistante": "Cette date civile n’existe pas dans le fuseau du centre.",
         "statut_archive": "Ce changement créerait une disponibilité avec un statut archivé.",
         "substitution_active_requise": "Choisissez une substitution active pour chaque statut archivé à copier.",
         "copie_invalide": "La copie contient des journées invalides ou superposées.",
@@ -152,6 +156,35 @@ def _message_erreur(erreur):
     validation = ValidationError(message)
     validation.statuts_archives = erreur.statuts if getattr(erreur, "code", None) == "substitution_active_requise" else ()
     return validation
+
+
+def identite_ligne_classique(ligne):
+    return [ligne.pk, ligne.statut_id, ligne.debut.isoformat(), ligne.fin.isoformat(),
+            ligne.cree_le.isoformat(), ligne.modifie_le.isoformat()]
+
+
+def touche_autre_declaration(plan):
+    origine = plan.portee.origine
+    autres = (*plan.supprimes, *(avant for avant, _ in plan.modifies))
+    return (
+        any(origine is None or creneau.pk != origine.pk for creneau in autres)
+        or any(
+            a.code == "recouvrement" and (
+                origine is None or a.intervalle.intersection(origine.intervalle) != a.intervalle
+            )
+            for a in plan.avertissements
+        )
+    )
+
+
+def apercu_classique_requis(plan):
+    """Un changement du seul fragment choisi peut être validé directement."""
+    return touche_autre_declaration(plan) or any(
+        a.code != "recouvrement" and not (
+            a.code == "debut_ecoule" and a.avant == a.apres.replace(second=0, microsecond=0)
+        )
+        for a in plan.avertissements
+    )
 
 
 def _calculer(profil, auteur, droits, commande, reference, *, origine=None):
@@ -172,8 +205,8 @@ def _calculer(profil, auteur, droits, commande, reference, *, origine=None):
         return moteur.supprimer_jours(jours) if jours else None, statuts, moteur
 
     jour = date.fromisoformat(commande["jour"]) if "jour" in commande else None
-    debut = _civil(commande.get("debut"), fuseau)
-    fin = _civil(commande.get("fin"), fuseau, fin=True)
+    debut = borne_civile_saisie(commande.get("debut"), fuseau)
+    fin = borne_civile_saisie(commande.get("fin"), fuseau, fin=True)
     fenetres = [intervalle_jour(jour, fuseau)] if jour else []
     sources, ancres, jours, substitutions = [], [], [], {}
     if type_operation == "copier":
@@ -291,7 +324,22 @@ def _fenetres_recoupees(details, fenetres):
     ))
 
 
-def _preparer(auteur, profil, droits, commande, reference, *, origine=None):
+def _comparaison_classique(profil, plan):
+    fuseau = timezone.get_current_timezone()
+    jours = {jour for plage in plan.intervalles_modifies for jour, _ in projeter_jours(plage, fuseau)}
+    jours.update(borne.astimezone(fuseau).date() for borne in plan.bornes_modifiees)
+    if not jours:
+        return ()
+    fenetres = [(jour, intervalle_jour(jour, fuseau)) for jour in sorted(jours)]
+    avant = tuple(_creneau(ligne) for ligne in Disponibilite.objects.filter(
+        profil=profil, fin__gt=fenetres[0][1].debut, debut__lt=fenetres[-1][1].fin,
+    ))
+    remplaces = {c.pk for c in plan.supprimes} | {a.pk for a, _ in plan.modifies}
+    apres = (*(c for c in avant if c.pk not in remplaces), *(b for _, b in plan.modifies), *plan.crees)
+    return fenetres, avant, apres
+
+
+def _preparer(auteur, profil, droits, commande, reference, *, origine=None, conflit=False):
     plan, statuts, moteur = _calculer(profil, auteur, droits, commande, reference, origine=origine)
     contexte = plan.portee.origine
     preuve = signing.dumps({
@@ -303,11 +351,14 @@ def _preparer(auteur, profil, droits, commande, reference, *, origine=None):
         "curseur": _journal(profil).order_by("-pk").values_list("pk", flat=True).first() or 0,
         "epoque": str(EpoqueDisponibilites.objects.get_or_create(pk=1)[0].version),
     }, salt=SEL, compress=True)
-    return ApercuDisponibilites(preuve, plan, profil.pk)
+    comparer = "fuseau_classique" in commande and (
+        conflit or commande["type"] == "supprimer" or apercu_classique_requis(plan)
+    )
+    return ApercuDisponibilites(preuve, plan, profil.pk, _comparaison_classique(profil, plan) if comparer else ())
 
 
 @transaction.atomic
-def preparer_disponibilites(*, auteur_id, profil_id, commande):
+def preparer_disponibilites(*, auteur_id, profil_id, commande, source_classique=None):
     reference = timezone.now()
     auteur = charger_auteur(auteur_id)
     profil = _profil(profil_id)
@@ -315,10 +366,15 @@ def preparer_disponibilites(*, auteur_id, profil_id, commande):
     _autoriser_ecriture(auteur, profil, droits)
     if commande.get("type") == "effacer_futur_reactivation":
         raise PermissionDenied
+    if source_classique is not None:
+        ligne = Disponibilite.objects.filter(profil=profil, pk=commande["pk"]).first()
+        if (ligne is None or identite_ligne_classique(ligne) != source_classique
+                or commande["fuseau_classique"] != str(timezone.get_current_timezone())):
+            raise ValidationError("Le créneau a changé depuis l’ouverture. Revenez au calendrier pour l’ouvrir à nouveau.")
     try:
         return _preparer(auteur, profil, droits, commande, reference)
     except (ErreurPlan, ErreurTemporelle, OverflowError) as erreur:
-        raise _message_erreur(erreur) from erreur
+        raise message_erreur_saisie(erreur) from erreur
 
 
 def _appliquer_delta(profil, plan):
@@ -407,7 +463,7 @@ def _renouveler(auteur, profil, droits, commande, reference, origine):
     apercu = None
     for selection in (origine, None) if origine else (None,):
         try:
-            apercu = _preparer(auteur, profil, droits, commande, reference, origine=selection)
+            apercu = _preparer(auteur, profil, droits, commande, reference, origine=selection, conflit=True)
             break
         except (ErreurPlan, ErreurTemporelle, ValidationError, OverflowError):
             continue
@@ -417,7 +473,7 @@ def _renouveler(auteur, profil, droits, commande, reference, origine):
 
 
 @transaction.atomic
-def _confirmer(auteur_id, donnees, preuve, profil_id):
+def _confirmer(auteur_id, donnees, preuve, profil_id, *, automatique=False):
     reference = timezone.now()
     auteur = charger_auteur(auteur_id)
     if donnees["auteur"] != auteur.pk or (profil_id is not None and donnees["profil"] != profil_id):
@@ -440,7 +496,11 @@ def _confirmer(auteur_id, donnees, preuve, profil_id):
     origine = donnees["origine"]
     # Une restauration peut avoir effacé un reçu qui existait après la sauvegarde.
     if donnees["epoque"] != str(EpoqueDisponibilites.objects.get_or_create(pk=1)[0].version):
-        return ConflitDisponibilites(None, "La base a été restaurée. L’ancien résultat ne peut être confirmé.", commande)
+        return ConflitDisponibilites(
+            None, "La base a été restaurée. L’ancien résultat ne peut être confirmé.", commande, restauration_base=True,
+        )
+    if commande.get("fuseau_classique", str(timezone.get_current_timezone())) != str(timezone.get_current_timezone()):
+        return ConflitDisponibilites(None, "Le fuseau du centre a changé. Vérifiez les dates et heures dans un nouveau formulaire.", commande)
     try:
         signing.loads(preuve, salt=SEL, max_age=DUREE_PREUVE)
     except signing.SignatureExpired:
@@ -448,15 +508,24 @@ def _confirmer(auteur_id, donnees, preuve, profil_id):
     if donnees["comptes"] != _empreinte(_etat_comptes(auteur, profil, droits)):
         return _renouveler(auteur, profil, droits, commande, reference, origine)
     try:
-        ancien_plan, statuts, moteur = _calculer(
-            profil, auteur, droits, commande, datetime.fromisoformat(donnees["reference"]), origine=origine,
-        )
+        reference_signee = datetime.fromisoformat(donnees["reference"])
+        ancien_plan, statuts, moteur = _calculer(profil, auteur, droits, commande, reference_signee, origine=origine)
         if donnees["etat"] != _empreinte(_etat_plan(ancien_plan, moteur, statuts)) or _conflit_intermediaire(
             profil, donnees["curseur"], ancien_plan,
         ):
             return _renouveler(auteur, profil, droits, commande, reference, origine)
         plan, _, _ = _calculer(profil, auteur, droits, commande, reference, origine=origine)
     except (ErreurPlan, ErreurTemporelle, OverflowError):
+        return _renouveler(auteur, profil, droits, commande, reference, origine)
+    fragment = ancien_plan.portee.origine
+    devenu_entame = fragment and reference_signee < fragment.intervalle.debut <= reference
+    debut_devenu_ecoule = (
+        any(a.code == "debut_ecoule" for a in plan.avertissements)
+        and not any(a.code == "debut_ecoule" for a in ancien_plan.avertissements)
+    )
+    if automatique and (commande["type"] not in ("declarer", "modifier")
+                        or apercu_classique_requis(ancien_plan) or apercu_classique_requis(plan)
+                        or devenu_entame or debut_devenu_ecoule):
         return _renouveler(auteur, profil, droits, commande, reference, origine)
     return _enregistrer_plan(auteur, profil, commande["type"], plan, reference, donnees["id"], empreinte)
 
@@ -478,13 +547,13 @@ def _enregistrer_plan(auteur, profil, operation, plan, reference, identifiant, e
     return resultat
 
 
-def confirmer_disponibilites(*, auteur_id, preuve, profil_id=None):
+def confirmer_disponibilites(*, auteur_id, preuve, profil_id=None, automatique=False):
     try:
         donnees = signing.loads(preuve, salt=SEL)
     except signing.BadSignature as erreur:
         raise PermissionDenied from erreur
     try:
-        return _confirmer(auteur_id, donnees, preuve, profil_id)
+        return _confirmer(auteur_id, donnees, preuve, profil_id, automatique=automatique)
     except OperationalError as erreur:
         raise ResultatDisponibilitesIncertain(
             "Le résultat n’a pas pu être confirmé. Réessayez avec la même confirmation pour le retrouver."

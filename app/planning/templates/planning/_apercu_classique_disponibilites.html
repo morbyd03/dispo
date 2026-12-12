@@ -1,0 +1,67 @@
+<div data-apercu-declaration {% if direct %}data-direct{% endif %}
+     {% if conflit %}data-conflit{% endif %} {% if restauration_base %}data-restauration-base{% endif %}>
+    <h1 tabindex="-1">{% if direct %}Enregistrer la disponibilité{% else %}Vérifier les disponibilités{% endif %}</h1>
+    {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
+    {% if message %}<p class="dispo-message dispo-ton-alerte" role="alert">{{ message }}</p>{% endif %}
+    {% if apercu %}
+        {% if apercu.plan.sans_effet %}<p>Aucune disponibilité ne changera.</p>{% endif %}
+        {% for avertissement in apercu.plan.avertissements %}
+            {% if avertissement.code == "recouvrement" %}
+                {% if not classique or touche_autrui %}
+                    {% ifchanged avertissement.code %}
+                    <p class="apercu-avertissement">Cette opération recouvre une ou plusieurs déclarations.</p>
+                    {% endifchanged %}
+                {% endif %}
+            {% elif avertissement.code == "debut_ecoule" %}
+                <p class="apercu-avertissement">Le début est ramené à {{ avertissement.apres|date:"d/m/Y H:i:s" }} pour préserver le passé.</p>
+            {% elif avertissement.code == "heure_decalee" %}
+                <p class="apercu-avertissement">Changement d’heure. Heure corrigée à {{ avertissement.apres|date:"d/m/Y H:i" }}.</p>
+            {% elif avertissement.code == "seconde_occurrence" %}
+                <p class="apercu-avertissement">La seconde occurrence de l’heure répétée est utilisée.</p>
+            {% elif avertissement.code == "decalage_jour_semaine" %}
+                <p class="apercu-avertissement">Décalage du jour de semaine pour le {{ avertissement.jour|date:"d/m/Y" }}.</p>
+            {% elif avertissement.code == "remplacement_jour" %}
+                <p class="apercu-avertissement">Les déclarations du {{ avertissement.jour|date:"d/m/Y" }} seront remplacées.</p>
+            {% endif %}
+        {% endfor %}
+        {% if comparaison %}
+            {% include "planning/composants/comparaison_disponibilites.html" with comparaison=comparaison only %}
+        {% elif jours %}
+            {% for jour in jours %}
+                <details>
+                    <summary>{{ jour.jour|date:"d/m/Y" }} · {{ jour.effet }}</summary>
+                    <h2>Avant</h2>
+                    {% include "planning/_plages_apercu_disponibilites.html" with plages=jour.avant %}
+                    <h2>Après</h2>
+                    {% include "planning/_plages_apercu_disponibilites.html" with plages=jour.apres %}
+                </details>
+            {% endfor %}
+        {% elif not apercu.plan.sans_effet %}
+            <div class="declaration-comparaison">
+                <div>
+                    <h2>Avant</h2>
+                    {% include "planning/_plages_apercu_disponibilites.html" with plages=avant %}
+                </div>
+                <div>
+                    <h2>Après</h2>
+                    {% include "planning/_plages_apercu_disponibilites.html" with plages=apres %}
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+    <div class="declaration-actions" data-actions-apercu>
+    {% if preuve %}
+    <form method="post" action="{{ url_confirmer }}" data-soumission-unique data-confirmer-declaration
+          {% if classique %}data-previsualisation{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="preuve" value="{{ preuve }}">
+        {% if classique %}<input type="hidden" name="parcours" value="classique">{% endif %}
+        <button type="submit" class="dispo-bouton dispo-bouton-principal">
+            {% if direct %}Enregistrer{% elif apercu %}Confirmer{% else %}Vérifier le résultat{% endif %}
+        </button>
+    </form>
+    {% endif %}
+        <a class="dispo-bouton dispo-bouton-neutre" href="{{ retour }}" data-retour-declaration
+           {% if classique %}data-annuler-declaration{% endif %}>{% if classique %}Annuler{% else %}Retour aux disponibilités{% endif %}</a>
+    </div>
+</div>

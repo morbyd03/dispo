@@ -1,0 +1,46 @@
+<p class="apercu-legende"><span class="apercu-vide" aria-hidden="true"></span> Non déclaré</p>
+<div class="apercu-comparaisons">
+    {% for jour in comparaison %}
+    <section class="apercu-jour" data-comparaison-jour="{{ jour.date|date:'Y-m-d' }}">
+        <h2>{{ jour.date|date:"l j F Y"|capfirst }}{% if jour.duree != 24 %} · {{ jour.duree }} h{% endif %}</h2>
+        <div class="apercu-reperes" aria-hidden="true"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+        {% for titre, frise in jour.frises %}
+        <div class="apercu-frise">
+            <h3>{{ titre }}</h3>
+            <div class="frise-piste frise-vide{% if frise.axe_indisponible %} frise-saut{% endif %}" aria-label="{{ titre }} · {{ jour.date|date:'l j F Y' }}">
+                {% if frise.zone %}
+                <span class="frise-zone frise-{{ frise.zone.type }}" style="--gauche:{{ frise.zone.gauche }};--largeur:{{ frise.zone.largeur }}"
+                      role="img" aria-label="{{ frise.zone.libelle }}" title="{{ frise.zone.libelle }}"></span>
+                {% endif %}
+                {% if frise.axe_indisponible %}
+                <p class="frise-etat">Transition atypique · consulter les horaires détaillés</p>
+                {% elif not frise.segments %}
+                <span class="frise-etat">Non déclaré</span>
+                {% endif %}
+                <div class="frise-disponibilites">
+                    {% for element in frise.segments %}
+                    {% include "planning/_segment_frise_civile.html" with element=element jour=frise apercu=True only %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% if jour.duree == 25 %}
+        <p class="apercu-occurrence">Heure répétée · première occurrence en haut</p>
+        {% endif %}
+        <details class="apercu-horaires">
+            <summary>Horaires détaillés</summary>
+            {% for titre, frise in jour.frises %}
+            <h3>{{ titre }}</h3>
+            <ul>
+                {% for detail in frise.details %}
+                <li>
+                    {{ detail.portion.statut.code }} · {{ detail.portion.statut.libelle }}{% if detail.portion.statut.archive %} · Archivé{% endif %} · {{ detail.horaires }}
+                </li>
+                {% empty %}<li>Non déclaré</li>{% endfor %}
+            </ul>
+            {% endfor %}
+        </details>
+    </section>
+    {% endfor %}
+</div>

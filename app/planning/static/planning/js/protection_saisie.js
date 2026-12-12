@@ -50,6 +50,18 @@ function protegerModifications(fiche) {
     }
     fiche.addEventListener("input", surveiller);
     fiche.addEventListener("change", surveiller);
+    function enregistree() {
+        soumission = true;
+        surveiller();
+    }
+    function verifierNavigation(evenement) {
+        const lien = evenement.target.closest?.("a[href]");
+        if (!lien || evenement.defaultPrevented || evenement.button || lien.target === "_blank" ||
+            evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey ||
+            lien.closest("[data-mini-calendrier]") || lien.getAttribute("href").startsWith("#")) return;
+        if (!controle.quitter()) evenement.preventDefault();
+        else enregistree();
+    }
     function avantSoumission(evenement) {
         if (evenement.defaultPrevented) return;
         if (formulaires.some(formulaire => formulaire !== evenement.target && modifie(formulaire))
@@ -85,12 +97,19 @@ function protegerModifications(fiche) {
         arreter() {
             fiche.removeEventListener("input", surveiller);
             fiche.removeEventListener("change", surveiller);
+            fiche.removeEventListener("saisie:enregistree", enregistree);
+            fiche.removeEventListener("saisie:actualiser", actualiser);
+            document.removeEventListener("click", verifierNavigation);
             document.removeEventListener("submit", avantSoumission);
             window.removeEventListener("pageshow", retourPage);
             window.removeEventListener("beforeunload", avantDepart);
             protectionsSaisie.delete(fiche);
         },
     };
+    const actualiser = () => controle.actualiser();
+    fiche.addEventListener("saisie:enregistree", enregistree);
+    fiche.addEventListener("saisie:actualiser", actualiser);
+    if (fiche.matches?.("[data-protection-navigation]")) document.addEventListener("click", verifierNavigation);
     protectionsSaisie.set(fiche, controle);
     return controle;
 }

@@ -66,7 +66,10 @@
             <button type="button" class="dispo-bouton" data-editeur-reprendre hidden>Réessayer l’ouverture</button>
             <button type="button" class="dispo-bouton" data-editeur-verifier hidden>Vérifier le résultat</button>
             <button type="button" class="dispo-bouton" data-editeur-rejouer hidden>Réessayer le même enregistrement</button>
-            <a data-editeur-classique href="{{ url_declarer }}" hidden>Modifier via le formulaire classique</a>
+            <a data-editeur-classique data-formulaire-calendrier href="{{ url_declarer }}" hidden>Modifier via le formulaire classique</a>
+            <a class="dispo-bouton" href="{{ url_declarer }}" data-editeur-declaration data-retour-calendrier data-formulaire-calendrier>
+                Déclarer avec le formulaire
+            </a>
             {% if url_copier %}
             <a class="dispo-bouton" href="{{ url_copier }}" data-retour-calendrier>
                 {% include "planning/_icone.html" with nom="copy" only %} Copier une journée

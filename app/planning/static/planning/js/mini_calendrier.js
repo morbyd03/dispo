@@ -28,7 +28,7 @@
         return annee >= 1 && annee <= derniereAnnee;
     }
 
-    for (const calendrier of document.querySelectorAll("[data-mini-calendrier]")) {
+    function monterMiniCalendrier(calendrier, signal) {
         const bouton = document.getElementById(calendrier.id + "-bouton");
         const emplacement = calendrier.parentElement;
         const supportBouton = bouton.parentElement;
@@ -37,7 +37,8 @@
         const commandes = [bouton, ...(boutonPanneau ? [boutonPanneau] : []), ...commandesMobiles];
         const secoursMobiles = document.querySelectorAll(`[data-secours-mini="${calendrier.id}"]`);
         const secours = document.getElementById(calendrier.id + "-secours");
-        const formulaire = secours.querySelector("form");
+        const formulaire = secours?.querySelector("form");
+        const saisie = calendrier.hasAttribute("data-calendrier-saisie");
         const boutonMois = calendrier.querySelector("[data-choisir-mois]");
         const boutonAnnee = calendrier.querySelector("[data-choisir-annee]");
         const libelleGroupeAnnees = calendrier.querySelector("[data-groupe-annees]");
@@ -52,8 +53,8 @@
         let ancre = calendrier.dataset.ancre;
         let jourReference = depuisIso(ancre);
         const finSemaine = semaine ? decalerJour(depuisIso(semaine), 6) : null;
-        const destination = new URL(formulaire.action);
-        destination.search = new URLSearchParams(new FormData(formulaire)).toString();
+        const destination = new URL(formulaire?.action ?? window.location.href);
+        if (formulaire) destination.search = new URLSearchParams(new FormData(formulaire)).toString();
         let mois = dateCivile(jourReference.getUTCFullYear(), jourReference.getUTCMonth());
         let mode, panneau, vue = "jours", dernierDeclencheur;
         let groupeAnnees;
@@ -222,10 +223,11 @@
             }
             if (visible) positionnerSousBouton();
             else afficherVue("jours");
+            if (saisie) calendrier.dispatchEvent(new CustomEvent("calendrier:visibilite", {detail: visible}));
         }
 
         function adapter() {
-            const nouveauMode = getComputedStyle(emplacement).getPropertyValue("--mini-calendrier-mode").trim();
+            const nouveauMode = saisie ? "saisie" : getComputedStyle(emplacement).getPropertyValue("--mini-calendrier-mode").trim();
             if (mode === nouveauMode) {
                 positionnerSousBouton();
                 return;
@@ -262,13 +264,17 @@
         document.addEventListener("pointerdown", evenement => {
             if (!panneau && !calendrier.hidden && !calendrier.contains(evenement.target) &&
                 !commandes.some(commande => commande.contains(evenement.target))) ouvrir(false);
-        });
+        }, {signal});
         supportBouton.addEventListener("focusout", evenement => {
             if (mode === "ancre" && !calendrier.hidden && evenement.relatedTarget &&
                 !supportBouton.contains(evenement.relatedTarget)) ouvrir(false);
         });
         calendrier.addEventListener("keydown", evenement => {
             if (evenement.key !== "Escape") return;
+            if (saisie) {
+                evenement.preventDefault();
+                evenement.stopPropagation();
+            }
             if (mode === "ancre" && emplacement.classList.contains("calendrier-disposition-editeur")) {
                 fermerEtRevenir();
             } else if (vue !== "jours") {
@@ -330,19 +336,33 @@
             dessiner(garderFocus ? ancre : undefined);
             afficherVue("jours");
         });
+        if (saisie) calendrier.addEventListener("calendrier:fermer", () => ouvrir(false));
         window.addEventListener("pageshow", evenement => {
             if (evenement.persisted && !panneau) ouvrir(false);
-        });
+        }, {signal});
 
         dessiner();
-        secours.hidden = true;
+        if (secours) secours.hidden = true;
         for (const repli of secoursMobiles) repli.hidden = true;
         for (const commande of commandesMobiles) commande.hidden = false;
         adapter();
-        new ResizeObserver(adapter).observe(emplacement);
+        const observateur = new ResizeObserver(adapter);
+        observateur.observe(emplacement);
         if (emplacement.closest(".calendrier-avec-mois")) {
-            window.addEventListener("resize", adapter);
-            window.addEventListener("scroll", positionnerSousBouton, {passive: true});
+            window.addEventListener("resize", adapter, {signal});
+            window.addEventListener("scroll", positionnerSousBouton, {passive: true, signal});
         }
+        return observateur;
     }
+
+    window.monterMiniCalendriers = function (racine) {
+        const ecoutes = new AbortController();
+        const observateurs = [...racine.querySelectorAll("[data-mini-calendrier]")]
+            .map(calendrier => monterMiniCalendrier(calendrier, ecoutes.signal));
+        return () => {
+            ecoutes.abort();
+            for (const observateur of observateurs) observateur.disconnect();
+        };
+    };
+    window.monterMiniCalendriers(document);
 })();

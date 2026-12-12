@@ -23,6 +23,10 @@
 <link rel="stylesheet" href="{% static 'planning/css/editeur_hebdomadaire.css' %}">
 <script type="module" src="{% static 'planning/js/editeur_hebdomadaire.mjs' %}"></script>
 {% endif %}
+{% if peut_modifier %}
+<link rel="stylesheet" href="{% static 'planning/css/declaration_disponibilite.css' %}">
+<script type="module" src="{% static 'planning/js/modale_disponibilite.mjs' %}"></script>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -67,4 +71,8 @@
         {% endif %}
     </div>
 </main>
+{% if peut_modifier %}
+<dialog class="dispo-dialogue declaration-modale" data-modale-declaration aria-label="Disponibilité"></dialog>
+<p class="dispo-message dispo-ton-succes declaration-retour" role="status" data-retour-enregistrement-declaration hidden></p>
+{% endif %}
 {% endblock %}

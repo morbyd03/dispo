@@ -8,6 +8,7 @@ import {
 import {
     concilierJours, horlogeHebdomadaire, joursDesIntentions, synchronisationPeriodique, synchroniserBrouillon,
 } from "./synchronisation_hebdomadaire.mjs";
+import {confirmationClassiqueEnCours} from "./confirmation_classique.mjs";
 
 export {cleFragment, comparerInstantsUtc};
 
@@ -130,6 +131,7 @@ function monterEditeur(panneau) {
     const defaireReprise = panneau.querySelector("[data-editeur-defaire-reprise]");
     const dialogueReprise = panneau.querySelector("[data-editeur-reprise]");
     const classique = panneau.querySelector("[data-editeur-classique]");
+    const declaration = panneau.querySelector("[data-editeur-declaration]");
     const detailStatut = panneau.querySelector("[data-editeur-statut-detail]");
     const palette = panneau.querySelector(".editeur-statuts");
     const statuts = [...palette.querySelectorAll("[data-editeur-statut]")];
@@ -427,6 +429,15 @@ function monterEditeur(panneau) {
             url.searchParams.set("ancre", jour);
             classique.href = url.href;
         }
+        const urlDeclaration = new URL(declaration.href);
+        urlDeclaration.searchParams.set("ancre", jour);
+        for (const nom of ["date", "heure", "occurrence"]) urlDeclaration.searchParams.delete(nom);
+        if (heure) {
+            urlDeclaration.searchParams.set("date", jour);
+            urlDeclaration.searchParams.set("heure", afficherHeure(heure.minute));
+            if (heure.occurrence) urlDeclaration.searchParams.set("occurrence", heure.occurrence);
+        }
+        declaration.href = urlDeclaration.href;
         const attente = historique?.attente;
         const saisieEnCours = Boolean(saisie);
         commandes.ajouter.disabled = bloque() || saisieEnCours || attente || !ind || !placement(false);
@@ -1123,6 +1134,15 @@ function monterEditeur(panneau) {
 
     async function enregistrer(interaction, destination) {
         if (!peutEnregistrer()) return;
+        try {
+            if (confirmationClassiqueEnCours(configuration.compte)) {
+                signaler("Vérifiez d’abord le résultat de l’enregistrement dans le formulaire classique.");
+                return;
+            }
+        } catch {
+            signaler("L’enregistrement est suspendu car le stockage de cet onglet est indisponible.");
+            return;
+        }
         surveillance.interrompre();
         occupation = true;
         succes.hidden = true;
@@ -1505,7 +1525,10 @@ function monterEditeur(panneau) {
     document.addEventListener("click", evenement => {
         if (!clicSimple(evenement) || evenement.button !== 0) return;
         const lien = evenement.target.closest("a[href]");
-        if (!lien || lien.download || lien.target && lien.target !== "_self") return;
+        if (!lien || lien.download || lien.closest("[data-modale-declaration]") ||
+            lien.target && lien.target !== "_self") return;
+        if (!formatMobile.matches && page.hasAttribute("data-modale-declaration-active") &&
+            lien.hasAttribute("data-formulaire-calendrier")) return;
         if (!formatMobile.matches && (lien.matches("[data-editeur-fragment]") && instantane ||
             mini.contains(lien) && cadres.has(lien.dataset.date))) return;
         const url = new URL(lien.href);
@@ -1517,7 +1540,7 @@ function monterEditeur(panneau) {
     }, true);
     document.addEventListener("submit", evenement => {
         const formulaire = evenement.target;
-        if (formulaire.method === "dialog") return;
+        if (formulaire.method === "dialog" || formulaire.closest("[data-modale-declaration]")) return;
         if (demanderDepart(() => formulaire.requestSubmit(evenement.submitter ?? undefined), evenement.isTrusted)) {
             evenement.preventDefault();
             evenement.stopImmediatePropagation();
@@ -1526,6 +1549,24 @@ function monterEditeur(panneau) {
     document.addEventListener("calendrier:naviguer", evenement => {
         const {url, interaction} = evenement.detail;
         if (demanderDepart(() => location.assign(url), interaction)) evenement.preventDefault();
+    });
+    page.addEventListener("declaration:ouvrir", evenement => {
+        const {ouvrir, interaction} = evenement.detail;
+        if (demanderDepart(() => {
+            departAutorise = false;
+            if (!brouillonOuvert() && historique) {
+                if (distant) remplacerInstantane(distant, undefined, derniereReception);
+                rafraichirAffichage();
+                queueMicrotask(() => surveillance.consulter());
+            }
+            ouvrir();
+        }, interaction)) evenement.preventDefault();
+    });
+    page.addEventListener("declaration:actualiser", evenement => {
+        if (!instantane || semaine.hidden || formatMobile.matches) return;
+        evenement.preventDefault();
+        surveillance.interrompre();
+        surveillance.consulter();
     });
     window.addEventListener("pageshow", evenement => {
         // Une page revenue du cache peut conserver une projection antérieure

@@ -1,6 +1,7 @@
 <aside id="{{ identifiant }}" class="dispo-surface mini-calendrier" data-mini-calendrier
        data-ancre="{{ ancre|date:'Y-m-d' }}" data-aujourd-hui="{{ aujourd_hui|date:'Y-m-d' }}"
-       data-semaine="{{ debut_semaine|date:'Y-m-d' }}" aria-label="Mini-calendrier" hidden>
+       data-semaine="{{ debut_semaine|date:'Y-m-d' }}" {% if saisie %}data-calendrier-saisie{% endif %}
+       aria-label="Mini-calendrier" hidden>
     <div class="mini-calendrier-entete">
         <button type="button" class="dispo-bouton" data-pas="-1" aria-label="Mois précédent" title="Mois précédent">
             {% include "planning/_icone.html" with nom="chevron-left" only %}
