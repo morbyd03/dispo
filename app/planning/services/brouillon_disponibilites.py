@@ -44,6 +44,7 @@ class Modifier:
     debut: BorneCivile | None = None
     fin: BorneCivile | None = None
     statut_id: int | None = None
+    immediate: bool = False
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,7 @@ class Deplacer:
 class Supprimer:
     id: UUID
     cible: ReferenceFragment
+    immediate: bool = False
 
 
 Intention = Ajouter | Modifier | Deplacer | Supprimer
@@ -77,6 +79,7 @@ class ProjectionJour:
     jour: date
     intervalle: Intervalle | None
     fragments: tuple[ReferenceFragment, ...]
+    debuts_mobiles: frozenset[ReferenceFragment] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,7 @@ class _Portion:
     source: int | UUID
     pk: int | None = None
     reversible: bool = False
+    debut_mobile: bool = False
 
     def reference(self, jour):
         return ReferenceFragment(self.source, jour, self.intervalle, self.statut_id)
@@ -106,7 +110,10 @@ def _portions(creneaux):
 
 
 def _soustraire(portion, intervalle):
-    return (portion if i is portion.intervalle else replace(portion, intervalle=i)
+    return (portion if i is portion.intervalle else replace(
+                portion, intervalle=i,
+                debut_mobile=portion.debut_mobile and i.debut == portion.intervalle.debut,
+            )
             for i in portion.intervalle.sans(intervalle))
 
 
@@ -154,15 +161,11 @@ class _Rejeu:
     def borne(self, civile, *, fin=False):
         return resoudre_saisie_stricte(civile, self.calculateur.fuseau, fin=fin)
 
-    def origine(self, cible):
+    def fragment(self, cible):
         self.fenetre(cible.jour)
         for portion in self.apres[cible.jour]:
             if portion.reference(cible.jour) == cible:
-                debut = max(portion.intervalle.debut, self.calculateur.reference)
-                if debut >= portion.intervalle.fin:
-                    raise ErreurPlan("fragment_passe")
-                self.statuts.add(portion.statut_id)
-                return replace(portion, intervalle=Intervalle(debut, portion.intervalle.fin))
+                return portion
         raise ErreurPlan("reference_fragment_invalide")
 
     def plage(self, jour, debut, fin, *, deux_bornes=False):
@@ -201,9 +204,30 @@ class _Rejeu:
             return
 
         cible = intention.cible
-        origine = self.origine(cible)
+        origine = self.fragment(cible)
+        reference = self.calculateur.reference
+        if origine.intervalle.fin <= reference:
+            raise ErreurPlan("fragment_passe")
+        entame = origine.intervalle.debut < reference or origine.debut_mobile
+        if entame and (isinstance(intention, Deplacer) or getattr(intention, "debut", None) is not None):
+            raise ErreurPlan("debut_verrouille")
+        immediate = getattr(intention, "immediate", False)
+        if origine.debut_mobile and not immediate and (
+            isinstance(intention, Supprimer) or isinstance(intention, Modifier) and intention.statut_id is not None
+        ):
+            raise ErreurPlan("action_immediate_requise")
+        if immediate and (not entame or isinstance(intention, Modifier) and (
+            intention.statut_id is None or intention.fin is not None
+        )):
+            raise ErreurPlan("action_immediate_invalide")
+        if origine.intervalle.debut < reference:
+            origine = replace(origine, intervalle=Intervalle(reference, origine.intervalle.fin))
+        self.statuts.add(origine.statut_id)
         if isinstance(intention, Supprimer):
-            self.retirer(cible.jour, origine, intention.id)
+            if immediate:
+                self.poser(cible.jour, _Portion(origine.intervalle, None, intention.id))
+            else:
+                self.retirer(cible.jour, origine, intention.id)
             self.actualiser(cible.jour)
             return
 
@@ -228,9 +252,19 @@ class _Rejeu:
 
         if origine.reversible or meme_statut:
             self.retirer(cible.jour, origine, intention.id)
+        if immediate and origine.reversible and not meme_statut:
+            # Revenir au statut sous-jacent sur la même plage annule la
+            # retouche. La coupe provisoire ne doit pas créer de ligne.
+            dessous = _projection(self.avant[jour], self.couches[jour])
+            if any(p.statut_id == statut and p.intervalle.intersection(plage) == plage for p in dessous):
+                self.apres[jour] = dessous
+                return
         self.poser(jour, _Portion(
             plage, statut, intention.id, origine.pk if meme_statut else None,
             reversible=origine.reversible or not meme_statut,
+            debut_mobile=immediate or origine.debut_mobile or (
+                entame and isinstance(intention, Modifier) and intention.statut_id is None
+            ),
         ))
         self.actualiser(cible.jour)
         if jour != cible.jour:
@@ -243,7 +277,10 @@ class _Rejeu:
         jours, apercus, portions = [], [], []
         for jour, fenetre in self.fenetres.items():
             avant, apres = self.avant[jour], self.apres[jour]
-            jours.append(ProjectionJour(jour, fenetre, tuple(p.reference(jour) for p in apres)))
+            jours.append(ProjectionJour(
+                jour, fenetre, tuple(p.reference(jour) for p in apres),
+                frozenset(p.reference(jour) for p in apres if p.debut_mobile),
+            ))
             apercus.append(ApercuJour(
                 jour, tuple(p.creneau(p.pk) for p in avant), tuple(p.creneau() for p in apres),
             ))
@@ -299,6 +336,7 @@ def _attribuer_pk(portions, originaux):
 
 def composer_brouillon(
     calculateur: CalculateurDisponibilites, lundi: date, intentions: Iterable[Intention],
+    *, calculateur_effectif: CalculateurDisponibilites | None = None,
 ) -> CompositionBrouillon:
     """Rejoue un lot ordonné. Au premier refus, aucun plan partiel n'est livré."""
     if lundi.weekday() != 0:
@@ -310,6 +348,7 @@ def composer_brouillon(
         raise ErreurBrouillon("trop_d_intentions")
     try:
         rejeu = _Rejeu(calculateur, lundi)
+        effectif = _Rejeu(calculateur_effectif, lundi) if calculateur_effectif else None
     except (ErreurTemporelle, OverflowError) as erreur:
         raise ErreurBrouillon(getattr(erreur, "code", "date_hors_limites"), jour=lundi) from erreur
 
@@ -325,7 +364,27 @@ def composer_brouillon(
             if not isinstance(intention, Ajouter) and not isinstance(cible, ReferenceFragment):
                 raise ErreurPlan("reference_fragment_invalide")
             identifiants.add(intention.id)
+            ajustee = intention
+            if effectif and cible is not None:
+                # La référence exacte est d'abord vérifiée dans la projection
+                # signée. Seule sa borne héritée d'une coupe mobile est traduite.
+                portion = rejeu.fragment(cible)
+                reference = effectif.calculateur.reference
+                if portion.debut_mobile:
+                    if reference >= cible.intervalle.fin:
+                        raise ErreurPlan("fragment_passe")
+                    ajustee = replace(intention, cible=replace(
+                        cible, intervalle=Intervalle(reference, cible.intervalle.fin),
+                    ))
+                elif cible.intervalle.debut < reference:
+                    if cible.intervalle.debut >= calculateur.reference or not (
+                        getattr(intention, "immediate", False) or
+                        isinstance(intention, Modifier) and intention.statut_id is None
+                    ):
+                        raise ErreurPlan("debut_ecoule")
             rejeu.appliquer(intention)
+            if effectif:
+                effectif.appliquer(ajustee)
         except (ErreurPlan, ErreurTemporelle, OverflowError) as erreur:
             raise ErreurBrouillon(
                 getattr(erreur, "code", "date_hors_limites"),
@@ -333,4 +392,4 @@ def composer_brouillon(
                 jour=getattr(erreur, "jour", None) or jour, cible=cible,
                 statuts=getattr(erreur, "statuts", ()),
             ) from erreur
-    return rejeu.resultat()
+    return (effectif or rejeu).resultat()

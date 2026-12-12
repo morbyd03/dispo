@@ -167,7 +167,9 @@
         const lien = mode === "periode"
             ? barreTemps.querySelector(`[data-pas-periode="${pas}"]`)
             : vues[indexVue + pas];
-        if (lien) window.location.assign(lien.href);
+        if (lien && document.dispatchEvent(new CustomEvent("calendrier:naviguer", {
+            cancelable: true, detail: {url: lien.href, interaction: evenement.isTrusted},
+        }))) window.location.assign(lien.href);
     }, {passive: false});
 
     document.addEventListener("touchcancel", () => {

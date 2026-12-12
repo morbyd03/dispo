@@ -21,7 +21,7 @@ function noeud(proprietes = {}) {
     };
 }
 
-function installer(formatMobile = false, avecCalendrier = true) {
+function installer(formatMobile = false, avecCalendrier = true, autoriser = () => true) {
     const champ = noeud({value: "Mon calendrier", offsetHeight: 44});
     let focusDemande = false;
     champ.focus = () => { focusDemande = true; };
@@ -53,14 +53,14 @@ function installer(formatMobile = false, avecCalendrier = true) {
     }};
     const selecteur = {
         closest: () => avecCalendrier, querySelector: nom => nom === "form" ? secours : combobox,
-        contains: cible => cible === champ, dispatchEvent() {},
+        contains: cible => cible === champ, dispatchEvent: autoriser,
     };
     const document = noeud({querySelectorAll: () => [selecteur], querySelector: nom => ({
         getBoundingClientRect: () => nom === ".dispo-entete" ? entete : navigation,
     })});
     let destination;
     runInNewContext(script, {
-        document, URL, Event, getComputedStyle: () => ({paddingInlineStart: "8px"}), window: {
+        document, URL, Event, CustomEvent, getComputedStyle: () => ({paddingInlineStart: "8px"}), window: {
             visualViewport: viewport, requestAnimationFrame: action => action(), addEventListener() {},
             matchMedia: () => ({matches: formatMobile, addEventListener() {}}),
             location: {assign: url => { destination = url; }},

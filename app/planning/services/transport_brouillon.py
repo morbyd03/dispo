@@ -127,18 +127,26 @@ def _lire_intention(objet, lundi, fuseau):
         jour = _jour(objet["jour"], lundi)
         return Deplacer(uuid(objet["id"]), _fragment(objet["cible"], lundi), jour, _borne(objet["debut"], jour, fuseau))
     if operation == "supprimer":
-        _champs(objet, requis)
-        return Supprimer(uuid(objet["id"]), _fragment(objet["cible"], lundi))
+        _champs(objet, requis, {"immediate"})
+        return Supprimer(uuid(objet["id"]), _fragment(objet["cible"], lundi), _immediate(objet))
     if operation == "modifier":
-        _champs(objet, requis, {"debut", "fin", "statut"})
+        _champs(objet, requis, {"debut", "fin", "statut", "immediate"})
         cible = _fragment(objet["cible"], lundi)
         return Modifier(
             uuid(objet["id"]), cible,
             _borne(objet["debut"], cible.jour, fuseau) if "debut" in objet else None,
             _borne(objet["fin"], cible.jour, fuseau, fin=True) if "fin" in objet else None,
             identifiant(objet["statut"]) if "statut" in objet else None,
+            _immediate(objet),
         )
     raise ValueError
+
+
+def _immediate(objet):
+    valeur = objet.get("immediate", False)
+    if type(valeur) is not bool:
+        raise ValueError
+    return valeur
 
 
 def _objet_sans_doublon(paires):

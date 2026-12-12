@@ -15,11 +15,11 @@ export function comparerInstantsUtc(a, b) {
     return premier < second ? -1 : premier > second ? 1 : 0;
 }
 
-const estInstant = valeur => typeof valeur === "string" && instantUtc.test(valeur) && Number.isFinite(Date.parse(valeur));
+export const estInstant = valeur => typeof valeur === "string" && instantUtc.test(valeur) && Number.isFinite(Date.parse(valeur));
 
 export function lireProjection(donnees, dates, provisoire = false) {
     if (!Array.isArray(donnees.jours) || donnees.jours.length !== dates.length) throw new Error("Semaine inattendue.");
-    const jours = new Map(), fragments = new Map();
+    const jours = new Map(), fragments = new Map(), debutsMobiles = new Set();
     for (const [index, jour] of donnees.jours.entries()) {
         const {intervalle} = jour;
         if (jour.jour !== dates[index] || typeof jour.visible !== "boolean" ||
@@ -35,6 +35,8 @@ export function lireProjection(donnees, dates, provisoire = false) {
                 !(decimal.test(fragment.source) || (provisoire && uuid.test(fragment.source))) ||
                 typeof fragment.statut !== "string" || !decimal.test(fragment.statut) ||
                 !estInstant(fragment.debut) || !estInstant(fragment.fin) ||
+                ("debut_mobile" in fragment && (!provisoire || fragment.debut_mobile !== true ||
+                    fragment.debut !== donnees.reference)) ||
                 comparerInstantsUtc(fragment.debut, fragment.fin) >= 0 ||
                 comparerInstantsUtc(borne, fragment.debut) > 0 ||
                 comparerInstantsUtc(fragment.fin, intervalle[1]) > 0) {
@@ -45,6 +47,7 @@ export function lireProjection(donnees, dates, provisoire = false) {
             const cible = Object.freeze({source, jour: date, debut, fin, statut});
             portions.push(cible);
             fragments.set(cleFragment(cible), cible);
+            if (fragment.debut_mobile === true) debutsMobiles.add(cleFragment(cible));
         }
         jours.set(jour.jour, {...jour, fragments: portions});
     }
@@ -52,7 +55,7 @@ export function lireProjection(donnees, dates, provisoire = false) {
     if (!Array.isArray(modifies) || modifies.some(jour => !jours.get(jour)?.visible)) {
         throw new Error("Jours modifiés inattendus.");
     }
-    return {jours, fragments, modifies};
+    return {jours, fragments, modifies, debutsMobiles};
 }
 
 export function lireHeure(texte, fin = false) {
@@ -209,12 +212,15 @@ export function proposerAjout(jour, axe, reference, {heure, fragment}, insertion
     };
 }
 
-export async function preparerProjection(configuration, contexte, intentions, interaction, signal, fetcher = fetch) {
-    const operation_id = uuidBrouillon();
+export async function preparerProjection(
+    configuration, contexte, intentions, interaction, signal, fetcher = fetch, operation_id = uuidBrouillon(),
+) {
     const headers = {Accept: "application/json", "Content-Type": "application/json", "X-CSRFToken": configuration.csrf};
     if (interaction) headers["X-Dispo-Activite"] = "utilisateur";
+    const delai = AbortSignal.timeout(30_000);
     const reponse = await fetcher(new URL(configuration.preparation, configuration.origine), {
-        method: "POST", headers, mode: "same-origin", cache: "no-store", redirect: "error", signal,
+        method: "POST", headers, mode: "same-origin", cache: "no-store", redirect: "error",
+        signal: signal ? AbortSignal.any([signal, delai]) : delai,
         body: JSON.stringify({profil_id: configuration.profil, lundi: configuration.lundi, contexte, operation_id, intentions}),
     });
     if (!reponse.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
@@ -232,17 +238,30 @@ export async function preparerProjection(configuration, contexte, intentions, in
     return {donnees};
 }
 
-export function historiqueBrouillon(initial) {
+export function historiqueBrouillon(initial, restaure, projectionCourante) {
     const etats = [{intentions: [], projection: initial}];
-    let index = 0, projectionEnCours;
+    let index = restaure?.index ?? 0, projectionEnCours;
+    for (const [position, action] of (restaure?.intentions ?? []).entries()) {
+        etats.push({
+            intentions: [...etats[position].intentions, action],
+            projection: position + 1 === index ? projectionCourante : null,
+        });
+    }
     return {
         get courant() { return etats[index]; },
         get precedent() { return index > 0; },
         get suivant() { return index < etats.length - 1; },
         get attente() { return Boolean(projectionEnCours); },
+        get persistance() {
+            const etat = {intentions: etats.at(-1).intentions, index};
+            if (projectionEnCours) etat.actionEnAttente = projectionEnCours.action;
+            return etat;
+        },
+        voisin(pas) { return etats[index + pas]; },
         annulerProjection() {
-            projectionEnCours?.abort();
+            const requete = projectionEnCours;
             projectionEnCours = null;
+            requete?.controleur.abort();
         },
         naviguer(pas) {
             this.annulerProjection();
@@ -255,11 +274,11 @@ export function historiqueBrouillon(initial) {
         },
         async composer(action, projeter) {
             if (projectionEnCours) return;
-            const requete = new AbortController();
+            const requete = {action, controleur: new AbortController()};
             projectionEnCours = requete;
             const intentions = [...this.courant.intentions, action];
             try {
-                const resultat = await projeter(intentions, requete.signal);
+                const resultat = await projeter(intentions, requete.controleur.signal);
                 if (projectionEnCours !== requete) return;
                 if (resultat.projection) {
                     etats.splice(++index, etats.length, {intentions, projection: resultat.projection});

@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="{% static 'planning/css/composants.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="dispo-authentifie{% block body_classes %}{% endblock %}{% if dispo_preproduction %} dispo-with-preproduction{% endif %}{% if dispo_navigation.mobile %} dispo-avec-barre{% endif %}">
+<body class="dispo-authentifie{% block body_classes %}{% endblock %}{% if dispo_preproduction %} dispo-with-preproduction{% endif %}{% if dispo_navigation.mobile %} dispo-avec-barre{% endif %}"
+      data-compte-brouillon="{{ request.user.pk|stringformat:'s' }}" data-sortie-brouillon="{% url 'logout' %}">
     {% include "planning/_bandeau_preproduction.html" %}
     {% emplacement_navigation as emplacement %}
     <a class="dispo-acces-contenu" href="#dispo-contenu">Aller au contenu</a>
@@ -49,6 +50,9 @@
     <script defer src="{% static 'planning/js/protection_saisie.js' %}"></script>
     <script defer src="{% static 'planning/js/dialogues.js' %}"></script>
     <script defer src="{% static 'planning/js/messages.js' %}"></script>
+    {% if not editeur_hebdomadaire %}
+    <script type="module" src="{% static 'planning/js/cycle_brouillon.mjs' %}"></script>
+    {% endif %}
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

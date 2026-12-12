@@ -95,14 +95,16 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
         else combobox.insertBefore(champ, menu.previousElementSibling);
     }
 
-    function choisir(option) {
+    function choisir(option, interaction) {
         const url = new URL(secours.action);
         url.searchParams.set("date", secours.elements.date.value);
         url.searchParams.set("vue", secours.elements.vue.value);
         if (option.dataset.agent) url.searchParams.set("agent", option.dataset.agent);
         fermer();
         selecteur.dispatchEvent(new Event("calendrier:memoriser-position", {bubbles: true}));
-        window.location.assign(url);
+        if (selecteur.dispatchEvent(new CustomEvent("calendrier:naviguer", {
+            bubbles: true, cancelable: true, detail: {url, interaction},
+        }))) window.location.assign(url);
     }
 
     boutonListe.addEventListener("click", () => { if (menu.hidden) ouvrir(); else fermer(); });
@@ -135,13 +137,13 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
         } else if (evenement.key === "Enter") {
             evenement.preventDefault();
             if (menu.hidden) ouvrir();
-            else if (actif || visibles.length === 1) choisir(actif || visibles[0]);
+            else if (actif || visibles.length === 1) choisir(actif || visibles[0], evenement.isTrusted);
         }
     });
     liste.addEventListener("mousedown", evenement => evenement.preventDefault());
     liste.addEventListener("click", evenement => {
         const option = evenement.target.closest("[role=option]");
-        if (option) choisir(option);
+        if (option) choisir(option, evenement.isTrusted);
     });
     combobox.addEventListener("focusout", evenement => {
         if (evenement.relatedTarget && !combobox.contains(evenement.relatedTarget)) fermer();

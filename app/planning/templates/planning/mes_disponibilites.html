@@ -27,6 +27,7 @@
 
 {% block content %}
 <main id="calendrier-page" class="dispo-page dispo-operationnel calendrier-personnel{% if semaine_horizontale %} calendrier-avec-semaine{% endif %}{% if frise_mobile %} calendrier-avec-frise-mobile{% endif %}{% if mois_personnel %} calendrier-avec-mois{% endif %}{% if calendrier %} calendrier-avec-surface{% endif %}{% if selecteur %} calendrier-avec-selecteur{% endif %}"
+      {% if profil and not peut_modifier %}data-brouillon-revoque="{{ profil.pk|stringformat:'s' }}"{% endif %}
       {% if url_semaine_depuis_jour %}data-url-semaine="{{ url_semaine_depuis_jour }}"{% endif %}>
     <h1 class="calendrier-lecteur">Mes disponibilités</h1>
     {% if url_semaine_depuis_jour %}

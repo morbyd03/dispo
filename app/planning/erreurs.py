@@ -6,22 +6,29 @@ from django.utils.cache import add_never_cache_headers
 from .brouillon_http import est_vue_brouillon, reponse_erreur
 
 
-def afficher_erreur(code, titre, description, *, authentifie=False):
+def afficher_erreur(code, titre, description, *, authentifie=False, compte=None, cible_brouillon=None):
     # Le rendu fonctionne sans requête, session ni processeur de contexte.
     reponse = render(None, "planning/erreur.html", {
         "code": code, "titre": titre, "description": description,
         "dispo_name": settings.DISPO_NAME,
         "retour": reverse("mon_profil" if authentifie else "login"),
         "libelle_retour": "Retour à mon profil" if authentifie else "Revenir à la connexion",
+        "compte": compte, "cible_brouillon": cible_brouillon,
     }, status=code)
     add_never_cache_headers(reponse)
     return reponse
 
 
 def acces_interdit(request, exception):
+    cible = None
+    if request.user.is_authenticated and request.resolver_match and request.resolver_match.view_name == "mes_disponibilites":
+        agent = request.GET.get("agent", "")
+        if len(agent) <= 19 and agent.isascii() and agent.isdecimal() and int(agent) > 0:
+            cible = str(int(agent))
     return afficher_erreur(
         403, "Accès interdit", "Votre compte ne permet pas d’accéder à cette page ou d’effectuer cette action.",
         authentifie=request.user.is_authenticated,
+        compte=request.user.pk if cible else None, cible_brouillon=cible,
     )
 
 

@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
@@ -10,12 +10,13 @@
         main { padding: var(--espace-6); }
     </style>
 </head>
-<body>
-    <main class="dispo-surface dispo-formulaire">
+<body{% if cible_brouillon %} data-compte-brouillon="{{ compte|stringformat:'s' }}"{% endif %}>
+    <main class="dispo-surface dispo-formulaire"{% if cible_brouillon %} data-brouillon-revoque="{{ cible_brouillon }}"{% endif %}>
         <strong>{{ dispo_name }} · {{ code }}</strong>
         <h1>{{ titre }}</h1>
         <p>{{ description }}</p>
         <a class="dispo-bouton dispo-bouton-principal" href="{{ retour }}">{{ libelle_retour }}</a>
     </main>
+    {% if cible_brouillon %}<script type="module" src="{% static 'planning/js/cycle_brouillon.mjs' %}"></script>{% endif %}
 </body>
 </html>

@@ -1,7 +1,10 @@
 import {
-    afficherHeure, axeCivil, borneSaisie, cleFragment, comparerInstantsUtc, evaluerSaisieBornes, historiqueBrouillon,
+    afficherHeure, axeCivil, borneSaisie, cleFragment, comparerInstantsUtc, estInstant, evaluerSaisieBornes, historiqueBrouillon,
     lireHeure, lireProjection, positionInstant, preparerProjection, proposerAjout, uuidBrouillon,
 } from "./composition_hebdomadaire.mjs";
+import {
+    cleBrouillon, ecrireBrouillon, interrogerConfirmation, lireBrouillon, purgerBrouillonsCible,
+} from "./cycle_brouillon.mjs";
 
 export {cleFragment, comparerInstantsUtc};
 
@@ -17,23 +20,23 @@ export async function ouvrirSemaine(configuration, dates, interaction, fetcher =
     destination.search = new URLSearchParams({profil_id: configuration.profil, lundi: configuration.lundi});
     const headers = {Accept: "application/json"};
     if (interaction) headers["X-Dispo-Activite"] = "utilisateur";
-    const reponse = await fetcher(destination, {headers, mode: "same-origin", cache: "no-store", redirect: "error"});
+    const reponse = await fetcher(destination, {
+        headers, mode: "same-origin", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(30_000),
+    });
     if (!reponse.ok) {
         const message = {
             401: "Votre session a expiré. Reconnectez-vous pour charger la semaine.",
             403: "L’ouverture de ce calendrier est refusée. Rechargez la page pour actualiser vos accès.",
             503: "La semaine est temporairement indisponible. Réessayez.",
         }[reponse.status] ?? "La semaine n’a pas pu être ouverte.";
-        return {erreur: message, reprendre: ![401, 403].includes(reponse.status)};
+        return {erreur: message, statut: reponse.status, reprendre: reponse.status !== 403};
     }
     if (!reponse.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
         throw new Error("Format de réponse inattendu.");
     }
     const donnees = await reponse.json();
     if (donnees.lundi !== configuration.lundi || donnees.fuseau !== configuration.fuseau ||
-        typeof donnees.contexte !== "string" || !donnees.contexte || typeof donnees.reference !== "string" ||
-        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{6})?\+00:00$/.test(donnees.reference) ||
-        !Number.isFinite(Date.parse(donnees.reference))) {
+        typeof donnees.contexte !== "string" || !donnees.contexte || !estInstant(donnees.reference)) {
         throw new Error("Semaine inattendue.");
     }
     return {contexte: donnees.contexte, reference: donnees.reference, ...lireProjection(donnees, dates)};
@@ -106,12 +109,17 @@ function monterEditeur(panneau) {
     const indicationSaisie = panneau.querySelector("#editeur-saisie-horaires");
     const abandonSaisie = panneau.querySelector("[data-editeur-abandonner-saisie]");
     const reprendre = panneau.querySelector("[data-editeur-reprendre]");
+    const verifier = panneau.querySelector("[data-editeur-verifier]");
+    const rejouer = panneau.querySelector("[data-editeur-rejouer]");
+    const succes = panneau.querySelector("[data-editeur-succes]");
+    const stockage = panneau.querySelector("[data-editeur-stockage]");
+    const dialogueDepart = page.querySelector("[data-editeur-depart]");
     const classique = panneau.querySelector("[data-editeur-classique]");
     const detailStatut = panneau.querySelector("[data-editeur-statut-detail]");
     const statuts = [...panneau.querySelectorAll("[data-editeur-statut]")];
-    const configuration = {...panneau.dataset, origine: window.location.origin};
+    const configuration = {...panneau.dataset, origine: window.location.origin, compte: document.body.dataset.compteBrouillon};
     configuration.csrf = panneau.querySelector("[name=csrfmiddlewaretoken]").value;
-    const commandes = Object.fromEntries(["ajouter", "inserer", "supprimer", "annuler", "retablir", "vider"]
+    const commandes = Object.fromEntries(["ajouter", "inserer", "supprimer", "annuler", "retablir", "vider", "enregistrer"]
         .map(nom => [nom, page.querySelector(`[data-editeur-${nom}]`)]));
     const compteur = page.querySelector("[data-editeur-compteur]");
     const bandeauMobile = page.querySelector("[data-editeur-brouillon-mobile]");
@@ -127,12 +135,23 @@ function monterEditeur(panneau) {
     const ind = panneau.querySelector("[data-statut-systeme]")?.dataset.editeurStatut;
     const ancreInitiale = configuration.ancre;
     let selection = {jour: ancreInitiale, heure: null, element: null, fragment: null};
-    let instantane, historique, chargement, erreurOuverture, decalageVisible;
+    let instantane, etatPage, historique, chargement, erreurOuverture, decalageVisible;
     let messageAction = "", revisionSelection = 0, geste, ignorerClic = false, saisie;
+    const lecture = lireBrouillon(configuration);
+    let aRestaurer = lecture.etat, confirmation = aRestaurer?.confirmation;
+    let sauvegardeIllisible = lecture.illisible;
+    let occupation = false, departAutorise = false, navigation, contexteExpire, reconciliation;
     const axes = new Map();
     const projection = () => historique?.courant.projection;
-    const brouillonOuvert = () => Boolean(saisie || historique?.courant.intentions.length || historique?.attente);
-    const selectionEditable = () => selection.fragment && etatFragment(selection.fragment, instantane.reference) !== "passe";
+    const bloque = () => Boolean(occupation || confirmation || aRestaurer || sauvegardeIllisible || semaine.hidden || reconciliation);
+    const brouillonOuvert = () => Boolean(aRestaurer || sauvegardeIllisible || confirmation || saisie ||
+        historique?.precedent || historique?.suivant || historique?.attente);
+    const etatSelection = fragment => projection()?.debutsMobiles.has(cleFragment(fragment))
+        ? "entame" : etatFragment(fragment, instantane.reference);
+    const selectionEditable = () => !bloque() && selection.fragment && etatSelection(selection.fragment) !== "passe";
+    const debutEditable = () => selectionEditable() && etatSelection(selection.fragment) === "futur";
+    const peutEnregistrer = () => !bloque() && historique?.precedent && !historique.attente && !saisie && !geste;
+    const actionImmediate = () => etatSelection(selection.fragment) === "entame" ? {immediate: true} : {};
     const jourEditable = () => {
         const jour = projection()?.jours.get(selection.jour);
         return jour?.visible && jour.intervalle && comparerInstantsUtc(jour.intervalle[1], instantane.reference) > 0;
@@ -141,15 +160,14 @@ function monterEditeur(panneau) {
         projection().jours.get(selection.jour), axes.get(selection.jour), instantane.reference, selection, insertion,
     );
     const depart = evenement => {
+        if (departAutorise) return;
         evenement.preventDefault();
         evenement.returnValue = true;
     };
 
     function instantsSelection() {
         const {fragment} = selection;
-        const debut = comparerInstantsUtc(fragment.debut, instantane.reference) < 0
-            ? instantane.reference : fragment.debut;
-        return {debut, fin: fragment.fin};
+        return {debut: fragment.debut, fin: fragment.fin};
     }
 
     function lireBorne(nom) {
@@ -182,17 +200,52 @@ function monterEditeur(panneau) {
         afficher();
     }
 
+    function persister() {
+        const etat = aRestaurer ?? (brouillonOuvert() && instantane && {
+            ...historique.persistance, contexte: instantane.contexte, reference: instantane.reference,
+            selection: {jour: selection.jour, heure: selection.heure, fragment: selection.fragment},
+            saisie: saisie && {valeurs: saisie.valeurs, masquer: saisie.masquer, refusee: saisie.refusee},
+            confirmation,
+        });
+        const ecrit = ecrireBrouillon(configuration, etat);
+        stockage.hidden = ecrit;
+        if (!ecrit) stockage.textContent = "Le brouillon n’a pas pu être conservé dans cet onglet.";
+        return ecrit;
+    }
+
+    if (lecture.erreur) {
+        stockage.hidden = false;
+        stockage.textContent = "Le brouillon de cet onglet n’a pas pu être lu.";
+    }
+    if (history.state?.brouillonEnregistre === cleBrouillon(configuration)) {
+        succes.textContent = "Brouillon enregistré.";
+        succes.hidden = false;
+        const etat = {...history.state};
+        delete etat.brouillonEnregistre;
+        history.replaceState(etat, "");
+    }
+    const urlPage = new URL(location.href);
+    if (urlPage.searchParams.has("reconcilier_brouillon")) {
+        urlPage.searchParams.delete("reconcilier_brouillon");
+        history.replaceState(history.state, "", urlPage);
+    }
+
     function actualiserSaisie(nom, texte, occurrence) {
         saisie ??= {valeurs: {}, masquer: false};
         saisie.valeurs[nom] = {texte, occurrence};
+        saisie.refusee = false;
+        evaluerSaisie();
+        persister();
+        signaler("");
+    }
+
+    function evaluerSaisie() {
         const evaluation = evaluerSaisieBornes(axes.get(selection.jour), instantsSelection(), saisie.valeurs);
         if (!saisie.masquer && (evaluation.invalide || evaluation.incoherente)) {
             saisie.masquer = true;
             selection.element?.dispatchEvent(new Event("calendrier:fragment-selectionne", {bubbles: true}));
         }
         saisie.evaluation = evaluation;
-        saisie.refusee = false;
-        signaler("");
     }
 
     function projeterSaisie(interaction) {
@@ -203,16 +256,20 @@ function monterEditeur(panneau) {
                 saisie.valeurs[nom].texte = valeur.texte = afficherHeure(valeur.minute);
             }
         }
-        if (incoherente || invalide) return afficher();
+        if (incoherente || invalide) {
+            persister();
+            return afficher();
+        }
         if (!Object.keys(intention).length) {
             saisie = null;
+            persister();
             return signaler("");
         }
         composer("modifier", {cible: selection.fragment, ...intention}, interaction, saisie);
     }
 
     function modifierBorne(nom, minute, occurrence, interaction) {
-        if (!selectionEditable() || historique.attente) return;
+        if (!selectionEditable() || historique.attente || nom === "debut" && !debutEditable()) return;
         actualiserSaisie(nom, afficherHeure(minute), occurrence);
         projeterSaisie(interaction);
     }
@@ -221,12 +278,13 @@ function monterEditeur(panneau) {
         if (!saisie) return;
         historique.annulerProjection();
         saisie = null;
+        persister();
         signaler("");
     }
 
     function afficher() {
         const {jour, element, fragment, heure} = selection;
-        const etatTemporel = fragment && etatFragment(fragment, instantane.reference);
+        const etatTemporel = fragment && etatSelection(fragment);
         const modifiable = Boolean(fragment && etatTemporel !== "passe");
         const toutFutur = modifiable && etatTemporel === "futur";
         for (const [date, cadre] of cadres) {
@@ -237,13 +295,13 @@ function monterEditeur(panneau) {
             for (const segment of cadre.fragments) {
                 const choisi = Boolean(actif && fragment && selectionDeFragment(segment, jour, projection()) === fragment);
                 segment.toggleAttribute("data-editeur-selectionne", choisi);
-                segment.toggleAttribute("data-editeur-futur", choisi && modifiable);
+                segment.toggleAttribute("data-editeur-futur", choisi && toutFutur && !bloque());
                 segment.toggleAttribute("data-editeur-borne-masquee", choisi && Boolean(saisie?.masquer));
                 const {debutUtc, finUtc} = segment.dataset;
                 segment.toggleAttribute("data-editeur-bord-debut",
-                    choisi && toutFutur && Boolean(debutUtc) && comparerInstantsUtc(fragment.debut, debutUtc) === 0);
+                    choisi && toutFutur && !bloque() && Boolean(debutUtc) && comparerInstantsUtc(fragment.debut, debutUtc) === 0);
                 segment.toggleAttribute("data-editeur-bord-fin",
-                    choisi && modifiable && Boolean(finUtc) && comparerInstantsUtc(fragment.fin, finUtc) === 0);
+                    choisi && modifiable && !bloque() && Boolean(finUtc) && comparerInstantsUtc(fragment.fin, finUtc) === 0);
                 if (segment.matches('button, [role="button"]')) segment.setAttribute("aria-pressed", String(choisi));
                 if (segment.matches("a")) {
                     if (choisi) segment.setAttribute("aria-current", "true");
@@ -274,13 +332,14 @@ function monterEditeur(panneau) {
         ].filter(Boolean).join(" · ");
         champs.hidden = !fragment;
         if (fragment) {
-            afficherBorne("debut", modifiable && !historique.attente);
-            afficherBorne("fin", modifiable && !historique.attente);
+            afficherBorne("debut", toutFutur && !bloque() && !historique.attente);
+            afficherBorne("fin", modifiable && !bloque() && !historique.attente);
             detailStatut.textContent = statut?.getAttribute("aria-label") ?? "Statut indisponible";
             for (const choix of statuts) {
                 choix.setAttribute("aria-pressed", String(choix === statut));
                 choix.hidden = choix.dataset.actif !== "true" && choix !== statut;
-                choix.disabled = !modifiable || historique.attente || Boolean(saisie) || choix === statut || choix.dataset.actif !== "true";
+                choix.disabled = bloque() || !modifiable || historique.attente || Boolean(saisie) ||
+                    choix === statut || choix.dataset.actif !== "true";
             }
         }
         classique.hidden = !(modifiable && element?.matches("a[href]"));
@@ -291,18 +350,19 @@ function monterEditeur(panneau) {
         }
         const attente = historique?.attente;
         const saisieEnCours = Boolean(saisie);
-        commandes.ajouter.disabled = saisieEnCours || attente || !ind || !placement(false);
-        commandes.inserer.disabled = saisieEnCours || attente || !ind || !heure || !placement(true);
-        commandes.supprimer.disabled = saisieEnCours || attente || !modifiable;
-        commandes.annuler.disabled = saisieEnCours || (!attente && !historique?.precedent);
-        commandes.retablir.disabled = saisieEnCours || attente || !historique?.suivant;
-        abandonSaisie.hidden = !saisieEnCours;
+        commandes.ajouter.disabled = bloque() || saisieEnCours || attente || !ind || !placement(false);
+        commandes.inserer.disabled = bloque() || saisieEnCours || attente || !ind || !heure || !placement(true);
+        commandes.supprimer.disabled = bloque() || saisieEnCours || attente || !modifiable;
+        commandes.annuler.disabled = bloque() || saisieEnCours || (!attente && !historique?.precedent);
+        commandes.retablir.disabled = bloque() || saisieEnCours || attente || !historique?.suivant;
+        commandes.enregistrer.disabled = !peutEnregistrer();
+        abandonSaisie.hidden = !saisieEnCours || bloque();
         const evaluation = saisie?.evaluation;
         const indication = evaluation?.incoherente ? "Le début doit précéder la fin. Les horaires saisis sont conservés."
             : evaluation?.bornes.debut.erreur || evaluation?.bornes.fin.erreur || "";
         if (indicationSaisie.textContent !== indication) indicationSaisie.textContent = indication;
         indicationSaisie.hidden = !indication;
-        commandes.vider.disabled = !brouillonOuvert() && !historique?.suivant;
+        commandes.vider.disabled = occupation || Boolean(confirmation) || !brouillonOuvert();
         const nombre = historique?.courant.intentions.length ?? 0;
         compteur.textContent = `${nombre} modification${nombre > 1 ? "s" : ""}${nombre ? " · Brouillon provisoire" : ""}`;
         bandeauMobile.hidden = !formatMobile.matches || !brouillonOuvert();
@@ -314,10 +374,13 @@ function monterEditeur(panneau) {
                 attente ? "Calcul du brouillon…" : messageAction);
         erreur.hidden = !message;
         erreur.textContent = message;
-        reprendre.hidden = !erreurOuverture?.reprendre;
+        reprendre.hidden = !erreurOuverture?.reprendre && !sauvegardeIllisible;
+        verifier.hidden = rejouer.hidden = !confirmation;
+        verifier.disabled = rejouer.disabled = occupation;
     }
 
     function choisir(jour, heure = null, element = null) {
+        if (bloque() || semaine.hidden) return;
         const ancien = selection.jour;
         const champsDejaVisibles = Boolean(selection.fragment);
         const fragment = element && selectionDeFragment(element, jour, projection());
@@ -333,6 +396,7 @@ function monterEditeur(panneau) {
             actualiserNavigation(page, ancien, jour);
             mini.dispatchEvent(new CustomEvent("calendrier:ancre", {detail: jour}));
         }
+        if (brouillonOuvert()) persister();
         afficher();
         if (fragment) element.dispatchEvent(new Event("calendrier:fragment-selectionne", {bubbles: true}));
         if (fragment && !champsDejaVisibles) {
@@ -343,22 +407,42 @@ function monterEditeur(panneau) {
     }
 
     async function charger(interaction) {
-        if (chargement || instantane || formatMobile.matches) return;
+        if (chargement || instantane && !aRestaurer || formatMobile.matches) return;
         chargement = true;
         erreurOuverture = null;
         afficher();
         try {
+            if (confirmation) {
+                await resoudreConfirmation(true);
+                if (departAutorise || reconciliation) return;
+            }
             const resultat = await ouvrirSemaine(configuration, [...cadres.keys()], interaction);
-            if (resultat.erreur) erreurOuverture = resultat;
+            if (resultat.erreur) {
+                erreurOuverture = resultat;
+                if (resultat.statut === 403) {
+                    if (!confirmation) effacerSauvegarde();
+                    purgerBrouillonsCible(configuration.compte, configuration.profil);
+                }
+                if ([401, 403].includes(resultat.statut)) semaine.hidden = true;
+            }
             else {
-                instantane = resultat;
-                historique = historiqueBrouillon(resultat);
+                etatPage ??= resultat;
+                semaine.hidden = false;
                 for (const [jour, donnees] of resultat.jours) {
                     if (donnees.intervalle) axes.set(jour, axeCivil(jour, donnees.intervalle, configuration.fuseau));
                 }
+                if (aRestaurer && !confirmation) await restaurer(resultat);
+                else {
+                    instantane = resultat;
+                    historique = historiqueBrouillon(resultat);
+                }
             }
         } catch {
-            erreurOuverture = {erreur: "La semaine n’a pas pu être chargée. Réessayez.", reprendre: true};
+            erreurOuverture = {
+                erreur: aRestaurer ? "La restauration est indisponible. Le brouillon est conservé."
+                    : "La semaine n’a pas pu être chargée. Réessayez.",
+                reprendre: true,
+            };
         } finally {
             chargement = false;
             for (const [jour, cadre] of cadres) {
@@ -370,6 +454,83 @@ function monterEditeur(panneau) {
             }
             afficher();
         }
+    }
+
+    async function preparer(intentions, interaction, signal, operation, contexte = instantane.contexte, base = instantane) {
+        if (intentions.length > 128) return {code: "trop_d_intentions"};
+        if (new TextEncoder().encode(JSON.stringify(intentions)).length > 64 * 1024) {
+            return {code: "intentions_trop_volumineuses"};
+        }
+        const reponse = await preparerProjection(configuration, contexte, intentions, interaction, signal, fetch, operation);
+        if (reponse.code) return reponse;
+        if (!estInstant(reponse.donnees.reference) ||
+            contexte === instantane?.contexte && reponse.donnees.reference !== instantane.reference) {
+            throw new Error("Contexte de projection inattendu.");
+        }
+        const vue = lireProjection(reponse.donnees, [...cadres.keys()], true);
+        for (const [jour, donnees] of vue.jours) {
+            if (JSON.stringify(donnees.intervalle) !== JSON.stringify(base.jours.get(jour).intervalle)) {
+                throw new Error("Bornes de journée inattendues.");
+            }
+        }
+        return {...reponse.donnees, projection: vue};
+    }
+
+    async function restaurer(frais) {
+        const sauvegarde = aRestaurer;
+        const {contexte, intentions, index, actionEnAttente: action} = sauvegarde;
+        const rejouerBrouillon = actions => preparer(actions, false, undefined, undefined, contexte, frais);
+        const base = await rejouerBrouillon([]);
+        const courant = base.code || !index ? base : await rejouerBrouillon(intentions.slice(0, index));
+        if (courant.code) {
+            gererErreur(courant);
+            erreurOuverture = {erreur: messageServeur(courant), reprendre: true};
+            return;
+        }
+        const repere = sauvegarde.selection;
+        const cible = repere?.fragment && courant.projection.fragments.get(cleFragment(repere.fragment));
+        const cibleVerifiee = cible && (courant.projection.modifies.includes(cible.jour) ||
+            frais.fragments.has(cleFragment(cible)));
+        const etatActuel = cible && etatFragment(cible, frais.reference);
+        if (sauvegarde.saisie && (!cibleVerifiee || etatActuel === "passe" ||
+            sauvegarde.saisie.valeurs?.debut && etatActuel === "entame")) {
+            erreurOuverture = {erreur: "Le créneau de la saisie a changé. La restauration est suspendue.", reprendre: true};
+            return;
+        }
+        const reprise = action && !sauvegarde.saisie && await rejouerBrouillon([...intentions.slice(0, index), action]);
+        if (reprise?.code) {
+            gererErreur(reprise);
+            erreurOuverture = {erreur: messageServeur(reprise), reprendre: true};
+            return;
+        }
+        instantane = {...base.projection, contexte, reference: base.reference};
+        historique = reprise
+            ? historiqueBrouillon(instantane, {intentions: [...intentions.slice(0, index), action], index: index + 1}, reprise.projection)
+            : historiqueBrouillon(instantane, sauvegarde, courant.projection);
+        aRestaurer = null;
+        if (cadres.has(repere?.jour)) {
+            const ancien = selection.jour;
+            selection = {jour: repere.jour, heure: repere.heure, element: null, fragment: null};
+            if (ancien !== repere.jour) {
+                actualiserNavigation(page, ancien, repere.jour);
+                mini.dispatchEvent(new CustomEvent("calendrier:ancre", {detail: repere.jour}));
+            }
+        }
+        rendreProjection();
+        retenirSelection(cible, reprise ? action.id : undefined);
+        if (sauvegarde.saisie) {
+            const valeurs = {};
+            for (const nom of ["debut", "fin"]) {
+                const valeur = sauvegarde.saisie.valeurs?.[nom];
+                if (typeof valeur?.texte === "string") valeurs[nom] = valeur;
+            }
+            if (Object.keys(valeurs).length) {
+                saisie = {...sauvegarde.saisie, valeurs};
+                evaluerSaisie();
+            }
+        }
+        persister();
+        messageAction = "Brouillon restauré.";
     }
 
     function retenirSelection(cible = selection.fragment, source) {
@@ -447,13 +608,12 @@ function monterEditeur(panneau) {
             const vue = projection().jours.get(jour);
             const support = cadre.conteneur ?? cadre.liste;
             if (!support || cadre.vue === vue) continue;
-            const original = instantane.jours.get(jour);
             const cle = donnees => JSON.stringify(donnees.fragments.map(cleFragment));
             const signature = cle(vue);
             const ancienne = cadre.vue ? cle(cadre.vue) : null;
             cadre.vue = vue;
             if (ancienne === signature) continue;
-            const different = signature !== cle(original);
+            const different = signature !== cle(etatPage.jours.get(jour));
             if (!cadre.enfantsInitiaux) {
                 cadre.enfantsInitiaux = [...support.childNodes];
                 cadre.fragmentsInitiaux = cadre.fragments;
@@ -493,8 +653,13 @@ function monterEditeur(panneau) {
 
     function messageServeur({code, statut}) {
         if (statut === 401) return "Votre session a expiré. Le brouillon reste ouvert dans cet onglet.";
-        if (code === "brouillon_devenu_passe") return "Une partie de cette modification est désormais passée. Le brouillon est conservé.";
-        if (code === "contexte_expire") return "La semaine doit être rouverte. Le brouillon reste dans cet onglet jusqu’à sa fermeture.";
+        if (code === "brouillon_devenu_passe") return "Une partie du brouillon est désormais passée. Le brouillon est conservé.";
+        if (code === "contexte_expire") return "Le contexte a expiré. Utilisez Tout annuler pour repartir de la semaine à jour.";
+        if (code === "preuve_expire") return "La validation a expiré. Utilisez Enregistrer pour obtenir une nouvelle preuve.";
+        if (code === "ecriture_annulee") return "L’enregistrement a été annulé par le serveur. Le brouillon est conservé.";
+        if (code === "acces_refuse" || code === "contexte_securite_modifie" || code === "changement_mot_de_passe_requis") {
+            return "Vos accès ont changé. Rechargez la page pour actualiser vos droits.";
+        }
         if (statut === 409) return "La semaine ou ses droits ont changé. Le brouillon est conservé. Vérifiez la semaine avant de reprendre.";
         if (statut === 503) return "La projection est temporairement indisponible. Réessayez.";
         return ({
@@ -502,6 +667,7 @@ function monterEditeur(panneau) {
             csrf_invalide: "La protection de session a refusé la demande. Rechargez la page pour la rétablir.",
             debut_ecoule: "Le début doit se situer dans la partie future de la journée.",
             fragment_passe: "Ce créneau est entièrement écoulé.",
+            debut_verrouille: "Le début d’un créneau entamé est verrouillé.",
             heure_inexistante: "Cette heure locale n’existe pas ce jour-là.",
             occurrence_requise: "Choisissez la première ou la seconde occurrence de cette heure.",
             plage_hors_jour_cible: "Le créneau doit rester dans la journée sélectionnée.",
@@ -513,33 +679,153 @@ function monterEditeur(panneau) {
         })[code] ?? "Cette action a été refusée. Le brouillon est conservé.";
     }
 
+    function effacerSauvegarde() {
+        aRestaurer = null;
+        sauvegardeIllisible = false;
+        confirmation = null;
+        saisie = null;
+        historique?.vider();
+        return persister();
+    }
+
+    function gererErreur(resultat) {
+        const {statut, code} = resultat;
+        if (code === "contexte_expire") contexteExpire = true;
+        if (statut === 401 || ["acces_refuse", "contexte_securite_modifie", "changement_mot_de_passe_requis"].includes(code)) {
+            semaine.hidden = true;
+            selection.fragment = selection.element = null;
+            if (statut !== 401) {
+                if (!confirmation) effacerSauvegarde();
+                purgerBrouillonsCible(configuration.compte, configuration.profil);
+            }
+            erreurOuverture = {erreur: messageServeur(resultat), reprendre: true, recharger: true};
+        }
+    }
+
+    function terminerEnregistrement(destination, sansEffet, feedback = true) {
+        if (!effacerSauvegarde()) {
+            reconciliation = {destination, sansEffet, feedback};
+            erreurOuverture = {
+                erreur: feedback && !sansEffet ? "Brouillon enregistré. Réessayez pour actualiser la semaine."
+                    : "L’ancienne sauvegarde n’a pas pu être effacée. Réessayez.",
+                reprendre: true,
+            };
+            afficher();
+            return;
+        }
+        reconciliation = null;
+        departAutorise = true;
+        if (destination) destination();
+        else {
+            const url = new URL(location.href);
+            url.searchParams.set("reconcilier_brouillon", "1");
+            const etat = {...history.state};
+            if (feedback && !sansEffet) etat.brouillonEnregistre = cleBrouillon(configuration);
+            history.replaceState(etat, "", url);
+            location.reload();
+        }
+    }
+
+    async function resoudreConfirmation(recu, premiere = false, interaction = false, destination) {
+        if (!confirmation || occupation) return;
+        occupation = true;
+        signaler(recu ? "Recherche du reçu…" : "Enregistrement en cours…");
+        try {
+            const resultat = await interrogerConfirmation(configuration, confirmation, {recu, interaction});
+            if (resultat.recu) {
+                terminerEnregistrement(destination, resultat.recu.sans_effet);
+                return;
+            }
+            if (!resultat.incertain && (premiere || ["contexte_expire", "preuve_expire"].includes(resultat.code))) {
+                confirmation = null;
+                if (aRestaurer) delete aRestaurer.confirmation;
+                persister();
+                gererErreur(resultat);
+                signaler(messageServeur(resultat));
+                if (aRestaurer && !erreurOuverture) {
+                    erreurOuverture = {erreur: messageServeur(resultat), reprendre: true};
+                }
+                return;
+            }
+            let diagnostic = resultat;
+            if (!recu) {
+                const lecture = await interrogerConfirmation(configuration, confirmation, {recu: true});
+                if (lecture.recu) {
+                    terminerEnregistrement(destination, lecture.recu.sans_effet);
+                    return;
+                }
+                if ([401, 403].includes(lecture.statut)) diagnostic = lecture;
+            }
+            gererErreur(diagnostic);
+            const incertitude = "Le résultat de l’enregistrement est inconnu. Vérifiez le reçu ou réessayez le même enregistrement.";
+            if (erreurOuverture?.recharger) erreurOuverture.erreur = messageServeur(diagnostic) + " " + incertitude;
+            signaler(incertitude);
+        } finally {
+            occupation = false;
+            afficher();
+        }
+    }
+
+    async function enregistrer(interaction, destination) {
+        if (!peutEnregistrer()) return;
+        occupation = true;
+        succes.hidden = true;
+        signaler("Vérification du brouillon…");
+        try {
+            const {intentions, projection: autorisee} = historique.courant;
+            const resultat = await preparer(intentions, interaction);
+            if (resultat.code) {
+                gererErreur(resultat);
+                signaler(messageServeur(resultat));
+                return;
+            }
+            const empreinte = vue => JSON.stringify([
+                [...vue.jours.values()].map(j => [j.visible, j.fragments.map(cleFragment)]),
+                [...vue.debutsMobiles], vue.modifies,
+            ]);
+            if (empreinte(autorisee) !== empreinte(resultat.projection)) {
+                signaler("La projection a changé. L’enregistrement est suspendu. Vérifiez la semaine.");
+                return;
+            }
+            if (!resultat.projection.modifies.length) {
+                terminerEnregistrement(destination, true);
+                return;
+            }
+            confirmation = JSON.stringify({
+                profil_id: configuration.profil, lundi: configuration.lundi, contexte: instantane.contexte,
+                intentions, operation_id: resultat.operation_id, preuve: resultat.preuve,
+            });
+            if (!persister()) {
+                confirmation = null;
+                signaler("L’enregistrement est suspendu car cet onglet ne peut pas conserver la référence de l’opération.");
+                return;
+            }
+        } catch {
+            signaler("La vérification est indisponible. Le brouillon est conservé.");
+            return;
+        } finally {
+            occupation = false;
+            afficher();
+        }
+        await resoudreConfirmation(false, true, interaction, destination);
+    }
+
     async function composer(type, champsAction, interaction, saisieProjetee) {
-        if (!historique || historique.attente || (saisie && saisie !== saisieProjetee)) return;
+        if (!historique || bloque() || historique.attente || (saisie && saisie !== saisieProjetee)) return;
         const historiqueActif = historique;
         const revision = revisionSelection;
         const cible = selection.fragment;
         try {
             const action = {type, id: uuidBrouillon(), ...champsAction};
-            const enCours = historique.composer(action, async (intentions, signal) => {
-                if (intentions.length > 128) return {code: "trop_d_intentions"};
-                if (new TextEncoder().encode(JSON.stringify(intentions)).length > 64 * 1024) {
-                    return {code: "intentions_trop_volumineuses"};
-                }
-                const reponse = await preparerProjection(configuration, instantane.contexte, intentions, interaction, signal);
-                if (reponse.code) return reponse;
-                const vue = lireProjection(reponse.donnees, [...cadres.keys()], true);
-                for (const [date, jour] of vue.jours) {
-                    if (JSON.stringify(jour.intervalle) !== JSON.stringify(instantane.jours.get(date).intervalle)) {
-                        throw new Error("Bornes de journée inattendues.");
-                    }
-                }
-                return {projection: vue};
-            });
+            const enCours = historique.composer(action, (intentions, signal) => preparer(intentions, interaction, signal));
+            persister();
             signaler("");
             const resultat = await enCours;
             if (!resultat || historique !== historiqueActif) return;
             if (resultat.code) {
+                gererErreur(resultat);
                 if (saisieProjetee) saisieProjetee.refusee = true;
+                persister();
                 return signaler(messageServeur(resultat));
             }
             if (saisie === saisieProjetee) saisie = null;
@@ -554,15 +840,40 @@ function monterEditeur(panneau) {
             if (focusARestaurer && !focusARestaurer.isConnected) {
                 (selection.element ?? cadres.get(selection.jour).bouton).focus({preventScroll: true});
             }
+            persister();
             signaler("");
         } catch {
             if (saisieProjetee) saisieProjetee.refusee = true;
+            persister();
             signaler("La projection est indisponible. Le brouillon est conservé. Réessayez.");
         }
     }
 
-    function historiqueAction(pas) {
-        if (!historique) return;
+    async function historiqueAction(pas) {
+        if (occupation || confirmation) return;
+        if (!pas && (aRestaurer || sauvegardeIllisible || erreurOuverture || contexteExpire)) {
+            terminerEnregistrement(null, true, false);
+            return;
+        }
+        if (!historique || bloque()) return;
+        const voisin = historique.voisin(pas);
+        if (pas && voisin && !voisin.projection) {
+            occupation = true;
+            signaler("Vérification de l’action…");
+            try {
+                const resultat = await preparer(voisin.intentions, true);
+                if (resultat.code) {
+                    gererErreur(resultat);
+                    return signaler(messageServeur(resultat));
+                }
+                voisin.projection = resultat.projection;
+            } catch {
+                return signaler("La vérification de l’action est indisponible.");
+            } finally {
+                occupation = false;
+                afficher();
+            }
+        }
         const {fragment} = selection;
         const ancienneAction = historique.courant.intentions.at(-1);
         saisie = null;
@@ -577,12 +888,13 @@ function monterEditeur(panneau) {
             cleFragment(fragment) === cleFragment(nouvelleAction.cible) ? nouvelleAction.id : undefined;
         retenirSelection(cible, source);
         if (focus && !focus.isConnected) (selection.element ?? cadres.get(selection.jour).bouton).focus({preventScroll: true});
+        persister();
         signaler("");
     }
 
     for (const [nom, {texte, curseur, choix}] of Object.entries(bornes)) {
         let saisieHumaine = false;
-        const peutSaisir = () => selectionEditable() && !historique.attente;
+        const peutSaisir = () => selectionEditable() && !historique.attente && (nom !== "debut" || debutEditable());
         const appliquerTexte = evenement => {
             if (!peutSaisir() || !saisie?.valeurs[nom]) return;
             if (evenement.type === "blur" && (saisie.refusee ||
@@ -625,7 +937,7 @@ function monterEditeur(panneau) {
     }
     abandonSaisie.addEventListener("click", () => {
         abandonnerSaisie();
-        bornes.debut.texte.focus();
+        bornes[debutEditable() ? "debut" : "fin"].texte.focus();
     });
 
     for (const insertion of [false, true]) {
@@ -635,11 +947,13 @@ function monterEditeur(panneau) {
         });
     }
     commandes.supprimer.addEventListener("click", evenement => {
-        if (selectionEditable()) composer("supprimer", {cible: selection.fragment}, evenement.isTrusted);
+        if (selectionEditable()) composer("supprimer", {cible: selection.fragment, ...actionImmediate()}, evenement.isTrusted);
     });
     for (const [id, tuile] of catalogue) {
         tuile.addEventListener("click", evenement => {
-            if (selectionEditable()) composer("modifier", {cible: selection.fragment, statut: id}, evenement.isTrusted);
+            if (selectionEditable()) composer("modifier", {
+                cible: selection.fragment, statut: id, ...actionImmediate(),
+            }, evenement.isTrusted);
         });
     }
     commandes.annuler.addEventListener("click", () => historiqueAction(-1));
@@ -647,6 +961,9 @@ function monterEditeur(panneau) {
     commandes.vider.addEventListener("click", () => {
         if (window.confirm("Abandonner toutes les modifications du brouillon ?")) historiqueAction(0);
     });
+    commandes.enregistrer.addEventListener("click", evenement => enregistrer(evenement.isTrusted));
+    verifier.addEventListener("click", () => resoudreConfirmation(true));
+    rejouer.addEventListener("click", () => resoudreConfirmation(false));
     document.addEventListener("keydown", evenement => {
         if (formatMobile.matches || evenement.defaultPrevented || evenement.altKey ||
             !(evenement.ctrlKey || evenement.metaKey) ||
@@ -667,6 +984,7 @@ function monterEditeur(panneau) {
         const cadre = cadres.get(selection.jour);
         const nom = poignee.classList.contains("editeur-poignee-debut") ? "debut"
             : poignee.classList.contains("editeur-poignee-fin") ? "fin" : null;
+        if (nom !== "fin" && !debutEditable()) return;
         const rectangle = cadre.piste.getBoundingClientRect();
         const fantome = bloc.cloneNode(false);
         fantome.removeAttribute("tabindex");
@@ -681,6 +999,7 @@ function monterEditeur(panneau) {
         bloc.setPointerCapture(evenement.pointerId);
         bloc.focus({preventScroll: true});
         bloc.dispatchEvent(new Event("calendrier:fragment-selectionne", {bubbles: true}));
+        afficher();
         evenement.preventDefault();
     });
 
@@ -718,6 +1037,7 @@ function monterEditeur(panneau) {
         const repere = bouge && evenement.type === "pointerup" ? cibleGeste(evenement) : null;
         geste = null;
         fantome.remove();
+        afficher();
         if (!bouge || evenement.type !== "pointerup") return;
         ignorerClic = true;
         setTimeout(() => { ignorerClic = false; }, 0);
@@ -765,7 +1085,79 @@ function monterEditeur(panneau) {
         evenement.preventDefault();
         choisir(evenement.detail);
     });
-    reprendre.addEventListener("click", evenement => charger(evenement.isTrusted));
+    reprendre.addEventListener("click", evenement => {
+        if (reconciliation) {
+            const {destination, sansEffet, feedback} = reconciliation;
+            terminerEnregistrement(destination, sansEffet, feedback);
+        } else if (erreurOuverture?.recharger || sauvegardeIllisible) {
+            departAutorise = true;
+            location.reload();
+        } else charger(evenement.isTrusted);
+    });
+
+    function demanderDepart(destination, interaction) {
+        if (departAutorise || !brouillonOuvert() && !occupation) return false;
+        if (dialogueDepart.open) return true;
+        navigation = {destination, interaction};
+        const texte = dialogueDepart.querySelector("[data-editeur-depart-message]");
+        const abandon = dialogueDepart.querySelector("[value=abandonner]");
+        const sauver = dialogueDepart.querySelector("[value=enregistrer]");
+        abandon.hidden = occupation;
+        sauver.hidden = !peutEnregistrer();
+        abandon.textContent = confirmation ? "Quitter et conserver l’opération" : "Abandonner";
+        texte.textContent = occupation ? "Une vérification est en cours."
+            : confirmation ? "Le résultat est encore inconnu. Vous pourrez le vérifier en revenant dans cet onglet."
+            : "Les modifications du brouillon sont encore en attente.";
+        dialogueDepart.returnValue = "";
+        dialogueDepart.showModal();
+        return true;
+    }
+
+    dialogueDepart.addEventListener("close", () => {
+        const {destination, interaction} = navigation;
+        navigation = null;
+        if (dialogueDepart.returnValue === "enregistrer") enregistrer(interaction, destination);
+        if (dialogueDepart.returnValue === "abandonner" && !occupation) {
+            if (confirmation) {
+                if (!persister()) return signaler("Impossible de conserver la référence de l’opération.");
+            } else if (!effacerSauvegarde()) return;
+            departAutorise = true;
+            destination();
+        }
+    });
+    document.addEventListener("click", evenement => {
+        if (!clicSimple(evenement) || evenement.button !== 0) return;
+        const lien = evenement.target.closest("a[href]");
+        if (!lien || lien.download || lien.target && lien.target !== "_self") return;
+        if (!formatMobile.matches && (lien.matches("[data-editeur-fragment]") && instantane ||
+            mini.contains(lien) && cadres.has(lien.dataset.date))) return;
+        const url = new URL(lien.href);
+        if (!["http:", "https:"].includes(url.protocol) || url.hash && url.origin === location.origin &&
+            url.pathname === location.pathname && url.search === location.search) return;
+        if (!demanderDepart(() => location.assign(url), evenement.isTrusted)) return;
+        evenement.preventDefault();
+        evenement.stopImmediatePropagation();
+    }, true);
+    document.addEventListener("submit", evenement => {
+        const formulaire = evenement.target;
+        if (formulaire.method === "dialog") return;
+        if (demanderDepart(() => formulaire.requestSubmit(evenement.submitter ?? undefined), evenement.isTrusted)) {
+            evenement.preventDefault();
+            evenement.stopImmediatePropagation();
+        }
+    }, true);
+    document.addEventListener("calendrier:naviguer", evenement => {
+        const {url, interaction} = evenement.detail;
+        if (demanderDepart(() => location.assign(url), interaction)) evenement.preventDefault();
+    });
+    window.addEventListener("pageshow", evenement => {
+        // Une page revenue du cache peut conserver une projection antérieure
+        // à un changement de session ou à la purge faite lors du départ.
+        if (evenement.persisted) {
+            departAutorise = true;
+            location.reload();
+        }
+    });
 
     function adapter() {
         panneau.hidden = formatMobile.matches;

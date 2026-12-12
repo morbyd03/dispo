@@ -124,7 +124,10 @@ def _projection(jours, historique, aujourd_hui):
             "jour": jour.jour.isoformat(),
             "intervalle": _paire(jour.intervalle) if jour.intervalle else None,
             "visible": visible,
-            "fragments": [serialiser_fragment(f) for f in jour.fragments] if visible else [],
+            "fragments": [
+                {**serialiser_fragment(f), **({"debut_mobile": True} if f in jour.debuts_mobiles else {})}
+                for f in jour.fragments
+            ] if visible else [],
         })
     return resultat
 
@@ -334,31 +337,20 @@ def _recomposer(auteur, profil, droits, lundi, donnees, intentions, maintenant):
 
 def _controler_temps(composition, moteur, lundi, intentions, maintenant):
     plan = composition.plan
-    ecoulees = {b for b in plan.bornes_modifiees if b < maintenant}
-    if not ecoulees and all(p.debut >= maintenant for p in plan.intervalles_modifies):
+    if plan.sans_effet or maintenant == moteur.reference:
         return plan
-    erreur_temps = ConflitBrouillon("brouillon_devenu_passe", jour=maintenant.astimezone(moteur.fuseau).date())
-    bornes_avant = {b for c in plan.avant for b in (c.intervalle.debut, c.intervalle.fin)}
-    if (any(p.debut < maintenant for p in plan.intervalles_modifies)
-            or ecoulees != {moteur.reference} or moteur.reference in bornes_avant):
-        raise erreur_temps
 
-    # B1 peut scinder une ligne en cours à l'ancienne référence, même si
-    # l'effet métier commence entièrement dans le futur. Seule cette coupe
-    # technique peut être décalée, après comparaison des effets exacts.
+    erreur_temps = ConflitBrouillon("brouillon_devenu_passe", jour=maintenant.astimezone(moteur.fuseau).date())
     moteur_actuel = CalculateurDisponibilites(
         moteur.creneaux, moteur.statuts, fuseau=moteur.fuseau, reference=maintenant,
     )
     try:
-        actuel = composer_brouillon(moteur_actuel, lundi, intentions)
+        actuel = composer_brouillon(moteur, lundi, intentions, calculateur_effectif=moteur_actuel)
     except ErreurBrouillon as erreur:
         raise erreur_temps from erreur
-    bornes = set(actuel.plan.bornes_modifiees)
-    if maintenant not in bornes_avant:
-        bornes.discard(maintenant)
-    if (actuel.jours_modifies != composition.jours_modifies
-            or actuel.plan.intervalles_modifies != plan.intervalles_modifies
-            or bornes != set(plan.bornes_modifiees) - ecoulees):
+    if (set(actuel.jours_modifies) - set(composition.jours_modifies)
+            or any(b < maintenant for b in actuel.plan.bornes_modifiees)
+            or any(p.debut < maintenant for p in actuel.plan.intervalles_modifies)):
         raise erreur_temps
     return actuel.plan
 
@@ -379,6 +371,7 @@ def preparer_brouillon(*, auteur_id, profil_id, lundi, contexte, intentions, ope
     date_locale = maintenant.astimezone(timezone.get_current_timezone()).date()
     return {
         "preuve": preuve, "operation_id": str(operation_id),
+        "reference": donnees["reference"],
         "jours": _projection(initial.jours, _historique(auteur, profil, droits), date_locale),
         "jours_modifies": [j.isoformat() for j in initial.jours_modifies],
     }

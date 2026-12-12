@@ -24,7 +24,7 @@ Noyant-d'Allier, pour environ 15 agents.
 Restent obligatoires :
 
 - Mission 05 dans son intégralité.
-- C5.2, C5.3 et C5.4.
+- C5.3 et C5.4.
 - C6 : harmonisations des calendriers.
 - D : formulaire commun de déclaration.
 - E : copie et suppression collective.
@@ -174,21 +174,41 @@ et la clôture fonctionnelle de C5.2-C. C52C-O04 est résolue avec le
 la conservation locale des deux bornes et la possibilité de restaurer
 la projection acceptée.
 
-Une édition qui touche les premières secondes d’un créneau entamé
-peut être refusée dès qu’elles s’écoulent après l’ouverture.
-Le raccourcissement de sa fin future a été vérifié avec une horloge
-qui avance. C52C-O01 et C52B-O03 restent ouverts pour C5.2-D et C5.3
-sur l’adaptation de la prise d’effet. Le bilan final sur base fictive
-isolée compte 74 tests JavaScript, 65 tests SQLite fichier et
+Lors de la recette C5.2-C, une édition pouvait être refusée dès que
+les premières secondes visées s’écoulaient après l’ouverture. Le
+raccourcissement de la fin future a été vérifié avec une horloge qui
+avance. C52C-O01 et l’arbitrage C52B-O03 ont été traités en C5.2-D.
+Le bilan final C5.2-C sur base fictive isolée compte
+74 tests JavaScript, 65 tests SQLite fichier et
 1 158 tests Django standard réussis, avec 39 tests Django standard
 ignorés.
 [Livraison C5.2-C, résultats, captures et recette humaine](LIVRAISON_MISSION_05_C5_2_C.md)
 
-La prochaine étape est **C5.2-D**, qui couvre l’enregistrement et le
-cycle de vie du brouillon. Elle reprend la protection avant navigation,
-la restauration après actualisation et la résolution des confirmations
-incertaines (C52A-O03). La confirmation devra aussi vérifier que la
-saisie locale des bornes a été projetée ou abandonnée.
+## Mission 05 C5.2-D · Enregistrement et vie du brouillon
+
+C5.2-D est clôturé fonctionnellement depuis le 12 décembre 2026.
+Le responsable a validé **16/16 contrôles humains** et n’a signalé
+aucune anomalie. Le bilan automatisé final compte 83 tests JavaScript,
+72 tests SQLite fichier et 1 165 tests Django standard réussis, avec
+39 ignorés. Les scénarios complexes de confirmation incertaine et de
+changements d’heure ont été couverts par la recette technique, hors des
+16 validations humaines.
+
+L’éditeur utilise les routes B03 pour préparer et confirmer le lot
+complet. Le brouillon, l’historique
+et la saisie intermédiaire sont restaurés dans le même onglet après
+revalidation. En cas d’incertitude, le client vérifie le reçu ou rejoue
+la commande exacte sous le même UUID. Les reprises techniques ne
+renouvellent pas la session.
+
+Le changement de statut et la suppression d’un créneau entamé prennent
+effet à l’instant exact de confirmation. Les commandes de fin restent
+disponibles. Le début et le déplacement sont verrouillés dans
+l’interface et par le moteur. Une action fixe qui s’écoule est refusée.
+La prochaine étape est C5.3, synchronisation périodique et évolution
+temporelle. C5.4 garde la recette d’intégration. Les observations
+C52D-O01 à O07 gardent leur suivi dans le rapport de livraison.
+[Livraison C5.2-D, vérifications et recette humaine](LIVRAISON_MISSION_05_C5_2_D.md)
 
 Pour le futur lot D, refonte du formulaire classique, le responsable
 a validé le 12 décembre 2026 le formulaire compact V2 commun PC/mobile
@@ -196,7 +216,7 @@ et ses règles de saisie, de préremplissage et de validation. Ces
 décisions complètent le cahier des charges du lot D.
 [Décisions détaillées pour le futur lot D](LIVRAISON_MISSION_05_C5_2_C.md#décisions-du-12-décembre-2026-pour-le-futur-lot-d)
 
-Références obligatoires pour la suite de C5.2 :
+Références obligatoires pour la suite de C5 :
 
 - docs/CDC_MISSION_05_C5.md
 - docs/CDC_MISSION_05_C5_1.md

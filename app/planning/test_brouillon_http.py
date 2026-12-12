@@ -213,6 +213,129 @@ class BrouillonHTTPTests(TestCase):
         ligne.refresh_from_db()
         self.assertEqual(ligne.fin, instant("18:00"))
 
+    def commande_entamee(self):
+        self.horloge.return_value = instant("13:42") + timedelta(microseconds=123456)
+        self.client.force_login(self.profil.utilisateur)
+        ligne = Disponibilite.objects.create(
+            profil=self.profil, statut=self.actif, debut=instant("08:00"), fin=instant("18:00"),
+        )
+        ouverture = self.lire().json()
+        cible, = ouverture["jours"][0]["fragments"]
+        commande = {**self.perimetre, "contexte": ouverture["contexte"],
+                    "operation_id": str(uuid4()), "intentions": []}
+        return ligne, commande, cible
+
+    def test_actions_immediates_rejouent_les_references_exactes_et_les_bornes_fixes(self):
+        ligne, commande, cible = self.commande_entamee()
+        statut = {"type": "modifier", "id": str(uuid4()), "cible": cible,
+                  "statut": str(self.ind.pk), "immediate": True}
+        commande["intentions"].append(statut)
+        premiere = self.preparer(commande)
+        fragment = premiere["jours"][0]["fragments"][-1]
+        self.assertTrue(fragment.pop("debut_mobile"))
+        self.assertEqual(fragment["debut"], self.horloge.return_value.isoformat())
+        commande["intentions"].extend([
+            {"type": "modifier", "id": str(uuid4()), "cible": fragment, "fin": ["17:37"]},
+            ajouter(str(self.actif.pk), "15:31", "16:07"),
+        ])
+        self.horloge.return_value = instant("13:43") + timedelta(seconds=29)
+        preparation = self.preparer(commande)
+        self.assertEqual(preparation["jours"][0]["fragments"][1]["debut"], fragment["debut"])
+        self.assertEqual(self.recu(commande).status_code, 404)
+        confirmation = {**commande, "preuve": preparation["preuve"]}
+        prise_effet = instant("13:45") + timedelta(seconds=16, microseconds=975318)
+        self.horloge.return_value = prise_effet
+        resultat = self.envoyer("confirmer_brouillon", confirmation)
+        self.assertEqual(resultat.status_code, 200, resultat.content)
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, prise_effet)
+        self.assertEqual(list(Disponibilite.objects.order_by("debut").values_list("debut", "fin", "statut_id")), [
+            (instant("08:00"), prise_effet, self.actif.pk),
+            (prise_effet, instant("15:31"), self.ind.pk),
+            (instant("15:31"), instant("16:07"), self.actif.pk),
+            (instant("16:07"), instant("17:37"), self.ind.pk),
+            (instant("17:37"), instant("18:00"), self.actif.pk),
+        ])
+        self.horloge.return_value += timedelta(minutes=21)
+        self.assertEqual(self.recu(commande).json(), resultat.json())
+        self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).json(), resultat.json())
+        self.assertEqual(journal(self.profil).count(), 1)
+
+    def test_suppression_immediate_preserve_exactement_la_partie_ecoulee(self):
+        ligne, commande, cible = self.commande_entamee()
+        commande["intentions"] = [{**supprimer(cible), "immediate": True}]
+        self.horloge.return_value += timedelta(seconds=35)
+        preparation = self.preparer(commande)
+        self.horloge.return_value += timedelta(minutes=2, microseconds=999)
+        resultat = self.envoyer("confirmer_brouillon", {**commande, "preuve": preparation["preuve"]})
+        self.assertEqual(resultat.status_code, 200, resultat.content)
+        ligne.refresh_from_db()
+        self.assertEqual((ligne.debut, ligne.fin), (instant("08:00"), self.horloge.return_value))
+        self.assertEqual(Disponibilite.objects.count(), 1)
+
+    def test_suppression_immediate_apres_un_changement_de_statut(self):
+        ligne, commande, cible = self.commande_entamee()
+        commande["intentions"] = [{"type": "modifier", "id": str(uuid4()), "cible": cible,
+                                  "statut": str(self.ind.pk), "immediate": True}]
+        fragment = self.preparer(commande)["jours"][0]["fragments"][-1]
+        fragment.pop("debut_mobile")
+        commande["intentions"].append({**supprimer(fragment), "immediate": True})
+        preparation = self.preparer(commande)
+        self.horloge.return_value += timedelta(minutes=3, seconds=17, microseconds=35001)
+        resultat = self.envoyer("confirmer_brouillon", {**commande, "preuve": preparation["preuve"]})
+        self.assertEqual(resultat.status_code, 200, resultat.content)
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, self.horloge.return_value)
+        self.assertEqual(Disponibilite.objects.count(), 1)
+
+    def test_effet_fixe_ecoule_ne_bouge_pas_avec_une_action_immediate(self):
+        ligne, commande, cible = self.commande_entamee()
+        commande["intentions"] = [
+            {**supprimer(cible), "immediate": True},
+            ajouter(str(self.ind.pk), "13:45", "14:00"),
+        ]
+        preparation = self.preparer(commande)
+        self.horloge.return_value = instant("13:45") + timedelta(microseconds=43210)
+        self.verifier_erreur(
+            self.envoyer("confirmer_brouillon", {**commande, "preuve": preparation["preuve"]}),
+            409, "brouillon_devenu_passe", jour=LUNDI.isoformat(),
+        )
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, instant("18:00"))
+        self.assertFalse(RecuDisponibilite.objects.exists())
+        self.assertFalse(journal(self.profil).exists())
+
+    def test_debut_et_deplacement_verrouilles_meme_avec_une_borne_future(self):
+        ligne, commande, cible = self.commande_entamee()
+        for action in ({"type": "modifier", "debut": ["15:00"]},
+                       {"type": "deplacer", "jour": LUNDI.isoformat(), "debut": ["15:00"]}):
+            with self.subTest(action=action):
+                commande["intentions"] = [{**action, "id": str(uuid4()), "cible": cible}]
+                self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 400, "debut_verrouille",
+                                     index=0, jour=LUNDI.isoformat())
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, instant("18:00"))
+
+    def test_retour_immediat_au_statut_initial_sans_ecriture_metier(self):
+        ligne, commande, cible = self.commande_entamee()
+        changement = {"type": "modifier", "id": str(uuid4()), "cible": cible,
+                      "statut": str(self.ind.pk), "immediate": True}
+        commande["intentions"] = [changement]
+        fragment = self.preparer(commande)["jours"][0]["fragments"][-1]
+        fragment.pop("debut_mobile")
+        commande["intentions"].append({**changement, "id": str(uuid4()), "cible": fragment,
+                                       "statut": str(self.actif.pk)})
+        self.horloge.return_value += timedelta(minutes=2)
+        preparation = self.preparer(commande)
+        self.assertEqual(preparation["jours_modifies"], [])
+        resultat = self.envoyer("confirmer_brouillon", {**commande, "preuve": preparation["preuve"]})
+        self.assertEqual(resultat.status_code, 200, resultat.content)
+        self.assertTrue(resultat.json()["sans_effet"])
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, instant("18:00"))
+        self.assertEqual(Disponibilite.objects.count(), 1)
+        self.assertFalse(journal(self.profil).exists())
+
     def test_annulation_transactionnelle_meme_apres_application_du_delta(self):
         commande = self.commande(ajouter(str(self.actif.pk)), ajouter(str(self.actif.pk), jour=MERCREDI))
         apercu = self.preparer(commande)
@@ -352,6 +475,20 @@ class BrouillonHTTPTests(TestCase):
         self.assertEqual(self.envoyer("preparer_brouillon", commande, **interaction).status_code, 200)
         self.assertEqual(self.client.session[CLE_EXPIRATION_SESSION],
                          int(self.horloge.return_value.timestamp()) + settings.DISPO_SESSION_PERSISTANTE)
+
+    def test_reconciliation_de_la_page_apres_recu_ne_prolonge_pas_la_session(self):
+        session = self.client.session
+        session[CLE_PERSISTANCE_SESSION] = True
+        session.save()
+        expiration = session[CLE_EXPIRATION_SESSION]
+        self.horloge.return_value += timedelta(seconds=10)
+        requete = {"secure": True, "HTTP_SEC_FETCH_MODE": "navigate", "HTTP_ACCEPT": "text/html"}
+        url = reverse("mes_disponibilites")
+        donnees = {"date": LUNDI.isoformat(), "vue": "semaine"}
+        self.assertEqual(self.client.get(url, {**donnees, "reconcilier_brouillon": "1"}, **requete).status_code, 200)
+        self.assertEqual(self.client.session[CLE_EXPIRATION_SESSION], expiration)
+        self.assertEqual(self.client.get(url, donnees, **requete).status_code, 200)
+        self.assertGreater(self.client.session[CLE_EXPIRATION_SESSION], expiration)
 
     def test_corps_parametres_et_formats_invalides(self):
         commande = self.commande()

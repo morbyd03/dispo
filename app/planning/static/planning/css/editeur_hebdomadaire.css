@@ -2,6 +2,7 @@
 .editeur-actions, .editeur-declaration { display: none; }
 .editeur-vues-declaration { display: contents; }
 .editeur-hebdomadaire[hidden], .editeur-hebdomadaire [hidden] { display: none; }
+.calendrier-semaine[hidden] { display: none; }
 
 .frise-choix-jour {
     display: grid;
@@ -234,7 +235,8 @@
     cursor: grab;
     touch-action: none;
 }
-.frise-segment[data-editeur-futur] .editeur-poignee {
+.frise-segment[data-editeur-bord-debut] .editeur-poignee-debut,
+.frise-segment[data-editeur-bord-fin] .editeur-poignee-fin {
     position: absolute;
     inset-block: 12%;
     inline-size: .46rem;

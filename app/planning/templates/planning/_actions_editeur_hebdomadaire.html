@@ -7,5 +7,14 @@
     </button>
     <output class="editeur-compteur" data-editeur-compteur>0 modification</output>
     <button type="button" class="dispo-bouton" data-editeur-vider disabled>Tout annuler</button>
-    <button type="button" class="dispo-bouton dispo-bouton-principal" title="L’enregistrement sera disponible dans une prochaine version" disabled>Enregistrer</button>
+    <button type="button" class="dispo-bouton dispo-bouton-principal" data-editeur-enregistrer disabled>Enregistrer</button>
 </div>
+<dialog class="dispo-dialogue" data-editeur-depart aria-labelledby="titre-depart-editeur">
+    <h2 id="titre-depart-editeur">Quitter le brouillon ?</h2>
+    <p data-editeur-depart-message></p>
+    <form method="dialog" class="editeur-commandes">
+        <button class="dispo-bouton" value="rester" autofocus>Rester</button>
+        <button class="dispo-bouton" value="abandonner">Abandonner</button>
+        <button class="dispo-bouton dispo-bouton-principal" value="enregistrer">Enregistrer et quitter</button>
+    </form>
+</dialog>

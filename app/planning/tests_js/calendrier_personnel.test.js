@@ -45,7 +45,7 @@ test("Jour est conservé au format mobile et bascule une seule fois après agran
     assert.deepEqual(replis, [urlSemaine]);
 });
 
-function simulerGestes(vueActive = "semaine") {
+function simulerGestes(vueActive = "semaine", autoriser = () => true) {
     const actions = new Map(), destinations = [];
     const liens = ["jour", "semaine", "mois"].map(vue => ({
         dataset: {lienVue: vue}, href: `/?date=2026-10-25&vue=${vue}&agent=42`,
@@ -65,6 +65,7 @@ function simulerGestes(vueActive = "semaine") {
             getElementById: id => id === "calendrier-page" ? page : mini,
             querySelector: selecteur => selecteur === ".dispo-entete" ? entete : dialogue,
             documentElement: {clientWidth: 390},
+            dispatchEvent: autoriser,
             addEventListener: (nom, action) => actions.set(nom, action),
         },
         window: {
@@ -72,7 +73,7 @@ function simulerGestes(vueActive = "semaine") {
             matchMedia: () => ({matches: true, addEventListener() {}}),
             location: {assign: adresse => destinations.push(adresse)},
         },
-        ResizeObserver: class { observe() {} },
+        CustomEvent, ResizeObserver: class { observe() {} },
         performance: {now: () => 100},
     });
     function emettre(nom, zone, donnees) {

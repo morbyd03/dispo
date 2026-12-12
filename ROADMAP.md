@@ -162,9 +162,9 @@ Validation B03 : 26 nouveaux tests, 1 134 réussites
 Django globales, 145 réussites ciblées SQLite fichier
 et test complémentaire Docker isolé réussi.
 
-Travaux restants :
+État des lots suivants :
 
-- [ ] C5.2 : raccordement HTTP et éditeur graphique PC,
+- [x] C5.2 : raccordement HTTP et éditeur graphique PC,
       conformément à la maquette interactive V3.
   - [x] C5.2-A : raccordement HTTP, 16 tests HTTP et revue technique validés.
   - [x] C5.2-B : structure graphique et sélection terminées.
@@ -177,11 +177,17 @@ Travaux restants :
         C52C-O04 et C52C-O05 sont résolues. Bilan final de 74 tests
         JavaScript, 65 tests SQLite fichier et 1 158 tests Django standard
         réussis, avec 39 tests Django standard ignorés.
-  - [ ] C5.2-D : enregistrement et cycle de vie du brouillon, prochaine
-        étape. C52C-O01 et C52B-O03 concernant les créneaux entamés
-        restent ouverts pour C5.2-D et C5.3.
-- [ ] C5.3 : rafraîchissement, synchronisation,
-      conservation du brouillon et traitement des conflits.
+  - [x] C5.2-D : enregistrement et cycle de vie du brouillon.
+        Clôture fonctionnelle validée le 12 décembre 2026 avec
+        **16/16 contrôles humains OK** et aucune anomalie signalée.
+        Bilan automatisé final de 83 tests JavaScript, 72 tests SQLite
+        fichier et 1 165 tests Django standard réussis, avec 39 ignorés.
+        Les scénarios complexes de confirmation incertaine et de changements
+        d’heure relèvent de la recette technique, hors des 16 contrôles
+        humains. C52A-O03, C52C-O01 et l’arbitrage C52B-O03 sont traités
+        dans ce périmètre.
+- [ ] C5.3 : prochaine étape, synchronisation périodique, évolution temporelle,
+      adaptation temporelle explicite et traitement des conflits.
 - [ ] C5.4 : intégration, recettes et validation finale.
 
 Références :
@@ -195,6 +201,7 @@ Références :
 - [Contrat HTTP et livraison C5.2-A](docs/LIVRAISON_MISSION_05_C5_2_A.md)
 - [Livraison et captures Firefox C5.2-B](docs/LIVRAISON_MISSION_05_C5_2_B.md)
 - [Livraison et captures Firefox C5.2-C](docs/LIVRAISON_MISSION_05_C5_2_C.md)
+- [Livraison et recette ciblée C5.2-D](docs/LIVRAISON_MISSION_05_C5_2_D.md)
 
 Points de vigilance issus de la revue B03 :
 

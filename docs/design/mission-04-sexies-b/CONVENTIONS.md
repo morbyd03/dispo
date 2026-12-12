@@ -197,3 +197,21 @@ des résultats qui défilent. Le
 défilement vertical et le pincement des frises horaires gardent leur
 usage. Le bouton `+` du mois flotte dans la surface et dégage la dernière
 mini-frise et ses repères. [Livraison C4](../../LIVRAISON_MISSION_05_C4.md)
+
+
+## Semaine personnelle PC · Arbitrages C5.2-D
+
+Un créneau entamé conserve la commande de fin, le changement de statut
+et la suppression de sa portion future. Le début est en lecture seule,
+son curseur est désactivé et la frise masque la poignée de début et
+la zone de déplacement. Une insertion reste possible sur une plage
+future. Le serveur applique à la confirmation la prise d’effet
+du changement de statut ou de la suppression instantanée.
+Une heure fixe choisie est conservée et l’action est refusée si elle
+touche ensuite le passé.
+
+Le dialogue de départ propose de rester, d’abandonner ou d’enregistrer
+et de quitter selon l’état du brouillon. Une saisie horaire en cours
+reste conservée et bloque l’enregistrement jusqu’à sa projection ou
+son abandon. Une confirmation incertaine garde sa référence et ses
+commandes de vérification ou de rejeu.

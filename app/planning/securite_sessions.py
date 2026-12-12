@@ -83,6 +83,10 @@ def navigation_utilisateur(request):
         return False
     if any(request.headers.get(nom) for nom in ("Sec-Purpose", "Purpose")):
         return False
+    if (request.method == "GET" and request.resolver_match
+            and request.resolver_match.view_name == "mes_disponibilites"
+            and request.GET.get("reconcilier_brouillon") == "1"):
+        return False
     mode = request.headers.get("Sec-Fetch-Mode")
     if mode is not None:
         return mode == "navigate"
