@@ -395,7 +395,7 @@ def composer_brouillon(
     return (effectif or rejeu).resultat()
 
 
-def reprendre_intentions(ancien, actuel, lundi, intentions, *, problemes_jours):
+def reprendre_intentions(ancien, actuel, lundi, intentions, *, problemes_jours, correspondances):
     """Rejoue les préfixes sur le nouvel instantané et conserve les UUID."""
     origine, reprise = _Rejeu(ancien, lundi), _Rejeu(actuel, lundi)
     ajustements, actions = [], {}
@@ -409,9 +409,11 @@ def reprendre_intentions(ancien, actuel, lundi, intentions, *, problemes_jours):
             probleme = problemes_jours.get(jour) or (cible and problemes_jours.get(cible.jour))
             if probleme:
                 raise ErreurPlan(probleme)
+            if cible and (source := correspondances.get((cible.jour, cible.source))) is not None:
+                ajustee = replace(intention, cible=replace(cible, source=source))
             if portion and portion.debut_mobile:
-                ajustee = replace(intention, cible=replace(
-                    cible, intervalle=Intervalle(actuel.reference, cible.intervalle.fin),
+                ajustee = replace(ajustee, cible=replace(
+                    ajustee.cible, intervalle=Intervalle(actuel.reference, cible.intervalle.fin),
                 ))
             elif cible and cible.intervalle.debut < actuel.reference:
                 fin_seule = isinstance(intention, Modifier) and intention.debut is None and intention.statut_id is None

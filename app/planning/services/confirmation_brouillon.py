@@ -287,30 +287,26 @@ def _correspondance(origine, courantes):
     return correspondances[0].pk
 
 
-def _rapprocher(profil, donnees, intentions, apercus, fenetres, courantes):
-    cibles = {i.cible for i in intentions if hasattr(i, "cible") and isinstance(i.cible.source, int)}
+def _rapprocher_sources(profil, donnees, sources, apercus, fenetres, courantes):
     jour_origines = {a.jour: {c.pk: c for c in a.avant} for a in apercus}
     correspondances = {}
     jours_reassignes = set()
     origines_reassignees = set()
     multijours = dict(donnees["multijours"])
-    for cible in sorted(cibles, key=lambda c: (c.jour, c.intervalle, c.source, c.statut_id)):
-        cle = cible.jour, cible.source
-        if cle in correspondances:
-            continue
-        origine = jour_origines[cible.jour].get(cible.source)
+    for jour, source in sorted(sources):
+        origine = jour_origines[jour].get(source)
         if origine is None:
-            raise ConflitBrouillon("reference_modifiee", jour=cible.jour)
+            raise ConflitBrouillon("reference_modifiee", jour=jour)
         try:
-            pk = _correspondance(origine, courantes[cible.jour])
+            pk = _correspondance(origine, courantes[jour])
         except ConflitBrouillon as erreur:
-            raise ConflitBrouillon(erreur.code, jour=cible.jour) from erreur
-        correspondances[cle] = pk
-        if pk != cible.source:
-            if cible.source not in multijours:
-                raise ConflitBrouillon("reference_modifiee", jour=cible.jour)
-            jours_reassignes.add(cible.jour)
-            origines_reassignees.add(multijours[cible.source])
+            raise ConflitBrouillon(erreur.code, jour=jour) from erreur
+        correspondances[jour, source] = pk
+        if pk != source:
+            if source not in multijours:
+                raise ConflitBrouillon("reference_modifiee", jour=jour)
+            jours_reassignes.add(jour)
+            origines_reassignees.add(multijours[source])
     if _journal_recoupe(profil, donnees["curseur"], tuple(fenetres[j] for j in sorted(jours_reassignes))):
         raise ConflitBrouillon("reference_modifiee")
     if origines_reassignees:
@@ -321,7 +317,13 @@ def _rapprocher(profil, donnees, intentions, apercus, fenetres, courantes):
                 break
         if origines_reassignees:
             raise ConflitBrouillon("reference_modifiee")
+    return correspondances
 
+
+def _rapprocher(profil, donnees, intentions, apercus, fenetres, courantes):
+    sources = {(i.cible.jour, i.cible.source) for i in intentions
+               if hasattr(i, "cible") and isinstance(i.cible.source, int)}
+    correspondances = _rapprocher_sources(profil, donnees, sources, apercus, fenetres, courantes)
     return tuple(
         replace(i, cible=replace(i.cible, source=correspondances[i.cible.jour, i.cible.source]))
         if hasattr(i, "cible") and isinstance(i.cible.source, int) else i
@@ -391,18 +393,39 @@ def _controler_temps(composition, moteur, lundi, intentions, maintenant):
     return actuel.plan
 
 
-def _jours_distants(profil, donnees, avant, ancien, courant, *, strict=False):
-    etat = (lambda portions: portions) if strict else _etat
+def _jours_distants(profil, donnees, avant, ancien, courant):
     conflits = set()
     fenetres = {vue.jour: vue.intervalle for vue in avant if vue.intervalle}
     for vue in avant:
         fenetre = fenetres.get(vue.jour)
-        if fenetre and etat(ancien.portions(fenetre)) != etat(courant.portions(fenetre)):
+        if fenetre and _etat(ancien.portions(fenetre)) != _etat(courant.portions(fenetre)):
             conflits.add(vue.jour)
     jours_par_fenetre = {fenetre: jour for jour, fenetre in fenetres.items()}
     for details in _journal(profil).filter(pk__gt=donnees["curseur"]).values_list("details", flat=True).iterator():
         conflits.update(jours_par_fenetre[f] for f in _fenetres_recoupees(details, jours_par_fenetre))
     return conflits
+
+
+def _references_reprise(profil, donnees, avant, actuel, conflits):
+    fenetres = {vue.jour: vue.intervalle for vue in avant.jours if vue.intervalle}
+    correspondances = {}
+    for apercu in avant.plan.apercus_jours:
+        jour = apercu.jour
+        if jour in conflits or jour not in fenetres:
+            continue
+        courantes = actuel.portions(fenetres[jour])
+        sources = {(jour, a.pk) for a, b in zip(apercu.avant, courantes, strict=True) if a.pk != b.pk}
+        if not sources:
+            continue
+        try:
+            correspondances.update(_rapprocher_sources(
+                profil, donnees, sources, (apercu,), fenetres, {jour: courantes},
+            ))
+        except ConflitBrouillon:
+            # La reprise garde les autres jours. Celui-ci ne peut pas être
+            # rejoué dès qu'une provenance physique reste indémontrable.
+            conflits.add(jour)
+    return correspondances
 
 
 def _probleme(erreur):
@@ -454,9 +477,8 @@ def synchroniser_brouillon(*, auteur_id, profil_id, lundi, contexte, intentions,
     fuseau = ZoneInfo(frais["fuseau"])
     ancien, actuel = _calculateur(donnees, fuseau), _calculateur(frais, fuseau)
     avant = _rejouer_initial(donnees, lundi, (), fuseau)
-    # La reprise exige des références physiques identiques. La confirmation
-    # B03 peut cependant encore rapprocher une portion multijour réassignée.
-    conflits = _jours_distants(profil, donnees, avant.jours, ancien, actuel, strict=mode == "reprendre")
+    conflits = _jours_distants(profil, donnees, avant.jours, ancien, actuel)
+    correspondances = _references_reprise(profil, donnees, avant, actuel, conflits) if mode == "reprendre" else {}
     resultat = _instantane(auteur, profil, droits, lundi, frais, lignes, catalogue)
     resultat["jours_distants"] = [j.isoformat() for j in sorted(conflits)]
     if mode == "consulter":
@@ -487,6 +509,7 @@ def synchroniser_brouillon(*, auteur_id, profil_id, lundi, contexte, intentions,
     reprises, ajustements = reprendre_intentions(
         ancien, actuel, lundi, actions,
         problemes_jours={**dict.fromkeys(conflits, "jour_modifie"), **dict.fromkeys(jours_statuts_modifies, "statut_modifie")},
+        correspondances=correspondances,
     )
     index_repris = sum(a.id in reprises for a in actions[:index])
     projection = composer_brouillon(actuel, lundi, tuple(reprises.values())[:index_repris])

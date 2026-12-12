@@ -170,6 +170,8 @@ function monterEditeur(panneau) {
     const referenceCourante = () => horloge.lire() ?? instantane?.reference;
     const joursActifs = () => joursDesIntentions(historique?.courant.intentions ?? []);
     const jourDistant = jour => distant?.jours_distants?.includes(jour);
+    const selectionHorsContexte = () => selection.fragment &&
+        !historique?.courant.projection.fragments.has(cleFragment(selection.fragment));
     for (const [jour, cadre] of cadres) {
         cadre.signatureInitiale = signatureJour(!cadre.ligne.hasAttribute("data-editeur-lecture-restreinte"),
             cadre.fragments.map(element => cleSegment(element, jour)));
@@ -187,7 +189,7 @@ function monterEditeur(panneau) {
         return etat === "futur" && projection()?.debutsMobiles.has(cleFragment(fragment)) ? "entame" : etat;
     };
     const selectionEditable = () => !bloque() && projection()?.jours.get(selection.jour)?.visible &&
-        !jourDistant(selection.jour) && !contexteSelectionPerime() &&
+        !jourDistant(selection.jour) && !selectionHorsContexte() && !contexteSelectionPerime() &&
         selection.fragment && etatSelection(selection.fragment) !== "passe";
     const debutEditable = () => selectionEditable() && etatSelection(selection.fragment) === "futur";
     const conflitActif = () => [...joursActifs()].some(jourDistant);
@@ -460,12 +462,14 @@ function monterEditeur(panneau) {
             : "Actualisation indisponible."
             : enConflit ? "Une journée du brouillon a changé sur le serveur. Revoyez les modifications avant d’enregistrer."
             : problemeSynchro ? messageServeur(problemeSynchro)
-            : jourDistant(jour) ? "Cette journée a été actualisée. Revoyez le brouillon pour pouvoir la modifier."
+            : jourDistant(jour) || selectionHorsContexte()
+                ? "Cette journée a été actualisée. Revoyez le brouillon pour pouvoir la modifier."
             : contexteSelectionPerime() ? "Ce créneau a commencé. Actualisez le contexte avant de le modifier." : "";
         etatSynchronisation.hidden = !messageSynchro;
         if (etatSynchronisation.textContent !== messageSynchro) etatSynchronisation.textContent = messageSynchro;
         proposerReprise.hidden = !instantane && !aRestaurer || Boolean(confirmation) ||
-            !(aRestaurer || enConflit || problemeSynchro || jourDistant(jour) || contexteSelectionPerime());
+            !(aRestaurer || enConflit || problemeSynchro || jourDistant(jour) ||
+                selectionHorsContexte() || contexteSelectionPerime());
         proposerReprise.disabled = occupation || attente || Boolean(saisie || aRestaurer?.saisie) || horsLigne || semaine.hidden;
         defaireReprise.hidden = !reprisePrecedente || Boolean(aRestaurer || confirmation);
         defaireReprise.disabled = occupation || attente || Boolean(saisie);

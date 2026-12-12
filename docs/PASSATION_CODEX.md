@@ -24,7 +24,6 @@ Noyant-d'Allier, pour environ 15 agents.
 Restent obligatoires :
 
 - Mission 05 dans son intégralité.
-- C5.3 et C5.4.
 - C6 : harmonisations des calendriers.
 - D : formulaire commun de déclaration.
 - E : copie et suppression collective.
@@ -256,10 +255,104 @@ C53-O04, O05 et O06 sont validées par la recette humaine.
 C53-O02 et O03 restent des limitations acceptées.
 C52D-O06 reste affectée à l’audit de sécurité avant v0.2.
 
-Prochaine étape : C5.4, intégration et validation finale de C5.
-Examiner C53-O01, traiter C52D-O04 et vérifier B03-O01,
-notamment un changement de fuseau entre ouverture et confirmation
-du brouillon.
+## Mission 05 C5.4 · Consolidation et recette d’intégration
+
+Clôturé fonctionnellement le 12 décembre 2026 après une revue technique
+ChatGPT favorable. Au départ du chantier,
+HEAD `8c1f44a7ed5e68205f26cc1380cc3af683af48cc`, branche
+`fonctionnalite/profils-agents`, 32 commits d’avance sur sa référence
+locale d’origin.
+
+B03-O01 est caractérisée sur les routes de préparation, de
+confirmation, de synchronisation et de reprise. Le contexte de sécurité
+modifié est refusé pour une nouvelle écriture. Un reçu déjà produit reste
+accessible au seul périmètre actuellement autorisé. C52D-O04 inclut la
+matrice bornée des intentions immédiates et fixes et le reliquat de
+couverture de C52B-O03.
+
+C53-O01 réutilise la preuve de provenance B03 pour reprendre les
+références d’une scission multijour démontrée. Un changement logique,
+un ABA, une ambiguïté ou une provenance absente écartent la journée de
+la reprise. C52B-O06 est clôturée avec 8/8 contrôles humains sur Firefox
+et 8/8 sur Chromium. C52C-O03 est clôturée sur les validations humaines
+des interactions rapides, de la conservation des saisies et de la
+restauration, complétées par les preuves techniques sur les réponses
+retardées. La reprise fonctionnelle après scission multijour est validée.
+Le rapprochement physique des PK relève des preuves techniques.
+La validation C5.3 de la lisibilité des ajustements (C53-O04) est reconduite.
+Aucune remarque ni anomalie humaine n’a été signalée.
+
+La précision fonctionnelle de C52C-O02 a été vérifiée. L’écart
+d’annonce du curseur graphique reste en F.
+C52A-O03 est documentée avec les tests et la recette technique existants.
+
+La candidate `dispo-local-web:mission-05-c5-4-candidate` est active sur
+`dispo-local-recette-c0`. Son identifiant est
+`sha256:e24a44650f11d96b9f1820fa8a97b72f8f76143d5c26fe43091bfaa3352a3fdd`.
+La sauvegarde à froid `~/Projets/dispo-recettes/c5-4-20261212-203232/`
+est vérifiée. L’activation a donné le HTTP 302 attendu, un contrôle
+Django conforme, une intégrité SQLite correcte, aucune violation de
+clé étrangère et aucune migration à appliquer.
+
+Résultats C5.4. 89 tests JavaScript réussis. En Django, 1 180 réussis
+et 40 ignorés en standard, 1 219 réussis et un ignoré en conteneur
+SQLite dédié. Les 39 exclusions environnementales de la suite
+standard sont couvertes dans le conteneur. Le diagnostic historique
+reste suspendu pour les missions 08/09. Les deux configurations
+font partie de la validation de livraison. L’harmonisation éventuelle
+des décorateurs d’exclusion reste à examiner. Aucune migration.
+[Rapport C5.4 et recette ciblée](LIVRAISON_MISSION_05_C5_4.md)
+[Procédure de validation globale](../CONTRIBUTING.md)
+
+Le commit attend l’autorisation du responsable. La prochaine étape est
+C6, limitée aux harmonisations ergonomiques prévues.
+
+### Suivi de la contre-expertise avant v0.2
+
+La contre-expertise indépendante de Claude Code était une lecture
+statique et reste suspendue jusqu’à décision du responsable. Les
+constats hors C5.4 sont à examiner aux échéances déjà prévues.
+
+**C52D-O06 · Audit de sécurité.** Le stockage de session peut conserver
+le brouillon complet d’une confirmation incertaine après déconnexion
+ou changement de compte. Le contexte est signé et lisible. Vérifier
+les postes partagés en caserne, la restauration de session du
+navigateur et la CSP. Évaluer la purge des données métier, la
+conservation éventuelle des seuls identifiants de reçu et l’incidence
+sur le rejeu. La priorité donnée à la confidentialité après
+déconnexion reste une orientation à arbitrer.
+
+| Point | Échéance existante |
+| --- | --- |
+| OBS-002 et OBS-019 | Mission 05, lot D. |
+| OBS-022 | Mission 06, planning collectif. |
+| OBS-033 | PWA et notifications push obligatoires pour la v0.2. |
+| OBS-032 et écart ARIA C52C-O02 | Accessibilité, lot F et audit final. |
+| OBS-036 | Audit des pertes de réponse et doubles soumissions dans les parcours administratifs. |
+| OBS-026 | Hors périmètre v0.2. |
+| R10 de C4 | Annulation administrative d’une décision, après v0.2. |
+| Import/export | Actualiser le suivi historique à partir des livraisons et des résultats de concurrence avant l’audit final. |
+| Mise en service HTTPS | Vérifier effectivement `SESSION_COOKIE_SECURE` lors de la mise en service. |
+| Prototype historique de couverture | Conserver jusqu’à la reprise des missions 08/09. |
+
+[Suivi des observations ergonomiques](SUIVI_OBSERVATIONS_MISSION_04_SEXIES_D.md)
+[Étude R10](LIVRAISON_MISSION_04_QUINQUIES_C4.md)
+[Feuille de route et audit final](../ROADMAP.md#jalon-obligatoire--audit-final-avant-publication-de-la-v02)
+
+Les repères documentaires de la contre-expertise restent suivis.
+
+- **E1** · L’ancienne échéance de janvier 2027 est abandonnée.
+  La feuille de route fait foi. Les mentions historiques encore
+  présentes dans la stratégie et la passation sont à contextualiser.
+- **E2** · V02-SEC, V02-MAINT et V02-DOC restent des pistes à examiner.
+  Leur adoption relève d’un arbitrage du responsable.
+- **E3** · Documenter avant audit la politique de mots de passe
+  volontairement peu contraignante. Le responsable conserve les
+  exigences actuelles et accepte le risque associé.
+- **E4 et E5** · Actualiser le README et le CHANGELOG avant publication.
+- **E6** · Dater et contextualiser les indications historiques d’avance Git.
+- **E7 et E8** · Conserver les fichiers `mission*.txt` et les trois
+  éléments hors suivi déjà assumés.
 
 ---
 

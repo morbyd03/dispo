@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-    concilierJours, horlogeHebdomadaire, joursDesIntentions, synchronisationPeriodique,
+    concilierJours, horlogeHebdomadaire, joursDesIntentions, synchronisationPeriodique, synchroniserBrouillon,
 } from "../static/planning/js/synchronisation_hebdomadaire.mjs";
 
 test("une consultation masquée ou interrompue ne publie jamais son résultat", async () => {
@@ -110,4 +110,22 @@ test("l’horloge de représentation conserve les microsecondes à travers une t
     millis += 1000;
     horloge.regler("2026-10-25T01:00:00.001543+00:00", 602);
     assert.equal(horloge.lire(), "2026-10-25T01:00:01.001543+00:00");
+});
+
+test("un contexte de sécurité modifié remonte comme conflit de reprise ou de consultation", async t => {
+    const configuration = {
+        synchronisation: "/synchroniser/", origine: "https://dispo.invalid", profil: "1",
+        lundi: "2026-12-14", csrf: "jeton-fictif",
+    };
+    const brouillon = {contexte: "contexte-fictif", intentions: [], index: 0};
+    t.mock.method(globalThis, "fetch", async (_url, options) => {
+        assert.equal(options.headers["X-Dispo-Activite"], undefined);
+        assert.equal(JSON.parse(options.body).contexte, brouillon.contexte);
+        return Response.json({erreur: {code: "contexte_securite_modifie"}}, {status: 409});
+    });
+    for (const mode of ["consulter", "reprendre"]) {
+        assert.deepEqual(await synchroniserBrouillon(configuration, [], brouillon, mode), {
+            statut: 409, code: "contexte_securite_modifie",
+        });
+    }
 });

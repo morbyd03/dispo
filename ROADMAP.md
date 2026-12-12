@@ -191,7 +191,13 @@ et test complémentaire Docker isolé réussi.
       validée le 12 décembre 2026 : 18/18, aucune anomalie signalée.
       88 tests JavaScript, 81 tests SQLite fichier et 1 173 tests Django
       standard réussis, 40 ignorés. C53-O04, O05 et O06 validées.
-- [ ] C5.4 : prochaine étape, intégration, recettes et validation finale.
+- [x] C5.4 : consolidation et recette d’intégration clôturées le
+      12 décembre 2026. Revue technique favorable et candidate locale
+      activée après vérification. Navigation humaine 8/8 sur Firefox
+      et 8/8 sur Chromium, saisies et restauration validées, reprise
+      après scission multijour validée. Les réponses HTTP retardées
+      et le rapprochement des PK relèvent des preuves techniques.
+      Aucune anomalie humaine signalée.
 
 Références :
 
@@ -206,15 +212,18 @@ Références :
 - [Livraison et captures Firefox C5.2-C](docs/LIVRAISON_MISSION_05_C5_2_C.md)
 - [Livraison et recette ciblée C5.2-D](docs/LIVRAISON_MISSION_05_C5_2_D.md)
 - [Livraison, mesures SQLite et recette C5.3](docs/LIVRAISON_MISSION_05_C5_3.md)
+- [Livraison, concurrence et recette ciblée C5.4](docs/LIVRAISON_MISSION_05_C5_4.md)
 
 Points de vigilance issus de la revue B03 :
 
 - C5.3 a isolé les consultations en lectures différées et mesuré
   15 agents avec deux onglets par agent et confirmation concurrente.
-- Tester explicitement un changement de fuseau entre
-  ouverture et confirmation du brouillon.
+- C5.4 a vérifié le changement de fuseau entre l’ouverture et la
+  confirmation du brouillon, ainsi qu’à la préparation et à la reprise.
 
 ##### C6 — Dernières harmonisations
+
+Prochaine étape. Limiter le lot aux harmonisations ergonomiques prévues.
 
 - [ ] Optimiser la hauteur de la barre temporelle mobile.
 - [ ] Rapprocher les indicateurs de vue du libellé de période
@@ -404,9 +413,12 @@ fonctionnel v0.2 déjà défini s’applique à l’ensemble du jalon.
 - [ ] Mener un audit interne technique, fonctionnel et de sécurité.
       Examiner notamment la maintenabilité, les performances,
       l’accessibilité et la reproductibilité des constructions Docker.
+      Inclure C52D-O06 et les observations transversales rattachées
+      à ce jalon. [Suivi dans la passation](docs/PASSATION_CODEX.md#suivi-de-la-contre-expertise-avant-v02)
 - [ ] Mener un audit indépendant, envisagé avec Claude.
 - [ ] Confronter les constats des audits et corriger les anomalies retenues.
-- [ ] Exécuter la recette générale et les tests de non-régression.
+- [ ] Exécuter la recette générale et les tests de non-régression,
+      dont les deux configurations Django. [Validation globale](CONTRIBUTING.md#validation-globale)
 - [ ] Valider le déploiement, les sauvegardes et la restauration.
 - [ ] Vérifier les documentations et les licences.
 - [ ] Obtenir l’autorisation humaine de publication.

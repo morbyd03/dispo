@@ -2,7 +2,7 @@
 
 Les contributions sont les bienvenues.
 
-Dispo est développé en collaboration avec ChatGPT (OpenAI),
+Dispo est développé en collaboration avec ChatGPT (OpenAI) et Codex,
 sous la responsabilité humaine de son mainteneur.
 
 ## Proposer une amélioration
@@ -23,12 +23,32 @@ Créer une branche dédiée à chaque évolution.
 
 Privilégier les modifications ciblées et documentées.
 
-Exécuter les tests avant de proposer une modification :
-
-    docker compose exec -T web python manage.py test planning
-
 Ajouter des tests pour les nouvelles fonctionnalités
 et les corrections importantes.
+
+## Validation globale
+
+Pendant le développement, exécuter les tests ciblés sur le changement.
+Avant de clôturer une livraison, valider la suite Django standard et la
+suite avec `config.settings_concurrence`. Cette seconde configuration
+utilise le chemin `/data/test_concurrence.sqlite3` attendu par les
+scénarios de concurrence. Entre deux validations de livraison, garder
+les vérifications centrées sur les changements en cours.
+
+Définir `IMAGE_DISPO_VALIDATION` avec l’image correspondant aux sources
+à valider. Exécuter les suites dans un conteneur éphémère avec `/data`
+en mémoire et des données fictives.
+
+```sh
+docker run --rm --pull never --network none --tmpfs /data:rw,mode=1777 \
+    -e DJANGO_SECRET_KEY=cle-fictive-reservee-aux-tests-dispo \
+    -e DISPO_DOMAIN=localhost --entrypoint sh "$IMAGE_DISPO_VALIDATION" \
+    -c 'python manage.py collectstatic --noinput --verbosity 0 &&
+        python manage.py test planning --noinput &&
+        python manage.py test planning --settings=config.settings_concurrence --noinput'
+```
+
+Consigner séparément les réussites, les échecs et les tests ignorés.
 
 ## Confidentialité
 

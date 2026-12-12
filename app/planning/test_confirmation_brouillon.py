@@ -300,6 +300,69 @@ class ConfirmationBrouillonTests(TestCase):
             (multijour.pk, instant("12:00"), instant("24:00")),
         ))
 
+    def reprendre(self, commande, index=None):
+        corps = {k: v for k, v in commande.items() if k != "operation_id"}
+        return semaine.synchroniser_brouillon(
+            **corps, mode="reprendre", index=len(json.loads(corps["intentions"])) if index is None else index,
+        )
+
+    def test_reprise_scission_disjointe_conserve_intention_et_dependance(self):
+        multijour = self.ligne("12:00", "11:00", fin_jour=MERCREDI)
+        c = semaine.ouvrir_brouillon(**self.acces)
+        cible, = c["jours"][2]["fragments"]
+        insertion = ajouter(self.ind.pk, "04:00", "07:00", jour=MERCREDI)
+        commande = demande(self.acces, c, insertion)
+        fragments = semaine.preparer_brouillon(**commande)["jours"][2]["fragments"]
+        suppression = supprimer(fragments[-1])
+        commande = demande(self.acces, c, insertion, suppression)
+        self.ecrire_classique({"type": "supprimer", "jour": MARDI.isoformat(), "pk": multijour.pk})
+        lointaine = Disponibilite.objects.get(debut=instant("00:00", MERCREDI))
+        self.assertNotEqual(lointaine.pk, multijour.pk)
+        avant = list(Disponibilite.objects.order_by("pk").values())
+        trace = journal(self.profil).count()
+
+        resultat = self.reprendre(commande, index=1)
+        reprise = resultat["reprise"]
+        self.assertEqual(reprise["ajustements"], [])
+        self.assertEqual(reprise["index"], 1)
+        attendue = {**suppression, "cible": {**suppression["cible"], "source": str(lointaine.pk),
+                                             "statut": str(self.actif.pk)}}
+        self.assertEqual(reprise["intentions"], [{**insertion, "statut": str(self.ind.pk)}, attendue])
+        self.assertEqual(list(Disponibilite.objects.order_by("pk").values()), avant)
+        self.assertEqual(journal(self.profil).count(), trace)
+
+        attendue["cible"]["source"] = lointaine.pk
+        attendue["cible"]["statut"] = self.actif.pk
+        nouvelle = demande(self.acces, resultat, insertion, attendue)
+        confirmer(nouvelle, semaine.preparer_brouillon(**nouvelle))
+        self.assertFalse(Disponibilite.objects.filter(debut__gte=instant("07:00", MERCREDI)).exists())
+        self.assertTrue(Disponibilite.objects.filter(pk=multijour.pk, fin=instant("24:00")).exists())
+        verifier_integrite(self)
+
+    def test_reprise_conserve_le_conflit_pk_sans_preuve_ou_apres_aba(self):
+        for motif in ("sans_preuve", "fragment_modifie", "aba"):
+            with self.subTest(motif=motif):
+                ligne = self.ligne("12:00", "11:00", fin_jour=MERCREDI)
+                c = semaine.ouvrir_brouillon(**self.acces)
+                cible, = c["jours"][2]["fragments"]
+                commande = demande(self.acces, c, supprimer(cible))
+                if motif == "sans_preuve":
+                    ligne.delete()
+                    self.ligne("12:00", "11:00", fin_jour=MERCREDI)
+                else:
+                    self.ecrire_classique({"type": "supprimer", "jour": MERCREDI.isoformat(), "pk": ligne.pk})
+                    if motif == "aba":
+                        self.ecrire_classique({"type": "declarer", "debut": [MERCREDI.isoformat(), "00:00"],
+                                               "fin": [MERCREDI.isoformat(), "11:00"], "statut": self.actif.pk})
+                avant = list(Disponibilite.objects.order_by("pk").values())
+                trace = journal(self.profil).count()
+                reprise = self.reprendre(commande)["reprise"]
+                self.assertEqual(reprise["intentions"], [])
+                self.assertEqual(reprise["ajustements"][0]["jour"], MERCREDI.isoformat())
+                self.assertEqual(list(Disponibilite.objects.order_by("pk").values()), avant)
+                self.assertEqual(journal(self.profil).count(), trace)
+                Disponibilite.objects.all().delete()
+
     def test_pk_recree_sans_provenance_verifiable_refuse(self):
         for fin_jour in (LUNDI, MARDI):
             with self.subTest(fin_jour=fin_jour):

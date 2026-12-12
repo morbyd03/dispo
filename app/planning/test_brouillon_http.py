@@ -11,6 +11,7 @@ from django.db import IntegrityError, OperationalError, connection
 from django.test import Client, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from . import catalogue_habilitations as cat
 from .brouillon_http import TAILLE_CORPS
@@ -245,6 +246,66 @@ class BrouillonHTTPTests(TestCase):
         self.assertEqual(fragment["debut"], instant("02:31", dimanche, occurrence=1).isoformat())
         self.assertEqual(fragment["fin"], instant("02:45", dimanche, occurrence=2).isoformat())
 
+    def test_fuseau_modifie_refuse_preparation_confirmation_synchronisation_et_reprise(self):
+        with timezone.override(PARIS):
+            commande = self.commande(ajouter(str(self.actif.pk)), ajouter(str(self.ind.pk), jour=MERCREDI))
+            apercu = self.preparer(commande)
+        synchronisation = {k: v for k, v in commande.items() if k != "operation_id"}
+        with timezone.override("America/Montreal"):
+            for route, corps in (
+                ("preparer_brouillon", commande),
+                ("confirmer_brouillon", {**commande, "preuve": apercu["preuve"]}),
+                ("synchroniser_brouillon", {**synchronisation, "index": 2, "mode": "consulter"}),
+                ("synchroniser_brouillon", {**synchronisation, "index": 2, "mode": "reprendre"}),
+            ):
+                with self.subTest(route=route, mode=corps.get("mode")):
+                    self.verifier_erreur(self.envoyer(route, corps), 409, "contexte_securite_modifie")
+        self.assertFalse(Disponibilite.objects.exists())
+        self.assertFalse(journal(self.profil).exists())
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_evolution_des_droits_et_version_de_la_cible_sans_perte_d_acces(self):
+        donner(self.profil, cat.DISPONIBILITES_AUTRUI)
+        self.perimetre["profil_id"] = str(self.autre.pk)
+        preexistante = Disponibilite.objects.create(
+            profil=self.autre, statut=self.actif, debut=instant("12:00"), fin=instant("14:00"),
+        )
+        disponibilites = list(Disponibilite.objects.values())
+        for changement in (
+            lambda: donner(self.profil, cat.HISTORIQUE_DISPONIBILITES),
+            lambda: revoquer_acces_compte(self.autre.utilisateur_id),
+        ):
+            with self.subTest(changement=changement):
+                commande = self.commande(ajouter(str(self.ind.pk)), ajouter(str(self.actif.pk), jour=MERCREDI))
+                apercu = self.preparer(commande)
+                changement()
+                self.assertEqual(self.lire().status_code, 200)
+                self.verifier_erreur(self.envoyer("confirmer_brouillon", {**commande, "preuve": apercu["preuve"]}),
+                                     409, "contexte_securite_modifie")
+                self.assertEqual(list(Disponibilite.objects.values()), disponibilites)
+                self.assertFalse(journal(self.autre).exists())
+                self.assertFalse(RecuDisponibilite.objects.exists())
+        self.assertEqual(Disponibilite.objects.get().pk, preexistante.pk)
+
+    def test_recu_apres_changement_de_securite_tant_que_l_acces_actuel_est_autorise(self):
+        donner(self.profil, cat.DISPONIBILITES_AUTRUI)
+        self.perimetre["profil_id"] = str(self.autre.pk)
+        with timezone.override(PARIS):
+            commande = self.commande(ajouter(str(self.actif.pk)))
+            confirmation = {**commande, "preuve": self.preparer(commande)["preuve"]}
+            resultat = self.envoyer("confirmer_brouillon", confirmation)
+            self.assertEqual(resultat.status_code, 200, resultat.content)
+        revoquer_acces_compte(self.autre.utilisateur_id)
+        with timezone.override("America/Montreal"):
+            self.assertEqual(self.recu(commande).json(), resultat.json())
+            self.assertEqual(self.envoyer("confirmer_brouillon", confirmation).json(), resultat.json())
+            self.profil.utilisateur.user_permissions.clear()
+            for reponse in (self.recu(commande), self.envoyer("confirmer_brouillon", confirmation)):
+                self.verifier_erreur(reponse, 403, "acces_refuse")
+        self.assertEqual(Disponibilite.objects.count(), 1)
+        self.assertEqual(journal(self.autre).count(), 1)
+        self.assertEqual(RecuDisponibilite.objects.count(), 1)
+
     def test_authentification_methodes_et_csrf(self):
         anonyme = Client(enforce_csrf_checks=True)
         self.verifier_erreur(self.lire(client=anonyme), 401, "authentification_requise")
@@ -464,6 +525,75 @@ class BrouillonHTTPTests(TestCase):
         ligne.refresh_from_db()
         self.assertEqual(ligne.fin, self.horloge.return_value)
         self.assertEqual(Disponibilite.objects.count(), 1)
+
+    def test_matrice_coupes_mobiles_recouvrements_fixes_et_autre_jour(self):
+        ligne, commande, cible = self.commande_entamee()
+        commande["intentions"] = [
+            {"type": "modifier", "id": str(uuid4()), "cible": cible, "statut": str(self.ind.pk), "immediate": True},
+            ajouter(str(self.actif.pk), "15:31", "16:07"),
+            ajouter(str(self.ind.pk), "15:45", "15:56"),
+        ]
+        premiere = self.preparer(commande)
+        fragment = premiere["jours"][0]["fragments"][1]
+        self.assertTrue(fragment.pop("debut_mobile"))
+        self.assertEqual(fragment["fin"], instant("15:31").isoformat())
+        commande["intentions"].extend([
+            {**supprimer(fragment), "immediate": True},
+            ajouter(str(self.ind.pk), "10:12", "11:24", MARDI),
+        ])
+        self.horloge.return_value += timedelta(seconds=29, microseconds=258)
+        preparation = self.preparer(commande)
+        self.assertEqual(preparation["jours_modifies"], [LUNDI.isoformat(), MARDI.isoformat()])
+        self.horloge.return_value += timedelta(minutes=3, seconds=17, microseconds=123)
+        effet = self.horloge.return_value
+        resultat = self.envoyer("confirmer_brouillon", {**commande, "preuve": preparation["preuve"]})
+        self.assertEqual(resultat.status_code, 200, resultat.content)
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, effet)
+        self.assertEqual(list(Disponibilite.objects.order_by("debut").values_list("debut", "fin", "statut_id")), [
+            (instant("08:00"), effet, self.actif.pk),
+            (instant("15:31"), instant("15:45"), self.actif.pk),
+            (instant("15:45"), instant("15:56"), self.ind.pk),
+            (instant("15:56"), instant("16:07"), self.actif.pk),
+            (instant("16:07"), instant("18:00"), self.ind.pk),
+            (instant("10:12", MARDI), instant("11:24", MARDI), self.ind.pk),
+        ])
+        self.assertEqual(journal(self.profil).get().details["frontiere_reference"], effet.isoformat())
+        self.assertEqual(RecuDisponibilite.objects.count(), 1)
+
+    def test_matrice_minuit_refus_atomique_puis_reprise_independante(self):
+        self.horloge.return_value = instant("23:59") + timedelta(seconds=17, microseconds=3527)
+        self.client.force_login(self.profil.utilisateur)
+        ligne = Disponibilite.objects.create(
+            profil=self.profil, statut=self.actif, debut=instant("22:00"), fin=instant("05:00", MARDI),
+        )
+        ouverture = self.lire().json()
+        cible, = ouverture["jours"][0]["fragments"]
+        fixe = ajouter(str(self.ind.pk), "07:03", "08:24", MARDI)
+        suppression = {**supprimer(cible), "immediate": True}
+        commande = {**self.perimetre, "contexte": ouverture["contexte"], "operation_id": str(uuid4()),
+                    "intentions": [suppression, fixe]}
+        preuve = self.preparer(commande)["preuve"]
+        self.horloge.return_value = instant("00:00", MARDI) + timedelta(seconds=19, microseconds=75)
+        self.verifier_erreur(self.envoyer("confirmer_brouillon", {**commande, "preuve": preuve}),
+                             409, "brouillon_devenu_passe", jour=MARDI.isoformat())
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, instant("05:00", MARDI))
+        self.assertEqual(Disponibilite.objects.count(), 1)
+        self.assertFalse(RecuDisponibilite.objects.exists())
+        self.assertFalse(journal(self.profil).exists())
+
+        proposition = self.synchroniser(commande, "reprendre")
+        self.assertEqual(proposition["reprise"]["ajustements"], [
+            {"id": suppression["id"], "jour": LUNDI.isoformat(), "code": "fragment_passe"},
+        ])
+        self.assertEqual(proposition["reprise"]["intentions"], [fixe])
+        nouvelle = {**commande, "operation_id": str(uuid4()), "contexte": proposition["contexte"], "intentions": [fixe]}
+        preuve = self.preparer(nouvelle)["preuve"]
+        self.assertEqual(self.envoyer("confirmer_brouillon", {**nouvelle, "preuve": preuve}).status_code, 200)
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, instant("05:00", MARDI))
+        self.assertEqual(Disponibilite.objects.get(statut=self.ind).debut, instant("07:03", MARDI))
 
     def test_effet_fixe_ecoule_ne_bouge_pas_avec_une_action_immediate(self):
         ligne, commande, cible = self.commande_entamee()
