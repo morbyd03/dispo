@@ -1,6 +1,7 @@
 <div class="editeur-hebdomadaire" data-editeur-hebdomadaire hidden
      data-preparation="{% url 'preparer_brouillon' %}" data-ouverture="{% url 'ouvrir_brouillon' %}" data-profil="{{ profil.pk|stringformat:'s' }}"
      data-confirmation="{% url 'confirmer_brouillon' %}" data-recu="{% url 'consulter_recu_brouillon' %}"
+     data-synchronisation="{% url 'synchroniser_brouillon' %}" data-modification="{% url 'modifier_disponibilite' pk=0 %}"
      data-lundi="{{ contexte.lundi|date:'Y-m-d' }}" data-ancre="{{ contexte.ancre|date:'Y-m-d' }}"
      data-fuseau="{{ calendrier.fuseau }}">
     <section class="dispo-surface editeur-panneau" aria-labelledby="titre-editeur-hebdomadaire">
@@ -58,7 +59,10 @@
         <p id="editeur-erreur" class="dispo-message dispo-ton-alerte" role="status" data-editeur-erreur hidden></p>
         <p class="dispo-message" role="status" data-editeur-succes hidden></p>
         <p class="dispo-message dispo-ton-alerte" role="status" data-editeur-stockage hidden></p>
+        <p class="dispo-message dispo-ton-alerte" role="status" data-editeur-synchronisation hidden></p>
         <p class="editeur-repli">
+            <button type="button" class="dispo-bouton" data-editeur-proposer-reprise hidden>Revoir le brouillon sur la semaine à jour</button>
+            <button type="button" class="dispo-bouton" data-editeur-defaire-reprise hidden>Revenir au brouillon avant la reprise</button>
             <button type="button" class="dispo-bouton" data-editeur-reprendre hidden>Réessayer l’ouverture</button>
             <button type="button" class="dispo-bouton" data-editeur-verifier hidden>Vérifier le résultat</button>
             <button type="button" class="dispo-bouton" data-editeur-rejouer hidden>Réessayer le même enregistrement</button>
@@ -70,4 +74,12 @@
             {% endif %}
         </p>
     </section>
+    <dialog class="dispo-dialogue" data-editeur-reprise aria-labelledby="titre-reprise-editeur">
+        <h2 id="titre-reprise-editeur">Reprendre le brouillon</h2>
+        <div data-editeur-apercu-reprise></div>
+        <form method="dialog" class="editeur-commandes">
+            <button class="dispo-bouton" value="refuser" autofocus>Conserver le brouillon actuel</button>
+            <button class="dispo-bouton dispo-bouton-principal" value="accepter">Appliquer au brouillon</button>
+        </form>
+    </dialog>
 </div>

@@ -172,6 +172,7 @@ urlpatterns = [
     path("disponibilites/confirmer/", views.confirmer_disponibilite, name="confirmer_disponibilite"),
     path("api/disponibilites/brouillon/ouvrir/", brouillon_http.ouvrir, name="ouvrir_brouillon"),
     path("api/disponibilites/brouillon/preparer/", brouillon_http.preparer, name="preparer_brouillon"),
+    path("api/disponibilites/brouillon/synchroniser/", brouillon_http.synchroniser, name="synchroniser_brouillon"),
     path("api/disponibilites/brouillon/confirmer/", brouillon_http.confirmer, name="confirmer_brouillon"),
     path("api/disponibilites/brouillon/recu/", brouillon_http.consulter_recu, name="consulter_recu_brouillon"),
     path(

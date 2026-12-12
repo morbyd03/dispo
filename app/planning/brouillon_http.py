@@ -15,7 +15,7 @@ from django.utils.cache import add_never_cache_headers
 from .services.confirmation_brouillon import (
     TAILLE_CONTEXTE, TAILLE_PREUVE, ConflitBrouillon, ErreurBrouillonTechnique,
     ExpirationBrouillon, confirmer_brouillon, consulter_recu_brouillon,
-    ouvrir_brouillon, preparer_brouillon,
+    ouvrir_brouillon, preparer_brouillon, synchroniser_brouillon,
 )
 from .services.ecritures_disponibilites import ResultatDisponibilitesIncertain
 from .services.transport_brouillon import (
@@ -26,6 +26,7 @@ TAILLE_CORPS = TAILLE_CONTEXTE + TAILLE_INTENTIONS + TAILLE_PREUVE + 1024
 TAILLE_REQUETE_GET = 256
 PERIMETRE = {"profil_id", "lundi"}
 COMMANDE = PERIMETRE | {"contexte", "intentions", "operation_id"}
+SYNCHRONISATION = PERIMETRE | {"contexte", "intentions", "index", "mode"}
 LIMITES_METIER = {
     "intentions_trop_volumineuses", "trop_d_intentions", "instantane_trop_volumineux",
     "contexte_trop_volumineux", "catalogue_trop_volumineux",
@@ -198,6 +199,10 @@ def _parametres(request, champs):
                 raise ErreurRequete(f"{champ}_trop_volumineux", 413)
     if "intentions" in donnees:
         donnees["intentions"] = _lire_intentions(donnees["intentions"])
+    if "mode" in donnees and (
+        donnees["mode"] not in ("consulter", "reprendre") or type(donnees["index"]) is not int
+    ):
+        raise ErreurRequete()
     return donnees
 
 
@@ -233,6 +238,8 @@ def _serialiser_resultat(resultat):
             {**fragment, "source": str(fragment["source"]), "statut": str(fragment["statut"])}
             for fragment in jour["fragments"]
         ]
+    if "reprise" in resultat:
+        _serialiser_resultat(resultat["reprise"])
     return resultat
 
 
@@ -260,3 +267,4 @@ ouvrir = _point_entree("GET", PERIMETRE, ouvrir_brouillon)
 preparer = _point_entree("POST", COMMANDE, preparer_brouillon)
 confirmer = _point_entree("POST", COMMANDE | {"preuve"}, confirmer_brouillon)
 consulter_recu = _point_entree("GET", PERIMETRE | {"operation_id"}, consulter_recu_brouillon)
+synchroniser = _point_entree("POST", SYNCHRONISATION, synchroniser_brouillon)

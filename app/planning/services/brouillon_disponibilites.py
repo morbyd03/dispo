@@ -11,7 +11,7 @@ from .disponibilites import (
     ApercuJour, CalculateurDisponibilites, Creneau, ErreurPlan, PlanDisponibilites, _fenetres_unies,
 )
 from .temps_disponibilites import (
-    BorneCivile, ErreurTemporelle, Intervalle, intervalle_jour, resoudre_saisie_stricte,
+    BorneCivile, ErreurTemporelle, Intervalle, intervalle_jour, resoudre_saisie_stricte, vers_horaire_civil,
 )
 
 MAX_INTENTIONS = 128
@@ -393,3 +393,45 @@ def composer_brouillon(
                 statuts=getattr(erreur, "statuts", ()),
             ) from erreur
     return (effectif or rejeu).resultat()
+
+
+def reprendre_intentions(ancien, actuel, lundi, intentions, *, problemes_jours):
+    """Rejoue les préfixes sur le nouvel instantané et conserve les UUID."""
+    origine, reprise = _Rejeu(ancien, lundi), _Rejeu(actuel, lundi)
+    ajustements, actions = [], {}
+    for intention in intentions:
+        cible = getattr(intention, "cible", None)
+        jour = getattr(intention, "jour", None) or cible.jour
+        portion = origine.fragment(cible) if cible else None
+        origine.appliquer(intention)
+        ajustee = intention
+        try:
+            probleme = problemes_jours.get(jour) or (cible and problemes_jours.get(cible.jour))
+            if probleme:
+                raise ErreurPlan(probleme)
+            if portion and portion.debut_mobile:
+                ajustee = replace(intention, cible=replace(
+                    cible, intervalle=Intervalle(actuel.reference, cible.intervalle.fin),
+                ))
+            elif cible and cible.intervalle.debut < actuel.reference:
+                fin_seule = isinstance(intention, Modifier) and intention.debut is None and intention.statut_id is None
+                if not fin_seule and not getattr(intention, "immediate", False):
+                    raise ErreurPlan("debut_ecoule")
+            if isinstance(intention, Ajouter) and reprise.borne(intention.debut) < actuel.reference:
+                minute = actuel.reference.replace(second=0, microsecond=0)
+                if minute < actuel.reference:
+                    minute += timedelta(minutes=1)
+                debut = vers_horaire_civil(minute, actuel.fuseau)
+                if debut.horaire.date() != jour or reprise.borne(intention.fin, fin=True) - minute < timedelta(minutes=1):
+                    raise ErreurPlan("fragment_passe")
+                ajustee = replace(intention, debut=debut)
+            reprise.appliquer(ajustee)
+        except (ErreurPlan, ErreurTemporelle) as erreur:
+            ajustements.append({"id": str(intention.id), "jour": jour.isoformat(), "code": erreur.code})
+            continue
+        if isinstance(intention, Ajouter) and ajustee.debut != intention.debut:
+            ajustements.append({"id": str(intention.id), "jour": jour.isoformat(),
+                                "code": "debut_reporte", "debut": ajustee.debut.horaire.strftime("%H:%M"),
+                                "occurrence": ajustee.debut.occurrence})
+        actions[intention.id] = ajustee
+    return actions, ajustements

@@ -69,11 +69,188 @@ class BrouillonHTTPTests(TestCase):
         self.assertEqual(reponse.json(), {"erreur": {"code": code, **details}})
         self.assertIn("no-store", reponse["Cache-Control"])
 
+    def synchroniser(self, commande, mode="consulter", index=None):
+        corps = {cle: valeur for cle, valeur in commande.items() if cle != "operation_id"}
+        corps.update(mode=mode, index=len(corps["intentions"]) if index is None else index)
+        reponse = self.envoyer("synchroniser_brouillon", corps)
+        self.assertEqual(reponse.status_code, 200, reponse.content)
+        return reponse.json()
+
+    def test_synchronisation_independante_sans_ecriture_ni_renouvellement_session(self):
+        session = self.client.session
+        session[CLE_PERSISTANCE_SESSION] = True
+        session.save()
+        expiration = session[CLE_EXPIRATION_SESSION]
+        commande = self.commande(ajouter(str(self.ind.pk)))
+        Disponibilite.objects.create(profil=self.profil, statut=self.actif,
+                                    debut=instant("09:00", MERCREDI), fin=instant("12:00", MERCREDI))
+        self.horloge.return_value += timedelta(seconds=42, microseconds=19)
+        with CaptureQueriesContext(connection) as requetes:
+            resultat = self.synchroniser(commande)
+        self.assertEqual(resultat["reference"], self.horloge.return_value.isoformat())
+        self.assertEqual(resultat["jours_distants"], [MERCREDI.isoformat()])
+        self.assertEqual(resultat["jours"][2]["fragments"][0]["statut"], str(self.actif.pk))
+        self.assertNotIn("probleme", resultat)
+        self.assertNotIn("preuve", resultat)
+        self.assertFalse(any(q["sql"].lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE"))
+                             for q in requetes))
+        self.assertEqual(self.client.session[CLE_EXPIRATION_SESSION], expiration)
+
+    def test_aba_et_reprise_explicitement_limitee_aux_intentions_independantes(self):
+        lundi = ajouter(str(self.ind.pk))
+        mercredi = ajouter(str(self.ind.pk), jour=MERCREDI)
+        commande = self.commande(lundi, mercredi)
+        distance = self.commande(ajouter(str(self.actif.pk)))
+        preuve = self.preparer(distance)["preuve"]
+        self.assertEqual(self.envoyer("confirmer_brouillon", {**distance, "preuve": preuve}).status_code, 200)
+        cible, = self.lire().json()["jours"][0]["fragments"]
+        distance = self.commande(supprimer(cible))
+        preuve = self.preparer(distance)["preuve"]
+        self.assertEqual(self.envoyer("confirmer_brouillon", {**distance, "preuve": preuve}).status_code, 200)
+        self.assertFalse(Disponibilite.objects.exists())
+
+        resultat = self.synchroniser(commande)
+        self.assertEqual(resultat["jours_distants"], [LUNDI.isoformat()])
+        self.assertEqual(resultat["probleme"]["code"], "jour_modifie")
+        proposition = self.synchroniser(commande, "reprendre")
+        self.assertEqual(proposition["reprise"]["ajustements"], [
+            {"id": lundi["id"], "jour": LUNDI.isoformat(), "code": "jour_modifie"},
+        ])
+        self.assertEqual(proposition["reprise"]["intentions"], [mercredi])
+        self.assertEqual(proposition["reprise"]["jours_modifies"], [MERCREDI.isoformat()])
+        self.assertEqual(RecuDisponibilite.objects.count(), 2)
+        self.assertFalse(Disponibilite.objects.exists())
+        reprise = {**commande, "contexte": proposition["contexte"], "intentions": [mercredi]}
+        preuve = self.preparer(reprise)["preuve"]
+        self.assertEqual(self.envoyer("confirmer_brouillon", {**reprise, "preuve": preuve}).status_code, 200)
+        self.assertEqual(Disponibilite.objects.get().debut, instant("08:00", MERCREDI))
+
+    def test_contexte_expire_repris_par_nouveau_contexte_et_retablissement(self):
+        mercredi = ajouter(str(self.ind.pk), jour=MERCREDI)
+        with patch("django.core.signing.time.time", return_value=70000) as signature:
+            commande = self.commande(ajouter(str(self.actif.pk)), mercredi)
+            signature.return_value += semaine.DUREE_CONTEXTE + 1
+            self.assertEqual(self.synchroniser(commande)["probleme"], {"code": "contexte_expire"})
+            proposition = self.synchroniser(commande, "reprendre", index=1)
+            self.assertNotEqual(proposition["contexte"], commande["contexte"])
+            self.assertEqual(proposition["reprise"]["intentions"], commande["intentions"])
+            self.assertEqual(proposition["reprise"]["index"], 1)
+            self.assertEqual(proposition["reprise"]["jours_modifies"], [LUNDI.isoformat()])
+            self.assertEqual(self.preparer({**commande, "contexte": proposition["contexte"]})["jours_modifies"],
+                             [LUNDI.isoformat(), MERCREDI.isoformat()])
+
+    def test_jour_independant_redevient_editable_apres_reprise_avec_retablissement(self):
+        intentions = [ajouter(str(self.ind.pk)), ajouter(str(self.ind.pk), jour=MERCREDI)]
+        commande = self.commande(*intentions)
+        distante = Disponibilite.objects.create(
+            profil=self.profil, statut=self.actif, debut=instant("09:00", MARDI), fin=instant("12:00", MARDI),
+        )
+        proposition = self.synchroniser(commande, "reprendre", index=1)
+        reprise = proposition["reprise"]
+        self.assertNotEqual(proposition["contexte"], commande["contexte"])
+        self.assertEqual(reprise["intentions"], intentions)
+        self.assertEqual(reprise["index"], 1)
+        self.assertEqual(reprise["ajustements"], [])
+        self.assertEqual(reprise["jours_modifies"], [LUNDI.isoformat()])
+
+        cible, = reprise["jours"][1]["fragments"]
+        self.assertEqual(cible["source"], str(distante.pk))
+        modification = {"type": "modifier", "id": str(uuid4()), "cible": cible, "fin": ["11:30"]}
+        # Le préfixe et son rétablissement restent utilisables. La nouvelle
+        # action se réfère au fragment enregistré dans le contexte repris.
+        commande["contexte"] = proposition["contexte"]
+        self.assertEqual(self.preparer(commande)["jours_modifies"], [LUNDI.isoformat(), MERCREDI.isoformat()])
+        commande["intentions"].append(modification)
+        apercu = self.preparer(commande)
+        self.assertEqual(apercu["jours_modifies"], [LUNDI.isoformat(), MARDI.isoformat(), MERCREDI.isoformat()])
+        resultat = self.envoyer("confirmer_brouillon", {**commande, "preuve": apercu["preuve"]})
+        self.assertEqual(resultat.status_code, 200, resultat.content)
+        distante.refresh_from_db()
+        self.assertEqual(distante.fin, instant("11:30", MARDI))
+
+    def test_reprise_temporelle_explicite_revalide_les_dependances(self):
+        premiere = ajouter(str(self.actif.pk), "08:00", "12:00")
+        commande = self.commande(premiere)
+        cible, = self.preparer(commande)["jours"][0]["fragments"]
+        ordonnance = {"type": "modifier", "id": str(uuid4()), "cible": cible, "fin": ["11:30"]}
+        mercredi = ajouter(str(self.ind.pk), jour=MERCREDI)
+        commande["intentions"] += [ordonnance, mercredi]
+        self.horloge.return_value = instant("09:00") + timedelta(microseconds=459321)
+        self.client.force_login(self.profil.utilisateur)
+        self.assertEqual(self.synchroniser(commande)["probleme"]["code"], "brouillon_devenu_passe")
+        proposition = self.synchroniser(commande, "reprendre")
+        reprise = proposition["reprise"]
+        self.assertEqual([a["code"] for a in reprise["ajustements"]], [
+            "debut_reporte", "reference_fragment_invalide",
+        ])
+        self.assertEqual(reprise["intentions"][0]["debut"], ["09:01"])
+        self.assertEqual(reprise["intentions"][1], mercredi)
+        self.assertEqual(self.preparer({**commande, "contexte": proposition["contexte"],
+                                       "intentions": reprise["intentions"]})["jours_modifies"],
+                         [LUNDI.isoformat(), MERCREDI.isoformat()])
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_synchronisation_apres_changement_de_statut_et_revocation(self):
+        droit = cat.DISPONIBILITES_AUTRUI
+        donner(self.profil, droit)
+        ouverture = self.lire(profil_id=str(self.autre.pk)).json()
+        commande = {**self.perimetre, "profil_id": str(self.autre.pk), "contexte": ouverture["contexte"],
+                    "intentions": [ajouter(str(self.actif.pk)), ajouter(str(self.ind.pk), jour=MERCREDI)]}
+        StatutDisponibilite.objects.filter(pk=self.actif.pk).update(version=uuid4(), libelle="Nouveau statut")
+        resultat = self.synchroniser(commande)
+        self.assertEqual(resultat["probleme"]["code"], "statut_modifie")
+        self.assertIn("Nouveau statut", [s["libelle"] for s in resultat["statuts"]])
+        reprise = self.synchroniser(commande, "reprendre")["reprise"]
+        self.assertEqual(reprise["intentions"], commande["intentions"][1:])
+        self.assertEqual(reprise["ajustements"][0]["code"], "statut_modifie")
+        self.profil.utilisateur.user_permissions.clear()
+        for mode in ("consulter", "reprendre"):
+            self.verifier_erreur(self.envoyer("synchroniser_brouillon", {**commande, "index": 2, "mode": mode}),
+                                 403, "acces_refuse")
+
+    def test_reprise_preserve_les_intentions_immediates_et_leurs_dependances(self):
+        ligne, commande, cible = self.commande_entamee()
+        commande["intentions"] = [{"type": "modifier", "id": str(uuid4()), "cible": cible,
+                                  "statut": str(self.ind.pk), "immediate": True}]
+        fragment = self.preparer(commande)["jours"][0]["fragments"][-1]
+        fragment.pop("debut_mobile")
+        commande["intentions"].append({"type": "modifier", "id": str(uuid4()), "cible": fragment, "fin": ["17:37"]})
+        self.horloge.return_value += timedelta(minutes=3, seconds=17, microseconds=77)
+        proposition = self.synchroniser(commande, "reprendre")
+        reprise = proposition["reprise"]
+        self.assertEqual(reprise["ajustements"], [])
+        self.assertTrue(reprise["intentions"][0]["immediate"])
+        self.assertEqual(reprise["intentions"][1]["cible"]["debut"], proposition["reference"])
+        commande.update(contexte=proposition["contexte"], intentions=reprise["intentions"])
+        preuve = self.preparer(commande)["preuve"]
+        self.horloge.return_value += timedelta(seconds=29, microseconds=31)
+        self.assertEqual(self.envoyer("confirmer_brouillon", {**commande, "preuve": preuve}).status_code, 200)
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, self.horloge.return_value)
+        futur = Disponibilite.objects.get(statut=self.ind)
+        self.assertEqual((futur.debut, futur.fin), (self.horloge.return_value, instant("17:37")))
+
+    def test_reprise_temporelle_conserve_occurrence_en_heure_repetee(self):
+        dimanche = datetime(2026, 10, 25).date()
+        self.horloge.return_value = instant("00:00", dimanche)
+        self.client.force_login(self.profil.utilisateur)
+        self.perimetre["lundi"] = (dimanche - timedelta(days=6)).isoformat()
+        commande = self.commande({**ajouter(str(self.ind.pk), jour=dimanche),
+                                  "debut": ["02:15", 1], "fin": ["02:45", 2]})
+        self.horloge.return_value = instant("02:30", dimanche, occurrence=1) + timedelta(seconds=29, microseconds=87)
+        proposition = self.synchroniser(commande, "reprendre")
+        reprise = proposition["reprise"]
+        self.assertEqual(reprise["intentions"][0]["debut"], ["02:31", 1])
+        fragment, = reprise["jours"][6]["fragments"]
+        self.assertEqual(fragment["debut"], instant("02:31", dimanche, occurrence=1).isoformat())
+        self.assertEqual(fragment["fin"], instant("02:45", dimanche, occurrence=2).isoformat())
+
     def test_authentification_methodes_et_csrf(self):
         anonyme = Client(enforce_csrf_checks=True)
         self.verifier_erreur(self.lire(client=anonyme), 401, "authentification_requise")
         for route, methode in (("ouvrir_brouillon", "GET"), ("consulter_recu_brouillon", "GET"),
-                               ("preparer_brouillon", "POST"), ("confirmer_brouillon", "POST")):
+                               ("preparer_brouillon", "POST"), ("synchroniser_brouillon", "POST"),
+                               ("confirmer_brouillon", "POST")):
             url = reverse(route)
             with self.subTest(route=route):
                 reponse = self.client.generic("PUT", url, secure=True)

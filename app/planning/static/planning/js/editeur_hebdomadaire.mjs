@@ -5,6 +5,9 @@ import {
 import {
     cleBrouillon, ecrireBrouillon, interrogerConfirmation, lireBrouillon, purgerBrouillonsCible,
 } from "./cycle_brouillon.mjs";
+import {
+    concilierJours, horlogeHebdomadaire, joursDesIntentions, synchronisationPeriodique, synchroniserBrouillon,
+} from "./synchronisation_hebdomadaire.mjs";
 
 export {cleFragment, comparerInstantsUtc};
 
@@ -15,13 +18,15 @@ export function etatFragment(fragment, reference) {
     return comparerInstantsUtc(fragment.debut, reference) < 0 ? "entame" : "futur";
 }
 
-export async function ouvrirSemaine(configuration, dates, interaction, fetcher = fetch) {
+export async function ouvrirSemaine(configuration, dates, interaction, fetcher = fetch, signal) {
     const destination = new URL(configuration.ouverture, configuration.origine);
     destination.search = new URLSearchParams({profil_id: configuration.profil, lundi: configuration.lundi});
     const headers = {Accept: "application/json"};
     if (interaction) headers["X-Dispo-Activite"] = "utilisateur";
+    const delai = AbortSignal.timeout(30_000);
     const reponse = await fetcher(destination, {
-        headers, mode: "same-origin", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(30_000),
+        headers, mode: "same-origin", cache: "no-store", redirect: "error",
+        signal: signal ? AbortSignal.any([signal, delai]) : delai,
     });
     if (!reponse.ok) {
         const message = {
@@ -39,7 +44,7 @@ export async function ouvrirSemaine(configuration, dates, interaction, fetcher =
         typeof donnees.contexte !== "string" || !donnees.contexte || !estInstant(donnees.reference)) {
         throw new Error("Semaine inattendue.");
     }
-    return {contexte: donnees.contexte, reference: donnees.reference, ...lireProjection(donnees, dates)};
+    return {contexte: donnees.contexte, reference: donnees.reference, statuts: donnees.statuts, ...lireProjection(donnees, dates)};
 }
 
 export function heureSurPiste(clientX, clientY, piste, zone, occurrenceSegment) {
@@ -57,10 +62,15 @@ const jourUTC = jour => new Date(jour + "T00:00:00Z");
 const clicSimple = e => !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
 
 function selectionDeFragment(element, jour, instantane) {
-    const {creneau, statut, portionDebut, portionFin} = element.dataset;
-    const cle = cleFragment({source: creneau, jour, debut: portionDebut, fin: portionFin, statut});
-    return instantane?.fragments.get(cle);
+    return instantane?.fragments.get(cleSegment(element, jour));
 }
+
+function cleSegment(element, jour) {
+    const {creneau, statut, portionDebut, portionFin} = element.dataset;
+    return cleFragment({source: creneau, jour, debut: portionDebut, fin: portionFin, statut});
+}
+
+const signatureJour = (visible, cles) => JSON.stringify([visible, [...new Set(cles)].sort()]);
 
 function actualiserNavigation(page, ancien, jour) {
     const liens = page.querySelectorAll(
@@ -98,6 +108,7 @@ function monterEditeur(panneau) {
     const cadres = new Map([...semaine.querySelectorAll("[data-editeur-jour]")].map(ligne => [ligne.dataset.editeurJour, {
         ligne, bouton: ligne.querySelector("[data-editeur-choix-jour]"),
         repere: ligne.querySelector("[data-editeur-repere]"),
+        maintenant: ligne.querySelector("[data-editeur-maintenant]"),
         fragments: [...ligne.querySelectorAll("[data-editeur-fragment]")],
         piste: ligne.querySelector(".frise-piste"),
         conteneur: ligne.querySelector(".frise-disponibilites"),
@@ -114,10 +125,18 @@ function monterEditeur(panneau) {
     const succes = panneau.querySelector("[data-editeur-succes]");
     const stockage = panneau.querySelector("[data-editeur-stockage]");
     const dialogueDepart = page.querySelector("[data-editeur-depart]");
+    const etatSynchronisation = panneau.querySelector("[data-editeur-synchronisation]");
+    const proposerReprise = panneau.querySelector("[data-editeur-proposer-reprise]");
+    const defaireReprise = panneau.querySelector("[data-editeur-defaire-reprise]");
+    const dialogueReprise = panneau.querySelector("[data-editeur-reprise]");
     const classique = panneau.querySelector("[data-editeur-classique]");
     const detailStatut = panneau.querySelector("[data-editeur-statut-detail]");
-    const statuts = [...panneau.querySelectorAll("[data-editeur-statut]")];
+    const palette = panneau.querySelector(".editeur-statuts");
+    const statuts = [...palette.querySelectorAll("[data-editeur-statut]")];
     const configuration = {...panneau.dataset, origine: window.location.origin, compte: document.body.dataset.compteBrouillon};
+    const formatLecture = new Intl.DateTimeFormat("fr-FR", {
+        dateStyle: "short", timeStyle: "short", timeZone: configuration.fuseau,
+    });
     configuration.csrf = panneau.querySelector("[name=csrfmiddlewaretoken]").value;
     const commandes = Object.fromEntries(["ajouter", "inserer", "supprimer", "annuler", "retablir", "vider", "enregistrer"]
         .map(nom => [nom, page.querySelector(`[data-editeur-${nom}]`)]));
@@ -135,29 +154,53 @@ function monterEditeur(panneau) {
     const ind = panneau.querySelector("[data-statut-systeme]")?.dataset.editeurStatut;
     const ancreInitiale = configuration.ancre;
     let selection = {jour: ancreInitiale, heure: null, element: null, fragment: null};
-    let instantane, etatPage, historique, chargement, erreurOuverture, decalageVisible;
+    let instantane, historique, chargement, erreurOuverture, decalageVisible;
     let messageAction = "", revisionSelection = 0, geste, ignorerClic = false, saisie;
     const lecture = lireBrouillon(configuration);
     let aRestaurer = lecture.etat, confirmation = aRestaurer?.confirmation;
+    let reprisePrecedente = aRestaurer?.reprisePrecedente;
     let sauvegardeIllisible = lecture.illisible;
     let occupation = false, departAutorise = false, navigation, contexteExpire, reconciliation;
+    let distant, projectionVisible, problemeSynchro, repriseProposee, horsLigne = false, temporaliteAffichee;
+    let derniereLecture, derniereReception;
+    let statutsRendus = new Set();
+    const horloge = horlogeHebdomadaire();
     const axes = new Map();
-    const projection = () => historique?.courant.projection;
+    const projection = () => projectionVisible ?? historique?.courant.projection;
+    const referenceCourante = () => horloge.lire() ?? instantane?.reference;
+    const joursActifs = () => joursDesIntentions(historique?.courant.intentions ?? []);
+    const jourDistant = jour => distant?.jours_distants?.includes(jour);
+    for (const [jour, cadre] of cadres) {
+        cadre.signatureInitiale = signatureJour(!cadre.ligne.hasAttribute("data-editeur-lecture-restreinte"),
+            cadre.fragments.map(element => cleSegment(element, jour)));
+        cadre.statutsInitiaux = cadre.fragments.map(element => element.dataset.statut);
+    }
+    const contexteSelectionPerime = () => selection.fragment &&
+        etatFragment(selection.fragment, instantane.reference) === "futur" &&
+        etatFragment(selection.fragment, referenceCourante()) === "entame" &&
+        !projection()?.debutsMobiles.has(cleFragment(selection.fragment));
     const bloque = () => Boolean(occupation || confirmation || aRestaurer || sauvegardeIllisible || semaine.hidden || reconciliation);
-    const brouillonOuvert = () => Boolean(aRestaurer || sauvegardeIllisible || confirmation || saisie ||
+    const brouillonOuvert = () => Boolean(aRestaurer || sauvegardeIllisible || confirmation || saisie || reprisePrecedente ||
         historique?.precedent || historique?.suivant || historique?.attente);
-    const etatSelection = fragment => projection()?.debutsMobiles.has(cleFragment(fragment))
-        ? "entame" : etatFragment(fragment, instantane.reference);
-    const selectionEditable = () => !bloque() && selection.fragment && etatSelection(selection.fragment) !== "passe";
+    const etatSelection = fragment => {
+        const etat = etatFragment(fragment, referenceCourante());
+        return etat === "futur" && projection()?.debutsMobiles.has(cleFragment(fragment)) ? "entame" : etat;
+    };
+    const selectionEditable = () => !bloque() && projection()?.jours.get(selection.jour)?.visible &&
+        !jourDistant(selection.jour) && !contexteSelectionPerime() &&
+        selection.fragment && etatSelection(selection.fragment) !== "passe";
     const debutEditable = () => selectionEditable() && etatSelection(selection.fragment) === "futur";
-    const peutEnregistrer = () => !bloque() && historique?.precedent && !historique.attente && !saisie && !geste;
+    const conflitActif = () => [...joursActifs()].some(jourDistant);
+    const peutEnregistrer = () => !bloque() && !horsLigne && !problemeSynchro && !conflitActif() &&
+        historique?.precedent && !historique.attente && !saisie && !geste;
     const actionImmediate = () => etatSelection(selection.fragment) === "entame" ? {immediate: true} : {};
     const jourEditable = () => {
         const jour = projection()?.jours.get(selection.jour);
-        return jour?.visible && jour.intervalle && comparerInstantsUtc(jour.intervalle[1], instantane.reference) > 0;
+        return !jourDistant(selection.jour) && jour?.visible && jour.intervalle &&
+            comparerInstantsUtc(jour.intervalle[1], referenceCourante()) > 0;
     };
     const placement = insertion => jourEditable() && proposerAjout(
-        projection().jours.get(selection.jour), axes.get(selection.jour), instantane.reference, selection, insertion,
+        projection().jours.get(selection.jour), axes.get(selection.jour), referenceCourante(), selection, insertion,
     );
     const depart = evenement => {
         if (departAutorise) return;
@@ -205,7 +248,7 @@ function monterEditeur(panneau) {
             ...historique.persistance, contexte: instantane.contexte, reference: instantane.reference,
             selection: {jour: selection.jour, heure: selection.heure, fragment: selection.fragment},
             saisie: saisie && {valeurs: saisie.valeurs, masquer: saisie.masquer, refusee: saisie.refusee},
-            confirmation,
+            confirmation, reprisePrecedente: confirmation ? undefined : reprisePrecedente,
         });
         const ecrit = ecrireBrouillon(configuration, etat);
         stockage.hidden = ecrit;
@@ -251,6 +294,9 @@ function monterEditeur(panneau) {
     function projeterSaisie(interaction) {
         if (!saisie || historique.attente) return;
         const {bornes: valeurs, intention, incoherente, invalide} = saisie.evaluation;
+        if (!selectionEditable() || intention.debut && !debutEditable()) {
+            return signaler("Le créneau a évolué. La saisie horaire est conservée.");
+        }
         for (const [nom, valeur] of Object.entries(valeurs)) {
             if (!valeur.erreur && saisie.valeurs[nom]) {
                 saisie.valeurs[nom].texte = valeur.texte = afficherHeure(valeur.minute);
@@ -275,33 +321,64 @@ function monterEditeur(panneau) {
     }
 
     function abandonnerSaisie() {
-        if (!saisie) return;
-        historique.annulerProjection();
+        if (!saisie && !aRestaurer?.saisie) return;
+        historique?.annulerProjection();
+        if (aRestaurer) delete aRestaurer.saisie;
         saisie = null;
+        if (historique) rafraichirAffichage();
         persister();
         signaler("");
     }
 
     function afficher() {
-        const {jour, element, fragment, heure} = selection;
+        const {jour, element, heure} = selection;
+        const fragment = projection()?.jours.get(jour)?.visible ? selection.fragment : null;
         const etatTemporel = fragment && etatSelection(fragment);
         const modifiable = Boolean(fragment && etatTemporel !== "passe");
+        const editable = selectionEditable();
         const toutFutur = modifiable && etatTemporel === "futur";
+        const conflits = joursActifs();
         for (const [date, cadre] of cadres) {
             const actif = date === jour;
+            const conflit = conflits.has(date) && jourDistant(date) || problemeSynchro?.jour === date &&
+                ["jour_modifie", "reference_modifiee"].includes(problemeSynchro.code);
+            cadre.ligne.toggleAttribute("data-editeur-conflit", Boolean(conflit));
+            const indication = cadre.ligne.querySelector("[data-editeur-conflit-jour]");
+            indication.hidden = !conflit;
+            const intervalle = projection()?.jours.get(date)?.intervalle;
+            if (intervalle) {
+                const ref = referenceCourante();
+                const passe = comparerInstantsUtc(intervalle[1], ref) <= 0;
+                const aujourdhui = !passe && comparerInstantsUtc(intervalle[0], ref) <= 0;
+                cadre.ligne.classList.toggle("frise-passee", passe);
+                cadre.ligne.classList.toggle("frise-aujourdhui", aujourdhui);
+                const titre = cadre.bouton.parentElement;
+                if (aujourdhui) titre.setAttribute("aria-current", "date");
+                else titre.removeAttribute("aria-current");
+                titre.querySelector("[data-editeur-aujourdhui]").hidden = !aujourdhui;
+                if (cadre.maintenant) {
+                    const repere = aujourdhui && axes.get(date)?.repere(positionInstant(ref));
+                    cadre.maintenant.hidden = !repere;
+                    if (repere) {
+                        cadre.maintenant.style.setProperty("--position-maintenant", repere.minute / 14.4 + "%");
+                        cadre.maintenant.dataset.occurrence = repere.occurrence ?? "";
+                        cadre.maintenant.title = "Heure actuelle · " + afficherHeure(Math.floor(repere.minute));
+                    }
+                }
+            }
             cadre.ligne.classList.toggle("frise-selectionnee", actif);
             cadre.bouton.setAttribute("aria-pressed", String(actif));
             cadre.ligne.querySelector(".frise-ancre").hidden = !actif || cadre.ligne.classList.contains("frise-aujourdhui");
             for (const segment of cadre.fragments) {
                 const choisi = Boolean(actif && fragment && selectionDeFragment(segment, jour, projection()) === fragment);
                 segment.toggleAttribute("data-editeur-selectionne", choisi);
-                segment.toggleAttribute("data-editeur-futur", choisi && toutFutur && !bloque());
+                segment.toggleAttribute("data-editeur-futur", choisi && toutFutur && editable);
                 segment.toggleAttribute("data-editeur-borne-masquee", choisi && Boolean(saisie?.masquer));
                 const {debutUtc, finUtc} = segment.dataset;
                 segment.toggleAttribute("data-editeur-bord-debut",
-                    choisi && toutFutur && !bloque() && Boolean(debutUtc) && comparerInstantsUtc(fragment.debut, debutUtc) === 0);
+                    choisi && toutFutur && editable && Boolean(debutUtc) && comparerInstantsUtc(fragment.debut, debutUtc) === 0);
                 segment.toggleAttribute("data-editeur-bord-fin",
-                    choisi && modifiable && !bloque() && Boolean(finUtc) && comparerInstantsUtc(fragment.fin, finUtc) === 0);
+                    choisi && editable && Boolean(finUtc) && comparerInstantsUtc(fragment.fin, finUtc) === 0);
                 if (segment.matches('button, [role="button"]')) segment.setAttribute("aria-pressed", String(choisi));
                 if (segment.matches("a")) {
                     if (choisi) segment.setAttribute("aria-current", "true");
@@ -332,13 +409,13 @@ function monterEditeur(panneau) {
         ].filter(Boolean).join(" · ");
         champs.hidden = !fragment;
         if (fragment) {
-            afficherBorne("debut", toutFutur && !bloque() && !historique.attente);
-            afficherBorne("fin", modifiable && !bloque() && !historique.attente);
+            afficherBorne("debut", toutFutur && editable && !historique.attente);
+            afficherBorne("fin", editable && !historique.attente);
             detailStatut.textContent = statut?.getAttribute("aria-label") ?? "Statut indisponible";
             for (const choix of statuts) {
                 choix.setAttribute("aria-pressed", String(choix === statut));
                 choix.hidden = choix.dataset.actif !== "true" && choix !== statut;
-                choix.disabled = bloque() || !modifiable || historique.attente || Boolean(saisie) ||
+                choix.disabled = !editable || historique.attente || Boolean(saisie) ||
                     choix === statut || choix.dataset.actif !== "true";
             }
         }
@@ -352,12 +429,12 @@ function monterEditeur(panneau) {
         const saisieEnCours = Boolean(saisie);
         commandes.ajouter.disabled = bloque() || saisieEnCours || attente || !ind || !placement(false);
         commandes.inserer.disabled = bloque() || saisieEnCours || attente || !ind || !heure || !placement(true);
-        commandes.supprimer.disabled = bloque() || saisieEnCours || attente || !modifiable;
+        commandes.supprimer.disabled = saisieEnCours || attente || !editable;
         commandes.annuler.disabled = bloque() || saisieEnCours || (!attente && !historique?.precedent);
         commandes.retablir.disabled = bloque() || saisieEnCours || attente || !historique?.suivant;
         commandes.enregistrer.disabled = !peutEnregistrer();
-        abandonSaisie.hidden = !saisieEnCours || bloque();
-        const evaluation = saisie?.evaluation;
+        abandonSaisie.hidden = !saisieEnCours && !aRestaurer?.saisie || occupation || Boolean(confirmation);
+        const evaluation = fragment ? saisie?.evaluation : null;
         const indication = evaluation?.incoherente ? "Le début doit précéder la fin. Les horaires saisis sont conservés."
             : evaluation?.bornes.debut.erreur || evaluation?.bornes.fin.erreur || "";
         if (indicationSaisie.textContent !== indication) indicationSaisie.textContent = indication;
@@ -377,6 +454,21 @@ function monterEditeur(panneau) {
         reprendre.hidden = !erreurOuverture?.reprendre && !sauvegardeIllisible;
         verifier.hidden = rejouer.hidden = !confirmation;
         verifier.disabled = rejouer.disabled = occupation;
+        const enConflit = conflitActif();
+        const messageSynchro = horsLigne ? derniereLecture
+            ? "Actualisation indisponible. Le dernier état connu date du " + formatLecture.format(new Date(derniereLecture)) + "."
+            : "Actualisation indisponible."
+            : enConflit ? "Une journée du brouillon a changé sur le serveur. Revoyez les modifications avant d’enregistrer."
+            : problemeSynchro ? messageServeur(problemeSynchro)
+            : jourDistant(jour) ? "Cette journée a été actualisée. Revoyez le brouillon pour pouvoir la modifier."
+            : contexteSelectionPerime() ? "Ce créneau a commencé. Actualisez le contexte avant de le modifier." : "";
+        etatSynchronisation.hidden = !messageSynchro;
+        if (etatSynchronisation.textContent !== messageSynchro) etatSynchronisation.textContent = messageSynchro;
+        proposerReprise.hidden = !instantane && !aRestaurer || Boolean(confirmation) ||
+            !(aRestaurer || enConflit || problemeSynchro || jourDistant(jour) || contexteSelectionPerime());
+        proposerReprise.disabled = occupation || attente || Boolean(saisie || aRestaurer?.saisie) || horsLigne || semaine.hidden;
+        defaireReprise.hidden = !reprisePrecedente || Boolean(aRestaurer || confirmation);
+        defaireReprise.disabled = occupation || attente || Boolean(saisie);
     }
 
     function choisir(jour, heure = null, element = null) {
@@ -426,7 +518,8 @@ function monterEditeur(panneau) {
                 if ([401, 403].includes(resultat.statut)) semaine.hidden = true;
             }
             else {
-                etatPage ??= resultat;
+                reglerHorloge(resultat.reference);
+                actualiserCatalogue(resultat.statuts);
                 semaine.hidden = false;
                 for (const [jour, donnees] of resultat.jours) {
                     if (donnees.intervalle) axes.set(jour, axeCivil(jour, donnees.intervalle, configuration.fuseau));
@@ -435,6 +528,7 @@ function monterEditeur(panneau) {
                 else {
                     instantane = resultat;
                     historique = historiqueBrouillon(resultat);
+                    rendreProjection();
                 }
             }
         } catch {
@@ -455,6 +549,240 @@ function monterEditeur(panneau) {
             afficher();
         }
     }
+
+    function etatASynchroniser() {
+        return aRestaurer ?? (instantane && {contexte: instantane.contexte, ...historique.persistance});
+    }
+
+    function reglerHorloge(reference, recu = performance.now()) {
+        derniereLecture = reference;
+        derniereReception = recu;
+        horloge.regler(reference, recu);
+    }
+
+    function remplacerInstantane(frais, reprise, recu) {
+        instantane = frais;
+        for (const [jour, vue] of frais.jours) {
+            if (vue.intervalle) axes.set(jour, axeCivil(jour, vue.intervalle, configuration.fuseau));
+        }
+        historique = historiqueBrouillon(frais, reprise, reprise?.projection);
+        distant = projectionVisible = problemeSynchro = null;
+        reglerHorloge(frais.reference, recu);
+    }
+
+    function actualiserCatalogue(donnees) {
+        if (!Array.isArray(donnees)) return;
+        const presents = new Set();
+        for (const statut of donnees) {
+            presents.add(statut.id);
+            let tuile = catalogue.get(statut.id);
+            if (!tuile) {
+                tuile = document.createElement("button");
+                tuile.type = "button";
+                tuile.className = "editeur-choix-statut";
+                tuile.dataset.editeurStatut = statut.id;
+                tuile.append(document.createElement("span"));
+                palette.append(tuile);
+                statuts.push(tuile);
+                catalogue.set(statut.id, tuile);
+            }
+            const libelle = statut.code + " · " + statut.libelle + (statut.actif ? "" : " · Archivé") +
+                (statut.mobilisable ? "" : " · Non mobilisable") + (statut.systeme ? " · Statut système" : "");
+            if (tuile.getAttribute("aria-label") === libelle &&
+                tuile.style.getPropertyValue("--couleur-statut").trim() === statut.couleur &&
+                tuile.style.getPropertyValue("--texte-statut").trim() === statut.texte) continue;
+            tuile.dataset.actif = String(statut.actif);
+            tuile.dataset.mobilisable = String(statut.mobilisable);
+            tuile.setAttribute("aria-label", libelle);
+            tuile.title = statut.libelle;
+            tuile.firstElementChild.textContent = statut.code;
+            tuile.style.setProperty("--couleur-statut", statut.couleur);
+            tuile.style.setProperty("--texte-statut", statut.texte);
+            statutsRendus.add(statut.id);
+        }
+        for (const [id, tuile] of catalogue) {
+            if (!presents.has(id)) tuile.dataset.actif = "false";
+        }
+    }
+
+    function rafraichirAffichage() {
+        const ancienneSelection = selection.fragment;
+        const focus = document.activeElement?.closest("[data-editeur-fragment]");
+        rendreProjection();
+        if (ancienneSelection) {
+            const fragment = projection().fragments.get(cleFragment(ancienneSelection));
+            if (fragment || !saisie) selection.fragment = fragment ?? null;
+            selection.element = fragment && cadres.get(fragment.jour).fragments.find(
+                element => selectionDeFragment(element, fragment.jour, projection()) === fragment,
+            );
+        }
+        if (focus && !focus.isConnected) {
+            (selection.element ?? cadres.get(selection.jour).bouton).focus({preventScroll: true});
+        }
+        afficher();
+    }
+
+    const surveillance = synchronisationPeriodique({
+        disponible: () => !document.hidden && !formatMobile.matches && navigator.onLine &&
+            !chargement && !occupation && !historique?.attente && !geste && !confirmation &&
+            !departAutorise && !semaine.hidden && !dialogueReprise.open && Boolean(instantane || aRestaurer),
+        lire: signal => {
+            const dates = [...cadres.keys()];
+            return brouillonOuvert() && etatASynchroniser()
+                ? synchroniserBrouillon(configuration, dates, etatASynchroniser(), "consulter", signal)
+                : ouvrirSemaine(configuration, dates, false, fetch, signal);
+        },
+        appliquer: resultat => {
+            if (resultat.statut === 401 || resultat.statut === 403 ||
+                resultat.code === "contexte_securite_modifie") {
+                gererErreur({...resultat, code: resultat.code ?? (resultat.statut === 403 ? "acces_refuse" : undefined)});
+                return afficher();
+            }
+            if (!resultat.jours) {
+                if (resultat.statut === 409) {
+                    problemeSynchro = resultat;
+                } else horsLigne = true;
+                return afficher();
+            }
+            horsLigne = false;
+            reglerHorloge(resultat.reference);
+            actualiserCatalogue(resultat.statuts);
+            problemeSynchro = resultat.probleme;
+            if (!brouillonOuvert()) remplacerInstantane(resultat);
+            else distant = resultat;
+            if (historique) rafraichirAffichage();
+            else afficher();
+        },
+        echec: () => {
+            horsLigne = true;
+            afficher();
+        },
+    });
+
+    function afficherProposition(frais, brouillon) {
+        const apercu = dialogueReprise.querySelector("[data-editeur-apercu-reprise]");
+        const {reprise} = frais;
+        const texte = document.createElement("p");
+        texte.textContent = reprise.ajustements.length
+            ? "Vérifiez les modifications proposées et l’aperçu avant de les appliquer au brouillon."
+            : "Les intentions sont compatibles avec la semaine à jour.";
+        const liste = document.createElement("ul");
+        for (const ajustement of reprise.ajustements) {
+            const ligne = document.createElement("li");
+            const position = brouillon.intentions.findIndex(i => i.id === ajustement.id) + 1;
+            const jour = formatJour.format(jourUTC(ajustement.jour));
+            const occurrence = ajustement.occurrence ? " · " + ajustement.occurrence + "ᵉ occurrence" : "";
+            const action = brouillon.intentions[position - 1];
+            const libelle = {ajouter: "Ajout", modifier: "Modification", supprimer: "Suppression", deplacer: "Déplacement"};
+            const raison = {
+                jour_modifie: "journée modifiée à distance",
+                reference_fragment_invalide: "fragment de référence modifié ou action précédente écartée",
+                fragment_passe: "plage entièrement passée ou trop courte",
+                statut_modifie: "statut modifié",
+            }[ajustement.code] ?? "action incompatible avec l’heure ou les données courantes";
+            ligne.textContent = ajustement.code === "debut_reporte"
+                ? `${jour} · Début de l’ajout reporté à ${ajustement.debut}${occurrence}`
+                : `${jour} · ${libelle[action?.type] ?? "Action"} ${position} à retirer (${raison})`;
+            liste.append(ligne);
+        }
+        apercu.replaceChildren(texte);
+        if (liste.childElementCount) apercu.append(liste);
+        const jours = new Set([...reprise.projection.modifies, ...reprise.ajustements.map(a => a.jour)]);
+        for (const jour of jours) {
+            const vue = reprise.projection.jours.get(jour);
+            if (!vue.visible) continue;
+            const titre = document.createElement("h3");
+            titre.textContent = formatJour.format(jourUTC(jour));
+            const liste = document.createElement("ul");
+            const axe = axeCivil(jour, vue.intervalle, configuration.fuseau);
+            for (const fragment of vue.fragments) {
+                const ligne = document.createElement("li");
+                const statut = catalogue.get(fragment.statut)?.getAttribute("aria-label") ?? "Statut indisponible";
+                ligne.textContent = `${libelleBorne(axe, positionInstant(fragment.debut))} – ${libelleBorne(axe, positionInstant(fragment.fin))} · ${statut}`;
+                liste.append(ligne);
+            }
+            if (liste.childElementCount) apercu.append(titre, liste);
+            else {
+                const ligne = document.createElement("p");
+                ligne.textContent = "Non renseigné";
+                apercu.append(titre, ligne);
+            }
+        }
+    }
+
+    async function proposerAdaptation(interaction) {
+        if (proposerReprise.disabled || confirmation) return;
+        const brouillon = etatASynchroniser();
+        if (!brouillon) return;
+        surveillance.interrompre();
+        occupation = true;
+        signaler("Vérification de la reprise…");
+        try {
+            const enAttente = brouillon.actionEnAttente && !brouillon.saisie;
+            const demande = enAttente ? {...brouillon, index: brouillon.index + 1,
+                intentions: [...brouillon.intentions.slice(0, brouillon.index), brouillon.actionEnAttente]} : brouillon;
+            const frais = await synchroniserBrouillon(configuration, [...cadres.keys()], demande, "reprendre", undefined, interaction);
+            if (frais.code) {
+                gererErreur(frais);
+                return signaler(messageServeur(frais));
+            }
+            if (!demande.intentions.length && !aRestaurer) {
+                remplacerInstantane(frais);
+                rafraichirAffichage();
+                return signaler("");
+            }
+            repriseProposee = {frais, recu: performance.now()};
+            afficherProposition(frais, demande);
+            dialogueReprise.returnValue = "";
+            dialogueReprise.showModal();
+            signaler("");
+        } catch {
+            signaler("La reprise n’a pas pu être préparée. Le brouillon est conservé.");
+        } finally {
+            occupation = false;
+            afficher();
+        }
+    }
+
+    proposerReprise.addEventListener("click", evenement => proposerAdaptation(evenement.isTrusted));
+    dialogueReprise.addEventListener("close", () => {
+        const proposition = repriseProposee;
+        repriseProposee = null;
+        if (dialogueReprise.returnValue !== "accepter" || !proposition) return;
+        const {frais, recu} = proposition;
+        const precedent = etatASynchroniser();
+        const {contexte, intentions, index, actionEnAttente} = precedent;
+        reprisePrecedente = {contexte, intentions, index, actionEnAttente,
+            reference: precedent.reference ?? instantane.reference,
+            selection: aRestaurer?.selection ?? {jour: selection.jour, heure: selection.heure, fragment: selection.fragment}};
+        const repere = aRestaurer?.selection;
+        if (cadres.has(repere?.jour)) {
+            const ancien = selection.jour;
+            selection = {jour: repere.jour, heure: repere.heure, fragment: repere.fragment, element: null};
+            if (ancien !== repere.jour) {
+                actualiserNavigation(page, ancien, repere.jour);
+                mini.dispatchEvent(new CustomEvent("calendrier:ancre", {detail: repere.jour}));
+            }
+        }
+        aRestaurer = null;
+        contexteExpire = false;
+        erreurOuverture = null;
+        remplacerInstantane(frais, frais.reprise, recu);
+        actualiserCatalogue(frais.statuts);
+        rafraichirAffichage();
+        persister();
+        signaler("Brouillon repris.");
+        surveillance.consulter();
+    });
+    defaireReprise.addEventListener("click", () => {
+        if (!reprisePrecedente || defaireReprise.disabled ||
+            !window.confirm("Revenir au brouillon avant la reprise et abandonner les actions ajoutées depuis ?")) return;
+        surveillance.interrompre();
+        aRestaurer = reprisePrecedente;
+        reprisePrecedente = null;
+        persister();
+        charger(false);
+    });
 
     async function preparer(intentions, interaction, signal, operation, contexte = instantane.contexte, base = instantane) {
         if (intentions.length > 128) return {code: "trop_d_intentions"};
@@ -504,6 +832,10 @@ function monterEditeur(panneau) {
             return;
         }
         instantane = {...base.projection, contexte, reference: base.reference};
+        const joursDistants = [...frais.jours].filter(([jour, vue]) =>
+            JSON.stringify(vue.fragments.map(cleFragment)) !==
+            JSON.stringify(base.projection.jours.get(jour).fragments.map(cleFragment))).map(([jour]) => jour);
+        distant = {...frais, jours_distants: joursDistants};
         historique = reprise
             ? historiqueBrouillon(instantane, {intentions: [...intentions.slice(0, index), action], index: index + 1}, reprise.projection)
             : historiqueBrouillon(instantane, sauvegarde, courant.projection);
@@ -553,9 +885,15 @@ function monterEditeur(panneau) {
 
     function creerSegment(fragment, segment, axe, provisoire) {
         const tuile = catalogue.get(fragment.statut);
-        const bloc = document.createElement(segment ? "span" : "button");
+        const classique = !provisoire && etatFragment(fragment, referenceCourante()) !== "passe";
+        const bloc = document.createElement(classique ? "a" : segment ? "span" : "button");
         bloc.tabIndex = 0;
-        if (!segment) bloc.type = "button";
+        if (classique) {
+            const url = new URL(configuration.modification.replace(/\/0\/$/, "/" + fragment.source + "/"), location.origin);
+            url.search = new URLSearchParams({agent: configuration.profil, ancre: selection.jour,
+                vue: "semaine", jour: fragment.jour});
+            bloc.href = url.href;
+        } else if (!segment) bloc.type = "button";
         else bloc.setAttribute("role", "button");
         bloc.setAttribute("aria-pressed", "false");
         const horaires = `${libelleBorne(axe, positionInstant(fragment.debut))} – ${libelleBorne(axe, positionInstant(fragment.fin))}`;
@@ -563,7 +901,7 @@ function monterEditeur(panneau) {
             tuile?.getAttribute("aria-label") ?? "Statut indisponible",
             tuile?.dataset.mobilisable === "true" ? "Disponibilité déclarée" : "Indisponibilité déclarée",
             formatJour.format(jourUTC(fragment.jour)), horaires, provisoire && "Brouillon provisoire",
-            etatFragment(fragment, instantane.reference) === "passe" && "Lecture seule",
+            etatFragment(fragment, referenceCourante()) === "passe" && "Lecture seule",
         ].filter(Boolean).join(" · ");
         bloc.setAttribute("aria-label", libelle);
         Object.assign(bloc.dataset, {
@@ -604,23 +942,29 @@ function monterEditeur(panneau) {
     }
 
     function rendreProjection() {
+        const proteges = joursActifs();
+        if (saisie) proteges.add(selection.jour);
+        projectionVisible = concilierJours(historique.courant.projection, distant, proteges);
         for (const [jour, cadre] of cadres) {
             const vue = projection().jours.get(jour);
             const support = cadre.conteneur ?? cadre.liste;
-            if (!support || cadre.vue === vue) continue;
-            const cle = donnees => JSON.stringify(donnees.fragments.map(cleFragment));
+            const statutChange = vue.fragments.some(f => statutsRendus.has(f.statut));
+            cadre.initialObsolete ||= cadre.statutsInitiaux.some(statut => statutsRendus.has(statut));
+            if (!support || cadre.vue === vue && !statutChange) continue;
+            const cle = donnees => signatureJour(donnees.visible, donnees.fragments.map(cleFragment));
             const signature = cle(vue);
             const ancienne = cadre.vue ? cle(cadre.vue) : null;
             cadre.vue = vue;
-            if (ancienne === signature) continue;
-            const different = signature !== cle(etatPage.jours.get(jour));
+            if (ancienne === signature && !statutChange) continue;
+            const different = cadre.initialObsolete || statutChange || signature !== cadre.signatureInitiale;
             if (!cadre.enfantsInitiaux) {
                 cadre.enfantsInitiaux = [...support.childNodes];
                 cadre.fragmentsInitiaux = cadre.fragments;
             }
             if (!different && cadre.fragments === cadre.fragmentsInitiaux) continue;
             const axe = axes.get(jour);
-            const fragmentInitial = f => instantane.fragments.has(cleFragment(f));
+            const fragmentInitial = f => instantane.fragments.has(cleFragment(f)) ||
+                !proteges.has(jour) && distant?.fragments.has(cleFragment(f));
             cadre.fragments = different ? vue.fragments.flatMap((f, index) => {
                 if (!cadre.conteneur) return [creerSegment(f, null, axe, !fragmentInitial(f))];
                 const joint = autre => autre?.statut === f.statut;
@@ -638,6 +982,9 @@ function monterEditeur(panneau) {
                 ? [...(cadre.liste ? [cadre.enfantsInitiaux.find(e => e.nodeName === "SUMMARY")] : []), ...cadre.fragments]
                 : cadre.enfantsInitiaux));
             if (cadre.conteneur) {
+                cadre.ligne.toggleAttribute("data-editeur-lecture-restreinte", !vue.visible);
+                cadre.piste.classList.toggle("frise-interdite", !vue.visible);
+                cadre.piste.classList.toggle("frise-vide", Boolean(vue.visible && vue.intervalle));
                 let info = cadre.piste.querySelector(".frise-etat");
                 if (!info) {
                     info = document.createElement("p");
@@ -645,16 +992,19 @@ function monterEditeur(panneau) {
                     info.textContent = "Non renseigné";
                     cadre.piste.prepend(info);
                 }
+                info.textContent = vue.visible ? (vue.intervalle ? "Non renseigné" : "Date civile inexistante")
+                    : "Consultation non autorisée";
                 info.hidden = vue.fragments.length > 0;
             }
             cadre.ligne.dispatchEvent(new Event("calendrier:projection", {bubbles: true}));
         }
+        statutsRendus.clear();
     }
 
     function messageServeur({code, statut}) {
         if (statut === 401) return "Votre session a expiré. Le brouillon reste ouvert dans cet onglet.";
         if (code === "brouillon_devenu_passe") return "Une partie du brouillon est désormais passée. Le brouillon est conservé.";
-        if (code === "contexte_expire") return "Le contexte a expiré. Utilisez Tout annuler pour repartir de la semaine à jour.";
+        if (code === "contexte_expire") return "Le contexte a expiré. Revoyez le brouillon sur la semaine à jour.";
         if (code === "preuve_expire") return "La validation a expiré. Utilisez Enregistrer pour obtenir une nouvelle preuve.";
         if (code === "ecriture_annulee") return "L’enregistrement a été annulé par le serveur. Le brouillon est conservé.";
         if (code === "acces_refuse" || code === "contexte_securite_modifie" || code === "changement_mot_de_passe_requis") {
@@ -684,6 +1034,7 @@ function monterEditeur(panneau) {
         sauvegardeIllisible = false;
         confirmation = null;
         saisie = null;
+        reprisePrecedente = null;
         historique?.vider();
         return persister();
     }
@@ -768,6 +1119,7 @@ function monterEditeur(panneau) {
 
     async function enregistrer(interaction, destination) {
         if (!peutEnregistrer()) return;
+        surveillance.interrompre();
         occupation = true;
         succes.hidden = true;
         signaler("Vérification du brouillon…");
@@ -775,6 +1127,7 @@ function monterEditeur(panneau) {
             const {intentions, projection: autorisee} = historique.courant;
             const resultat = await preparer(intentions, interaction);
             if (resultat.code) {
+                if (resultat.statut === 409) problemeSynchro = resultat;
                 gererErreur(resultat);
                 signaler(messageServeur(resultat));
                 return;
@@ -812,6 +1165,8 @@ function monterEditeur(panneau) {
 
     async function composer(type, champsAction, interaction, saisieProjetee) {
         if (!historique || bloque() || historique.attente || (saisie && saisie !== saisieProjetee)) return;
+        if (type !== "ajouter" && !selectionEditable() || type === "deplacer" && !debutEditable()) return;
+        surveillance.interrompre();
         const historiqueActif = historique;
         const revision = revisionSelection;
         const cible = selection.fragment;
@@ -851,13 +1206,28 @@ function monterEditeur(panneau) {
 
     async function historiqueAction(pas) {
         if (occupation || confirmation) return;
+        surveillance.interrompre();
         if (!pas && (aRestaurer || sauvegardeIllisible || erreurOuverture || contexteExpire)) {
             terminerEnregistrement(null, true, false);
             return;
         }
         if (!historique || bloque()) return;
+        if (!pas) {
+            saisie = null;
+            reprisePrecedente = null;
+            if (distant) remplacerInstantane(distant, undefined, derniereReception);
+            else {
+                historique.vider();
+                problemeSynchro = null;
+            }
+            rafraichirAffichage();
+            persister();
+            signaler("");
+            surveillance.consulter();
+            return;
+        }
         const voisin = historique.voisin(pas);
-        if (pas && voisin && !voisin.projection) {
+        if (voisin && !voisin.projection) {
             occupation = true;
             signaler("Vérification de l’action…");
             try {
@@ -878,8 +1248,7 @@ function monterEditeur(panneau) {
         const ancienneAction = historique.courant.intentions.at(-1);
         saisie = null;
         const focus = document.activeElement?.closest("[data-editeur-fragment]");
-        if (!pas) historique.vider();
-        else if (pas < 0 && historique.attente) historique.annulerProjection();
+        if (pas < 0 && historique.attente) historique.annulerProjection();
         else historique.naviguer(pas);
         rendreProjection();
         const nouvelleAction = historique.courant.intentions.at(-1);
@@ -890,6 +1259,7 @@ function monterEditeur(panneau) {
         if (focus && !focus.isConnected) (selection.element ?? cadres.get(selection.jour).bouton).focus({preventScroll: true});
         persister();
         signaler("");
+        if (problemeSynchro || distant?.jours_distants?.length) surveillance.consulter();
     }
 
     for (const [nom, {texte, curseur, choix}] of Object.entries(bornes)) {
@@ -949,13 +1319,12 @@ function monterEditeur(panneau) {
     commandes.supprimer.addEventListener("click", evenement => {
         if (selectionEditable()) composer("supprimer", {cible: selection.fragment, ...actionImmediate()}, evenement.isTrusted);
     });
-    for (const [id, tuile] of catalogue) {
-        tuile.addEventListener("click", evenement => {
-            if (selectionEditable()) composer("modifier", {
-                cible: selection.fragment, statut: id, ...actionImmediate(),
-            }, evenement.isTrusted);
-        });
-    }
+    palette.addEventListener("click", evenement => {
+        const tuile = evenement.target.closest("[data-editeur-statut]");
+        if (tuile && selectionEditable()) composer("modifier", {
+            cible: selection.fragment, statut: tuile.dataset.editeurStatut, ...actionImmediate(),
+        }, evenement.isTrusted);
+    });
     commandes.annuler.addEventListener("click", () => historiqueAction(-1));
     commandes.retablir.addEventListener("click", () => historiqueAction(1));
     commandes.vider.addEventListener("click", () => {
@@ -985,6 +1354,7 @@ function monterEditeur(panneau) {
         const nom = poignee.classList.contains("editeur-poignee-debut") ? "debut"
             : poignee.classList.contains("editeur-poignee-fin") ? "fin" : null;
         if (nom !== "fin" && !debutEditable()) return;
+        surveillance.interrompre();
         const rectangle = cadre.piste.getBoundingClientRect();
         const fantome = bloc.cloneNode(false);
         fantome.removeAttribute("tabindex");
@@ -1042,6 +1412,9 @@ function monterEditeur(panneau) {
         ignorerClic = true;
         setTimeout(() => { ignorerClic = false; }, 0);
         if (selection.fragment !== cible) return;
+        if (!selectionEditable() || nom !== "fin" && !debutEditable()) {
+            return signaler("Le créneau a évolué pendant le geste. La modification n’a pas été appliquée.");
+        }
         if (!repere) return signaler("Choisissez une heure valide dans cette journée.");
         if (nom) modifierBorne(nom, repere.minute, repere.occurrence, evenement.isTrusted);
         else if (repere.minute !== gesteMinute || repere.occurrence !== gesteOccurrence) composer("deplacer", {cible, jour, debut: borneSaisie(repere.minute, repere.occurrence)}, evenement.isTrusted);
@@ -1166,9 +1539,44 @@ function monterEditeur(panneau) {
         for (const cadre of cadres.values()) cadre.bouton.disabled = formatMobile.matches;
         if (formatMobile.matches && selection.jour !== ancreInitiale && !brouillonOuvert()) {
             window.location.replace(window.location.href);
-        } else if (!formatMobile.matches && !erreurOuverture) charger(false);
+        } else if (!formatMobile.matches && !erreurOuverture) {
+            if (instantane) surveillance.consulter();
+            else charger(false);
+        }
+        if (formatMobile.matches) surveillance.interrompre();
         afficher();
     }
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) surveillance.interrompre();
+        else if (!instantane && !aRestaurer && erreurOuverture?.reprendre) charger(false);
+        else surveillance.consulter();
+    });
+    window.addEventListener("online", () => {
+        if (!instantane && !aRestaurer && !confirmation) charger(false);
+        else surveillance.consulter();
+    });
+    window.addEventListener("offline", () => {
+        surveillance.interrompre();
+        horsLigne = true;
+        afficher();
+    });
+    setInterval(() => {
+        if (!instantane && !aRestaurer && erreurOuverture?.reprendre && !document.hidden && navigator.onLine) charger(false);
+        else surveillance.consulter();
+    }, 30_000);
+    setInterval(() => {
+        if (document.hidden || formatMobile.matches || !instantane || geste || occupation || historique.attente ||
+            confirmation || dialogueReprise.open) return;
+        const reference = referenceCourante();
+        const minute = reference.slice(0, 16);
+        const temporalite = selection.fragment ? etatSelection(selection.fragment) : "";
+        const cle = minute + "|" + temporalite;
+        if (cle !== temporaliteAffichee) {
+            temporaliteAffichee = cle;
+            afficher();
+            if (contexteSelectionPerime() && !brouillonOuvert()) surveillance.consulter();
+        }
+    }, 1000);
     formatMobile.addEventListener("change", adapter);
     adapter();
 }

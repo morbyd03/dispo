@@ -19,7 +19,7 @@ from .autorisations import exiger_cible_operationnelle, habilitations_requete, p
 from .calendrier_personnel import ContexteCalendrier, VUES, projeter_calendrier
 from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm, CopieJourneeForm
-from .frise_civile import projeter_frise
+from .frise_civile import couleur_texte_evenement, projeter_frise
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
 from .services import ecritures_disponibilites as service
 from .services.temps_disponibilites import Intervalle, intervalle_jour
@@ -54,18 +54,6 @@ def _url_cible(nom, profil, *, args=(), jour=None, contexte=None):
     if jour:
         parametres["jour"] = jour.isoformat()
     return reverse(nom, args=args) + "?" + urlencode(parametres)
-
-
-def couleur_texte_evenement(couleur):
-    composantes = [int(couleur[index:index + 2], 16) / 255 for index in (1, 3, 5)]
-    rouge, vert, bleu = (
-        canal / 12.92 if canal <= 0.04045 else ((canal + 0.055) / 1.055) ** 2.4
-        for canal in composantes
-    )
-    luminance = 0.2126 * rouge + 0.7152 * vert + 0.0722 * bleu
-    contraste_noir = (luminance + 0.05) / 0.05
-    contraste_blanc = 1.05 / (luminance + 0.05)
-    return "#000000" if contraste_noir >= contraste_blanc else "#FFFFFF"
 
 
 CLE_DATE_CALENDRIER = "dispo_date_calendrier_personnel"

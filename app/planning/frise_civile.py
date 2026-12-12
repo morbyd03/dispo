@@ -6,6 +6,18 @@ from datetime import date, datetime, time, timedelta
 SECONDES_JOUR = 24 * 3600
 
 
+def couleur_texte_evenement(couleur):
+    composantes = [int(couleur[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    rouge, vert, bleu = (
+        canal / 12.92 if canal <= 0.04045 else ((canal + 0.055) / 1.055) ** 2.4
+        for canal in composantes
+    )
+    luminance = 0.2126 * rouge + 0.7152 * vert + 0.0722 * bleu
+    contraste_noir = (luminance + 0.05) / 0.05
+    contraste_blanc = 1.05 / (luminance + 0.05)
+    return "#000000" if contraste_noir >= contraste_blanc else "#FFFFFF"
+
+
 def _position(secondes):
     # Séparateur décimal stable pour les propriétés CSS, même en français.
     return f"{100 * secondes / SECONDES_JOUR:.12f}%"

@@ -1,5 +1,6 @@
 """Contexte et confirmation serveur du brouillon de disponibilités C5.1."""
 
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime, timedelta
 from functools import wraps
@@ -7,18 +8,19 @@ from zoneinfo import ZoneInfo
 
 from django.core import signing
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
 from .. import catalogue_habilitations as cat
 from ..autorisations import peut_consulter_planning, provenance_habilitations
+from ..frise_civile import couleur_texte_evenement
 from ..models import Disponibilite, EpoqueDisponibilites, RecuDisponibilite, StatutDisponibilite
 from .agents import charger_auteur
-from .brouillon_disponibilites import MAX_LIGNES, ErreurBrouillon, composer_brouillon
+from .brouillon_disponibilites import MAX_LIGNES, ErreurBrouillon, composer_brouillon, reprendre_intentions
 from .disponibilites import CalculateurDisponibilites, Creneau, ErreurPlan
 from .ecritures_disponibilites import (
-    DUREE_PREUVE, ResultatDisponibilitesIncertain, _autoriser_ecriture, _creneau, _empreinte,
+    DUREE_PREUVE, ResultatDisponibilitesIncertain, _autoriser_ecriture, _creneau, _empreinte, _fenetres_recoupees,
     _enregistrer_plan, _etat_comptes, _journal, _journal_recoupe, _paire, _profil,
 )
 from .temps_disponibilites import ErreurTemporelle, Intervalle, en_utc, intervalle_jour
@@ -109,11 +111,10 @@ def _charger_lignes(profil, fenetre):
 def _catalogue_initial(lignes):
     visibles = {c.statut_id for c in lignes}
     # Inclut les choix actifs proposés pour les futures insertions.
-    statuts = StatutDisponibilite.objects.order_by("pk").values_list("pk", "actif", "version")[:MAX_STATUTS + 1]
-    resultat = [[pk, actif, str(version)] for pk, actif, version in statuts if actif or pk in visibles]
+    statuts = tuple(StatutDisponibilite.objects.order_by("pk")[:MAX_STATUTS + 1])
     if len(statuts) > MAX_STATUTS:
         raise ErreurBrouillonServeur("catalogue_trop_volumineux")
-    return resultat
+    return tuple(s for s in statuts if s.actif or s.pk in visibles)
 
 
 def _projection(jours, historique, aujourd_hui):
@@ -160,12 +161,20 @@ def _lecture_service(fonction):
     return lire
 
 
-@_lecture_service
-@transaction.atomic
-def ouvrir_brouillon(*, auteur_id, profil_id, lundi):
-    """Capture la projection autorisée et sa provenance dans un contexte signé."""
-    auteur, profil, droits, lundi = _acces(auteur_id, profil_id, lundi)
-    maintenant = en_utc(timezone.now())
+@contextmanager
+def _transaction_lecture():
+    """Un seul instantané SQLite, sans réserver le verrou d'écriture."""
+    connection.ensure_connection()
+    mode = connection.transaction_mode
+    try:
+        connection.transaction_mode = None
+        with transaction.atomic():
+            yield
+    finally:
+        connection.transaction_mode = mode
+
+
+def _capturer(auteur, profil, droits, lundi, maintenant):
     fuseau = timezone.get_current_timezone()
     aujourd_hui = maintenant.astimezone(fuseau).date()
     historique = _historique(auteur, profil, droits)
@@ -182,27 +191,51 @@ def ouvrir_brouillon(*, auteur_id, profil_id, lundi):
         "multijours": [[c.pk, _empreinte_origine([*_paire(c.intervalle), c.statut_id])] for c in physiques if (
             max(c.intervalle.debut, plancher) if plancher else c.intervalle.debut
         ).astimezone(fuseau).date() != (c.intervalle.fin - microseconde).astimezone(fuseau).date()],
-        "statuts": catalogue,
+        "statuts": [[s.pk, s.actif, str(s.version)] for s in catalogue],
         "comptes": _empreinte(_etat_comptes(auteur, profil, droits)),
         "epoque": _epoque(), "curseur": _journal(profil).order_by("-pk").values_list("pk", flat=True).first() or 0,
     }
+    return donnees, lignes, catalogue
+
+
+def _instantane(auteur, profil, droits, lundi, donnees, lignes, catalogue):
+    fuseau = ZoneInfo(donnees["fuseau"])
+    maintenant = datetime.fromisoformat(donnees["reference"])
     contexte = signing.dumps(donnees, salt=SEL_CONTEXTE, compress=True)
     if len(contexte) > TAILLE_CONTEXTE:
         raise ErreurBrouillonServeur("contexte_trop_volumineux")
     moteur = CalculateurDisponibilites(
-        lignes, {pk: actif for pk, actif, _ in catalogue}, fuseau=fuseau, reference=maintenant,
+        lignes, {pk: actif for pk, actif, _ in donnees["statuts"]}, fuseau=fuseau, reference=maintenant,
     )
     resultat = composer_brouillon(moteur, lundi, ())
     return {
         "contexte": contexte, "reference": maintenant.isoformat(), "fuseau": str(fuseau), "lundi": lundi.isoformat(),
-        "jours": _projection(resultat.jours, historique, aujourd_hui),
+        "jours": _projection(resultat.jours, _historique(auteur, profil, droits), maintenant.astimezone(fuseau).date()),
+        "statuts": [{
+            "id": str(s.pk), "code": s.code, "libelle": s.libelle, "actif": s.actif, "mobilisable": s.mobilisable,
+            "systeme": s.est_systeme, "couleur": s.couleur_affichage, "texte": couleur_texte_evenement(s.couleur_affichage),
+        } for s in catalogue],
     }
 
 
-def _ouvrir_demande(auteur, profil, lundi, contexte, representation):
+@_lecture_service
+@_transaction_lecture()
+def ouvrir_brouillon(*, auteur_id, profil_id, lundi):
+    """Capture la projection autorisée et sa provenance dans un contexte signé."""
+    auteur, profil, droits, lundi = _acces(auteur_id, profil_id, lundi)
+    instantane = _capturer(auteur, profil, droits, lundi, en_utc(timezone.now()))
+    return _instantane(auteur, profil, droits, lundi, *instantane)
+
+
+def _lire_contexte(auteur, profil, lundi, contexte):
     donnees = _signature(contexte, SEL_CONTEXTE, "contexte")
     if (donnees["auteur"], donnees["profil"], donnees["lundi"]) != (auteur.pk, profil.pk, lundi.isoformat()):
         raise PermissionDenied
+    return donnees
+
+
+def _ouvrir_demande(auteur, profil, lundi, contexte, representation):
+    donnees = _lire_contexte(auteur, profil, lundi, contexte)
     serialisees, intentions = lire_intentions(representation, lundi, ZoneInfo(donnees["fuseau"]))
     empreinte = _empreinte({"type": OPERATION, "contexte": donnees, "intentions": serialisees})
     return donnees, intentions, empreinte
@@ -231,14 +264,17 @@ def _etat(creneaux):
     return tuple((c.intervalle, c.statut_id) for c in creneaux)
 
 
-def _rejouer_initial(donnees, lundi, intentions, fuseau):
+def _calculateur(donnees, fuseau):
     lignes = tuple(Creneau(_intervalle(d, f), statut, pk) for pk, statut, d, f in donnees["lignes"])
-    moteur = CalculateurDisponibilites(
+    return CalculateurDisponibilites(
         lignes, {pk: actif for pk, actif, _ in donnees["statuts"]}, fuseau=fuseau,
         reference=datetime.fromisoformat(donnees["reference"]),
     )
+
+
+def _rejouer_initial(donnees, lundi, intentions, fuseau):
     try:
-        return composer_brouillon(moteur, lundi, intentions)
+        return composer_brouillon(_calculateur(donnees, fuseau), lundi, intentions)
     except ErreurBrouillon as erreur:
         raise ErreurBrouillonServeur(erreur.code, index=erreur.index, jour=erreur.jour) from erreur
 
@@ -353,6 +389,113 @@ def _controler_temps(composition, moteur, lundi, intentions, maintenant):
             or any(p.debut < maintenant for p in actuel.plan.intervalles_modifies)):
         raise erreur_temps
     return actuel.plan
+
+
+def _jours_distants(profil, donnees, avant, ancien, courant, *, strict=False):
+    etat = (lambda portions: portions) if strict else _etat
+    conflits = set()
+    fenetres = {vue.jour: vue.intervalle for vue in avant if vue.intervalle}
+    for vue in avant:
+        fenetre = fenetres.get(vue.jour)
+        if fenetre and etat(ancien.portions(fenetre)) != etat(courant.portions(fenetre)):
+            conflits.add(vue.jour)
+    jours_par_fenetre = {fenetre: jour for jour, fenetre in fenetres.items()}
+    for details in _journal(profil).filter(pk__gt=donnees["curseur"]).values_list("details", flat=True).iterator():
+        conflits.update(jours_par_fenetre[f] for f in _fenetres_recoupees(details, jours_par_fenetre))
+    return conflits
+
+
+def _probleme(erreur):
+    resultat = {"code": erreur.code}
+    if erreur.jour is not None:
+        resultat["jour"] = erreur.jour.isoformat()
+    if erreur.index is not None:
+        resultat["index"] = erreur.index
+    return resultat
+
+
+def _representer_reprise(bruts, actions):
+    resultat = []
+    for brut in bruts:
+        action = actions.get(uuid(brut["id"]))
+        if action is None:
+            continue
+        representee = brut.copy()
+        if hasattr(action, "cible"):
+            cible = serialiser_fragment(action.cible)
+            representee["cible"] = {**cible, "source": str(cible["source"]), "statut": str(cible["statut"])}
+        if hasattr(action, "statut_id") and action.statut_id is not None:
+            representee["statut"] = str(action.statut_id)
+        if hasattr(action, "debut") and action.debut is not None:
+            debut = action.debut
+            representee["debut"] = [debut.horaire.strftime("%H:%M")]
+            if debut.occurrence:
+                representee["debut"].append(debut.occurrence)
+        resultat.append(representee)
+    return resultat
+
+
+@_lecture_service
+@_transaction_lecture()
+def synchroniser_brouillon(*, auteur_id, profil_id, lundi, contexte, intentions, index, mode):
+    """Consultation et proposition de reprise. Aucune preuve ni écriture."""
+    auteur, profil, droits, lundi = _acces(auteur_id, profil_id, lundi)
+    donnees = _lire_contexte(auteur, profil, lundi, contexte)
+    bruts, actions = lire_intentions(intentions, lundi, ZoneInfo(donnees["fuseau"]))
+    if not 0 <= index <= len(actions):
+        raise ErreurBrouillonServeur("intentions_invalides")
+    maintenant = en_utc(timezone.now())
+    frais, lignes, catalogue = _capturer(auteur, profil, droits, lundi, maintenant)
+    if donnees["comptes"] != frais["comptes"]:
+        raise ConflitBrouillon("contexte_securite_modifie")
+    if donnees["epoque"] != frais["epoque"]:
+        raise ConflitBrouillon("epoque_modifiee")
+
+    fuseau = ZoneInfo(frais["fuseau"])
+    ancien, actuel = _calculateur(donnees, fuseau), _calculateur(frais, fuseau)
+    avant = _rejouer_initial(donnees, lundi, (), fuseau)
+    # La reprise exige des références physiques identiques. La confirmation
+    # B03 peut cependant encore rapprocher une portion multijour réassignée.
+    conflits = _jours_distants(profil, donnees, avant.jours, ancien, actuel, strict=mode == "reprendre")
+    resultat = _instantane(auteur, profil, droits, lundi, frais, lignes, catalogue)
+    resultat["jours_distants"] = [j.isoformat() for j in sorted(conflits)]
+    if mode == "consulter":
+        try:
+            _signature(contexte, SEL_CONTEXTE, "contexte", age=DUREE_CONTEXTE)
+            if index:
+                _recomposer(auteur, profil, droits, lundi, donnees, actions[:index], maintenant)
+        except (ConflitBrouillon, ExpirationBrouillon) as erreur:
+            resultat["probleme"] = _probleme(erreur)
+        return resultat
+
+    # L'ancien jeton vérifié sert uniquement à contrôler les références,
+    # versions et traces ABA. Seul l'instantané frais pourra être confirmé.
+    initial = _rejouer_initial(donnees, lundi, actions, fuseau)
+    versions = {pk: version for pk, _, version in frais["statuts"]}
+    versions_avant = {pk: version for pk, _, version in donnees["statuts"]}
+    statuts_modifies = {pk for pk in initial.plan.portee.statuts if versions.get(pk) != versions_avant[pk]}
+    jours_statuts_modifies = {
+        vue.jour for vue in initial.plan.apercus_jours
+        if any(c.statut_id in statuts_modifies for c in (*vue.avant, *vue.apres))
+    }
+    for action in actions:
+        cible = getattr(action, "cible", None)
+        if getattr(action, "statut_id", None) in statuts_modifies or cible and cible.statut_id in statuts_modifies:
+            jours_statuts_modifies.add(getattr(action, "jour", None) or cible.jour)
+            if cible:
+                jours_statuts_modifies.add(cible.jour)
+    reprises, ajustements = reprendre_intentions(
+        ancien, actuel, lundi, actions,
+        problemes_jours={**dict.fromkeys(conflits, "jour_modifie"), **dict.fromkeys(jours_statuts_modifies, "statut_modifie")},
+    )
+    index_repris = sum(a.id in reprises for a in actions[:index])
+    projection = composer_brouillon(actuel, lundi, tuple(reprises.values())[:index_repris])
+    resultat["reprise"] = {
+        "intentions": _representer_reprise(bruts, reprises), "index": index_repris, "ajustements": ajustements,
+        "jours": _projection(projection.jours, _historique(auteur, profil, droits), maintenant.astimezone(fuseau).date()),
+        "jours_modifies": [j.isoformat() for j in projection.jours_modifies],
+    }
+    return resultat
 
 
 @_lecture_service

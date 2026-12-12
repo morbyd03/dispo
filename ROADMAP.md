@@ -186,9 +186,12 @@ et test complémentaire Docker isolé réussi.
         d’heure relèvent de la recette technique, hors des 16 contrôles
         humains. C52A-O03, C52C-O01 et l’arbitrage C52B-O03 sont traités
         dans ce périmètre.
-- [ ] C5.3 : prochaine étape, synchronisation périodique, évolution temporelle,
-      adaptation temporelle explicite et traitement des conflits.
-- [ ] C5.4 : intégration, recettes et validation finale.
+- [x] C5.3 : synchronisation périodique, évolution temporelle, reprise
+      des contextes expirés et traitement des conflits. Recette humaine
+      validée le 12 décembre 2026 : 18/18, aucune anomalie signalée.
+      88 tests JavaScript, 81 tests SQLite fichier et 1 173 tests Django
+      standard réussis, 40 ignorés. C53-O04, O05 et O06 validées.
+- [ ] C5.4 : prochaine étape, intégration, recettes et validation finale.
 
 Références :
 
@@ -202,11 +205,12 @@ Références :
 - [Livraison et captures Firefox C5.2-B](docs/LIVRAISON_MISSION_05_C5_2_B.md)
 - [Livraison et captures Firefox C5.2-C](docs/LIVRAISON_MISSION_05_C5_2_C.md)
 - [Livraison et recette ciblée C5.2-D](docs/LIVRAISON_MISSION_05_C5_2_D.md)
+- [Livraison, mesures SQLite et recette C5.3](docs/LIVRAISON_MISSION_05_C5_3.md)
 
 Points de vigilance issus de la revue B03 :
 
-- Surveiller la contention SQLite IMMEDIATE pendant
-  le rafraîchissement régulier.
+- C5.3 a isolé les consultations en lectures différées et mesuré
+  15 agents avec deux onglets par agent et confirmation concurrente.
 - Tester explicitement un changement de fuseau entre
   ouverture et confirmation du brouillon.
 

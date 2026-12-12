@@ -228,11 +228,38 @@ C5.2 ne doit pas anticiper les missions ultérieures.
 Conserver les protections transactionnelles, les droits,
 les garanties temporelles et la gestion des reçus.
 
-C5.3 : surveiller la contention SQLite IMMEDIATE
-pendant le rafraîchissement régulier.
+## Mission 05 C5.3 · Synchronisation et évolution temporelle
 
-C5.4 : tester explicitement un changement de fuseau
-entre ouverture et confirmation du brouillon.
+C5.3 est validé. L’éditeur consulte la semaine visible toutes
+les 30 secondes, au retour sur l’onglet et à la reconnexion. La projection
+des journées affectées par un brouillon reste attachée au contexte signé.
+Les journées indépendantes sont actualisées. Une divergence bloquante
+conserve le brouillon et donne accès à un aperçu de reprise explicite.
+
+La reprise revalide les références et le journal B03 avant d’utiliser un
+nouveau contexte. Les ajustements d’heure fixe ou les retraits sont proposés
+avant toute confirmation. Les actions immédiates restent dynamiques à
+l’instant réel de confirmation. La route de reprise ne produit aucune preuve.
+
+B03-O02 est traité par des instantanés SQLite différés en consultation.
+La mesure à 15 agents, deux onglets chacun et confirmation concurrente a
+obtenu 90 lectures et trois confirmations, toutes en HTTP 200. Les garanties
+IMMEDIATE de la confirmation et l’idempotence des reçus sont conservées.
+[Livraison C5.3, résultats, limites et recette ciblée](LIVRAISON_MISSION_05_C5_3.md)
+
+Recette humaine C5.3 validée le 12 décembre 2026 : 18/18,
+sans anomalie ni remarque ergonomique. Résultats automatisés finaux :
+88 tests JavaScript, 81 tests SQLite fichier, 1 173 tests Django
+standard réussis et 40 ignorés. Aucune migration supplémentaire.
+
+C53-O04, O05 et O06 sont validées par la recette humaine.
+C53-O02 et O03 restent des limitations acceptées.
+C52D-O06 reste affectée à l’audit de sécurité avant v0.2.
+
+Prochaine étape : C5.4, intégration et validation finale de C5.
+Examiner C53-O01, traiter C52D-O04 et vérifier B03-O01,
+notamment un changement de fuseau entre ouverture et confirmation
+du brouillon.
 
 ---
 

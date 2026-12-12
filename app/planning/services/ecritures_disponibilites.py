@@ -278,13 +278,17 @@ def _journal_recoupe(profil, curseur, fenetres):
     if not fenetres:
         return False
     for details in _journal(profil).filter(pk__gt=curseur).values_list("details", flat=True).iterator():
-        plages = [Intervalle(datetime.fromisoformat(d), datetime.fromisoformat(f)) for d, f in details["plages"]]
-        bornes = [datetime.fromisoformat(b) for b in details["bornes"]]
-        if any(f.intersection(p) for f in fenetres for p in plages):
-            return True
-        if any(f.debut < b < f.fin for f in fenetres for b in bornes):
+        if _fenetres_recoupees(details, fenetres):
             return True
     return False
+
+
+def _fenetres_recoupees(details, fenetres):
+    plages = tuple(Intervalle(datetime.fromisoformat(d), datetime.fromisoformat(f)) for d, f in details["plages"])
+    bornes = tuple(datetime.fromisoformat(b) for b in details["bornes"])
+    return tuple(f for f in fenetres if any(f.intersection(p) for p in plages) or any(
+        f.debut < b < f.fin for b in bornes
+    ))
 
 
 def _preparer(auteur, profil, droits, commande, reference, *, origine=None):

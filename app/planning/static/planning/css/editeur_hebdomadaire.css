@@ -3,6 +3,18 @@
 .editeur-vues-declaration { display: contents; }
 .editeur-hebdomadaire[hidden], .editeur-hebdomadaire [hidden] { display: none; }
 .calendrier-semaine[hidden] { display: none; }
+.frise-date [hidden] { display: none; }
+.frise-jour[data-editeur-conflit] .frise-date { box-shadow: inset 3px 0 var(--signal-attention); }
+.frise-heure-actuelle {
+    position: absolute;
+    inset-inline-start: var(--position-maintenant);
+    inset-block: 0;
+    z-index: 1;
+    border-inline-start: 2px solid var(--primary-text);
+    pointer-events: none;
+}
+.frise-heure-actuelle[data-occurrence="1"] { inset-block-end: 50%; }
+.frise-heure-actuelle[data-occurrence="2"] { inset-block-start: 50%; }
 
 .frise-choix-jour {
     display: grid;

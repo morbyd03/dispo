@@ -537,6 +537,31 @@ class ConcurrenceBrouillonTests(TransactionTestCase):
             with ThreadPoolExecutor(max_workers=2) as groupe:
                 return list(groupe.map(soumettre, zip(demandes, preuves, strict=True)))
 
+    def test_consultation_lit_un_instantane_pendant_un_verrou_immediate(self):
+        acces = arguments(self.profil)
+        with patch("django.utils.timezone.now", return_value=AVANT):
+            ouverture = semaine.ouvrir_brouillon(**acces)
+
+            def consulter():
+                try:
+                    with CaptureQueriesContext(connection) as trace:
+                        resultat = semaine.synchroniser_brouillon(
+                            **acces, contexte=ouverture["contexte"], intentions="[]", index=0, mode="consulter",
+                        )
+                    return resultat, [q["sql"] for q in trace if q["sql"].startswith("BEGIN")]
+                finally:
+                    connections.close_all()
+
+            with ThreadPoolExecutor(max_workers=1) as groupe:
+                with transaction.atomic():
+                    Disponibilite.objects.create(profil=self.profil, statut=self.statut,
+                                                 debut=instant("08:00"), fin=instant("09:00"))
+                    resultat, transactions = groupe.submit(consulter).result(timeout=5)
+                    self.assertEqual(transactions, ["BEGIN"])
+                    self.assertEqual(resultat["jours"][0]["fragments"], [])
+                resultat, _ = groupe.submit(consulter).result(timeout=5)
+        self.assertEqual(len(resultat["jours"][0]["fragments"]), 1)
+
     def test_concurrence_sur_meme_jour_disjoint_en_heures_refuse_la_seconde_ecriture(self):
         self.assertCountEqual(self.confirmer_en_parallele((LUNDI, LUNDI)), ["enregistre", "jour_modifie"])
         self.assertEqual(Disponibilite.objects.count(), 1)

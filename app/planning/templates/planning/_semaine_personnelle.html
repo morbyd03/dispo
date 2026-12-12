@@ -18,7 +18,10 @@
                     <span>{{ jour.date|date:"l"|capfirst }}</span>
                     <time datetime="{{ jour.date|date:'Y-m-d' }}">{{ jour.date|date:"j M"|lower }}</time>
                 {% if editeur_hebdomadaire %}</button>{% endif %}
-                {% if jour.aujourd_hui %}<small>Aujourd’hui</small>{% endif %}
+                {% if editeur_hebdomadaire or jour.aujourd_hui %}
+                <small{% if editeur_hebdomadaire %} data-editeur-aujourdhui{% endif %}{% if not jour.aujourd_hui %} hidden{% endif %}>Aujourd’hui</small>
+                {% endif %}
+                {% if editeur_hebdomadaire %}<small data-editeur-conflit-jour hidden>Conflit</small>{% endif %}
                 {% if editeur_hebdomadaire or jour.date == contexte.ancre and not jour.aujourd_hui %}
                 <small class="frise-ancre"{% if jour.date != contexte.ancre or jour.aujourd_hui %} hidden{% endif %}>Date sélectionnée</small>
                 {% endif %}
@@ -58,7 +61,10 @@
                         {% include "planning/_segment_frise_civile.html" with element=element jour=jour editeur=editeur_hebdomadaire only %}
                         {% endfor %}
                     </div>
-                    {% if editeur_hebdomadaire %}<span class="frise-heure-cliquee" data-editeur-repere hidden aria-hidden="true"><span></span></span>{% endif %}
+                    {% if editeur_hebdomadaire %}
+                    <span class="frise-heure-cliquee" data-editeur-repere hidden aria-hidden="true"><span></span></span>
+                    <span class="frise-heure-actuelle" data-editeur-maintenant hidden aria-hidden="true"></span>
+                    {% endif %}
                 {% endif %}
             </div>
         </section>
