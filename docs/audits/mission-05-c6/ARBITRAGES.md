@@ -1,0 +1,155 @@
+# Registre des arbitrages · Expertise C6.1
+
+Ce registre consigne le sort des recommandations des rapports
+d'expertise C6.1. À sa création, il ne contient que les orientations
+explicitement communiquées par le pilotage pendant la session du 12 au
+13 décembre 2026.
+
+- **Statut de C6.1** : en cours de consolidation. Les rapports T01 à T04
+  sont terminés et acceptés comme bases de travail. Les arbitrages
+  graphiques, l'intégration des retours des agents et le cahier des
+  charges C6 restent à consolider.
+- **Prévalence** : le cahier des charges C6 validé, les décisions
+  explicites du responsable et les arbitrages du pilotage prévalent sur
+  les rapports.
+- **Mise à jour** : chaque nouvelle décision est ajoutée avec sa date, sa
+  source et le rapport concerné. Une décision qui révise un arbitrage
+  ergonomique déjà validé est aussi reportée dans les
+  [conventions ergonomiques](../../design/mission-04-sexies-b/CONVENTIONS.md).
+
+[Index de l'expertise](README.md) ·
+[T01](T01_INVENTAIRE_OBSERVATIONS.md) ·
+[T02](T02_COMPARAISON_B08.md) ·
+[T03](T03_ARCHITECTURE_GRAPHIQUE.md) ·
+[T04](T04_SYNTHESE_DECOUPAGE.md)
+
+## Acceptation des rapports
+
+| Moment de la session | Objet | Décision du pilotage |
+|---|---|---|
+| Lancement de T02 | T01 | Accepté comme base d'inventaire. Les arbitrages définitifs seront consolidés après T04 et les retours des agents. Ne pas le consigner par une modification de fichier pendant l'analyse. |
+| Lancement de T03 | T01 et T02 | Acceptés comme bases de travail. Les propositions graphiques ne sont pas définitivement validées. |
+| Lancement de T04 | T01, T02 et T03 | Acceptés comme bases de cadrage. |
+| Après T04 | T04 | Accepté comme base de cadrage. Les tâches T01 à T04 sont terminées. |
+
+## Recommandations acceptées
+
+| Réf. | Recommandation | Orientation communiquée par le pilotage | Rapport |
+|---|---|---|---|
+| ACC-01 | Découpage C6.1 à C6.7 avec subdivisions de C6.3 et C6.4 | Retenu, sous réserve des arbitrages graphiques et de l'intégration des retours des agents. | T04 §1 |
+| ACC-02 | Maquette comparative C6.2 avant toute modification applicative | Retenue : la maquette C6.2 précédera les modifications applicatives. | T04 §1 |
+| ACC-03 | B08 comme référence graphique prioritaire | Retenue. | T02 ; T04 §5 |
+| ACC-04 | Conserver CSS natif et l'architecture actuelle, sans changement de framework | Retenue. | T03 §6 |
+| ACC-05 | Composants communs et variables sémantiques ; harmonisation progressive des familles de composants | Retenue. | T03 §3, §4 et §6 |
+| ACC-06 | Principe anti-accumulation : remplacer la règle dans son fichier responsable plutôt qu'ajouter une surcharge | Retenue. | T03 §6 |
+| ACC-07 | L'éditeur conserve ses comportements spécifiques | Retenue. | T03 §3 ; T04 C6.4a |
+| ACC-08 | Distinguer l'identité de l'application de celle du centre | Retenue. | T03 §5 |
+| ACC-09 | Réaliser le favicon pendant C6 ; préparer la cohérence des futures icônes PWA | Retenue. | T03 §5 ; T04 C6.5 |
+| ACC-10 | Manifeste, service worker et installation au jalon PWA ; ne pas fusionner directement l'ancienne branche PWA | Retenue. | T03 §5 |
+| ACC-11 | Accessibilité dans C6 : focus cohérent et distinct de la sélection, contrastes, cibles tactiles, champs mobiles à 16 px lorsque pertinent, `prefers-reduced-motion`, vérification du contraste forcé | Retenue. L'audit complet d'accessibilité reste prévu avant la v0.2. | T03 §4 ; T04 C6.3a |
+| ACC-12 | Examen de C52C-O02 pendant la reprise de l'éditeur | Retenue. | T01 B4 ; T04 C6.4a |
+| ACC-13 | Inclure A1 à A13 de T01, D-O07, et regrouper les observations redondantes | Retenue. | T01 ; T04 §3 |
+| ACC-14 | Examiner D3 à 1 024 px | Retenue. | T02 §6 ; T04 C6.4b |
+| ACC-15 | Ne pas imposer l'ancien emplacement du `+` sur PC | Retenue. L'emplacement final reste à arbitrer (G6). | T02 §6 ; T04 G6 |
+| ACC-16 | Terminer la recette physique D après les corrections concernées | Retenue. | T01 A2 ; T04 C6.7 |
+| ACC-17 | Répartition des changements d'heure : recette humaine des calendriers et de D dans C6, copie dans E, validation globale dans F | Retenue. | T01 A9 ; T04 §3 |
+| ACC-18 | Suites complètes Django dans les deux configurations et suites JavaScript en clôture de C6 | Retenue. | T01 A13 ; T04 C6.7 |
+
+## Recommandations modifiées
+
+| Réf. | Recommandation initiale | Modification par le pilotage | Rapport |
+|---|---|---|---|
+| MOD-01 | Composant commun de frise et de créneau, avec variantes d'orientation et de taille | Mutualiser les conventions, les dimensions et les styles fondamentaux des frises, avec des variantes horizontales, verticales, miniatures, comparatives et éditables. **Ne pas imposer** une abstraction HTML ou JavaScript commune si elle augmente inutilement la complexité. | T03 §3 et §6 ; T04 C6.4 |
+| MOD-02 | Proportions B08 (ligne de 52 px, créneau de 42 px), piste teintée, quadrillage simplifié, légende repliable, jour courant sur l'étiquette, hachures pour le non déclaré, repères distincts pour les changements d'heure, barre de commandes PC harmonisée, barre mobile compacte | Orientations **favorables, à confirmer visuellement**. Les dimensions et dispositions sont des **références de conception, et non des valeurs impératives** pour toutes les situations. Préserver les deux niveaux de l'heure répétée, les contraintes de faible largeur, les gestes et les densités mobiles. | T02 §5 à §9 ; T04 G1 à G8 et G16 |
+
+## Recommandations refusées
+
+Aucune recommandation n'a été explicitement refusée pendant la session.
+
+## Orientations complémentaires du pilotage
+
+Ces orientations ont été communiquées sans être des réponses à une
+recommandation précise, ou en tranchant un point signalé comme incertain.
+
+| Réf. | Orientation | Entrée concernée |
+|---|---|---|
+| ORI-01 | La mission 06 ne sera pas anticipée. | T01, contexte |
+| ORI-02 | C6 précède E et F. | T04 §1 |
+| ORI-03 | V02-UI-01 reste la revue graphique transversale finale avant v0.2. | T01 A12 et B1 |
+| ORI-04 | Les fonctionnalités, habilitations, protections et comportements métier existants sont conservés. | T02 §8 ; T04 |
+| ORI-05 | Graphie officielle : **diSPo**. La conséquence sur la valeur par défaut de `DISPO_NAME` reste à arbitrer (G14). | T03 §5 ; T04 G14 |
+| ORI-06 | Intégrer le nouvel emblème après validation visuelle ; étudier les variantes du logo et leurs usages. | T03 §5 ; T04 G13 |
+| ORI-07 | Les notifications push sont obligatoires en v0.2 ; cet arbitrage n'est pas rouvert. | T01 D8 |
+| ORI-08 | Il n'existe plus d'échéance ferme début janvier 2027. | T01 B18 (E1) |
+| ORI-09 | Les missions 08 et 09 restent hors du périmètre obligatoire de la v0.2. | T01 C3 |
+| ORI-10 | Les décisions définitives de disposition, de dimensions, de typographie, de sélection et de branding restent soumises à validation humaine. | T04 §2 |
+| ORI-11 | La rédaction définitive du cahier des charges et les arbitrages relèvent du pilotage ChatGPT et du responsable du projet. | — |
+
+## Décisions restant à prendre
+
+### Arbitrages graphiques G1 à G17
+
+**Aucun n'est définitivement tranché.** Les alternatives et leurs
+conséquences figurent dans [T04 §2](T04_SYNTHESE_DECOUPAGE.md#2-arbitrages-graphiques-à-soumettre).
+
+| # | Objet | Maquette C6.2 | Statut |
+|---|---|---|---|
+| G1 | Proportions de la frise PC | oui | ouvert, orientation favorable aux proportions B08 (MOD-02) |
+| G2 | Fond de piste et sens des hachures | oui, clair et sombre | ouvert, orientation favorable (MOD-02) |
+| G3 | Quadrillage | oui | ouvert, orientation favorable à un quadrillage simplifié (MOD-02) |
+| G4 | Jour courant | oui | ouvert, orientation favorable à l'étiquette (MOD-02) |
+| G5 | Colonne des jours | oui | ouvert |
+| G6 | Barre PC et emplacement de « Déclarer » (D1) | oui | ouvert ; l'ancien emplacement n'est pas imposé (ACC-15) |
+| G7 | Barre temporelle mobile | oui, avec essai tactile | ouvert, orientation favorable à une barre plus compacte (MOD-02) |
+| G8 | Légende | non (avec G6 et G7) | ouvert, orientation favorable à une légende commune repliable (MOD-02) |
+| G9 | Taille du texte | oui | ouvert |
+| G10 | Navigation latérale et en-tête | oui (avec G9) | ouvert |
+| G11 | Couleur de la sélection | oui | ouvert |
+| G12 | Bordures | non (avec G9) | ouvert |
+| G13 | Identité : emblème, variantes, usages | oui | ouvert ; emblème à fournir puis valider (ORI-06) |
+| G14 | Graphie et `DISPO_NAME` | non | ouvert ; la graphie diSPo est retenue (ORI-05) |
+| G15 | 1 024 px : repli de la barre latérale | oui | ouvert ; seul un repli **automatique** est en question (voir E-01) |
+| G16 | Créneaux mobiles | oui (avec G7) | ouvert |
+| G17 | D-O07 : détection et saisie libre | non, prototype recetté sur appareil | ouvert |
+
+### Autres décisions
+
+| Réf. | Objet | Rapport |
+|---|---|---|
+| DEC-01 | Intégration des retours des agents de la manœuvre du 13 décembre 2026 (point d'entrée proposé avant le gel des arbitrages C6.2) | T01 D2 ; T04 §4 |
+| DEC-02 | Rédaction et validation du cahier des charges C6 | T04 §5 |
+| DEC-03 | Révision éventuelle des arbitrages déjà validés : C2-01, C2-R01, C2-R03, C2-R04, quadrillage C3, C52C-O04, C52B-O07 | T02 §1 ; T04 §2 |
+| DEC-04 | Définition ou abandon des pistes E2 (V02-SEC, V02-MAINT, V02-DOC) | T01 D4 |
+| DEC-05 | Orientation de confidentialité de C52D-O06 | T01 B3 |
+| DEC-06 | Politique de conservation | T01 B14 |
+| DEC-07 | Fenêtre de l'historique collectif (mission 06) | T01 B22 |
+| DEC-08 | Absorption éventuelle de E1 par la mise à jour documentaire C6.7 | T04 §3 (B18) |
+
+## Vérifications restant à réaliser
+
+| Réf. | Vérification | Lot proposé | Rapport |
+|---|---|---|---|
+| VER-01 | Rendu à 1 024 × 800 avec panneau ouvert (D3) | C6.4b, C6.7 | T02 §6 ; T04 |
+| VER-02 | Barre mobile compactée à 320 px, gestes et cibles | C6.2, C6.4c | T02 §6 |
+| VER-03 | Rendu sombre de la piste teintée et des hachures | C6.2, C6.7 | T02 §9 ; T03 §7 |
+| VER-04 | Deux niveaux de l'heure répétée dans la hauteur de ligne retenue | C6.2, C6.4a | T02 §5 |
+| VER-05 | Hauteurs et rendus estimés marqués [H] dans T02 | C6.2 | T02 |
+| VER-06 | Zoom iOS au focus des champs et règle des 16 px | C6.3a | T02 §5 ; T03 I10 |
+| VER-07 | Contraste forcé | C6.3a, C6.7 | T03 I10 |
+| VER-08 | Contraste de 3:1 des bordures de champ et des contours de sélection et de focus | C6.3, C6.7 | T03 §4 |
+| VER-09 | Styles présumés inutilisés (I9) avant tout retrait | facultatif | T03 §2 |
+| VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile | C6.7 | T01 A2 à A4 |
+| VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
+| VER-12 | Suites complètes Django (deux configurations) et JavaScript | C6.7 | T01 A13 |
+| VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
+
+## Corrections et errata
+
+| Réf. | Rapport | Constat | Correction |
+|---|---|---|---|
+| E-01 | T02 §6 (D3) et §9 | Le repli de la barre latérale y est présenté comme un arbitrage à part entière. | Correction apportée en T04 : le **repli manuel existe déjà**. Le bouton « Réduire le menu » (`app/planning/templates/planning/base.html` l.26-30 ; `app/planning/static/planning/js/navigation.js` l.5-30) mémorise son état dans `localStorage` (clé `dispo-navigation-compacte`). Seul un **repli automatique** reste en question (G15). |
+| E-02 | T04, section C6.6 | « La règle de détection se décide en G18. » | Il s'agit de **G17**. La liste des arbitrages s'arrête à G17. |
+| E-03 | T01 à T04 | Les rapports mentionnent « 4 éléments non suivis ». | Ce sont quatre entrées de `git status`, soit **sept fichiers** : le dossier `maquettes-c3-pc/` en contient quatre. Le décompte de T01 D5 (E8 : « trois éléments » devenus « quatre ») est à lire de la même façon. |
+
+Le texte des rapports archivés n'est pas modifié. Ces errata sont
+signalés par une note d'archivage en tête des rapports concernés.

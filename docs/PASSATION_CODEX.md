@@ -119,6 +119,15 @@ présenter le planning collectif aux agents. La présentation V6 destinée
 
 [Cadrage de C6 dans la feuille de route](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 
+Les rapports d'expertise du cadrage C6.1 (inventaire, comparaison B08,
+architecture graphique, synthèse et découpage) et leur registre des
+arbitrages sont conservés dans le répertoire d'expertise C6.1. Ils
+constituent une base de travail pour C6 et doivent être consultés avant
+la rédaction du cahier des charges. Ils ne donnent aucune autorisation
+d'implémentation. Le cahier des charges validé et les décisions du
+responsable prévalent sur leurs recommandations.
+[Expertise C6.1](audits/mission-05-c6/README.md)
+
 Le dernier commit applicatif est
 `fc26ec45e7b0eeb0b7e67ea3e9251ec88b982abc`. Conserver la préproduction D
 actuellement déployée sur Morbox dans son état actuel.
