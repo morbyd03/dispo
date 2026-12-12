@@ -37,13 +37,16 @@
     <div class="calendrier-cadre{% if url_semaine_depuis_jour %} calendrier-jour-mobile{% endif %}">
         {% include "planning/_commandes_calendrier_personnel.html" %}
         {% if calendrier %}
-        {% if editeur_hebdomadaire %}<div class="calendrier-espace-editeur">{% endif %}
-        <div class="calendrier-disposition">
+        {% if editeur_hebdomadaire %}
+        <p data-editeur-brouillon-mobile class="dispo-message" hidden>Un brouillon est ouvert. Revenez au format ordinateur pour le retrouver.</p>
+        <div class="calendrier-espace-editeur">
+        {% endif %}
+        <div class="calendrier-disposition{% if editeur_hebdomadaire %} calendrier-disposition-editeur{% endif %}">
             <div class="calendrier-contenu" data-geste-periode>
                 {% if semaine_horizontale %}{% include "planning/_semaine_personnelle.html" %}{% endif %}
                 {% if frise_mobile %}{% include "planning/_frise_personnelle_mobile.html" %}{% endif %}
                 {% if mois_personnel %}{% include "planning/_mois_personnel.html" %}{% endif %}
-                {% if semaine_horizontale and url_declarer %}
+                {% if semaine_horizontale and url_declarer and not editeur_hebdomadaire %}
                     <div class="calendrier-declaration">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
                 {% endif %}
             </div>

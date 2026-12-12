@@ -29,6 +29,13 @@ Comparer le rendu réel aux références avant livraison.
 - Ajouter à droite du titre sur PC, sous le titre sur smartphone. Action fréquente directement accessible dans une ligne et secondaires dans le menu trois points. Les boutons à icône ont toujours un nom accessible. Une seule famille d’icônes.
 - Verbes de référence. Ajouter, Modifier, Enregistrer, Envoyer la demande, Vérifier les modifications, Confirmer les modifications, Accepter, Refuser, Supprimer, Archiver, Annuler. **Déclarer** reste le verbe des disponibilités et le nom accessible du bouton flottant circulaire `+`. La mission 05 place ce bouton au-dessus de la navigation mobile et laisse Copier et Suppression collective dans les actions secondaires (B-R05). [Ancre et préremplissage validés](../../AUDIT_MISSION_05_A.md#comportements-de-parcours-validés)
 
+- Dans la semaine PC éditable de la mission 05, le mini-calendrier
+  reprend le panneau ancré de la vue mensuelle. Le **+** rouge de déclaration
+  classique suit **Semaine** et **Mois**, avec la même hauteur et le même
+  rayon. **Copier une journée**
+  dans le panneau d’édition. Le parcours de copie et l’ancre viennent
+  du calendrier existant. [Décisions C52B-O09 à O11](../../LIVRAISON_MISSION_05_C5_2_C.md)
+
 ## B04 · Formulaires et confirmations
 
 | Format | Usages |

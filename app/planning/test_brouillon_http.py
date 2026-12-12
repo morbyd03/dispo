@@ -1,5 +1,5 @@
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from io import BytesIO
 from sqlite3 import SQLITE_BUSY
 from unittest.mock import patch
@@ -116,6 +116,102 @@ class BrouillonHTTPTests(TestCase):
         self.assertEqual(Disponibilite.objects.count(), 2)
         self.assertEqual(journal(self.profil).count(), 1)
         self.assertEqual(RecuDisponibilite.objects.count(), 1)
+
+    def test_projections_successives_restituent_la_portion_recouverte_sans_ecriture(self):
+        ligne = Disponibilite.objects.create(
+            pk=9007199254740993, profil=self.profil, statut=self.actif,
+            debut=instant("06:00") + timedelta(microseconds=123456), fin=instant("15:00"),
+        )
+        insertion = ajouter(str(self.ind.pk), "08:00", "10:00")
+        commande = self.commande(insertion)
+        with CaptureQueriesContext(connection) as requetes:
+            projection = self.preparer(commande)
+            gauche, provisoire, droite = projection["jours"][0]["fragments"]
+            self.assertEqual(gauche["source"], str(ligne.pk))
+            self.assertEqual(gauche["debut"], ligne.debut.isoformat())
+            self.assertEqual(provisoire["source"], insertion["id"])
+            self.assertEqual(droite["debut"], instant("10:00").isoformat())
+
+            modifier = {"type": "modifier", "id": str(uuid4()), "cible": provisoire, "fin": ["09:17"]}
+            commande["intentions"].append(modifier)
+            projection = self.preparer(commande)
+            _, provisoire, droite = projection["jours"][0]["fragments"]
+            self.assertEqual(provisoire["fin"], instant("09:17").isoformat())
+            self.assertEqual(droite["debut"], provisoire["fin"])
+            self.assertEqual(droite["source"], str(ligne.pk))
+
+            commande["intentions"].append(supprimer(provisoire))
+            projection = self.preparer(commande)
+            self.assertEqual(projection["jours_modifies"], [])
+            entier, = projection["jours"][0]["fragments"]
+            self.assertEqual(entier["debut"], ligne.debut.isoformat())
+            self.assertEqual(entier["fin"], ligne.fin.isoformat())
+        self.assertFalse(any(q["sql"].lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE"))
+                             for q in requetes))
+        self.assertEqual(Disponibilite.objects.count(), 1)
+        self.assertFalse(journal(self.profil).exists())
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_projection_sur_les_deux_occurrences_et_rejet_de_l_heure_inexistante(self):
+        for lundi, dimanche, duree, code in (
+            ("2027-03-22", "2027-03-28", 23, "heure_inexistante"),
+            ("2027-10-25", "2027-10-31", 25, "occurrence_requise"),
+        ):
+            with self.subTest(lundi=lundi):
+                self.perimetre["lundi"] = lundi
+                ouverture = self.lire().json()
+                debut, fin = ouverture["jours"][6]["intervalle"]
+                self.assertEqual(datetime.fromisoformat(fin) - datetime.fromisoformat(debut), timedelta(hours=duree))
+                intention = {
+                    "type": "ajouter", "id": str(uuid4()), "jour": dimanche,
+                    "debut": ["02:53"], "fin": ["03:11"], "statut": str(self.ind.pk),
+                }
+                commande = self.commande(intention)
+                self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 400, code,
+                                     index=0, jour=dimanche)
+                if duree == 25:
+                    for occurrence, heure in ((1, "00:53"), (2, "01:53")):
+                        intention["debut"] = ["02:53", occurrence]
+                        fragment, = self.preparer(commande)["jours"][6]["fragments"]
+                        self.assertEqual(fragment["debut"], f"{dimanche}T{heure}:00+00:00")
+
+    def test_deux_bornes_deplacees_ensemble_dans_une_seule_projection(self):
+        ligne = Disponibilite.objects.create(
+            profil=self.profil, statut=self.actif, debut=instant("05:00"), fin=instant("10:30"),
+        )
+        cible, = self.lire().json()["jours"][0]["fragments"]
+        modification = {"type": "modifier", "id": str(uuid4()), "cible": cible,
+                        "debut": ["14:00"], "fin": ["18:00"]}
+        commande = self.commande(modification)
+        portion, = self.preparer(commande)["jours"][0]["fragments"]
+        self.assertEqual((portion["debut"], portion["fin"]),
+                         (instant("14:00").isoformat(), instant("18:00").isoformat()))
+        del modification["fin"]
+        self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 400, "duree_invalide",
+                             index=0, jour=LUNDI.isoformat())
+        ligne.refresh_from_db()
+        self.assertEqual((ligne.debut, ligne.fin), (instant("05:00"), instant("10:30")))
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_projection_entamee_preserve_le_passe_avec_une_horloge_qui_avance(self):
+        self.horloge.return_value = instant("09:00") + timedelta(microseconds=123456)
+        self.client.force_login(self.profil.utilisateur)
+        ligne = Disponibilite.objects.create(
+            profil=self.profil, statut=self.actif, debut=instant("06:00"), fin=instant("18:00"),
+        )
+        ouverture = self.lire().json()
+        cible, = ouverture["jours"][0]["fragments"]
+        commande = self.commande({"type": "modifier", "id": str(uuid4()), "cible": cible, "fin": ["16:34"]})
+        self.horloge.return_value += timedelta(seconds=3)
+        fragments = self.preparer(commande)["jours"][0]["fragments"]
+        self.assertEqual(fragments[0]["debut"], ligne.debut.isoformat())
+        self.assertEqual(fragments[-1]["fin"], instant("16:34").isoformat())
+
+        commande["intentions"] = [supprimer(cible)]
+        self.verifier_erreur(self.envoyer("preparer_brouillon", commande), 409, "brouillon_devenu_passe",
+                             jour=LUNDI.isoformat())
+        ligne.refresh_from_db()
+        self.assertEqual(ligne.fin, instant("18:00"))
 
     def test_annulation_transactionnelle_meme_apres_application_du_delta(self):
         commande = self.commande(ajouter(str(self.actif.pk)), ajouter(str(self.actif.pk), jour=MERCREDI))

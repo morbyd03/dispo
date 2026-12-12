@@ -170,10 +170,16 @@ Travaux restants :
   - [x] C5.2-B : structure graphique et sélection terminées.
         Recette humaine favorable et C52B-O08 validée le
         11 décembre 2026. Migration 0037 appliquée en recette.
-        Commit de clôture en attente.
-  - [ ] C5.2-C : interactions et composition du brouillon.
-        Prochain chantier, à ouvrir sur demande explicite.
-  - [ ] C5.2-D : enregistrement et cycle de vie du brouillon.
+        Clôture committée dans `48a6951`.
+  - [x] C5.2-C : interactions et composition du brouillon.
+        Clôture fonctionnelle validée le 12 décembre 2026. Recette
+        humaine générale favorable et recette ciblée finale **7/7 OK**.
+        C52C-O04 et C52C-O05 sont résolues. Bilan final de 74 tests
+        JavaScript, 65 tests SQLite fichier et 1 158 tests Django standard
+        réussis, avec 39 tests Django standard ignorés.
+  - [ ] C5.2-D : enregistrement et cycle de vie du brouillon, prochaine
+        étape. C52C-O01 et C52B-O03 concernant les créneaux entamés
+        restent ouverts pour C5.2-D et C5.3.
 - [ ] C5.3 : rafraîchissement, synchronisation,
       conservation du brouillon et traitement des conflits.
 - [ ] C5.4 : intégration, recettes et validation finale.
@@ -188,6 +194,7 @@ Références :
 - [B03](docs/LIVRAISON_MISSION_05_C5_1_B03.md)
 - [Contrat HTTP et livraison C5.2-A](docs/LIVRAISON_MISSION_05_C5_2_A.md)
 - [Livraison et captures Firefox C5.2-B](docs/LIVRAISON_MISSION_05_C5_2_B.md)
+- [Livraison et captures Firefox C5.2-C](docs/LIVRAISON_MISSION_05_C5_2_C.md)
 
 Points de vigilance issus de la revue B03 :
 
@@ -208,7 +215,10 @@ Points de vigilance issus de la revue B03 :
 
 #### Lot D — Formulaire commun de déclaration
 
-Maintenu intégralement dans la v0.2.
+Maintenu intégralement dans la v0.2. Les décisions du 12 décembre 2026
+précisent le formulaire compact V2 commun sur PC et mobile, ses valeurs
+par défaut, le parcours multijours et la validation selon les
+conséquences sur les créneaux. [Complément au cahier des charges du lot D](docs/LIVRAISON_MISSION_05_C5_2_C.md#décisions-du-12-décembre-2026-pour-le-futur-lot-d)
 
 - [ ] Harmonisation du formulaire PC et smartphone.
 - [ ] Déclaration continue, y compris sur plusieurs jours.

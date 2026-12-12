@@ -88,6 +88,12 @@ class CalendrierPersonnelTests(TestCase):
         params = {"date": "2027-01-04"}
         page = self.ouvrir(vue="semaine", **params)
         self.assertContains(page, 'data-editeur-hebdomadaire')
+        self.assertContains(page, 'class="calendrier-disposition calendrier-disposition-editeur"')
+        self.assertContains(page, 'class="editeur-vues-declaration"')
+        self.assertContains(page, 'class="editeur-declaration"')
+        self.assertContains(page, 'data-editeur-abandonner-saisie')
+        self.assertContains(page, 'data-editeur-inserer')
+        self.assertContains(page, f'data-preparation="{reverse("preparer_brouillon")}"')
         self.assertContains(page, f'data-ouverture="{reverse("ouvrir_brouillon")}"')
         self.assertContains(page, f'data-profil="{self.soi.pk}"')
         self.assertContains(page, 'data-lundi="2027-01-04"')
@@ -96,7 +102,9 @@ class CalendrierPersonnelTests(TestCase):
         self.assertContains(page, 'data-statut-systeme')
         self.assertContains(page, reverse("ajouter_disponibilite"))
         for vue in ("jour", "mois"):
-            self.assertNotContains(self.ouvrir(vue=vue, **params), 'data-editeur-hebdomadaire')
+            autre_vue = self.ouvrir(vue=vue, **params)
+            self.assertNotContains(autre_vue, 'data-editeur-hebdomadaire')
+            self.assertNotContains(autre_vue, 'editeur-vues-declaration')
         self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
         self.assertNotContains(self.ouvrir(vue="semaine", agent=self.autre.pk, **params), 'data-editeur-hebdomadaire')
         self.assertNotContains(self.ouvrir(vue="semaine", agent=self.inactif.pk, **params), 'data-editeur-hebdomadaire')

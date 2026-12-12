@@ -467,20 +467,20 @@
 .calendrier-mini-bouton[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary-text); }
 
 @container calendrier-personnel (min-width: 65rem) {
-    .calendrier-avec-semaine .calendrier-acces-date:has(> .calendrier-mini-bouton:not([hidden])) { display: none; }
-    .calendrier-avec-semaine .calendrier-actions-secondaires .calendrier-mini-bouton-panneau { display: inline-flex; }
-    .calendrier-avec-semaine .calendrier-disposition {
+    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-acces-date:has(> .calendrier-mini-bouton:not([hidden])) { display: none; }
+    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-actions-secondaires .calendrier-mini-bouton-panneau { display: inline-flex; }
+    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-disposition {
         --mini-calendrier-mode: panneau;
     }
-    .calendrier-avec-semaine .calendrier-disposition:has(> .mini-calendrier:not([hidden])) {
+    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-disposition:has(> .mini-calendrier:not([hidden])) {
         grid-template-columns: minmax(0, 1fr) auto;
     }
-    .calendrier-avec-semaine .calendrier-disposition > .mini-calendrier {
+    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-disposition > .mini-calendrier {
         position: static;
         align-self: start;
         inline-size: 15rem;
     }
-    .calendrier-avec-semaine .calendrier-disposition { column-gap: var(--espace-3); }
+    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-disposition { column-gap: var(--espace-3); }
 }
 
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {

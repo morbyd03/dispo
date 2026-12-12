@@ -56,12 +56,17 @@
         {% endif %}
 
         {% if calendrier %}
+        {% if editeur_hebdomadaire %}<div class="editeur-vues-declaration">{% endif %}
         <nav class="calendrier-commandes calendrier-vues" aria-label="Représentation">
             {% for cle, libelle, url in vues %}
             <a class="dispo-bouton{% if cle == 'jour' %} calendrier-vue-jour{% endif %}"
                href="{{ url }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{{ libelle }}</a>
             {% endfor %}
         </nav>
+        {% if editeur_hebdomadaire %}
+            <div class="editeur-declaration">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
+        </div>
+        {% endif %}
         {% endif %}
     </div>
     {% if calendrier %}
@@ -70,7 +75,7 @@
         {% include "planning/_legende_semaine_personnelle.html" %}
         {% endif %}
         <div class="calendrier-actions-secondaires">
-            {% if url_copier %}
+            {% if url_copier and not editeur_hebdomadaire %}
             <a class="dispo-bouton" href="{{ url_copier }}">
                 {% include "planning/_icone.html" with nom="copy" only %} Copier une journée
             </a>

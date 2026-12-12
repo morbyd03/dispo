@@ -1,32 +1,37 @@
 <div class="editeur-hebdomadaire" data-editeur-hebdomadaire hidden
-     data-ouverture="{% url 'ouvrir_brouillon' %}" data-profil="{{ profil.pk|stringformat:'s' }}"
+     data-preparation="{% url 'preparer_brouillon' %}" data-ouverture="{% url 'ouvrir_brouillon' %}" data-profil="{{ profil.pk|stringformat:'s' }}"
      data-lundi="{{ contexte.lundi|date:'Y-m-d' }}" data-ancre="{{ contexte.ancre|date:'Y-m-d' }}"
      data-fuseau="{{ calendrier.fuseau }}">
     <section class="dispo-surface editeur-panneau" aria-labelledby="titre-editeur-hebdomadaire">
+        {% csrf_token %}
         <h2 id="titre-editeur-hebdomadaire" class="calendrier-lecteur">Éditeur hebdomadaire</h2>
         <div class="editeur-commandes">
-            <button type="button" class="dispo-bouton dispo-bouton-principal" disabled>
+            <button type="button" class="dispo-bouton dispo-bouton-principal" data-editeur-ajouter disabled>
                 {% include "planning/_icone.html" with nom="plus" only %} Ajouter un créneau
             </button>
-            <button type="button" class="dispo-bouton" disabled>Insérer à l’heure cliquée</button>
-            <button type="button" class="dispo-bouton" disabled>
+            <button type="button" class="dispo-bouton" data-editeur-inserer disabled>Insérer à l’heure cliquée</button>
+            <button type="button" class="dispo-bouton" data-editeur-supprimer disabled>
                 {% include "planning/_icone.html" with nom="trash-2" only %} Supprimer
             </button>
+            <button type="button" class="dispo-bouton" data-editeur-abandonner-saisie hidden>Abandonner la saisie horaire</button>
             <p class="editeur-selection" role="status" data-editeur-selection></p>
         </div>
-        <div class="editeur-declaration">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
         <div class="editeur-champs" data-editeur-champs hidden>
             <div class="editeur-borne">
                 <label for="editeur-debut">Début</label>
-                <input id="editeur-debut" type="text" inputmode="numeric" readonly>
-                <input type="range" min="0" max="1440" step="1" disabled aria-label="Curseur de début" data-editeur-curseur="debut">
-                <small data-editeur-occurrence="debut" hidden></small>
+                <input id="editeur-debut" type="text" inputmode="numeric" aria-describedby="editeur-saisie-horaires editeur-erreur" readonly>
+                <input type="range" min="0" max="1440" step="15" disabled aria-label="Curseur de début" data-editeur-curseur="debut">
+                <label data-editeur-occurrence="debut" hidden>Occurrence du début
+                    <select aria-label="Occurrence du début"><option value="" disabled>Choisir</option><option value="1">Première</option><option value="2">Seconde</option></select>
+                </label>
             </div>
             <div class="editeur-borne">
                 <label for="editeur-fin">Fin</label>
-                <input id="editeur-fin" type="text" inputmode="numeric" readonly>
-                <input type="range" min="0" max="1440" step="1" disabled aria-label="Curseur de fin" data-editeur-curseur="fin">
-                <small data-editeur-occurrence="fin" hidden></small>
+                <input id="editeur-fin" type="text" inputmode="numeric" aria-describedby="editeur-saisie-horaires editeur-erreur" readonly>
+                <input type="range" min="0" max="1440" step="15" disabled aria-label="Curseur de fin" data-editeur-curseur="fin">
+                <label data-editeur-occurrence="fin" hidden>Occurrence de la fin
+                    <select aria-label="Occurrence de la fin"><option value="" disabled>Choisir</option><option value="1">Première</option><option value="2">Seconde</option></select>
+                </label>
             </div>
             <div class="editeur-statut">
                 <h3 id="editeur-libelle-statuts">Statut</h3>
@@ -48,11 +53,16 @@
                 <p class="dispo-texte-secondaire" data-editeur-statut-detail></p>
             </div>
         </div>
-        <p class="dispo-message dispo-ton-alerte" role="status" data-editeur-erreur hidden></p>
+        <p id="editeur-saisie-horaires" class="editeur-saisie-horaires" role="status" hidden></p>
+        <p id="editeur-erreur" class="dispo-message dispo-ton-alerte" role="status" data-editeur-erreur hidden></p>
         <p class="editeur-repli">
             <button type="button" class="dispo-bouton" data-editeur-reprendre hidden>Réessayer l’ouverture</button>
-            <span>Les modifications passent par le formulaire classique.</span>
-            <a data-editeur-classique href="{{ url_declarer }}">Déclaration classique</a>
+            <a data-editeur-classique href="{{ url_declarer }}" hidden>Modifier via le formulaire classique</a>
+            {% if url_copier %}
+            <a class="dispo-bouton" href="{{ url_copier }}" data-retour-calendrier>
+                {% include "planning/_icone.html" with nom="copy" only %} Copier une journée
+            </a>
+            {% endif %}
         </p>
     </section>
 </div>

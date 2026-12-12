@@ -2,10 +2,10 @@
 
 const frisesPersonnelles = document.querySelectorAll(".calendrier-semaine, .frise-mobile-grille");
 if (frisesPersonnelles.length) {
-    const segments = [...document.querySelectorAll(".calendrier-personnel .frise-segment")];
+    const segments = () => document.querySelectorAll(".calendrier-personnel .frise-segment:not([data-editeur-visualise])");
 
     function ajusterEtiquettes() {
-        for (const segment of segments) {
+        for (const segment of segments()) {
             const texte = segment.firstElementChild;
             const style = getComputedStyle(texte);
             const espaceHorizontal = parseFloat(style.columnGap);
@@ -86,7 +86,10 @@ if (frisesPersonnelles.length) {
         }, 140);
     }
 
-    for (const segment of segments) {
+    const lies = new WeakSet();
+    function lier(segment) {
+        if (lies.has(segment)) return;
+        lies.add(segment);
         segment.removeAttribute("title");
         segment.addEventListener("mouseenter", () => afficher(segment, true));
         segment.addEventListener("focus", () => afficher(segment));
@@ -108,6 +111,12 @@ if (frisesPersonnelles.length) {
             });
         }
     }
+    for (const segment of segments()) lier(segment);
+    document.addEventListener("calendrier:projection", evenement => {
+        if (cible && !cible.isConnected) masquer();
+        for (const segment of evenement.target.querySelectorAll(".frise-segment")) lier(segment);
+        ajusterEtiquettes();
+    });
     infobulle.addEventListener("mouseenter", () => clearTimeout(fermeture));
     infobulle.addEventListener("mouseleave", quitter);
     document.querySelector("[data-editeur-hebdomadaire]")?.addEventListener("mouseenter", () => {

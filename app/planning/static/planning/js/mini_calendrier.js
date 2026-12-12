@@ -269,7 +269,9 @@
         });
         calendrier.addEventListener("keydown", evenement => {
             if (evenement.key !== "Escape") return;
-            if (vue !== "jours") {
+            if (mode === "ancre" && emplacement.classList.contains("calendrier-disposition-editeur")) {
+                fermerEtRevenir();
+            } else if (vue !== "jours") {
                 const retour = vue === "mois" ? "jours" : "mois";
                 afficherVue(retour);
                 (retour === "jours" ? boutonMois : boutonAnnee).focus();

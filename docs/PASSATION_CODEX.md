@@ -132,15 +132,15 @@ et le signal d’activité explicite compatible avec B2B3-O02.
 Revue technique C5.2-A terminée sans correctif.
 Reprendre les observations C52A-O01 à O04 du rapport.
 
-### C5.2-B terminé, commit de clôture en attente
+### C5.2-B validé et committé
 
 La semaine personnelle PC dispose du panneau et de la sélection
 raccordés à l’ouverture HTTP. Les champs et repères présentent la
 référence exacte de la portion sélectionnée. L’écriture reste
 accessible par le formulaire classique. Le correctif rapproche le
 rendu de V3, fixe la barre d’actions hors de la région défilante et
-compare les instants UTC à la microseconde. La version candidate
-reste au commit de départ, avec les modifications C5.2-B hors index.
+compare les instants UTC à la microseconde. La clôture est enregistrée
+dans `48a69514036f18f9acfd3a2e3817b80b41ffc692`.
 [Livraison C5.2-B, tests et captures](LIVRAISON_MISSION_05_C5_2_B.md)
 
 Les dernières finitions C52B-O07 uniformisent les tuiles avec un
@@ -157,15 +157,44 @@ Prévoir une revue transversale sur PC et mobile, en clair et en sombre.
 Le 11 décembre 2026, le responsable a validé C52B-O08 sur l’instance
 locale corrigée. L’infobulle disparaît dès que le pointeur quitte le
 créneau. La recette humaine générale de C5.2-B est favorable, sans
-réserve bloquante. Le commit de clôture reste en attente.
+réserve bloquante.
 
-C5.2-C est le prochain chantier, à ouvrir sur demande explicite.
-Il couvre les interactions et la composition, ainsi que C52B-O03
-et O05. C52B-O06 reste un point de vérification de la synchronisation
-de la navigation. C5.2-D couvre l’enregistrement et le cycle de vie,
-avec la résolution des résultats incertains et des UUID stables.
-Conserver les observations C52A-O01 à O04 et les points reportés
-à C5.3 et C5.4 ci-dessous.
+### C5.2-C clôturé fonctionnellement le 12 décembre 2026
+
+L’éditeur compose les actions avec la préparation HTTP C5.2-A,
+affiche la projection serveur et maintient l’historique en mémoire.
+Le mini-calendrier PC est escamotable. La barre porte le bouton **+**
+classique et le panneau porte **Copier une journée**. C52B-O09 à O11
+sont intégrées. Les métadonnées de journée sont conservées (O05) et
+la synchronisation de la navigation (O06) a été vérifiée sous Firefox.
+La recette humaine générale est favorable. Le 12 décembre 2026, le
+responsable a validé la recette ciblée finale avec **7/7 contrôles OK**
+et la clôture fonctionnelle de C5.2-C. C52C-O04 est résolue avec le
+**+** à côté de **Semaine** et **Mois**. C52C-O05 est résolue avec
+la conservation locale des deux bornes et la possibilité de restaurer
+la projection acceptée.
+
+Une édition qui touche les premières secondes d’un créneau entamé
+peut être refusée dès qu’elles s’écoulent après l’ouverture.
+Le raccourcissement de sa fin future a été vérifié avec une horloge
+qui avance. C52C-O01 et C52B-O03 restent ouverts pour C5.2-D et C5.3
+sur l’adaptation de la prise d’effet. Le bilan final sur base fictive
+isolée compte 74 tests JavaScript, 65 tests SQLite fichier et
+1 158 tests Django standard réussis, avec 39 tests Django standard
+ignorés.
+[Livraison C5.2-C, résultats, captures et recette humaine](LIVRAISON_MISSION_05_C5_2_C.md)
+
+La prochaine étape est **C5.2-D**, qui couvre l’enregistrement et le
+cycle de vie du brouillon. Elle reprend la protection avant navigation,
+la restauration après actualisation et la résolution des confirmations
+incertaines (C52A-O03). La confirmation devra aussi vérifier que la
+saisie locale des bornes a été projetée ou abandonnée.
+
+Pour le futur lot D, refonte du formulaire classique, le responsable
+a validé le 12 décembre 2026 le formulaire compact V2 commun PC/mobile
+et ses règles de saisie, de préremplissage et de validation. Ces
+décisions complètent le cahier des charges du lot D.
+[Décisions détaillées pour le futur lot D](LIVRAISON_MISSION_05_C5_2_C.md#décisions-du-12-décembre-2026-pour-le-futur-lot-d)
 
 Références obligatoires pour la suite de C5.2 :
 

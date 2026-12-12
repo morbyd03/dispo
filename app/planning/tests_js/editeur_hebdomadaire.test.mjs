@@ -17,7 +17,10 @@ const fragment = {
 const semaine = {
     contexte: "jeton-synthetique", lundi: configuration.lundi, fuseau: configuration.fuseau,
     reference: "2026-10-24T02:00:00+00:00",
-    jours: dates.map(jour => ({jour, visible: true, fragments: jour === fragment.jour ? [fragment] : []})),
+    jours: dates.map(jour => ({
+        jour, visible: true, intervalle: [jour + "T00:00:00+00:00", jour + "T23:00:00+00:00"],
+        fragments: jour === fragment.jour ? [fragment] : [],
+    })),
 };
 const json = contenu => Response.json(contenu);
 const utc = seconde => `2026-10-25T00:13:${seconde}+00:00`;
