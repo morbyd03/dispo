@@ -1,0 +1,189 @@
+/* Enveloppe statique des deux références. Les styles sources restent dans leur feuille. */
+#frises { display: grid; grid-template-columns: 234px minmax(0, 1fr); min-block-size: 100dvh; }
+#frises .navigation-temoin {
+    position: sticky;
+    inset: 0 auto auto 0;
+    display: grid;
+    align-content: start;
+    gap: .75rem;
+    block-size: 100dvh;
+    inline-size: auto;
+    padding: 1.15rem;
+}
+.navigation-temoin strong { font-size: 1.2rem; }
+.navigation-temoin span { padding: .5rem; border-radius: 6px; background: var(--primary-soft, var(--accent-doux)); color: var(--primary-text, var(--accent-text)); }
+.colonne-temoin { min-inline-size: 0; }
+#frises .entete-temoin { position: static; display: flex; justify-content: space-between; gap: .75rem; min-inline-size: 0; }
+#frises .entete-temoin span { color: var(--text-muted, var(--secondaire)); font-size: .82rem; }
+[data-variante="b08"] .entete-temoin { min-block-size: 64px; padding-inline: 28px; }
+#frises .frises-b08 { margin: 0; padding: 26px 28px; }
+#frises .calendrier-personnel { --dispo-hauteur-entete: 3.5rem; --dispo-hauteur-bandeau: 0px; container: calendrier-personnel / inline-size; }
+.frises-b08 h1 { margin: 0; }
+.frises-b08 .period-date { min-inline-size: 10rem; }
+.frises-b08 .calendrier-legende { display: flex; flex-wrap: wrap; gap: .4rem; }
+.frises-b08 .frise-echantillon { display: inline-block; inline-size: .75rem; block-size: .75rem; border-radius: 2px; background: var(--couleur-statut); }
+.frises-b08 .calendrier-legende-statut { color: var(--secondaire); font-size: 12px; }
+.frises-b08 .frise-etat { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; border-radius: 4px; background: var(--surface); padding: 0 .45rem; color: var(--secondaire); font-size: 12px; }
+.frises-b08 .fragment-contigu { box-shadow: inset 1px 0 color-mix(in srgb, currentColor 50%, transparent); }
+.frises-b08 [data-editeur-provisoire] { border: 1px dashed currentColor; }
+
+/* Les repères civils ajoutés à B08 utilisent la géométrie commune aux trois rendus. */
+.frises-b08 .frise-zone { position: absolute; inset-block: 0; inset-inline-start: var(--gauche); inline-size: var(--largeur); }
+.frises-b08 [data-heures="25"] .frise { block-size: 94px; }
+.frises-b08 .frise-repetition { border-inline: 1px dashed var(--info); background: var(--info-fond); }
+.frises-b08 .frise-repetition::after { content: ''; position: absolute; inset: 50% 0 auto; border-block-start: 1px dashed var(--info); }
+.frises-b08 .frise-occurrence-1 { inset-block: 5px calc(50% + 1px); }
+.frises-b08 .frise-occurrence-2 { inset-block: calc(50% + 1px) 5px; }
+:is([data-variante="b08"], [data-variante="proposition"]) .frise-zone.frise-saut {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    color: var(--warning, var(--attention));
+    font-size: .69rem;
+    background: repeating-linear-gradient(45deg, var(--warning-bg, var(--attention-fond)) 0 6px,
+        color-mix(in srgb, var(--warning-bg, var(--attention-fond)) 78%, var(--warning, var(--attention))) 6px 8px);
+}
+.frise-jour .jour-long:first-letter, .frise-jour .jour-court:first-letter { text-transform: uppercase; }
+.frise-jour .jour-court { display: none; }
+[data-variante="actuel"] .calendrier-personnel:not(:has(.editeur-hebdomadaire)) .frise-heure-actuelle { display: none; }
+.calendrier-personnel .editeur-actions { flex-wrap: wrap; }
+.calendrier-personnel .editeur-repli { min-block-size: 1.5rem; }
+#frises .temoin-legende { min-block-size: 1.5rem; padding: 0 var(--espace-2); }
+[data-variante="proposition"] #frises .calendrier-semaine .frise-segment[data-editeur-selectionne]:focus {
+    box-shadow: 0 0 0 2px var(--contour-editeur);
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+/* Proposition C6. Les paramètres n'affectent que ce document de comparaison. */
+[data-variante="proposition"] #frises .calendrier-semaine {
+    --contour-editeur: var(--signal-attention);
+    --frise-date: 90px;
+    --frise-marge: 7px;
+    grid-template-rows: auto auto;
+}
+[data-variante="proposition"] .calendrier-personnel:not(:has(.editeur-hebdomadaire)) {
+    grid-template-rows: auto auto;
+    align-content: start;
+}
+[data-variante="proposition"] #frises .calendrier-semaine .frise-axe { min-block-size: 21px; font-size: .69rem; }
+[data-variante="proposition"] #frises .calendrier-semaine .frise-jours { grid-template-rows: repeat(7, minmax(var(--frise-ligne), max-content)); }
+[data-hauteur="adaptative"] #frises .calendrier-semaine .frise-jours {
+    grid-template-rows: repeat(7, minmax(var(--frise-ligne), 1fr));
+    min-block-size: calc(100dvh - 11rem);
+}
+[data-hauteur="adaptative"] #frises .calendrier-personnel:has(.editeur-hebdomadaire) .frise-jours { min-block-size: calc(100dvh - 14rem); }
+[data-variante="proposition"] .frise-jour { border-block-start: 0; box-shadow: inset 0 1px var(--border); }
+[data-variante="proposition"] .frise-piste { box-shadow: inset 0 1px var(--border); }
+[data-variante="proposition"] #frises .frise-date {
+    min-block-size: 0;
+    padding-block: 3px;
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+}
+[data-format-jour="court"] .frise-date :is(.jour-long, time), [data-format-jour="intermediaire"] .frise-date .jour-long { display: none; }
+[data-format-jour="intermediaire"] .frise-date .jour-numero { display: none; }
+[data-format-jour="court"] .frise-jour .jour-court, [data-format-jour="intermediaire"] .frise-jour .jour-court { display: block; }
+[data-format-jour="intermediaire"] #frises .calendrier-semaine { --frise-date: 100px; }
+[data-format-jour="actuel"] #frises .calendrier-semaine { --frise-date: 6.25rem; }
+[data-format-jour="actuel"] #frises .calendrier-semaine:has([data-editeur-choix-jour]) { --frise-date: 6.5rem; }
+[data-format-jour="actuel"] #frises .frise-date { font-size: .9375rem; }
+[data-variante="proposition"] .jour-transition[data-heures="25"] {
+    min-block-size: max(var(--frise-ligne), calc(2 * var(--frise-creneau) + 2 * var(--frise-espace-creneau) + 4px));
+}
+[data-variante="proposition"] #frises .calendrier-semaine .frise-segment {
+    border-radius: var(--frise-arrondi);
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+[data-variante="proposition"] #frises .calendrier-semaine .frise-segment[data-editeur-provisoire] { border-style: dashed; }
+[data-variante="proposition"] #frises .calendrier-semaine .frise-segment:not(.frise-occurrence-1, .frise-occurrence-2) {
+    block-size: min(var(--frise-creneau), calc(100% - 2 * var(--frise-espace-creneau)));
+}
+[data-variante="proposition"] #frises .calendrier-semaine :is(.frise-occurrence-1, .frise-occurrence-2) {
+    block-size: min(var(--frise-creneau), calc(50% - var(--frise-espace-creneau) - 2px));
+    translate: 0 -50%;
+}
+[data-variante="proposition"] #frises .calendrier-semaine .frise-occurrence-1 { inset-block: 25% auto; }
+[data-variante="proposition"] #frises .calendrier-semaine .frise-occurrence-2 { inset-block: 75% auto; }
+[data-variante="proposition"] .frise-texte strong { font-size: .8rem; }
+[data-variante="proposition"] .frise-texte span { font-size: .72rem; }
+
+[data-fond="teinte"] .frise-piste, [data-fond="hachures"] .frise-piste { background: var(--surface-alt); }
+.intervalles-non-declares { position: absolute; inset: 0; pointer-events: none; }
+[data-fond="hachures"] .intervalles-non-declares i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--gauche);
+    inline-size: var(--largeur);
+    background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--border) 60%, transparent) 7px 8px, transparent 8px 13px);
+}
+[data-variante="proposition"] .frise-zone { z-index: 1; pointer-events: none; }
+[data-variante="proposition"] .frise-disponibilites { z-index: 2; }
+[data-variante="proposition"] .frise-etat { z-index: 2; pointer-events: none; }
+[data-variante="proposition"] .frise-heure-actuelle { z-index: 3; }
+
+[data-grille="horaire"] #frises .calendrier-semaine .frise-piste.frise-vide::before {
+    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px);
+    background-size: calc(100% / 24) 100%;
+}
+[data-grille="deux"] #frises .calendrier-semaine .frise-piste.frise-vide::before {
+    background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 72%, transparent) 1px, transparent 1px),
+        linear-gradient(to right, color-mix(in srgb, var(--border) 43%, transparent) 1px, transparent 1px);
+    background-size: calc(100% / 6) 100%, calc(100% / 24) 100%;
+}
+[data-grille="actuel"] #frises .calendrier-semaine .frise-piste.frise-vide::before {
+    background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 82%, transparent) 1px, transparent 1px),
+        linear-gradient(to right, color-mix(in srgb, var(--border) 34%, transparent) 1px, transparent 1px),
+        linear-gradient(to right, color-mix(in srgb, var(--border) 8%, transparent) 1px, transparent 1px),
+        linear-gradient(to right, color-mix(in srgb, var(--border) 3%, transparent) 1px, transparent 1px);
+    background-size: calc(100% / 6) 100%, calc(100% / 24) 100%, calc(100% / 48) 100%, calc(100% / 96) 100%;
+}
+
+[data-variante="proposition"] #frises .calendrier-semaine .frise-aujourdhui:not(.frise-selectionnee) { background: var(--surface); }
+[data-variante="proposition"] .frise-aujourdhui .frise-date { background: var(--primary-soft); box-shadow: none; }
+[data-courant="libelle"] .frise-heure-actuelle { display: none; }
+[data-courant="ligne"] #frises .calendrier-semaine .frise-aujourdhui { background: color-mix(in srgb, var(--surface), var(--accent) 10%); }
+[data-courant="ligne"] #frises .calendrier-semaine .frise-aujourdhui :is(.frise-date, .frise-piste) { background-color: transparent; }
+[data-courant="ligne"] #frises .calendrier-semaine .frise-aujourdhui .frise-date { box-shadow: inset 3px 0 var(--accent); }
+[data-courant="barre"] #frises .calendrier-semaine .frise-aujourdhui { background: var(--surface); }
+[data-courant="barre"] #frises .calendrier-semaine .frise-aujourdhui .frise-date {
+    position: relative;
+    color: var(--text);
+    background: transparent;
+    box-shadow: none;
+}
+[data-courant="barre"] .frise-aujourdhui .frise-date::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background: var(--primary-text);
+    pointer-events: none;
+}
+[data-courant="barre"] .frise-aujourdhui[data-jour-selectionne] .frise-date::before { inset-inline-start: 3px; }
+[data-contour="rouge"] #frises .calendrier-semaine { --contour-editeur: var(--primary-text); }
+[data-contour="neutre"] #frises .calendrier-semaine { --contour-editeur: var(--text); }
+[data-variante="proposition"] .frise-jour[data-jour-selectionne] {
+    position: relative;
+    isolation: isolate;
+}
+[data-variante="proposition"] .frise-jour[data-jour-selectionne]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border: 2px solid var(--contour-editeur);
+    border-radius: inherit;
+    pointer-events: none;
+}
+[data-variante="proposition"] #frises .calendrier-semaine .frise-jour[data-editeur-conflit] .frise-date { box-shadow: inset 3px 0 var(--signal-attention); }
+
+@media (max-width: 860px) {
+    #frises { grid-template-columns: minmax(0, 1fr); }
+    #frises .navigation-temoin { display: none; }
+}
+@media (forced-colors: active) {
+    .calendrier-semaine .frise-segment { border: 1px solid ButtonText; }
+    [data-variante="proposition"] #frises .calendrier-semaine .frise-segment[data-editeur-selectionne]:focus { outline: 2px solid Highlight; }
+}

@@ -1,4 +1,5 @@
-import {dimensions, echantillon, espaces, reference} from './catalogue.mjs';
+import {dimensions, echantillon, espaces, frisesPC, reference} from './catalogue.mjs';
+import {arbitrages, avisPossibles, lireValeurs, proportions, scenarios, valeursReference} from './frises-reglages.mjs';
 
 const cle = 'dispo-galerie-c6-v1';
 const saisir = (id) => document.getElementById(id);
@@ -10,8 +11,10 @@ const champs = {
 const panneaux = [...cadres.querySelectorAll('[data-panneau]')];
 const bascules = [...saisir('bascule').querySelectorAll('button')];
 const valeursDimensions = new Map(dimensions.map(([largeur, hauteur]) => [`${largeur}x${hauteur}`, {largeur, hauteur, libelle: `${largeur} × ${hauteur}`} ]));
+const dimensionsPC = [...valeursDimensions].filter(([, mesure]) => mesure.largeur >= 1024);
 const libelleDimension = (id) => valeursDimensions.get(id)?.libelle ?? 'Largeur disponible';
-const defauts = () => ({theme: 'light', dimension: 'souple', mode: 'auto', visible: 'a', comparatifs: {}});
+const defauts = () => ({theme: 'light', dimension: 'souple', mode: 'auto', visible: 'a', comparatifs: {},
+    frises: {scenario: 'edition', dimension: '1280x800', valeurs: {...valeursReference}, avis: {}}});
 
 let stockageDisponible = true;
 let etat = lireEtat();
@@ -30,6 +33,13 @@ function lireEtat() {
         if (lu?.visible === 'b') initial.visible = 'b';
         if (lu?.comparatifs && typeof lu.comparatifs === 'object' && !Array.isArray(lu.comparatifs)) {
             initial.comparatifs = lu.comparatifs;
+        }
+        const frises = lu?.frises;
+        if (Object.hasOwn(scenarios, frises?.scenario)) initial.frises.scenario = frises.scenario;
+        if (dimensionsPC.some(([id]) => id === frises?.dimension)) initial.frises.dimension = frises.dimension;
+        initial.frises.valeurs = lireValeurs(frises?.valeurs);
+        for (const {id} of arbitrages) {
+            if (Object.hasOwn(avisPossibles, frises?.avis?.[id])) initial.frises.avis[id] = frises.avis[id];
         }
     } catch (erreur) {
         if (!(erreur instanceof SyntaxError)) stockageDisponible = false;
@@ -58,6 +68,67 @@ function option(select, valeur, libelle) {
 
 function variante(comparatif, id) {
     return comparatif.variantes.find((item) => item.id === id);
+}
+
+const estFrise = () => comparaison === frisesPC;
+const dimensionActive = () => estFrise() ? etat.frises.dimension : etat.dimension;
+
+function construireReglages() {
+    for (const [id, libelle] of Object.entries(scenarios)) option(saisir('scenario'), id, libelle);
+    const selectProportions = saisir('proportions');
+    option(selectProportions, '', 'Choisir un repère à appliquer');
+    for (const [id, {titre}] of Object.entries(proportions)) option(selectProportions, id, titre);
+    for (const {id, titre, champs: definitions} of arbitrages) {
+        const groupe = document.createElement('fieldset');
+        const legende = document.createElement('legend');
+        legende.textContent = `${id} · ${titre}`;
+        groupe.append(legende);
+        for (const {cle: nom, titre: libelle, options, min, max} of definitions) {
+            const label = document.createElement('label');
+            label.className = 'champ';
+            label.textContent = options ? libelle : `${libelle} (px)`;
+            const controle = document.createElement(options ? 'select' : 'input');
+            controle.dataset.reglage = nom;
+            if (options) {
+                for (const [valeur, texte] of Object.entries(options)) option(controle, valeur, texte);
+            } else {
+                controle.type = 'number';
+                controle.min = min;
+                controle.max = max;
+                controle.required = true;
+                controle.addEventListener('change', () => { controle.value = etat.frises.valeurs[nom]; });
+            }
+            label.append(controle);
+            groupe.append(label);
+        }
+        const avis = document.createElement('label');
+        avis.className = 'champ avis-frise';
+        avis.textContent = 'Préférence provisoire';
+        const select = document.createElement('select');
+        select.dataset.avis = id;
+        option(select, '', 'À arbitrer');
+        for (const [valeur, libelle] of Object.entries(avisPossibles)) option(select, valeur, libelle);
+        avis.append(select);
+        groupe.append(avis);
+        saisir('arbitrages-frises').append(groupe);
+    }
+}
+
+function actualiserReglages() {
+    saisir('choix-scenario').hidden = !estFrise();
+    saisir('reglages-frises').hidden = !estFrise();
+    champs.dimension.replaceChildren();
+    if (!estFrise()) option(champs.dimension, 'souple', 'Largeur disponible');
+    for (const [id, mesure] of estFrise() ? dimensionsPC : valeursDimensions) option(champs.dimension, id, mesure.libelle);
+    saisir('scenario').value = etat.frises.scenario;
+    for (const controle of saisir('arbitrages-frises').querySelectorAll('[data-reglage]')) controle.value = etat.frises.valeurs[controle.dataset.reglage];
+    for (const controle of saisir('arbitrages-frises').querySelectorAll('[data-avis]')) controle.value = etat.frises.avis[controle.dataset.avis] || '';
+}
+
+function transmettreReglages(cadre) {
+    if (estFrise() && cadre.dataset.variante === 'proposition') {
+        cadre.contentWindow?.postMessage({type: 'reglages-frises', valeurs: etat.frises.valeurs}, location.origin);
+    }
 }
 
 function construireNavigation() {
@@ -95,6 +166,7 @@ function ouvrirEspace() {
         if (lien.dataset.espace === espace.id) lien.setAttribute('aria-current', 'page');
         else lien.removeAttribute('aria-current');
     }
+    saisir('phase-espace').textContent = estFrise() ? 'Mission 05 · C6.2-B' : 'Mission 05 · C6.2-A';
     saisir('titre-espace').textContent = espace.titre;
     saisir('description-espace').textContent = espace.description;
     saisir('titre-comparateur').textContent = comparaison.titre;
@@ -102,7 +174,7 @@ function ouvrirEspace() {
     const liste = saisir('references');
     liste.replaceChildren();
     for (const ref of espace.references) {
-        const {statut, lien} = reference(ref);
+        const {statut, lien} = reference(ref, espace.id);
         const entree = document.createElement('li');
         const ancre = document.createElement('a');
         ancre.href = lien;
@@ -115,13 +187,14 @@ function ouvrirEspace() {
         if (champ === champs.choix) option(champ, '', 'Aucune préférence');
         for (const item of comparaison.variantes) option(champ, item.id, item.titre);
     }
+    actualiserReglages();
     actualiser();
 }
 
 function actualiser() {
     document.documentElement.dataset.theme = etat.theme;
     champs.theme.value = etat.theme;
-    champs.dimension.value = etat.dimension;
+    champs.dimension.value = dimensionActive();
     champs.mode.value = etat.mode;
     champs.choix.value = variante(comparaison, selection.choix?.variante)?.id ?? '';
 
@@ -137,16 +210,19 @@ function actualiser() {
         panneau.querySelector('[data-statut]').textContent = item.statut;
         const cadre = panneau.querySelector('iframe');
         cadre.title = `Rendu ${cote.toUpperCase()} · ${item.titre}`;
+        cadre.dataset.variante = item.id;
         const destination = new URL(item.page, location.href);
         destination.searchParams.set('theme', etat.theme);
+        if (estFrise()) destination.searchParams.set('scenario', etat.frises.scenario);
         if (cadre.src !== destination.href) cadre.src = destination.href;
+        transmettreReglages(cadre);
     }
     actualiserAide();
     disposerCadres();
 }
 
 function disposerCadres() {
-    const dimension = valeursDimensions.get(etat.dimension);
+    const dimension = valeursDimensions.get(dimensionActive());
     const intervalle = Number.parseFloat(getComputedStyle(cadres).columnGap);
     const minimum = dimension ? 2 * dimension.largeur + intervalle + 4 : 720;
     const coteACote = etat.mode === 'auto' && cadres.clientWidth >= minimum;
@@ -183,12 +259,24 @@ function synthese() {
         const comparatif = item.comparaison ?? echantillon;
         const choix = etat.comparatifs[`${item.id}.${comparatif.id}`]?.choix;
         const retenue = variante(comparatif, choix?.variante);
-        lignes.push(`## ${item.titre}`, '', `- Références · ${item.references.map((ref) => `${ref} (${reference(ref).statut})`).join(', ')}`);
+        lignes.push(`## ${item.titre}`, '', `- Références · ${item.references.map((ref) => `${ref} (${reference(ref, item.id).statut})`).join(', ')}`);
+        if (comparatif === frisesPC) lignes.push('- Préférence validée par le responsable · Proposition C6 avec les réglages du registre.');
         if (retenue) {
             lignes.push(`- Comparatif · ${comparatif.titre}`, `- Choix provisoire · ${retenue.titre}`,
                 `- Contexte · ${libelleDimension(choix.dimension)}, thème ${choix.theme === 'dark' ? 'sombre' : 'clair'}, ${choix.disposition === 'cote-a-cote' ? 'côte à côte' : 'bascule'}`);
         } else {
             lignes.push('- Aucune préférence consignée.');
+        }
+        if (comparatif === frisesPC) {
+            lignes.push(`- Dernier scénario · ${scenarios[etat.frises.scenario]} · ${libelleDimension(etat.frises.dimension)} px CSS · thème ${etat.theme === 'dark' ? 'sombre' : 'clair'}`,
+                '', '| Arbitrage | Réglages de la proposition C6 | Préférence provisoire |', '|---|---|---|');
+            for (const {id, titre, champs: definitions} of arbitrages) {
+                const reglages = definitions.map(({cle: nom, titre: libelle, options}) => {
+                    const valeur = etat.frises.valeurs[nom];
+                    return `${libelle} ${options ? options[valeur] : `${valeur} px`}`;
+                });
+                lignes.push(`| ${id} · ${titre} | ${reglages.join(' · ')} | ${avisPossibles[etat.frises.avis[id]] ?? 'À arbitrer'} |`);
+            }
         }
         lignes.push('');
     }
@@ -208,8 +296,8 @@ function exporter() {
 }
 
 construireNavigation();
-option(champs.dimension, 'souple', 'Largeur disponible');
-for (const [id, valeur] of valeursDimensions) option(champs.dimension, id, valeur.libelle);
+construireReglages();
+for (const cadre of cadres.querySelectorAll('iframe')) cadre.addEventListener('load', () => transmettreReglages(cadre));
 saisir('atelier').hidden = false;
 champs.theme.disabled = false;
 ouvrirEspace();
@@ -218,11 +306,45 @@ window.addEventListener('hashchange', ouvrirEspace);
 
 for (const nom of ['theme', 'dimension', 'mode']) {
     champs[nom].addEventListener('change', () => {
-        etat[nom] = champs[nom].value;
+        const cible = nom === 'dimension' && estFrise() ? etat.frises : etat;
+        cible[nom] = champs[nom].value;
         actualiser();
         memoriser();
     });
 }
+
+saisir('scenario').addEventListener('change', (evenement) => {
+    etat.frises.scenario = evenement.target.value;
+    actualiser();
+    memoriser();
+});
+
+saisir('arbitrages-frises').addEventListener('input', (evenement) => {
+    const {reglage, avis} = evenement.target.dataset;
+    if (reglage && evenement.target.checkValidity()) {
+        etat.frises.valeurs = lireValeurs({...etat.frises.valeurs, [reglage]: evenement.target.value});
+        for (const cadre of cadres.querySelectorAll('iframe')) transmettreReglages(cadre);
+    } else if (avis) {
+        etat.frises.avis[avis] = evenement.target.value;
+    } else return;
+    memoriser();
+});
+
+saisir('proportions').addEventListener('change', (evenement) => {
+    etat.frises.valeurs = {...etat.frises.valeurs, ...proportions[evenement.target.value].valeurs};
+    evenement.target.value = '';
+    actualiserReglages();
+    actualiser();
+    memoriser();
+});
+
+saisir('restaurer-frises').addEventListener('click', () => {
+    etat.frises.valeurs = {...valeursReference};
+    actualiserReglages();
+    actualiser();
+    memoriser();
+    saisir('annonce').textContent = 'Réglages C6 validés restaurés.';
+});
 
 for (const cote of ['a', 'b']) {
     champs[cote].addEventListener('change', () => {
@@ -246,7 +368,7 @@ champs.choix.addEventListener('change', () => {
     selection.choix = champs.choix.value ? {
         variante: champs.choix.value,
         theme: etat.theme,
-        dimension: etat.dimension,
+        dimension: dimensionActive(),
         disposition: cadres.dataset.disposition,
     } : undefined;
     etat.comparatifs[cleComparaison] = selection;

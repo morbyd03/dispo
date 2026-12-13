@@ -7,9 +7,9 @@ aux agents du 13 décembre 2026.
 - **Statut de C6.1** · Les rapports T01 à T04 sont acceptés comme bases de
   travail. Les retours communiqués sont consignés et le découpage est
   arrêté. Le pilotage valide la consolidation documentaire avec le
-  complément des essais Firefox du 13 décembre 2026. Les arbitrages
-  graphiques et la rédaction définitive du cahier des charges restent
-  à venir.
+  complément des essais Firefox du 13 décembre 2026. Les décisions
+  ultérieures sur les frises PC figurent dans ce registre. La rédaction
+  définitive du cahier des charges reste à venir.
 - **Prévalence** : le cahier des charges C6 validé, les décisions
   explicites du responsable et les arbitrages du pilotage prévalent sur
   les rapports.
@@ -61,7 +61,7 @@ aux agents du 13 décembre 2026.
 | Réf. | Recommandation initiale | Modification par le pilotage | Rapport |
 |---|---|---|---|
 | MOD-01 | Composant commun de frise et de créneau, avec variantes d'orientation et de taille | Mutualiser les conventions, les dimensions et les styles fondamentaux des frises, avec des variantes horizontales, verticales, miniatures, comparatives et éditables. **Ne pas imposer** une abstraction HTML ou JavaScript commune si elle augmente inutilement la complexité. | T03 §3 et §6 ; T04 C6.4 |
-| MOD-02 | Proportions B08 (ligne de 52 px, créneau de 42 px), piste teintée, quadrillage simplifié, légende repliable, jour courant sur l'étiquette, hachures pour le non déclaré, repères distincts pour les changements d'heure, barre de commandes PC harmonisée, barre mobile compacte | Orientations **favorables, à confirmer visuellement**. Les dimensions et dispositions sont des **références de conception, et non des valeurs impératives** pour toutes les situations. Préserver les deux niveaux de l'heure répétée, les contraintes de faible largeur, les gestes et les densités mobiles. | T02 §5 à §9 ; T04 G1 à G8 et G16 |
+| MOD-02 | Proportions B08 (ligne de 52 px, créneau de 42 px), piste teintée, quadrillage simplifié, légende repliable, jour courant sur l'étiquette, hachures pour le non déclaré, repères distincts pour les changements d'heure, barre de commandes PC harmonisée, barre mobile compacte | Orientations initiales, favorables à l'issue de l'expertise. Les dimensions et dispositions servent de références à adapter aux situations particulières. Préserver les deux niveaux de l'heure répétée, les contraintes de faible largeur, les gestes et les densités mobiles. Les décisions ultérieures pour les frises PC et G8 sont consignées ci-dessous. | T02 §5 à §9 ; T04 G1 à G8 et G16 |
 
 ## Recommandations refusées
 
@@ -185,26 +185,62 @@ responsable.
 - Comportement de la matrice lorsque la barre de validation des
   modifications apparaît.
 
-## Décisions restant à prendre
+## Décisions sur les frises PC
+
+Le responsable valide la direction graphique de la **proposition C6**
+réglée selon le tableau ci-dessous. Cette décision fait foi pour la
+préférence générale. Le choix global « Application actuelle » figurait
+dans l'export provisoire de la galerie.
+
+| Réf. | Décision validée pour les frises PC |
+|---|---|
+| G1 | Hauteur fixe de référence de 52 px, créneaux de 42 px, marge verticale minimale de 5 px et arrondi de 4 px. La ligne peut s'adapter aux situations particulières, notamment à l'heure répétée. |
+| G2 | Fond uni. Les périodes non déclarées sont sans hachures et restent distinctes de l'indisponibilité explicite IND. Les motifs qui signalent les anomalies temporelles restent distincts. |
+| G3 | Quadrillage à deux niveaux C5. |
+| G4 | Barre verticale rouge au début de la ligne du jour courant et trait rouge à l'heure actuelle. Le fond de la journée conserve sa teinte ordinaire. |
+| G5 | Format intermédiaire, colonne de référence de 100 px. |
+| G11 | Cadre orange fermé et continu autour de la journée sélectionnée, du libellé jusqu'au bout de la piste. La sélection conserve les couleurs ordinaires du libellé, de la ligne, de la piste et des créneaux. Si le jour courant est sélectionné, le cadre coexiste avec les deux repères rouges de G4. Le focus clavier garde son contour distinct. |
+
+**C6.2-B-O01 · Cadre de sélection.** La recette humaine a signalé un
+contour discontinu, particulièrement sur le fond teinté. Le cadre de la
+proposition est corrigé dans la galerie. La contre-recette humaine a
+confirmé G4 et G11. L'observation est clôturée.
+[Correction de recette](../../design/mission-05-c6/FRISES_PC.md#correction-du-cadre-de-sélection)
+
+**C6.2-B-O02 · Axe horaire en lecture seule.** La carte de la proposition
+C6 suit désormais la hauteur de ses contenus et l’axe mesure 21 px.
+Correction vérifiée dans Firefox aux quatre formats de référence en
+clair et sombre. Le responsable a validé la dernière contre-recette
+humaine. L'observation est clôturée.
+[Correction et vérifications](../../design/mission-05-c6/FRISES_PC.md#correction-de-la-hauteur-de-laxe-horaire)
+
+## Décision G8 pour C6.2-C
+
+Le responsable décide de supprimer entièrement la légende permanente
+et le bouton **Légende**, et de conserver les libellés des créneaux.
+L’application de cette décision est prévue dans le prochain lot C6.2-C.
+
+## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
 
-**Aucun n'est définitivement tranché.** Les alternatives et leurs
-conséquences figurent dans [T04 §2](T04_SYNTHESE_DECOUPAGE.md#2-arbitrages-graphiques-à-soumettre).
+Le tableau indique l'état des arbitrages. Les alternatives initiales et
+leurs conséquences figurent dans le rapport de synthèse.
+[T04 §2](T04_SYNTHESE_DECOUPAGE.md#2-arbitrages-graphiques-à-soumettre)
 
 | # | Objet | Maquette C6.2 | Statut |
 |---|---|---|---|
-| G1 | Proportions de la frise PC | oui | ouvert, orientation favorable aux proportions B08 (MOD-02) |
-| G2 | Fond de piste et sens des hachures | oui, clair et sombre | ouvert, orientation favorable (MOD-02) |
-| G3 | Quadrillage | oui | ouvert, orientation favorable à un quadrillage simplifié (MOD-02) |
-| G4 | Jour courant | oui | ouvert, orientation favorable à l'étiquette (MOD-02) |
-| G5 | Colonne des jours | oui | ouvert |
+| G1 | Proportions de la frise PC | oui | validé pour les frises PC, 52 / 42 px, marge 5 px et arrondi 4 px |
+| G2 | Fond de piste et sens des hachures | oui, clair et sombre | validé pour les frises PC, fond uni sans hachures pour le non déclaré |
+| G3 | Quadrillage | oui | validé pour les frises PC, deux niveaux C5 |
+| G4 | Jour courant | oui | validé pour les frises PC, barre et trait rouges sur fond ordinaire |
+| G5 | Colonne des jours | oui | validé pour les frises PC, format intermédiaire à 100 px |
 | G6 | Barre PC et emplacement de « Déclarer » (D1) | oui | ouvert ; l'ancien emplacement n'est pas imposé (ACC-15) |
 | G7 | Barre temporelle mobile | oui, avec essai tactile | ouvert, orientation favorable à une barre plus compacte (MOD-02) |
-| G8 | Légende | non (avec G6 et G7) | ouvert, orientation favorable à une légende commune repliable (MOD-02) |
+| G8 | Légende | C6.2-C | décision validée, suppression de la légende permanente et du bouton Légende, libellés des créneaux conservés |
 | G9 | Taille du texte | oui | ouvert |
 | G10 | Navigation latérale et en-tête | oui (avec G9) | ouvert |
-| G11 | Couleur de la sélection | oui | ouvert |
+| G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 |
 | G12 | Bordures | non (avec G9) | ouvert |
 | G13 | Identité : emblème, variantes, usages | oui | ouvert ; emblème à fournir puis valider (ORI-06) |
 | G14 | Graphie et `DISPO_NAME` | non | ouvert ; la graphie diSPo est retenue (ORI-05) |

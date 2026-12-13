@@ -227,9 +227,10 @@ C6 précède les lots E et F. La mission 06 reprendra après la clôture
 de la mission 05. Le pilotage a validé la consolidation documentaire
 C6.1 avec le bilan et le complément des essais Firefox du 13 décembre
 2026. Le responsable et le pilotage ont validé le socle C6.2-A à partir
-des captures en clair et sombre. Les comparaisons détaillées et la
-recette humaine complète des mécanismes de la galerie relèvent de C6.2-B,
-à engager sur demande du responsable.
+des captures en clair et sombre. Le responsable a validé la proposition
+C6 pour les frises PC et la contre-recette finale C6.2-B. Les observations
+C6.2-B-O01 et C6.2-B-O02 sont clôturées. Le prochain lot C6.2-C sera engagé
+sur demande du responsable.
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |
@@ -270,8 +271,10 @@ structurants à la validation du responsable avant leur réalisation.
 **Harmonisations déjà prévues.** Optimiser la hauteur de la barre
 temporelle mobile et rapprocher les indicateurs de vue du libellé de
 période en préservant les cibles tactiles. Soumettre l’emplacement de
-« Déclarer » sur PC à l’arbitrage G6. Unifier les légendes, affiner les
-libellés horaires et approfondir les contrôles des changements d’heure.
+« Déclarer » sur PC à l’arbitrage G6. Pour C6.2-C, G8 prévoit la
+suppression de la légende permanente et du bouton Légende, avec
+conservation des libellés des créneaux. Affiner les libellés horaires et
+approfondir les contrôles des changements d’heure.
 
 **Suites du lot D.** Traiter D-O07 et les autres corrections résiduelles
 de D éventuellement identifiées. Terminer la recette sur
@@ -286,7 +289,9 @@ leur développement. Prévoir des revues de maquettes et des recettes à
 [Observations et vérifications](docs/audits/mission-05-c6/ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
 
 **Préparation des arbitrages.** Les rapports T01 à T04 servent de base
-aux maquettes comparatives. G1 à G17 restent ouverts. Le pilotage
+aux maquettes comparatives. G1 à G5 et G11 sont validés pour les frises
+PC. G8 est validé pour le prochain lot C6.2-C. Les autres arbitrages
+restent ouverts. Le pilotage
 finalisera le cahier des charges après les arbitrages visuels.
 [Index de l’expertise C6.1](docs/audits/mission-05-c6/README.md) ·
 [Registre des arbitrages](docs/audits/mission-05-c6/ARBITRAGES.md) ·

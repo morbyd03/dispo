@@ -24,7 +24,7 @@
     <nav class="navigation" aria-label="Espaces de comparaison" id="espaces"></nav>
     <main id="contenu" tabindex="-1">
       <div class="introduction">
-        <p class="contexte">Mission 05 · C6.2-A</p>
+        <p class="contexte" id="phase-espace">Mission 05 · C6.2-A</p>
         <h1 id="titre-espace">Galerie comparative</h1>
         <p id="description-espace"></p>
         <noscript><p>Activez JavaScript pour utiliser les comparaisons.</p></noscript>
@@ -45,6 +45,9 @@
               <h2 id="titre-comparateur">Échantillon de styles</h2>
               <p id="perimetre-comparateur"></p>
             </div>
+            <label class="champ" id="choix-scenario" for="scenario" hidden>Scénario
+              <select id="scenario"></select>
+            </label>
             <label class="champ" for="dimensions">Dimensions
               <select id="dimensions" aria-describedby="affichage"></select>
             </label>
@@ -59,6 +62,16 @@
             <label class="champ" for="variante-a">Rendu A <select id="variante-a"></select></label>
             <label class="champ" for="variante-b">Rendu B <select id="variante-b"></select></label>
           </div>
+          <details class="reglages-frises" id="reglages-frises" hidden>
+            <summary>Réglages et avis par arbitrage</summary>
+            <div class="reglages-commandes">
+              <label class="champ" for="proportions">Repères de proportions
+                <select id="proportions"></select>
+              </label>
+              <button type="button" class="dispo-bouton" id="restaurer-frises">Restaurer les réglages C6 validés</button>
+            </div>
+            <div id="arbitrages-frises" class="arbitrages-frises"></div>
+          </details>
           <div class="lecture-comparaison">
             <p id="affichage"></p>
             <div id="bascule" class="bascule" role="group" aria-label="Rendu affiché" hidden>

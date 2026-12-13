@@ -1,11 +1,16 @@
 # diSPo · Galerie comparative C6
 
 Le lot C6.2-A prépare la navigation et les mécanismes de comparaison pour
-six espaces. L'échantillon de styles commun permet de vérifier le socle
-avant de réaliser les maquettes détaillées. B08 est la référence graphique
-prioritaire. G1 à G17 restent ouverts.
+six espaces. C6.2-B ajoute la comparaison des frises hebdomadaires dans
+l'espace 01. Les autres espaces utilisent l'échantillon commun. B08 est
+la référence graphique prioritaire. Le responsable retient la proposition
+C6 pour les frises PC avec les arbitrages G1 à G5 et G11 consignés au
+registre. Il a validé la contre-recette finale C6.2-B et clôturé O01 et
+O02. La décision G8 sur la légende est consignée pour le prochain lot
+C6.2-C.
 [Registre des arbitrages](../../audits/mission-05-c6/ARBITRAGES.md) ·
-[Inventaire des matrices](INVENTAIRE_MATRICES.md)
+[Inventaire des matrices](INVENTAIRE_MATRICES.md) ·
+[Comparaison des frises PC et recette humaine](FRISES_PC.md)
 
 ## Ouvrir la galerie
 
@@ -110,6 +115,8 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
 | `catalogue.mjs` | Espaces, références, dimensions et catalogue des rendus |
 | `galerie.mjs` | Navigation, cadres, préférences locales et synthèse |
 | `echantillon.html`, `echantillon.mjs` | Échantillon commun et feuilles d'origine chargées par variante |
+| `frises.html`, `frises.mjs`, `frises.css` | Reproductions statiques des frises PC, interactions d'essai et règles de la proposition |
+| `frises-donnees.mjs`, `frises-reglages.mjs` | Scénarios fictifs, projection civile et valeurs des arbitrages de l'espace 01 |
 | `servir.py` | Serveur statique local des ressources de la galerie |
 | `INVENTAIRE_MATRICES.md` | Inventaire et analyse de C6-O01 et C6-O02 |
 
@@ -119,8 +126,9 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
 
 Le responsable et le pilotage ont validé le socle C6.2-A. Les captures
 examinées en thème clair et sombre sont conformes. La recette humaine
-complète des mécanismes de la galerie reste à réaliser en C6.2-B,
-lorsque les comparaisons détaillées seront disponibles.
+complète des mécanismes avait été reportée à C6.2-B. La validation finale
+de la comparaison des frises PC est consignée dans le rapport dédié.
+[Validation humaine finale C6.2-B](FRISES_PC.md#validation-humaine-finale)
 
 ### Recette automatisée
 

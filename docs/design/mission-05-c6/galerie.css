@@ -77,6 +77,15 @@ main { min-inline-size: 0; padding: clamp(.85rem, 3vw, 2rem); }
 .champ select { font-weight: 500; }
 .variantes { margin-block-start: 1rem; }
 .variantes .champ { flex: 1 1 12rem; }
+.reglages-frises { margin-block: .85rem; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.reglages-frises summary { font-weight: 650; }
+.reglages-commandes { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-block: .6rem; }
+.arbitrages-frises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem; }
+.arbitrages-frises fieldset { display: grid; align-content: start; gap: .45rem; margin: 0; padding: .55rem; border: 1px solid var(--border); border-radius: var(--rayon-controle); }
+.arbitrages-frises legend { padding-inline: .25rem; }
+.arbitrages-frises .champ { align-content: start; }
+.arbitrages-frises .champ input { inline-size: 100%; }
+.arbitrages-frises .avis-frise { margin-block-start: .2rem; padding-block-start: .35rem; border-block-start: 1px solid var(--border); }
 .lecture-comparaison { justify-content: space-between; align-items: center; min-block-size: 2rem; margin-block: .6rem; }
 #affichage { margin: 0; font-size: .84rem; color: var(--text-muted); }
 .bascule, .actions { display: flex; flex-wrap: wrap; gap: .4rem; }

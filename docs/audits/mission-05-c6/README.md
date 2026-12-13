@@ -96,9 +96,9 @@ vérifications à réaliser et les errata des rapports.
    [Feuille de route](../../../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 2. Sur demande du responsable, C6.2 prépare les maquettes comparatives
    à partir de B08 et des rapports, avec les observations C6-O01 et
-   C6-O02 sur les matrices. Les pistes pour les matrices et G1 à G17
-   restent à arbitrer selon les modalités de revue indiquées dans le
-   registre.
+   C6-O02 sur les matrices. Le responsable a validé G1 à G5 et G11 pour
+   les frises PC. Le registre suit les décisions et les arbitrages
+   encore ouverts, dont les pistes pour les matrices.
    [Pistes pour les matrices](ARBITRAGES.md#pistes-à-examiner-en-c62) ·
    [Arbitrages graphiques](ARBITRAGES.md#arbitrages-graphiques-g1-à-g17)
 3. Le pilotage consigne les décisions validées dans le registre et

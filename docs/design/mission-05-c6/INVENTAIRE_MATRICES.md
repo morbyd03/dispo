@@ -177,4 +177,5 @@ accessibles dans les maquettes.
   [Recherche dynamique](../../../app/planning/static/planning/js/recherche_dynamique.js)
 
 Les futurs arbitrages propres aux matrices pourront recevoir des
-références supplémentaires. G1 à G17 restent ouverts.
+références supplémentaires. L’état de G1 à G17 est suivi dans le
+[registre](../../audits/mission-05-c6/ARBITRAGES.md#arbitrages-graphiques-g1-à-g17).
