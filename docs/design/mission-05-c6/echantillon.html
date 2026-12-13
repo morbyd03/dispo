@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Échantillon de styles · diSPo</title>
+  <script type="module" src="echantillon.mjs"></script>
+  <style>
+    main.echantillon { padding: .8rem; }
+    .echantillon article { max-inline-size: 34rem; }
+    .echantillon h2 { margin: 0 0 .45rem; }
+    .echantillon p { margin: 0 0 .6rem; }
+    .echantillon details[open] summary { margin-block-end: .45rem; }
+    [data-variation="proposition"] .echantillon article { padding: .55rem .75rem; }
+  </style>
+</head>
+<body>
+  <main class="echantillon" hidden>
+    <article>
+      <h2>Préférences d’affichage</h2>
+      <p>Matériel pédagogique · données fictives</p>
+      <details>
+        <summary>Options d’affichage</summary>
+        <label><input type="checkbox" checked> Afficher les libellés complets</label>
+      </details>
+    </article>
+  </main>
+</body>
+</html>

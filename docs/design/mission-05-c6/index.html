@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>diSPo · Galerie comparative C6</title>
+  <link rel="stylesheet" href="../../../app/planning/static/planning/css/theme.css">
+  <link rel="stylesheet" href="galerie.css">
+  <script type="module" src="galerie.mjs"></script>
+</head>
+<body>
+  <a class="acces-contenu" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <span class="marque">diSPo</span>
+    <span>Galerie comparative C6</span>
+    <label class="theme" for="theme">Thème</label>
+    <select id="theme" disabled>
+      <option value="light">Clair</option>
+      <option value="dark">Sombre</option>
+    </select>
+  </header>
+
+  <div class="disposition">
+    <nav class="navigation" aria-label="Espaces de comparaison" id="espaces"></nav>
+    <main id="contenu" tabindex="-1">
+      <div class="introduction">
+        <p class="contexte">Mission 05 · C6.2-A</p>
+        <h1 id="titre-espace">Galerie comparative</h1>
+        <p id="description-espace"></p>
+        <noscript><p>Activez JavaScript pour utiliser les comparaisons.</p></noscript>
+      </div>
+
+      <div id="atelier" hidden>
+        <section class="references" aria-labelledby="titre-references">
+          <div>
+            <h2 id="titre-references">Références d’arbitrage</h2>
+            <ul id="references"></ul>
+          </div>
+          <a href="../../audits/mission-05-c6/ARBITRAGES.md">Registre des arbitrages</a>
+        </section>
+
+        <section class="comparateur" aria-labelledby="titre-comparateur">
+          <div class="commandes">
+            <div class="titre-comparaison">
+              <h2 id="titre-comparateur">Échantillon de styles</h2>
+              <p id="perimetre-comparateur"></p>
+            </div>
+            <label class="champ" for="dimensions">Dimensions
+              <select id="dimensions" aria-describedby="affichage"></select>
+            </label>
+            <label class="champ" for="mode">Comparaison
+              <select id="mode" aria-describedby="affichage">
+                <option value="auto">Automatique</option>
+                <option value="bascule">Bascule</option>
+              </select>
+            </label>
+          </div>
+          <div class="variantes">
+            <label class="champ" for="variante-a">Rendu A <select id="variante-a"></select></label>
+            <label class="champ" for="variante-b">Rendu B <select id="variante-b"></select></label>
+          </div>
+          <div class="lecture-comparaison">
+            <p id="affichage"></p>
+            <div id="bascule" class="bascule" role="group" aria-label="Rendu affiché" hidden>
+              <button type="button" class="dispo-bouton" data-rendu="a" aria-pressed="true">Rendu A</button>
+              <button type="button" class="dispo-bouton" data-rendu="b" aria-pressed="false">Rendu B</button>
+            </div>
+          </div>
+          <div id="cadres" class="cadres">
+            <section class="rendu" data-panneau="a" aria-labelledby="titre-rendu-a">
+              <div class="entete-rendu"><h3 id="titre-rendu-a"></h3><span data-statut></span></div>
+              <div class="fenetre-rendu"><iframe title="Rendu A"></iframe></div>
+            </section>
+            <section class="rendu" data-panneau="b" aria-labelledby="titre-rendu-b">
+              <div class="entete-rendu"><h3 id="titre-rendu-b"></h3><span data-statut></span></div>
+              <div class="fenetre-rendu"><iframe title="Rendu B"></iframe></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="pilotage" aria-labelledby="titre-choix">
+          <div>
+            <h2 id="titre-choix">Choix provisoire</h2>
+            <p id="aide-choix">Le choix est enregistré dans ce navigateur. Les décisions validées figurent au registre.</p>
+          </div>
+          <label class="champ" for="choix">Préférence pour ce comparatif
+            <select id="choix" aria-describedby="aide-choix"></select>
+          </label>
+          <div class="actions">
+            <button type="button" class="dispo-bouton" id="exporter">Télécharger la synthèse</button>
+            <button type="button" class="dispo-bouton action-discrete" id="reinitialiser">Réinitialiser la galerie</button>
+          </div>
+          <p id="annonce" role="status" class="annonce"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

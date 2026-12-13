@@ -226,8 +226,10 @@ Points de vigilance issus de la revue B03 :
 C6 précède les lots E et F. La mission 06 reprendra après la clôture
 de la mission 05. Le pilotage a validé la consolidation documentaire
 C6.1 avec le bilan et le complément des essais Firefox du 13 décembre
-2026.
-C6.2 est le prochain sous-lot à engager sur demande du responsable.
+2026. Le responsable et le pilotage ont validé le socle C6.2-A à partir
+des captures en clair et sombre. Les comparaisons détaillées et la
+recette humaine complète des mécanismes de la galerie relèvent de C6.2-B,
+à engager sur demande du responsable.
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |
@@ -275,7 +277,7 @@ libellés horaires et approfondir les contrôles des changements d’heure.
 de D éventuellement identifiées. Terminer la recette sur
 smartphone physique. [Suivi du lot D](docs/LIVRAISON_MISSION_05_D.md#observations)
 
-**Matrices de qualifications et d’habilitations.** Comparer en C6.2 les
+**Matrices.** Comparer en C6.2, pour les cinq matrices, les
 variantes de hauteur et de défilement (C6-O01) et de réglage des colonnes
 d’identification (C6-O02). Les deux observations relèvent de C6.3b pour
 leur développement. Prévoir des revues de maquettes et des recettes à
@@ -287,7 +289,8 @@ leur développement. Prévoir des revues de maquettes et des recettes à
 aux maquettes comparatives. G1 à G17 restent ouverts. Le pilotage
 finalisera le cahier des charges après les arbitrages visuels.
 [Index de l’expertise C6.1](docs/audits/mission-05-c6/README.md) ·
-[Registre des arbitrages](docs/audits/mission-05-c6/ARBITRAGES.md)
+[Registre des arbitrages](docs/audits/mission-05-c6/ARBITRAGES.md) ·
+[Socle de la galerie comparative](docs/design/mission-05-c6/README.md)
 
 #### Lot D — Formulaire commun de déclaration
 

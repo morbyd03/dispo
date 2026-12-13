@@ -105,9 +105,12 @@ Le périmètre obligatoire de la v0.2 reste celui du 11 décembre 2026.
 Les versions de livraison de ces évolutions restent à fixer.
 [Programme d'évolutions](../../../ROADMAP.md#après-la-v02--programme-dévolutions)
 
-Les deux observations ci-dessous concernent les matrices de qualifications
-et d'habilitations. C6.2 comparera les variantes sur maquette avant le
+Le responsable confirme pour C6.2-A que les deux observations concernent
+les cinq matrices de l'application. La gestion des profils présente des
+profils d'habilitations en ligne. Les quatre autres matrices présentent
+des agents. C6.2 comparera les variantes sur maquette avant leur
 développement en C6.3b. Les solutions visuelles restent à arbitrer.
+[Inventaire complémentaire](../../design/mission-05-c6/INVENTAIRE_MATRICES.md)
 
 ### C6-O01 · Hauteur des matrices
 
@@ -124,7 +127,15 @@ le manque de hauteur utile.
 | 1 280 × 800 | 1 | Trois lignes complètes |
 | 1 280 × 600 | 1 | Deux lignes |
 
-La cause CSS exacte reste à établir.
+Le responsable a ensuite signalé une seule ligne complète à 1 280 × 600
+sur la matrice des habilitations, où les en-têtes occupent une grande
+part de la hauteur. Le défilement du menu latéral fonctionne correctement.
+
+L'inventaire C6.2-A a identifié un plafond commun de 240 px dans cette
+configuration PC, en-têtes compris. La hauteur des en-têtes, des lignes
+et le recouvrement par la barre de validation selon l'écran restent à
+mesurer ensemble sur le rendu réel.
+[Analyse des règles CSS](../../design/mission-05-c6/INVENTAIRE_MATRICES.md#hauteur-et-défilement--c6-o01)
 
 Viser une utilisation confortable à 100 % de zoom, avec une hauteur
 adaptée à l'espace disponible et un défilement naturel. Conserver les
@@ -144,15 +155,19 @@ colonnes d'identification facultatives, d'optimiser les largeurs et les
 espacements, et de mémoriser les préférences par utilisateur et par
 matrice. Une commande permet de réinitialiser l'affichage des colonnes.
 
-Le nom et le prénom restent visibles. L'identification doit rester sans
-ambiguïté, y compris pour les homonymes, et son repère principal doit
-rester visible lors du défilement horizontal. Le changement d'affichage
-préserve les tris, les filtres, les sélections et les modifications en
-cours. Il est sans effet sur les données, les habilitations et les
-traitements métier.
+Dans les lignes d'agents, le nom et le prénom restent visibles. Dans la
+gestion des profils, c'est le nom du profil qui identifie la ligne.
+L'identification doit rester sans ambiguïté, y compris pour les homonymes,
+et son repère principal doit rester visible lors du défilement horizontal.
+Le changement d'affichage préserve les tris, les filtres, les sélections
+et les modifications en cours. Il est sans effet sur les données, les
+habilitations et les traitements métier.
 
 Vérifier les colonnes réellement présentes dans chaque matrice avant
-d'arrêter la liste de celles qui pourront être masquées.
+d'arrêter la liste de celles qui pourront être masquées. L'inventaire
+C6.2-A relève notamment que la gestion des profils doit conserver
+l'identification du profil, avec ses propres contraintes d'affichage.
+[Colonnes et contraintes](../../design/mission-05-c6/INVENTAIRE_MATRICES.md#colonnes-et-identification--c6-o02)
 
 ### Pistes à examiner en C6.2
 
@@ -226,7 +241,7 @@ conséquences figurent dans [T04 §2](T04_SYNTHESE_DECOUPAGE.md#2-arbitrages-gra
 | VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
 | VER-12 | Suites complètes Django (deux configurations) et JavaScript | C6.7 | T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
-| VER-14 | Matrices de qualifications et d'habilitations à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (recette) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
+| VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (recette) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
 
 ## Corrections et errata
 
