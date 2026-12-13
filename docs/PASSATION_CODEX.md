@@ -110,7 +110,14 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    C6.2-D est clos : recette humaine validée, G7, G16 et G17 arbitrés.
    Restent suivis C6.2-D-O01 et VER-17 à VER-20 (recette physique
    Android et iPhone non réalisée). L'identité visuelle est à cadrer en
-   C6.2-G et C6.5. C6.2-E attend une instruction du responsable. Les
+   C6.2-G et C6.5. C6.2-E livre l'espace 04 (composants administratifs) :
+   [COMPOSANTS_ADMINISTRATIFS.md](design/mission-05-c6/COMPOSANTS_ADMINISTRATIFS.md).
+   C6.2-E est clos : recette validée, G9 (14 / 20 / 16 px), G11 adapté
+   (sélection neutre) et G12 (variante a, séparateurs, lignes de 40 px)
+   arbitrés ; C6.2-E-O01 et O02 intégrés. C6-O06 (demandes administratives
+   individuelles) est à étudier avant la v0.2. C6.3 mutualisera les
+   styles communs dupliqués par les maquettes. C6.2-F et C6.2-G attendent une
+   instruction du responsable. Les
    autres espaces détaillés, dont les
    pistes C6-O01 et C6-O02 pour les cinq matrices, attendent également
    une demande du responsable.

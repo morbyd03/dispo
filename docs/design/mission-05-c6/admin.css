@@ -1,0 +1,194 @@
+/* Espace 04 · composants administratifs. Les feuilles de l'application sont chargées
+   avant ce fichier. Les règles communes ne servent qu'à la maquette (états simulés,
+   éléments sans gabarit existant) ; les règles de la proposition C6 sont préfixées. */
+html[data-variante] { scroll-padding-block-start: 4rem; }
+.c6-tableau { inline-size: 100%; border-collapse: collapse; }
+.c6-tableau :is(th, td) { padding: var(--espace-2); border-block-end: 1px solid var(--border); text-align: start; }
+.c6-choix { display: flex; flex-wrap: wrap; gap: var(--espace-2) var(--espace-4); margin: 0; padding: 0; border: 0; }
+.c6-choix legend { padding: 0; margin-block-end: var(--espace-1); font-weight: 650; }
+:is(.c6-choix label, .c6-case) { display: inline-flex; align-items: center; gap: var(--espace-2); min-block-size: var(--hauteur-controle); }
+.c6-demande { padding: var(--espace-4); }
+.c6-demande-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--espace-2); }
+.c6-demande-entete h2 { margin: 0; }
+.c6-demande-entete p { margin: var(--espace-1) 0 0; }
+.c6-crayon { position: relative; }
+.c6-menu-crayon { position: absolute; z-index: 5; inset: 100% 0 auto auto; display: grid; min-inline-size: 12rem; padding: var(--espace-1); }
+.c6-menu-crayon .dispo-bouton { justify-content: flex-start; }
+.c6-planche > section { margin-block: var(--espace-5); }
+.c6-planche h3 { margin: var(--espace-3) 0 var(--espace-1); font-size: var(--taille-secondaire); color: var(--text-muted); }
+.c6-planche .dispo-message { margin-block: var(--espace-2); }
+.c6-grille-champs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--espace-3) var(--espace-4); align-items: start; }
+.c6-barre-selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); }
+.c6-tableau-selection { inline-size: 100%; }
+
+/* États simulés de la planche : reproduisent les règles :hover et :focus-visible du thème. */
+:is(.dispo-bouton, .bouton-agents).c6-survol { background: var(--surface-hover); }
+.dispo-bouton-principal.c6-survol { background: var(--primary-hover); }
+.dispo-bouton-positif.c6-survol { background: var(--action-positive-hover); }
+.dispo-bouton-danger.c6-survol { background: var(--danger-bg); }
+.fiche-onglets a.c6-survol, tr.c6-survol { background: var(--surface-hover); }
+.c6-focus, .c6-focus-ligne > td:first-child input { outline: 2px solid var(--focus); outline-offset: 2px; }
+tr.c6-focus-ligne { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* ---------------------------------------------------------------------------
+   Proposition C6.
+   G10 validé : liens de 13 px en gris secondaire, groupes en capitales de 10 px,
+   barre active de 3 px, en-tête de 64 px (repris de commandes.css). */
+[data-variante="proposition"] .dispo-authentifie { --dispo-hauteur-entete: 4rem; }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien { color: var(--text-muted); font-size: .8125rem; font-weight: 560; }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien:hover { color: var(--text); }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien[aria-current] { color: var(--primary-text); font-weight: 720; box-shadow: none; }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-groupe h2 {
+    margin: var(--espace-2) .625rem .375rem;
+    font-size: .625rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 9px auto 9px 0;
+    inline-size: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+}
+
+/* G9 · texte courant et échelle des titres. */
+[data-variante="proposition"][data-texte="14"] { --taille-texte: .875rem; --taille-secondaire: .8125rem; }
+[data-variante="proposition"][data-texte="15"] { --taille-texte: .9375rem; }
+[data-variante="proposition"][data-titres="compacte"] { --taille-titre: 1.25rem; --taille-section: 1rem; }
+[data-variante="proposition"][data-titres="compacte"] .nom-fiche-agent { font-size: var(--taille-titre); }
+[data-variante="proposition"][data-titres="compacte"] .fiche-titre-rubrique { font-size: var(--taille-section); }
+[data-variante="proposition"] :is(.tableau-agents, .c6-tableau, .fiche-onglets a) { font-size: var(--taille-texte); }
+/* Champs à 16 px sur mobile dans tous les cas (zoom iOS, VER-06). */
+/* Cibles tactiles de 44 px sur mobile : contrôles, résumés repliables et cases avec leur libellé. */
+@media (max-width: 800px) {
+    [data-variante="proposition"] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 1rem; }
+    [data-variante="proposition"] .dispo-authentifie { --hauteur-controle: 2.75rem; }
+    [data-variante="proposition"] .recherche-annuaire :is(input[type="search"], select, .bouton-agents, summary) { min-height: 2.75rem; }
+    /* Les résumés gardent leur marqueur de dépliage (display: list-item). */
+    [data-variante="proposition"] #dispo-contenu summary { min-block-size: 2.75rem; align-content: center; }
+    [data-variante="proposition"] #dispo-contenu label:has(> input:is([type="checkbox"], [type="radio"])) { display: inline-flex; align-items: center; gap: var(--espace-2); min-block-size: 2.75rem; }
+}
+
+/* G12 · bordures. a : cartes et boutons secondaires clairs, champs contrastés (#818d9e) ;
+   b : tout clair (champs sous 3:1) ; c : statu quo. */
+[data-variante="proposition"][data-bordures="a"] :is(.dispo-bouton, .bouton-agents):not(.dispo-bouton-principal, .bouton-agents-principal, .dispo-bouton-positif, .dispo-bouton-danger, .bouton-agents-danger, .dispo-bouton-neutre, :disabled) {
+    border-color: var(--border);
+}
+[data-variante="proposition"][data-bordures="b"] :is(.dispo-bouton, .bouton-agents):not(.dispo-bouton-principal, .bouton-agents-principal, .dispo-bouton-positif, .dispo-bouton-danger, .bouton-agents-danger, .dispo-bouton-neutre, :disabled),
+[data-variante="proposition"][data-bordures="b"] :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not([aria-invalid="true"]) {
+    border-color: var(--border);
+}
+
+/* G12 · délimitation : une carte par bloc, séparateurs fins à l'intérieur. */
+[data-variante="proposition"][data-sections="separateurs"] :is(.dispo-groupe-champs, .fiche-groupe, .demande-actions-collectives) {
+    margin: 0;
+    padding: var(--espace-3) 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+}
+[data-variante="proposition"][data-sections="separateurs"] :is(.dispo-groupe-champs, .fiche-groupe, .demande-actions-collectives) > legend { float: left; inline-size: 100%; margin-block-end: var(--espace-2); padding: 0; }
+[data-variante="proposition"][data-sections="separateurs"] :is(.dispo-groupe-champs, .fiche-groupe, .demande-actions-collectives) > legend ~ * { clear: both; }
+[data-variante="proposition"][data-sections="separateurs"] .dispo-formulaire > form { padding: var(--espace-4); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+[data-variante="proposition"][data-sections="separateurs"] .dispo-formulaire .dispo-groupe-champs:first-child { padding-block-start: 0; border-block-start: 0; }
+[data-variante="proposition"][data-sections="separateurs"] .fiche-rubrique { box-shadow: none; }
+
+/* Hauteur des lignes de tableau (densité). */
+@media (min-width: 1001px) {
+    [data-variante="proposition"] .tableau-agents :is(td, th) { padding-block: 0; block-size: var(--c6-ligne); }
+}
+[data-variante="proposition"][data-lignes="40"] { --c6-ligne: 40px; }
+[data-variante="proposition"][data-lignes="48"] { --c6-ligne: 48px; }
+[data-variante="proposition"][data-lignes="40"] .annuaire-photo .avatar-profil { inline-size: 32px; block-size: 32px; }
+[data-variante="proposition"][data-lignes="48"] .annuaire-photo .avatar-profil { inline-size: 40px; block-size: 40px; }
+
+/* États distincts dans la proposition :
+   - sélection (G11 adapté) : réglage ci-dessous ;
+   - onglet actif : soulignement de 3 px en couleur d'accent, comme le repère actif G10 ;
+   - survol : fond neutre ; focus : contour bleu du thème ;
+   - avertissement, erreur, action destructive : couleurs d'état et libellé, jamais pour la sélection. */
+[data-variante="proposition"] .fiche-onglets { gap: 0 var(--espace-1); border-block-end: 1px solid var(--border); padding-block: 0; }
+[data-variante="proposition"] .fiche-onglets a { border: 0; border-radius: 0; padding-block: .6rem; color: var(--text-muted); box-shadow: inset 0 -3px transparent; }
+[data-variante="proposition"] .fiche-onglets a:hover { background: var(--surface-hover); color: var(--text); }
+[data-variante="proposition"] .fiche-onglets [aria-selected="true"] { background: none; color: var(--text); font-weight: 650; box-shadow: inset 0 -3px var(--accent); }
+[data-variante="proposition"] .tableau-agents tbody tr:hover { background: var(--surface-hover); }
+[data-variante="proposition"][data-selection="neutre"] :is(tr.c6-selection, tr[aria-selected="true"]) {
+    background: color-mix(in srgb, var(--text) 8%, var(--surface));
+    box-shadow: inset 4px 0 var(--text);
+}
+[data-variante="proposition"][data-selection="orange"] :is(tr.c6-selection, tr[aria-selected="true"]) {
+    outline: 2px solid var(--signal-attention);
+    outline-offset: -2px;
+}
+/* Application actuelle : la ligne ciblée au retour de la fiche n'a pas de repère propre. */
+
+@media (forced-colors: active) {
+    [data-variante="proposition"] :is(tr.c6-selection, tr[aria-selected="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+    [data-variante="proposition"] .fiche-onglets [aria-selected="true"] { text-decoration: underline 3px; }
+}
+
+/* Tableau : noms, matricules et grades sans césure au milieu d'un mot. */
+[data-variante="proposition"] .tableau-agents :is(.annuaire-nom, .annuaire-bureau, .annuaire-matricule, .annuaire-grade) { overflow-wrap: normal; }
+[data-variante="proposition"] .dispo-formulaire > .dispo-message + form { margin-block-start: var(--espace-3); }
+
+/* C6-O05 en accordéons (mobile) : le crayon garde la place de l'application, ancré à la rubrique. */
+.fiche-agent:not([data-mode="onglets"]) .c6-crayon { position: static; }
+.fiche-agent:not([data-mode="onglets"]) .c6-menu-crayon { inset: calc(clamp(1rem, 3vw, 1.5rem) + 2.9rem) clamp(1rem, 3vw, 1.5rem) auto auto; }
+@media (max-width: 800px) {
+    [data-variante="proposition"] .crayon-fiche { width: 2.75rem; height: 2.75rem; }
+}
+
+/* C6.2-E-O02 · menu « … » des listes administratives sur mobile (liste compacte ancrée au bouton,
+   même principe que C6-O04). Sur PC, les commandes restent visibles. */
+.c6-options-liste { position: relative; display: none; margin-inline-start: auto; }
+.c6-menu-liste { position: absolute; z-index: 20; inset: calc(100% + 4px) 0 auto auto; min-inline-size: 15rem; margin: 0; padding: var(--espace-1) 0; list-style: none; box-shadow: var(--shadow), 0 8px 24px #0002; }
+.c6-menu-liste[hidden] { display: none; }
+.c6-entree { display: flex; align-items: center; gap: var(--espace-2); inline-size: 100%; min-block-size: 2.75rem; padding: 0 var(--espace-3); border: 0; background: none; color: var(--text); font: inherit; text-align: start; }
+.c6-entree:hover { background: var(--surface-hover); }
+.c6-entree .dispo-icone { color: var(--text-muted); }
+.c6-compte { margin-inline-start: auto; color: var(--text-muted); font-size: var(--taille-secondaire); }
+.c6-separateur { margin-block: var(--espace-1); border-block-start: 1px solid var(--border); }
+.c6-annonce:empty { display: none; }
+.c6-annonce { color: var(--text-muted); font-size: var(--taille-secondaire); }
+@media (max-width: 800px) {
+    [data-variante="proposition"] .annuaire .entete-interface-agents { display: flex; flex-direction: row; align-items: center; }
+    [data-variante="proposition"] .annuaire .entete-interface-agents h1 { margin: 0; }
+    [data-variante="proposition"] .c6-options-liste { display: block; }
+    [data-variante="proposition"] .annuaire .actions-interface-agents,
+    [data-variante="proposition"] .recherche-annuaire > :is(details, .bouton-agents, button) { display: none; }
+    [data-variante="proposition"] .recherche-annuaire { gap: var(--espace-2); }
+    [data-variante="proposition"] .recherche-annuaire .dispo-criteres { flex-basis: auto; }
+    [data-variante="proposition"] #resultats-annuaire { margin-block: var(--espace-1); }
+}
+.c6-feuille .c6-case { min-block-size: 2.75rem; }
+
+/* C6.2-E-O01 · carte d'agent compacte dans l'annuaire mobile : nom, puis matricule et grade
+   sur une ligne, fonctions, coordonnées avec icônes ; « Actif » n'est pas répété. */
+@media (max-width: 1000px) {
+    [data-variante="proposition"] .annuaire-agents tr {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 var(--espace-3);
+        margin-block: var(--espace-2);
+        padding: var(--espace-1) var(--espace-3) var(--espace-1) calc(var(--espace-3) + 40px + var(--espace-3));
+    }
+    [data-variante="proposition"] .annuaire-agents td { flex: 0 0 100%; min-inline-size: 0; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-photo { position: absolute; inset: var(--espace-2) auto auto var(--espace-3); }
+    [data-variante="proposition"] .annuaire-agents .annuaire-photo .avatar-profil { inline-size: 40px; block-size: 40px; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-fiche { min-block-size: 2.75rem; }
+    [data-variante="proposition"] .annuaire-agents :is(.annuaire-matricule, .annuaire-grade) { flex: 0 1 auto; color: var(--text-muted); font-size: var(--taille-secondaire); }
+    [data-variante="proposition"] .annuaire-agents .annuaire-grade .dispo-galon { display: none; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-grade { display: flex; gap: var(--espace-2); }
+    [data-variante="proposition"] .annuaire-agents .annuaire-grade::before { content: '·'; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-fonctions { color: var(--text-muted); font-size: var(--taille-secondaire); }
+    [data-variante="proposition"] .annuaire-agents .annuaire-contact { flex: 0 1 auto; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-contact a { min-block-size: 2.75rem; padding-block: 0; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-etat { flex: 0 1 auto; font-size: var(--taille-secondaire); font-weight: 650; }
+    [data-variante="proposition"] .annuaire-agents .annuaire-etat.c6-etat-actif { display: none; }
+}

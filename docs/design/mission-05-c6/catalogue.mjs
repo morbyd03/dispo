@@ -1,6 +1,7 @@
 import * as reglagesFrises from './frises-reglages.mjs';
 import * as reglagesCommandes from './commandes-reglages.mjs';
 import * as reglagesMobiles from './mobiles-reglages.mjs';
+import * as reglagesAdmin from './admin-reglages.mjs';
 
 const referencesFrises = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11'];
 
@@ -65,11 +66,33 @@ export const calendriersMobiles = {
     },
 };
 
+// Espace 04 : la proposition reprend le balisage de l'application actuelle avec une couche
+// de réglages (G9, G11 adapté, G12) ; B08 ouvre sa galerie originale sur la page la plus proche.
+export const composantsAdministratifs = {
+    id: 'administration',
+    titre: 'Composants administratifs',
+    description: 'Mêmes données fictives et même balisage dans l’application actuelle et la proposition. B08 ouvre sa propre galerie, avec ses données.',
+    variantes: [
+        {id: 'actuel', titre: 'Application actuelle', statut: 'Reproduction statique', page: 'admin.html?style=actuel'},
+        {id: 'proposition', titre: 'Proposition C6', statut: 'G9, G11 adapté et G12 validés · G10 appliqué', page: 'admin.html?style=proposition'},
+        {id: 'b08', titre: 'B08', statut: 'Galerie B08 originale', page: 'admin.html?style=b08'},
+    ],
+    reglages: {
+        cle: 'administration', phase: 'Mission 05 · C6.2-E', scenarioDefaut: 'gestion', message: 'reglages-admin', formats: 'mixte', dimensionDefaut: '1280x800',
+        scenarios: reglagesAdmin.scenarios, arbitrages: reglagesAdmin.arbitrages, valeursReference: reglagesAdmin.valeursReference,
+        lireValeurs: reglagesAdmin.lireValeurs, structure: [],
+        restaurer: 'Rétablir la proposition de départ', restaure: 'Proposition de départ rétablie.',
+        decisions: ['G10 appliqué à la proposition C6 · liens de 13 px, groupes en capitales de 10 px, barre active de 3 px, en-tête de 64 px.',
+            'C6-O05 représenté · le crayon de l’Identité donne accès au formulaire existant d’adresse e-mail, toujours accessible dans Compte et sécurité.',
+            'Champs à 16 px sur mobile et focus bleu dans tous les cas ; couleurs d’état réservées aux états métier.'],
+    },
+};
+
 export const espaces = [
     {id: 'frises-pc', titre: 'Frises et calendriers PC', description: 'Semaine en lecture et en édition, proportions et repères temporels.', references: referencesFrises, comparaison: frisesPC},
     {id: 'commandes', titre: 'Commandes et navigation', description: 'Commandes du calendrier, accès à « Déclarer », menu latéral et en-tête sur ordinateur.', references: ['G6', 'G8', 'G10', 'G15'], comparaison: commandesPC},
     {id: 'calendriers-mobiles', titre: 'Calendriers mobiles', description: 'Vues Jour, Semaine et Mois, menu « … », déclaration et sélecteur intégré Date / Heure / Minute.', references: ['G7', 'G8', 'G16', 'G17', 'C6-O03', 'C6-O04'], comparaison: calendriersMobiles},
-    {id: 'administration', titre: 'Composants administratifs', description: 'Densité, typographie et composants communs aux écrans de gestion.', references: ['G9', 'G10', 'G11', 'G12']},
+    {id: 'administration', titre: 'Composants administratifs', description: 'Densité, typographie et composants communs aux écrans de gestion.', references: ['G9', 'G10', 'G11', 'G12', 'C6-O05', 'C6-O06'], comparaison: composantsAdministratifs},
     {id: 'matrices', titre: 'Matrices', description: 'Hauteur utile, identification des lignes et accès à la validation dans les cinq matrices.', references: ['C6-O01', 'C6-O02']},
     {id: 'identite', titre: 'Identité visuelle', description: 'Graphie, emplacements et usages des identités de diSPo et du centre.', references: ['G13', 'G14']},
 ];
@@ -96,11 +119,14 @@ export function reference(id, espace) {
         'C6-O02': 'c6-o02--encombrement-des-colonnes-didentification',
         'C6-O03': 'c6-o03--navigation-depuis-le-mois-sur-mobile',
         'C6-O04': 'c6-o04--menu-secondaire-mobile---',
+        'C6-O05': 'c6-o05--modification-de-ladresse-e-mail',
+        'C6-O06': 'c6-o06--demandes-administratives-individuelles',
     };
     if (observations[id]) return {statut: 'Observation', lien: `${registre}#${observations[id]}`};
     if (['G7', 'G16', 'G17'].includes(id)) return {statut: 'Validé pour les calendriers mobiles', lien: `${registre}#décisions-sur-les-calendriers-mobiles`};
     if (id === 'G8') return {statut: 'Validé · légende supprimée', lien: `${registre}#décision-g8-pour-c62-c`};
     if (['G6', 'G10', 'G15'].includes(id)) return {statut: 'Validé pour les commandes et la navigation PC', lien: `${registre}#décisions-sur-les-commandes-et-la-navigation-pc`};
+    if (espace === 'administration' && ['G9', 'G11', 'G12'].includes(id)) return {statut: 'Validé pour les composants administratifs', lien: `${registre}#décisions-sur-les-composants-administratifs`};
     if (espace === 'frises-pc' && referencesFrises.includes(id)) {
         return {statut: 'Validé pour les frises PC', lien: `${registre}#décisions-sur-les-frises-pc`};
     }

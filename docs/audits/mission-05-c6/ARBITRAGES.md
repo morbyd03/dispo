@@ -198,6 +198,29 @@ avant la v0.2.
 
 Ces trois observations ne sont pas encore implémentées.
 
+### C6-O06 · Demandes administratives individuelles
+
+Retour des agents du 13 décembre 2026, consigné pendant C6.2-E.
+Exigence avant la v0.2.
+
+**Orientation souhaitée**
+- Un agent peut toujours transmettre plusieurs modifications à la fois.
+- Chaque modification métier indépendante est présentée au gestionnaire
+  comme une demande individuelle.
+- Les informations indissociables restent ensemble.
+- Le commentaire global du dossier est supprimé.
+- Les commandes « Tout accepter » et « Tout refuser » sont supprimées.
+- Le parcours de décision est simplifié, surtout sur mobile.
+
+**Objectif** : réduire les panneaux imbriqués, les commandes redondantes
+et le défilement nécessaire au traitement d'une demande.
+
+**Étude à mener avant la v0.2** : architecture technique, modèle de
+données, et conséquences sur les habilitations, les compteurs, les
+notifications et la journalisation. Rien n'est implémenté à ce stade, et
+le parcours actuel ne fait l'objet d'aucun perfectionnement graphique
+supplémentaire.
+
 ### Pistes à examiner en C6.2
 
 Les variantes suivantes restent soumises à l'arbitrage visuel du
@@ -302,6 +325,31 @@ logo facultatif du centre ; identité propre de diSPo conservée même en
 présence du logo du centre ; cohérence entre PC, mobile, favicon et
 future icône PWA (G13).
 
+## Décisions sur les composants administratifs
+
+Le responsable valide la recette humaine de C6.2-E. Les valeurs ci-dessous
+sont les valeurs de référence de la proposition C6 pour les composants
+administratifs. G10 et les arbitrages précédents sont conservés ; G11 reste
+inchangé pour les frises PC.
+[Comparaison et recette](../../design/mission-05-c6/COMPOSANTS_ADMINISTRATIFS.md)
+
+| Réf. | Décision validée |
+|---|---|
+| G9 | Texte courant administratif de 14 px, titres de page de 20 px, titres de section de 16 px. Champs à 16 px sur mobile. |
+| G11 (administration) | Sélection par fond neutre et barre latérale foncée. Onglet actif (soulignement de 3 px en couleur d'accent) et focus clavier (contour bleu) traités distinctement. Couleurs d'état réservées aux états métier. |
+| G12 | Variante a : bordures discrètes pour les cartes et les boutons secondaires, bordures contrastées pour les champs. Séparateurs fins, une carte par bloc. Lignes de tableau d'au moins 40 px. |
+
+**Clôture de la recette C6.2-E.** La validation humaine finale est
+acquise. Corrections intégrées à la maquette :
+- **C6.2-E-O01** : annuaire mobile densifié ; carte d'agent compacte avec
+  le libellé « Mat. », coordonnées avec icônes, « Actif » non répété ;
+- **C6.2-E-O02** : menu « … » des listes administratives mobiles, en liste
+  compacte, convention à réutiliser pour les autres listes et les
+  matrices.
+
+C6-O06 est consigné pour étude avant la v0.2. C6.3 mutualisera les styles
+communs que les maquettes dupliquent.
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -320,10 +368,10 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G6 | Barre PC et emplacement de « Déclarer » (D1) | oui | validé (C6.2-C), barre dans la carte, « + Déclarer » à droite, « Copie dates » |
 | G7 | Barre temporelle mobile | oui, avec essai tactile | validé (C6.2-D), barre sur deux lignes, vues en toutes lettres, liste ancrée, « Déclarer » flottant |
 | G8 | Légende | C6.2-C | validé, suppression complète dans toutes les vues PC et mobiles, sans substitut, libellés des créneaux conservés |
-| G9 | Taille du texte | oui | ouvert |
+| G9 | Taille du texte | oui | validé (C6.2-E), texte administratif 14 px, titres 20 / 16 px |
 | G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px |
-| G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 |
-| G12 | Bordures | non (avec G9) | ouvert |
+| G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 ; composants administratifs (C6.2-E) : fond neutre et barre latérale foncée |
+| G12 | Bordures | oui (C6.2-E) | validé (C6.2-E), variante a, séparateurs fins, lignes d'au moins 40 px |
 | G13 | Identité : emblème, variantes, usages | oui | ouvert ; emblème à fournir puis valider (ORI-06) |
 | G14 | Graphie et `DISPO_NAME` | non | ouvert ; la graphie diSPo est retenue (ORI-05) |
 | G15 | 1 024 px : repli de la barre latérale | oui | validé (C6.2-C), repli automatique sous 1 100 px et déploiement superposé au survol (350 ms) ; voir E-01 |

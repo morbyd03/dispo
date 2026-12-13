@@ -1,4 +1,4 @@
-import {calendriersMobiles, commandesPC, dimensions, echantillon, espaces, frisesPC, reference} from './catalogue.mjs';
+import {calendriersMobiles, commandesPC, composantsAdministratifs, dimensions, echantillon, espaces, frisesPC, reference} from './catalogue.mjs';
 import {avisPossibles} from './frises-reglages.mjs';
 
 const cle = 'dispo-galerie-c6-v1';
@@ -14,13 +14,15 @@ const valeursDimensions = new Map(dimensions.map(([largeur, hauteur]) => [`${lar
 const dimensionsPC = [...valeursDimensions].filter(([, mesure]) => mesure.largeur >= 1024);
 const dimensionsMobiles = [...valeursDimensions].filter(([, mesure]) => mesure.largeur < 1024);
 // Formats proposés par un comparatif doté de réglages : ordinateur (défaut) ou smartphone.
-const formatsDe = (definition) => definition.formats === 'mobile' ? dimensionsMobiles : dimensionsPC;
+// Espace 04 : formats PC de référence et deux formats mobiles représentatifs.
+const dimensionsMixtes = [...valeursDimensions].filter(([id]) => ['1440x900', '1280x800', '1280x600', '1024x768', '390x844', '320x740'].includes(id));
+const formatsDe = (definition) => ({mobile: dimensionsMobiles, mixte: dimensionsMixtes})[definition.formats] ?? dimensionsPC;
 // « libre » : cadre à la largeur disponible et 800 px de haut, pour franchir un seuil en redimensionnant la fenêtre.
 const libelleDimension = (id) => valeursDimensions.get(id)?.libelle ?? (id === 'libre' ? 'Largeur libre' : 'Largeur disponible');
 const formatLibre = {largeur: 1024, hauteur: 800};
 const contexteDimension = (id) => valeursDimensions.has(id) ? `${libelleDimension(id)} px CSS` : libelleDimension(id);
 // Comparatifs dotés de réglages : leur état est rangé sous leur clé (frises, commandes, mobiles).
-const reglables = [frisesPC, commandesPC, calendriersMobiles];
+const reglables = [frisesPC, commandesPC, calendriersMobiles, composantsAdministratifs];
 const etatsMenu = ['reduit', 'deploye'];
 function defautReglages({reglages}) {
     return {scenario: reglages.scenarioDefaut, dimension: reglages.dimensionDefaut ?? '1280x800', valeurs: {...reglages.valeursReference}, avis: {},

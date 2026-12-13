@@ -236,7 +236,9 @@ consignées au registre, sans implémentation. C6.2-D livre l’espace 03
 (calendriers mobiles et sélecteur intégré) ; sa recette humaine est
 validée et G7, G16 et G17 sont arbitrés. L’identité visuelle (emblème
 B08 préféré, logo facultatif du centre, cohérence favicon et icône PWA)
-est à cadrer en C6.2-G et C6.5, avant la v0.2.
+est à cadrer en C6.2-G et C6.5, avant la v0.2. C6.2-E livre l’espace 04
+(composants administratifs) ; sa recette est validée et G9, G11 adapté
+et G12 sont arbitrés.
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |
@@ -293,6 +295,21 @@ leur développement. Prévoir des revues de maquettes et des recettes à
 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768,
 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1).
 [Observations et vérifications](docs/audits/mission-05-c6/ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
+
+**Demandes administratives individuelles (C6-O06).** Avant la v0.2,
+étudier puis traiter la présentation de chaque modification métier
+indépendante comme une demande individuelle au gestionnaire. Les envois
+multiples restent possibles pour l’agent, les informations indissociables
+restent ensemble, le commentaire global et « Tout accepter / Tout
+refuser » sont supprimés, et la décision est simplifiée sur mobile.
+L’étude porte sur l’architecture, le modèle de données, les
+habilitations, les compteurs, les notifications et la journalisation.
+[C6-O06](docs/audits/mission-05-c6/ARBITRAGES.md#c6-o06--demandes-administratives-individuelles)
+
+**Mutualisation des styles (C6.3).** Les maquettes dupliquent certains
+styles communs, dont la navigation G10 reprise dans les espaces 02 et 04.
+C6.3 les mutualisera dans les feuilles communes de l’application au lieu
+de reproduire ces duplications.
 
 **Préparation des arbitrages.** Les rapports T01 à T04 servent de base
 aux maquettes comparatives. G1 à G5 et G11 sont validés pour les frises
