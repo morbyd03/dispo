@@ -65,7 +65,7 @@
           <details class="reglages-frises" id="reglages-frises" hidden>
             <summary>Réglages et avis par arbitrage</summary>
             <div class="reglages-commandes">
-              <label class="champ" for="proportions">Repères de proportions
+              <label class="champ" id="choix-reperes" for="proportions">Repères de proportions
                 <select id="proportions"></select>
               </label>
               <button type="button" class="dispo-bouton" id="restaurer-frises">Restaurer les réglages C6 validés</button>
@@ -81,11 +81,11 @@
           </div>
           <div id="cadres" class="cadres">
             <section class="rendu" data-panneau="a" aria-labelledby="titre-rendu-a">
-              <div class="entete-rendu"><h3 id="titre-rendu-a"></h3><span data-statut></span></div>
+              <div class="entete-rendu"><h3 id="titre-rendu-a"></h3><span data-statut></span><span class="mesures-rendu" data-mesures></span></div>
               <div class="fenetre-rendu"><iframe title="Rendu A"></iframe></div>
             </section>
             <section class="rendu" data-panneau="b" aria-labelledby="titre-rendu-b">
-              <div class="entete-rendu"><h3 id="titre-rendu-b"></h3><span data-statut></span></div>
+              <div class="entete-rendu"><h3 id="titre-rendu-b"></h3><span data-statut></span><span class="mesures-rendu" data-mesures></span></div>
               <div class="fenetre-rendu"><iframe title="Rendu B"></iframe></div>
             </section>
           </div>

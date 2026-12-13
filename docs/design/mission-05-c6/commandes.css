@@ -1,0 +1,116 @@
+/* Espace 02 · habillage complet des trois rendus. Les feuilles d'origine restent
+   chargées avant ce fichier ; seules les règles de la proposition C6 s'y ajoutent. */
+[data-espace="commandes"] #frises { display: block; min-block-size: 0; }
+/* La hauteur d'en-tête suit le gabarit au lieu de la valeur figée de l'espace 01. */
+[data-espace="commandes"] #frises .calendrier-personnel { --dispo-hauteur-entete: inherit; }
+
+/* G10 · navigation latérale et en-tête de la proposition. */
+[data-espace="commandes"][data-entete="haute"] .dispo-authentifie { --dispo-hauteur-entete: 4rem; }
+[data-espace="commandes"][data-liens="b08"] .dispo-sidebar .dispo-nav-lien {
+    color: var(--text-muted);
+    font-size: .8125rem;
+    font-weight: 560;
+}
+[data-espace="commandes"][data-liens="b08"] .dispo-sidebar .dispo-nav-lien:hover { color: var(--text); }
+[data-espace="commandes"][data-liens="b08"] .dispo-sidebar .dispo-nav-lien[aria-current] { color: var(--primary-text); font-weight: 720; }
+[data-espace="commandes"][data-liens="taille"] .dispo-sidebar .dispo-nav-lien { font-size: .875rem; }
+[data-espace="commandes"][data-groupes="capitales"] .dispo-sidebar .dispo-nav-groupe h2 {
+    margin: var(--espace-2) .625rem .375rem;
+    font-size: .625rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+[data-espace="commandes"][data-groupes="discret"] .dispo-sidebar .dispo-nav-groupe h2 { font-size: .75rem; font-weight: 650; }
+[data-espace="commandes"][data-actif="barre"] .dispo-sidebar .dispo-nav-lien[aria-current] { box-shadow: none; }
+[data-espace="commandes"][data-actif="barre"] .dispo-sidebar .dispo-nav-lien[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 9px auto 9px 0;
+    inline-size: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+}
+
+/* G15 · mode survol : le menu réduit garde sa place de 4,5 rem et se déploie par-dessus le contenu. */
+[data-espace="commandes"][data-menu-survol="ouvert"] .dispo-sidebar {
+    z-index: calc(var(--niveau-barre-mobile) + 1);
+    margin-inline-end: calc(4.5rem - var(--dispo-largeur-laterale));
+    box-shadow: var(--shadow);
+}
+
+/* G6 · barre de commandes de la proposition, solidaire de la carte du calendrier.
+   Elle passe à la ligne plutôt que de chevaucher aux petites largeurs. */
+[data-espace="commandes"][data-variante="proposition"] .calendrier-outils.c6-barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2) var(--espace-3);
+    margin-block-end: calc(-1 * var(--espace-3));
+    padding: var(--espace-2) var(--espace-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-block-end: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+[data-espace="commandes"][data-variante="proposition"] :is(.calendrier-semaine, .calendrier-mois) {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
+.c6-temps, .c6-vues, .c6-actions { display: flex; flex-wrap: wrap; align-items: center; min-inline-size: 0; }
+/* Hauteur commune : « Déclarer » garde sa place en semaine comme en mois. */
+.c6-temps { gap: 2px; min-block-size: 2.625rem; }
+.c6-temps .calendrier-aujourd-hui { margin-inline: var(--espace-1); }
+.c6-temps .calendrier-aujourd-hui:first-child { margin-inline-start: 0; }
+.c6-vues, .c6-actions { gap: var(--espace-2); }
+.c6-vues .calendrier-vues { margin-inline-start: 0; }
+.c6-actions { margin-inline-start: auto; }
+.c6-icone { padding-inline: var(--espace-2); }
+.c6-periode {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-2);
+    min-block-size: 2.625rem;
+    padding-block: 2px;
+    text-align: start;
+    background: var(--surface-alt);
+    font-variant-numeric: tabular-nums;
+}
+.c6-periode > span { display: grid; line-height: 1.25; }
+.c6-periode strong { font-weight: 700; }
+.c6-periode small { color: var(--text-muted); font-size: var(--taille-secondaire); font-weight: 500; }
+.c6-periode-texte { margin: 0; }
+.c6-declarer { gap: var(--espace-1); white-space: nowrap; }
+.c6-actions .dispo-bouton { white-space: nowrap; }
+[data-espace="commandes"] .c6-vues .calendrier-plus.c6-plus-carre {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border-radius: var(--rayon-controle);
+    box-shadow: none;
+}
+.c6-plus-carre .dispo-icone { inline-size: 1.15rem; block-size: 1.15rem; }
+.c6-titre-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-2) var(--espace-3);
+}
+.c6-titre-page h1 { margin: 0; font-size: 1.5rem; }
+
+/* Mois : hauteur d'origine de la vue, avec la ligne de titre éventuelle. */
+[data-espace="commandes"][data-variante="proposition"] .calendrier-personnel.calendrier-avec-mois {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+}
+[data-espace="commandes"][data-variante="proposition"] .calendrier-personnel.calendrier-avec-mois:has(> .c6-titre-page) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+/* B08 : la vue Mois absente est signalée dans la carte. */
+[data-espace="commandes"] .frises-b08 .cal-card > .message { margin-block-start: 10px; }
+
+@media (forced-colors: active) {
+    [data-espace="commandes"][data-actif="barre"] .dispo-sidebar .dispo-nav-lien[aria-current]::before { background: Highlight; }
+}

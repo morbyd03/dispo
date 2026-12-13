@@ -6,11 +6,13 @@ l'espace 01. Les autres espaces utilisent l'échantillon commun. B08 est
 la référence graphique prioritaire. Le responsable retient la proposition
 C6 pour les frises PC avec les arbitrages G1 à G5 et G11 consignés au
 registre. Il a validé la contre-recette finale C6.2-B et clôturé O01 et
-O02. La décision G8 sur la légende est consignée pour le prochain lot
-C6.2-C.
+O02. C6.2-C ajoute dans l'espace 02 la comparaison des commandes et de
+la navigation PC. Le responsable a validé sa recette et arbitré G6,
+G8, G10 et G15, désormais valeurs de référence de la proposition C6.
 [Registre des arbitrages](../../audits/mission-05-c6/ARBITRAGES.md) ·
 [Inventaire des matrices](INVENTAIRE_MATRICES.md) ·
-[Comparaison des frises PC et recette humaine](FRISES_PC.md)
+[Comparaison des frises PC et recette humaine](FRISES_PC.md) ·
+[Commandes et navigation PC](COMMANDES_NAVIGATION.md)
 
 ## Ouvrir la galerie
 
@@ -95,7 +97,9 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
    selon leur feuille de référence.
 2. Dans `catalogue.mjs`, ajouter à l'espace l'entrée `comparaison` avec
    un identifiant stable, un titre, une description et au moins deux
-   entrées `variantes`. Chaque variante comporte `id`, `titre`, `statut`
+   entrées `variantes`. Un comparatif réglable ajoute un descripteur
+   `reglages` (scénarios, arbitrages, valeurs, message), comme les
+   espaces 01 et 02. Chaque variante comporte `id`, `titre`, `statut`
    et `page`. L'ordre des entrées définit les rendus A et B par défaut.
    Les choix sont mémorisés avec les identifiants de l'espace et du
    comparatif. Un espace sans entrée `comparaison` utilise l'échantillon
@@ -117,6 +121,7 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
 | `echantillon.html`, `echantillon.mjs` | Échantillon commun et feuilles d'origine chargées par variante |
 | `frises.html`, `frises.mjs`, `frises.css` | Reproductions statiques des frises PC, interactions d'essai et règles de la proposition |
 | `frises-donnees.mjs`, `frises-reglages.mjs` | Scénarios fictifs, projection civile et valeurs des arbitrages de l'espace 01 |
+| `commandes.mjs`, `commandes.css`, `commandes-reglages.mjs` | Habillage complet de l'espace 02 (`frises.html?espace=commandes`), repli isolé du menu, mesures, scénarios et réglages G6, G10 et G15 |
 | `servir.py` | Serveur statique local des ressources de la galerie |
 | `INVENTAIRE_MATRICES.md` | Inventaire et analyse de C6-O01 et C6-O02 |
 
@@ -143,4 +148,5 @@ Le fragment fictif de matrice a confirmé les plafonds CSS documentés
 dans l'inventaire. La recette des cinq écrans métier reste à réaliser
 sur les futures maquettes et lors de C6.3b.
 
-Travaux réalisés avec la collaboration de ChatGPT (OpenAI) et Codex.
+Travaux réalisés avec la collaboration de ChatGPT (OpenAI), de Codex et
+de Claude Code.

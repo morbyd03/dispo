@@ -1,9 +1,14 @@
 import {heure, heureComplete, semaine, statuts} from './frises-donnees.mjs';
 import {lireValeurs, scenarios} from './frises-reglages.mjs';
+import {contextes, scenarios as scenariosCommandes} from './commandes-reglages.mjs';
 
 const parametres = new URLSearchParams(location.search);
 const variante = ['actuel', 'b08', 'proposition'].includes(parametres.get('style')) ? parametres.get('style') : 'actuel';
-const scenario = Object.hasOwn(scenarios, parametres.get('scenario')) ? parametres.get('scenario') : 'edition';
+// L'espace 02 réutilise la frise validée dans un habillage complet.
+const espaceCommandes = parametres.get('espace') === 'commandes';
+const scenarioCommandes = Object.hasOwn(scenariosCommandes, parametres.get('scenario')) ? parametres.get('scenario') : 'lecture';
+const scenario = espaceCommandes ? contextes[scenarioCommandes].donnees :
+    Object.hasOwn(scenarios, parametres.get('scenario')) ? parametres.get('scenario') : 'edition';
 const b08 = variante === 'b08';
 const sombre = parametres.get('theme') === 'dark';
 const edition = !b08 && scenario !== 'lecture';
@@ -20,7 +25,7 @@ let glissement;
 const calendrierCSS = '../../../app/planning/static/planning/css/';
 const feuilles = b08 ? ['../mission-04-sexies-b/galerie.css'] :
     ['theme.css', 'navigation.css', 'composants.css', 'calendrier_personnel.css', 'editeur_hebdomadaire.css'].map((nom) => calendrierCSS + nom);
-const chargement = Promise.all([...feuilles, 'frises.css'].map((href) => new Promise((ok, echec) => {
+const chargement = Promise.all([...feuilles, 'frises.css', ...(espaceCommandes ? ['commandes.css'] : [])].map((href) => new Promise((ok, echec) => {
     const lien = document.createElement('link');
     lien.rel = 'stylesheet';
     lien.href = href;
@@ -30,6 +35,7 @@ const chargement = Promise.all([...feuilles, 'frises.css'].map((href) => new Pro
 })));
 document.documentElement.dataset.theme = b08 ? (sombre ? 'sombre' : 'clair') : (sombre ? 'dark' : 'light');
 document.documentElement.dataset.variante = variante;
+if (espaceCommandes) document.documentElement.dataset.espace = 'commandes';
 document.body.className = b08 ? '' : 'dispo-authentifie dispo-calendrier-personnel';
 
 const format = (options) => new Intl.DateTimeFormat('fr-FR', {timeZone: 'UTC', ...options});
@@ -147,28 +153,37 @@ function panneau() {
         </section></div>`;
 }
 
+const semaineHTML = b08 ? `<section class="personal-week" aria-label="Semaine fictive">${axe()}${donnees.jours.map(ligne).join('')}</section>` :
+    `<section class="dispo-surface calendrier-semaine" aria-label="Semaine fictive du ${periode}">${axe()}
+        <div class="frise-jours">${donnees.jours.map(ligne).join('')}</div></section>`;
+const actionsHTML = edition ? `<div class="dispo-surface editeur-actions" role="group" aria-label="Actions de démonstration">
+        <button type="button" class="dispo-bouton" disabled>Annuler l’action</button><button type="button" class="dispo-bouton" disabled>Rétablir</button>
+        <output class="editeur-compteur" id="compteur"></output><button type="button" class="dispo-bouton" id="effacer-essai">Réinitialiser l’essai</button>
+        <button type="button" class="dispo-bouton dispo-bouton-principal" disabled>Enregistrer</button></div>` : '';
+
+// G8 : la proposition C6 ne comporte plus de légende ni de bouton Légende.
 const cadre = b08 ? `<div class="section-head"><h1>Mes disponibilités</h1><span class="btn primaire">Déclarer</span></div>
     <div class="card cal-card"><div class="cal-controls"><div class="period-nav"><span class="btn secondaire">‹</span>
     <span class="period-date"><strong>${periode}</strong></span><span class="btn secondaire">›</span><span class="btn secondaire compact">Aujourd’hui</span></div></div>
-    <section class="personal-week" aria-label="Semaine fictive">${axe()}${donnees.jours.map(ligne).join('')}</section>
+    ${semaineHTML}
     <details class="legend"><summary>Légende</summary><div class="calendrier-legende">${legende()}</div></details></div>` :
     `<div class="calendrier-outils"><div class="calendrier-commandes calendrier-commandes-principales" aria-hidden="true">
     <span class="dispo-bouton">Aujourd’hui</span><span class="dispo-bouton">‹</span>
     <span class="calendrier-periode-semaine"><strong>${periode}</strong><span>Semaine personnelle</span></span><span class="dispo-bouton">›</span>
     <span class="dispo-bouton">Date</span><span class="dispo-bouton">Semaine</span><span class="dispo-bouton">Mois</span>${edition ? '<span class="dispo-bouton dispo-bouton-principal">+</span>' : ''}</div>
-    <div class="calendrier-legende">${legende()}<span class="dispo-bouton temoin-legende" aria-hidden="true">Légende</span></div></div>
+    ${variante === 'proposition' ? '' : `<div class="calendrier-legende">${legende()}<span class="dispo-bouton temoin-legende" aria-hidden="true">Légende</span></div>`}</div>
     <div class="calendrier-espace-editeur"><div class="calendrier-disposition${edition ? ' calendrier-disposition-editeur' : ''}">
-    <div class="calendrier-contenu"><section class="dispo-surface calendrier-semaine" aria-label="Semaine fictive du ${periode}">${axe()}
-        <div class="frise-jours">${donnees.jours.map(ligne).join('')}</div></section></div></div>${edition ? panneau() : ''}</div>
-    ${edition ? `<div class="dispo-surface editeur-actions" role="group" aria-label="Actions de démonstration">
-        <button type="button" class="dispo-bouton" disabled>Annuler l’action</button><button type="button" class="dispo-bouton" disabled>Rétablir</button>
-        <output class="editeur-compteur" id="compteur"></output><button type="button" class="dispo-bouton" id="effacer-essai">Réinitialiser l’essai</button>
-        <button type="button" class="dispo-bouton dispo-bouton-principal" disabled>Enregistrer</button></div>` : ''}`;
+    <div class="calendrier-contenu">${semaineHTML}</div></div>${edition ? panneau() : ''}</div>
+    ${actionsHTML}`;
 
-racine.innerHTML = `<aside class="${b08 ? 'sidebar' : 'dispo-sidebar'} navigation-temoin" aria-hidden="true"><strong>diSPo</strong><small>Quotidien</small><span>Mes disponibilités</span></aside>
+const habillage = espaceCommandes ? await import('./commandes.mjs') : null;
+racine.innerHTML = habillage ? habillage.habiller({variante, scenario: scenarioCommandes, donnees, periode, semaine: semaineHTML,
+    panneau: edition ? panneau() : '', actions: actionsHTML, legende: legende()}) :
+    `<aside class="${b08 ? 'sidebar' : 'dispo-sidebar'} navigation-temoin" aria-hidden="true"><strong>diSPo</strong><small>Quotidien</small><span>Mes disponibilités</span></aside>
     <div class="colonne-temoin"><header class="${b08 ? 'topbar' : 'dispo-entete'} entete-temoin"><strong>Mes disponibilités</strong><span>${scenarios[scenario]} · Europe/Paris</span></header>
     <main class="${b08 ? 'frises-b08' : 'dispo-page dispo-operationnel calendrier-personnel calendrier-avec-semaine'}" aria-label="Frises PC · ${periode}">${cadre}</main></div>`;
 
+const pret = habillage?.activer({variante, racine});
 const pistes = [...racine.querySelectorAll('[data-piste]')];
 const elements = new Map([...racine.querySelectorAll('[data-segment]')].map((element) => [element.dataset.segment, element]));
 
@@ -398,6 +413,7 @@ if (edition) {
 
 try {
     await chargement;
+    await pret;
     document.body.hidden = false;
     if (!b08) {
         const script = document.createElement('script');

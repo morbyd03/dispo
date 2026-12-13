@@ -169,6 +169,35 @@ C6.2-A relève notamment que la gestion des profils doit conserver
 l'identification du profil, avec ses propres contraintes d'affichage.
 [Colonnes et contraintes](../../design/mission-05-c6/INVENTAIRE_MATRICES.md#colonnes-et-identification--c6-o02)
 
+### C6-O03 · Navigation depuis le mois sur mobile
+
+Exigence v0.2. Une préférence individuelle, associée au compte de
+l'agent, choisit la destination d'un toucher sur une journée du
+calendrier mensuel : vue Jour (par défaut) ou vue Semaine. La date
+sélectionnée est conservée. Le comportement PC ne change pas.
+Cadrage en C6.2-D, implémentation prévue en C6.4c.
+
+### C6-O04 · Menu secondaire mobile « … »
+
+Remplacer le panneau de gros boutons par une liste verticale compacte.
+Masquer la rubrique générale « Détail des créneaux » du menu et
+supprimer la légende conformément à G8. L'accès au détail individuel
+des créneaux est préservé. Cadrage en C6.2-D, implémentation prévue en
+C6.4c.
+
+### C6-O05 · Modification de l'adresse e-mail
+
+Exigence avant la v0.2. Le formulaire existant de modification de
+l'adresse e-mail devient aussi accessible depuis le crayon de la
+rubrique Identité, et reste accessible dans Compte et sécurité. Le
+formulaire, les validations et la logique serveur existants sont
+réutilisés. Aucune demande administrative n'est réintroduite pour
+l'adresse e-mail, et les autres arbitrages concernant l'identité ne
+changent pas. Traitement envisagé en C6.3b ou dans un correctif dédié
+avant la v0.2.
+
+Ces trois observations ne sont pas encore implémentées.
+
 ### Pistes à examiner en C6.2
 
 Les variantes suivantes restent soumises à l'arbitrage visuel du
@@ -220,6 +249,25 @@ Le responsable décide de supprimer entièrement la légende permanente
 et le bouton **Légende**, et de conserver les libellés des créneaux.
 L’application de cette décision est prévue dans le prochain lot C6.2-C.
 
+## Décisions sur les commandes et la navigation PC
+
+Le responsable valide la recette humaine de C6.2-C, notamment le repli
+automatique et le déploiement au survol. Les valeurs ci-dessous sont
+les valeurs de référence de la proposition C6 dans la galerie. Elles ne
+modifient pas G1 à G5 et G11, quels que soient les réglages locaux.
+[Comparaison et recette](../../design/mission-05-c6/COMMANDES_NAVIGATION.md)
+
+| Réf. | Décision validée |
+|---|---|
+| G6 | Barre de commandes intégrée dans la carte, « + Déclarer » à droite. Accès à une date par le bouton de période avec icône, inspiré de B08. « Aujourd'hui » après la période. Libellé de semaine avec la plage de dates et le numéro de semaine. Libellé exact « Copie dates ». « Déclarer » et « Copie dates » présents dans toutes les vues PC et mobiles, sous réserve des habilitations. |
+| G8 | Suppression complète de la légende dans toutes les vues des calendriers PC et mobiles, mois compris. Aucun bouton ni accès de substitution. Libellés des créneaux et identification individuelle conservés. |
+| G10 | Liens du menu de 13 px, gris secondaire, style B08. Titres de groupe en capitales espacées de 10 px. Repère actif en barre arrondie de 3 px. En-tête de 64 px. |
+| G15 | Repli automatique sous 1 100 px. Déploiement temporaire au survol, en superposition, sans déplacement ni redimensionnement du contenu. Délai de fermeture de référence de 350 ms. Choix manuel prioritaire et mémorisé. Accès équivalent au clavier. Aucun déclenchement au survol sur appareil exclusivement tactile. |
+
+**Clôture de la recette C6.2-C.** La validation humaine finale est
+acquise. Deux limites restent suivies, sans bloquer la clôture de la
+maquette : VER-15 et VER-16.
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -235,16 +283,16 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G3 | Quadrillage | oui | validé pour les frises PC, deux niveaux C5 |
 | G4 | Jour courant | oui | validé pour les frises PC, barre et trait rouges sur fond ordinaire |
 | G5 | Colonne des jours | oui | validé pour les frises PC, format intermédiaire à 100 px |
-| G6 | Barre PC et emplacement de « Déclarer » (D1) | oui | ouvert ; l'ancien emplacement n'est pas imposé (ACC-15) |
+| G6 | Barre PC et emplacement de « Déclarer » (D1) | oui | validé (C6.2-C), barre dans la carte, « + Déclarer » à droite, « Copie dates » |
 | G7 | Barre temporelle mobile | oui, avec essai tactile | ouvert, orientation favorable à une barre plus compacte (MOD-02) |
-| G8 | Légende | C6.2-C | décision validée, suppression de la légende permanente et du bouton Légende, libellés des créneaux conservés |
+| G8 | Légende | C6.2-C | validé, suppression complète dans toutes les vues PC et mobiles, sans substitut, libellés des créneaux conservés |
 | G9 | Taille du texte | oui | ouvert |
-| G10 | Navigation latérale et en-tête | oui (avec G9) | ouvert |
+| G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px |
 | G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 |
 | G12 | Bordures | non (avec G9) | ouvert |
 | G13 | Identité : emblème, variantes, usages | oui | ouvert ; emblème à fournir puis valider (ORI-06) |
 | G14 | Graphie et `DISPO_NAME` | non | ouvert ; la graphie diSPo est retenue (ORI-05) |
-| G15 | 1 024 px : repli de la barre latérale | oui | ouvert ; seul un repli **automatique** est en question (voir E-01) |
+| G15 | 1 024 px : repli de la barre latérale | oui | validé (C6.2-C), repli automatique sous 1 100 px et déploiement superposé au survol (350 ms) ; voir E-01 |
 | G16 | Créneaux mobiles | oui (avec G7) | ouvert |
 | G17 | D-O07 : détection et saisie libre | non, prototype recetté sur appareil | ouvert |
 
@@ -278,6 +326,8 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-12 | Suites complètes Django (deux configurations) et JavaScript | C6.7 | T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
 | VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (recette) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
+| VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol | intégration applicative de G15 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
+| VER-16 | Ergonomie des retours à la ligne de la barre de commandes en gestion d'autrui | intégration applicative de G6 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
 
 ## Corrections et errata
 

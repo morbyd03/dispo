@@ -100,9 +100,11 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    proposition C6 avec les réglages G1 à G5 et G11 consignés au registre.
    La contre-recette humaine finale est validée et clôture C6.2-B-O01
    (cadre de sélection) et C6.2-B-O02 (hauteur de l’axe en lecture seule).
-   Sur demande du responsable, engager C6.2-C avec la décision G8.
-   Supprimer la légende permanente et le bouton Légende, et conserver
-   les libellés des créneaux. Les autres espaces détaillés, dont les
+   C6.2-C est clos : le responsable a validé la recette humaine et
+   arbitré G6, G8, G10 et G15 pour les commandes et la navigation PC.
+   Les observations C6-O03 à C6-O05 sont consignées au registre, sans
+   implémentation ; VER-15 et VER-16 restent à vérifier lors de
+   l'intégration. C6.2-D attend une instruction du responsable. Les autres espaces détaillés, dont les
    pistes C6-O01 et C6-O02 pour les cinq matrices, attendent également
    une demande du responsable.
    Prévoir la revue à 100 % de zoom aux formats
@@ -112,6 +114,7 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    Finaliser le cahier des charges après les arbitrages visuels.
    [Socle de la galerie](design/mission-05-c6/README.md) ·
    [Comparaison des frises PC](design/mission-05-c6/FRISES_PC.md) ·
+   [Commandes et navigation PC](design/mission-05-c6/COMMANDES_NAVIGATION.md) ·
    [Décision G8 pour C6.2-C](audits/mission-05-c6/ARBITRAGES.md#décision-g8-pour-c62-c) ·
    [Pistes pour les matrices](audits/mission-05-c6/ARBITRAGES.md#pistes-à-examiner-en-c62)
 3. Réaliser C6.3a à C6.7 selon le découpage retenu et les arbitrages

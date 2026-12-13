@@ -14,7 +14,7 @@ modifiables dans la galerie.
 |---|---|---|
 | Application actuelle | Styles du thème, de la navigation, du calendrier personnel et de l’éditeur. Gabarits et classes de semaine PC repris. Script original `frise_civile.js` pour l’ajustement des libellés et les infobulles. | En-tête et menu témoins. Commandes de calendrier figurées, mini-calendrier replié. Panneau et barre d’actions reconstitués. Le moteur de C5, ses requêtes et ses brouillons ne sont pas chargés. |
 | B08 | Feuille `galerie.css`, police locale, structure `.personal-week`, `.personal-row`, `.frise` et `.creneau`. Axe de 21 px et piste ordinaire de 52 px avec créneau de 42 px et arrondi de 4 px. | Encombrement des commandes reproduit sans navigation de calendrier. Les annotations de conflit, de provisoire et les repères 23 h / 25 h sont des ajouts de démonstration. La sélection, le trait d’heure actuelle et le panneau C5 restent propres aux deux autres rendus. |
-| Proposition C6 | Structure et script de libellés du calendrier actuel. Feuille `frises.css` pour les variations graphiques. | Référence validée à 52/42 px, marge minimale de 5 px, arrondi de 4 px, fond uni, grille C5 à deux niveaux et dates au format intermédiaire sur 100 px. Le jour courant porte deux repères rouges et la journée sélectionnée un cadre orange. Poignées, repère de clic, provisoire, conflit, panneau et barre d’actions restent visibles dans les scénarios d’édition. |
+| Proposition C6 | Structure et script de libellés du calendrier actuel. Feuille `frises.css` pour les variations graphiques. | Légende et bouton Légende supprimés selon G8 depuis C6.2-C. Référence validée à 52/42 px, marge minimale de 5 px, arrondi de 4 px, fond uni, grille C5 à deux niveaux et dates au format intermédiaire sur 100 px. Le jour courant porte deux repères rouges et la journée sélectionnée un cadre orange. Poignées, repère de clic, provisoire, conflit, panneau et barre d’actions restent visibles dans les scénarios d’édition. |
 
 Le rendu actuel conserve le calcul CSS du calendrier en lecture
 (`min(46 %, 42 px)` pour les créneaux ordinaires) et de C5 en édition
@@ -89,6 +89,18 @@ consignée dans le registre après l’export provisoire qui indiquait
 provisoires et restaure le scénario et les dimensions de départ. Le
 choix de la galerie reste provisoire jusqu’à validation par le
 responsable.
+
+## Application de G8
+
+Depuis C6.2-C, la proposition C6 ne comporte plus de légende ni de bouton
+Légende, sans accès de substitution. Les libellés des créneaux et le détail
+des créneaux courts au survol ou au focus restent disponibles. Les rendus
+Application actuelle et B08 gardent leur légende. Un instantané avant et
+après a été comparé dans Firefox. Il couvre 144 rendus : 3 rendus × 6
+scénarios × 2 thèmes × 4 formats. Les rendus actuel et B08 sont
+identiques. La proposition ne diffère que par la ligne de légende retirée.
+L’axe reste à 21 px, la carte garde sa hauteur et remonte de 32 px.
+[Commandes et navigation PC](COMMANDES_NAVIGATION.md)
 
 ## Correction du cadre de sélection
 

@@ -229,8 +229,10 @@ C6.1 avec le bilan et le complément des essais Firefox du 13 décembre
 2026. Le responsable et le pilotage ont validé le socle C6.2-A à partir
 des captures en clair et sombre. Le responsable a validé la proposition
 C6 pour les frises PC et la contre-recette finale C6.2-B. Les observations
-C6.2-B-O01 et C6.2-B-O02 sont clôturées. Le prochain lot C6.2-C sera engagé
-sur demande du responsable.
+C6.2-B-O01 et C6.2-B-O02 sont clôturées. La recette humaine de C6.2-C
+est validée : G6, G8, G10 et G15 sont arbitrés pour les commandes et la
+navigation PC. Les observations C6-O03 à C6-O05 du 13 décembre 2026 sont
+consignées au registre, sans implémentation.
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |
