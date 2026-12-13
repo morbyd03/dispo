@@ -1,5 +1,6 @@
 import * as reglagesFrises from './frises-reglages.mjs';
 import * as reglagesCommandes from './commandes-reglages.mjs';
+import * as reglagesMobiles from './mobiles-reglages.mjs';
 
 const referencesFrises = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11'];
 
@@ -42,16 +43,39 @@ export const commandesPC = {
     },
 };
 
+// Espace 03 : la proposition est interactive ; B08 est la galerie originale ; l'application
+// actuelle est une reproduction statique de ses gabarits mobiles.
+export const calendriersMobiles = {
+    id: 'calendriers-mobiles',
+    titre: 'Calendriers mobiles',
+    description: 'Mêmes données fictives dans l’application actuelle et la proposition. B08 ouvre sa propre galerie, avec ses données.',
+    variantes: [
+        {id: 'actuel', titre: 'Application actuelle', statut: 'Reproduction statique', page: 'mobiles.html?style=actuel'},
+        {id: 'proposition', titre: 'Proposition C6', statut: 'Maquette interactive · G7, G16 et G17 validés', page: 'mobiles.html?style=proposition'},
+        {id: 'b08', titre: 'B08', statut: 'Galerie B08 originale', page: 'mobiles.html?style=b08'},
+    ],
+    reglages: {
+        cle: 'mobiles', phase: 'Mission 05 · C6.2-D', scenarioDefaut: 'semaine', message: 'reglages-mobiles', formats: 'mobile', dimensionDefaut: '390x844',
+        scenarios: reglagesMobiles.scenarios, arbitrages: reglagesMobiles.arbitrages, valeursReference: reglagesMobiles.valeursReference,
+        lireValeurs: reglagesMobiles.lireValeurs, structure: [], preferences: reglagesMobiles.destinationsMois,
+        restaurer: 'Rétablir la proposition de départ', restaure: 'Proposition de départ rétablie, vue Jour depuis le mois.',
+        decisions: ['G8 appliqué à la proposition C6 · aucune légende, aucun bouton ni accès de substitution, détail individuel des créneaux conservé.',
+            'G17 · sélecteur intégré à trois roues Date / Heure / Minute décidé par le responsable ; seule sa présentation est soumise à avis.',
+            '« Déclarer » et « Copie dates » dans toutes les vues, selon les habilitations.'],
+    },
+};
+
 export const espaces = [
     {id: 'frises-pc', titre: 'Frises et calendriers PC', description: 'Semaine en lecture et en édition, proportions et repères temporels.', references: referencesFrises, comparaison: frisesPC},
     {id: 'commandes', titre: 'Commandes et navigation', description: 'Commandes du calendrier, accès à « Déclarer », menu latéral et en-tête sur ordinateur.', references: ['G6', 'G8', 'G10', 'G15'], comparaison: commandesPC},
-    {id: 'calendriers-mobiles', titre: 'Calendriers mobiles', description: 'Vues mobiles, mini-frises et aperçus du formulaire de déclaration.', references: ['G7', 'G8', 'G16', 'G17']},
+    {id: 'calendriers-mobiles', titre: 'Calendriers mobiles', description: 'Vues Jour, Semaine et Mois, menu « … », déclaration et sélecteur intégré Date / Heure / Minute.', references: ['G7', 'G8', 'G16', 'G17', 'C6-O03', 'C6-O04'], comparaison: calendriersMobiles},
     {id: 'administration', titre: 'Composants administratifs', description: 'Densité, typographie et composants communs aux écrans de gestion.', references: ['G9', 'G10', 'G11', 'G12']},
     {id: 'matrices', titre: 'Matrices', description: 'Hauteur utile, identification des lignes et accès à la validation dans les cinq matrices.', references: ['C6-O01', 'C6-O02']},
     {id: 'identite', titre: 'Identité visuelle', description: 'Graphie, emplacements et usages des identités de diSPo et du centre.', references: ['G13', 'G14']},
 ];
 
-export const dimensions = [[1440, 900], [1366, 768], [1280, 800], [1280, 720], [1280, 600], [1024, 800], [1024, 768], [390, 844], [320, 740]];
+export const dimensions = [[1440, 900], [1366, 768], [1280, 800], [1280, 720], [1280, 600], [1024, 800], [1024, 768],
+    [430, 932], [390, 844], [360, 780], [320, 740], [320, 568]];
 
 export const echantillon = {
     id: 'echantillon',
@@ -70,8 +94,11 @@ export function reference(id, espace) {
     const observations = {
         'C6-O01': 'c6-o01--hauteur-des-matrices',
         'C6-O02': 'c6-o02--encombrement-des-colonnes-didentification',
+        'C6-O03': 'c6-o03--navigation-depuis-le-mois-sur-mobile',
+        'C6-O04': 'c6-o04--menu-secondaire-mobile---',
     };
     if (observations[id]) return {statut: 'Observation', lien: `${registre}#${observations[id]}`};
+    if (['G7', 'G16', 'G17'].includes(id)) return {statut: 'Validé pour les calendriers mobiles', lien: `${registre}#décisions-sur-les-calendriers-mobiles`};
     if (id === 'G8') return {statut: 'Validé · légende supprimée', lien: `${registre}#décision-g8-pour-c62-c`};
     if (['G6', 'G10', 'G15'].includes(id)) return {statut: 'Validé pour les commandes et la navigation PC', lien: `${registre}#décisions-sur-les-commandes-et-la-navigation-pc`};
     if (espace === 'frises-pc' && referencesFrises.includes(id)) {

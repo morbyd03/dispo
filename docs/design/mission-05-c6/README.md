@@ -9,10 +9,14 @@ registre. Il a validé la contre-recette finale C6.2-B et clôturé O01 et
 O02. C6.2-C ajoute dans l'espace 02 la comparaison des commandes et de
 la navigation PC. Le responsable a validé sa recette et arbitré G6,
 G8, G10 et G15, désormais valeurs de référence de la proposition C6.
+C6.2-D ajoute dans l'espace 03 la comparaison des calendriers mobiles et
+le sélecteur intégré Date / Heure / Minute. Le responsable a validé sa
+recette et arbitré G7, G16 et G17, désormais valeurs de référence.
 [Registre des arbitrages](../../audits/mission-05-c6/ARBITRAGES.md) ·
 [Inventaire des matrices](INVENTAIRE_MATRICES.md) ·
 [Comparaison des frises PC et recette humaine](FRISES_PC.md) ·
-[Commandes et navigation PC](COMMANDES_NAVIGATION.md)
+[Commandes et navigation PC](COMMANDES_NAVIGATION.md) ·
+[Calendriers mobiles](CALENDRIERS_MOBILES.md)
 
 ## Ouvrir la galerie
 

@@ -104,7 +104,14 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    arbitré G6, G8, G10 et G15 pour les commandes et la navigation PC.
    Les observations C6-O03 à C6-O05 sont consignées au registre, sans
    implémentation ; VER-15 et VER-16 restent à vérifier lors de
-   l'intégration. C6.2-D attend une instruction du responsable. Les autres espaces détaillés, dont les
+   l'intégration. C6.2-D livre l'espace 03 (calendriers mobiles,
+   sélecteur intégré Date / Heure / Minute) :
+   [CALENDRIERS_MOBILES.md](design/mission-05-c6/CALENDRIERS_MOBILES.md).
+   C6.2-D est clos : recette humaine validée, G7, G16 et G17 arbitrés.
+   Restent suivis C6.2-D-O01 et VER-17 à VER-20 (recette physique
+   Android et iPhone non réalisée). L'identité visuelle est à cadrer en
+   C6.2-G et C6.5. C6.2-E attend une instruction du responsable. Les
+   autres espaces détaillés, dont les
    pistes C6-O01 et C6-O02 pour les cinq matrices, attendent également
    une demande du responsable.
    Prévoir la revue à 100 % de zoom aux formats

@@ -1,4 +1,4 @@
-import {commandesPC, dimensions, echantillon, espaces, frisesPC, reference} from './catalogue.mjs';
+import {calendriersMobiles, commandesPC, dimensions, echantillon, espaces, frisesPC, reference} from './catalogue.mjs';
 import {avisPossibles} from './frises-reglages.mjs';
 
 const cle = 'dispo-galerie-c6-v1';
@@ -12,16 +12,19 @@ const panneaux = [...cadres.querySelectorAll('[data-panneau]')];
 const bascules = [...saisir('bascule').querySelectorAll('button')];
 const valeursDimensions = new Map(dimensions.map(([largeur, hauteur]) => [`${largeur}x${hauteur}`, {largeur, hauteur, libelle: `${largeur} × ${hauteur}`} ]));
 const dimensionsPC = [...valeursDimensions].filter(([, mesure]) => mesure.largeur >= 1024);
+const dimensionsMobiles = [...valeursDimensions].filter(([, mesure]) => mesure.largeur < 1024);
+// Formats proposés par un comparatif doté de réglages : ordinateur (défaut) ou smartphone.
+const formatsDe = (definition) => definition.formats === 'mobile' ? dimensionsMobiles : dimensionsPC;
 // « libre » : cadre à la largeur disponible et 800 px de haut, pour franchir un seuil en redimensionnant la fenêtre.
 const libelleDimension = (id) => valeursDimensions.get(id)?.libelle ?? (id === 'libre' ? 'Largeur libre' : 'Largeur disponible');
 const formatLibre = {largeur: 1024, hauteur: 800};
 const contexteDimension = (id) => valeursDimensions.has(id) ? `${libelleDimension(id)} px CSS` : libelleDimension(id);
-// Comparatifs dotés de réglages : leur état est rangé sous leur clé (frises, commandes).
-const reglables = [frisesPC, commandesPC];
+// Comparatifs dotés de réglages : leur état est rangé sous leur clé (frises, commandes, mobiles).
+const reglables = [frisesPC, commandesPC, calendriersMobiles];
 const etatsMenu = ['reduit', 'deploye'];
 function defautReglages({reglages}) {
-    return {scenario: reglages.scenarioDefaut, dimension: '1280x800', valeurs: {...reglages.valeursReference}, avis: {},
-        ...(reglages.menus ? {menus: {}} : {})};
+    return {scenario: reglages.scenarioDefaut, dimension: reglages.dimensionDefaut ?? '1280x800', valeurs: {...reglages.valeursReference}, avis: {},
+        ...(reglages.menus ? {menus: {}} : {}), ...(reglages.preferences ? {destinationMois: 'jour'} : {})};
 }
 const defauts = () => ({theme: 'light', dimension: 'souple', mode: 'auto', visible: 'a', comparatifs: {},
     ...Object.fromEntries(reglables.map((comparatif) => [comparatif.reglages.cle, defautReglages(comparatif)]))});
@@ -48,7 +51,8 @@ function lireEtat() {
             const lus = lu?.[reglages.cle];
             const cible = initial[reglages.cle];
             if (Object.hasOwn(reglages.scenarios, lus?.scenario)) cible.scenario = lus.scenario;
-            if (dimensionsPC.some(([id]) => id === lus?.dimension) || (reglages.largeurLibre && lus?.dimension === 'libre')) cible.dimension = lus.dimension;
+            if (formatsDe(reglages).some(([id]) => id === lus?.dimension) || (reglages.largeurLibre && lus?.dimension === 'libre')) cible.dimension = lus.dimension;
+            if (reglages.preferences && Object.hasOwn(reglages.preferences, lus?.destinationMois)) cible.destinationMois = lus.destinationMois;
             cible.valeurs = reglages.lireValeurs(lus?.valeurs);
             for (const {id} of reglages.arbitrages) {
                 if (Object.hasOwn(avisPossibles, lus?.avis?.[id])) cible.avis[id] = lus.avis[id];
@@ -108,10 +112,10 @@ function construireReglages() {
         for (const [id, {titre}] of Object.entries(definition.reperes)) option(selectReperes, id, titre);
     }
     saisir('restaurer-frises').textContent = definition.restaurer;
-    for (const {id, titre, champs: definitions} of definition.arbitrages) {
+    for (const {id, titre, champs: definitions, contexte} of definition.arbitrages) {
         const groupe = document.createElement('fieldset');
         const legende = document.createElement('legend');
-        legende.textContent = `${id} · ${titre}`;
+        legende.textContent = contexte ? titre : `${id} · ${titre}`;
         groupe.append(legende);
         for (const {cle: nom, titre: libelle, options, min, max, unite} of definitions) {
             const label = document.createElement('label');
@@ -131,6 +135,10 @@ function construireReglages() {
             label.append(controle);
             groupe.append(label);
         }
+        if (contexte) {
+            conteneur.append(groupe);
+            continue;
+        }
         const avis = document.createElement('label');
         avis.className = 'champ avis-frise';
         avis.textContent = 'Préférence provisoire';
@@ -149,7 +157,7 @@ function actualiserReglages() {
     saisir('reglages-frises').hidden = !reglages();
     champs.dimension.replaceChildren();
     if (!reglages()) option(champs.dimension, 'souple', 'Largeur disponible');
-    for (const [id, mesure] of reglages() ? dimensionsPC : valeursDimensions) option(champs.dimension, id, mesure.libelle);
+    for (const [id, mesure] of reglages() ? formatsDe(reglages()) : valeursDimensions) option(champs.dimension, id, mesure.libelle);
     if (reglages()?.largeurLibre) option(champs.dimension, 'libre', 'Largeur libre · 800 px de haut');
     if (!reglages()) return;
     saisir('scenario').value = etatReglages().scenario;
@@ -162,6 +170,7 @@ function transmettreReglages(cadre) {
     if (!definition || (!definition.tousLesRendus && cadre.dataset.variante !== 'proposition')) return;
     const message = {type: definition.message, valeurs: etatReglages().valeurs};
     if (definition.menus) message.menu = etatReglages().menus[cadre.dataset.variante];
+    if (definition.preferences) message.destinationMois = etatReglages().destinationMois;
     cadre.contentWindow?.postMessage(message, location.origin);
 }
 
@@ -308,6 +317,12 @@ function afficherMesures(panneau, {cadre, menu, superpose, piste, cellule, haut,
     panneau.querySelector('[data-mesures]').textContent = morceaux.join(' · ');
 }
 
+// Mesures transmises par un rendu de l'espace 03.
+function afficherMesuresMobiles(panneau, {cadre, calendrier, cible, debordement}) {
+    panneau.querySelector('[data-mesures]').textContent = [`Cadre ${cadre}`, calendrier !== null && `Calendrier ${calendrier} px utiles`,
+        cible !== null && `Plus petite cible ${cible} px`, debordement && 'Débordement horizontal'].filter(Boolean).join(' · ');
+}
+
 function synthese() {
     const lignes = ['# diSPo · Galerie comparative C6', '',
         'Choix provisoires locaux. La validation relève du pilotage.', ''];
@@ -331,13 +346,17 @@ function synthese() {
                 const menus = comparatif.variantes.map(({id, titre}) => `${titre} ${local.menus[id] === 'reduit' ? 'réduit' : local.menus[id] === 'deploye' ? 'déployé' : 'non mémorisé'}`);
                 lignes.push(`- Menus mémorisés par rendu · ${menus.join(', ')}`);
             }
+            if (definition.preferences) {
+                lignes.push(`- Préférence simulée C6-O03 · une journée du mois ouvre la vue ${definition.preferences[local.destinationMois]}`);
+            }
             lignes.push('', '| Arbitrage | Réglages de la proposition C6 | Préférence provisoire |', '|---|---|---|');
-            for (const {id, titre, champs: definitions} of definition.arbitrages) {
+            for (const {id, titre, champs: definitions, contexte} of definition.arbitrages) {
                 const reglagesTexte = definitions.map(({cle: nom, titre: libelle, options, unite}) => {
                     const valeur = local.valeurs[nom];
                     return `${libelle} ${options ? options[valeur] : `${valeur} ${unite ?? 'px'}`}`;
                 });
-                lignes.push(`| ${id} · ${titre} | ${reglagesTexte.join(' · ')} | ${avisPossibles[local.avis[id]] ?? 'À arbitrer'} |`);
+                const avis = contexte ? '—' : avisPossibles[local.avis[id]] ?? 'À arbitrer';
+                lignes.push(`| ${contexte ? titre : `${id} · ${titre}`} | ${reglagesTexte.join(' · ') || 'Principe décidé, présentation à apprécier'} | ${avis} |`);
             }
         }
         lignes.push('');
@@ -367,10 +386,19 @@ window.addEventListener('hashchange', ouvrirEspace);
 
 // Messages des rendus : chaque cadre ne peut modifier que l'état de sa propre variante.
 window.addEventListener('message', (evenement) => {
-    if (evenement.origin !== location.origin || !reglages()?.menus) return;
+    if (evenement.origin !== location.origin || !reglages()) return;
     const panneau = panneaux.find((item) => item.querySelector('iframe').contentWindow === evenement.source);
     if (!panneau) return;
     const {type} = evenement.data ?? {};
+    if (reglages().preferences) {
+        if (type === 'mesures-mobiles' && evenement.data.mesures) afficherMesuresMobiles(panneau, evenement.data.mesures);
+        if (type === 'preference-mobiles' && Object.hasOwn(reglages().preferences, evenement.data.destinationMois)) {
+            etatReglages().destinationMois = evenement.data.destinationMois;
+            memoriser();
+        }
+        return;
+    }
+    if (!reglages().menus) return;
     if (type === 'menu-commandes' && etatsMenu.includes(evenement.data.etat)) {
         etatReglages().menus[panneau.querySelector('iframe').dataset.variante] = evenement.data.etat;
         memoriser();
@@ -417,6 +445,7 @@ saisir('proportions').addEventListener('change', (evenement) => {
 saisir('restaurer-frises').addEventListener('click', () => {
     etatReglages().valeurs = {...reglages().valeursReference};
     if (reglages().menus) etatReglages().menus = {};
+    if (reglages().preferences) etatReglages().destinationMois = 'jour';
     actualiserReglages();
     actualiser();
     memoriser();

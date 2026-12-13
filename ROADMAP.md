@@ -232,7 +232,11 @@ C6 pour les frises PC et la contre-recette finale C6.2-B. Les observations
 C6.2-B-O01 et C6.2-B-O02 sont clôturées. La recette humaine de C6.2-C
 est validée : G6, G8, G10 et G15 sont arbitrés pour les commandes et la
 navigation PC. Les observations C6-O03 à C6-O05 du 13 décembre 2026 sont
-consignées au registre, sans implémentation.
+consignées au registre, sans implémentation. C6.2-D livre l’espace 03
+(calendriers mobiles et sélecteur intégré) ; sa recette humaine est
+validée et G7, G16 et G17 sont arbitrés. L’identité visuelle (emblème
+B08 préféré, logo facultatif du centre, cohérence favicon et icône PWA)
+est à cadrer en C6.2-G et C6.5, avant la v0.2.
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |

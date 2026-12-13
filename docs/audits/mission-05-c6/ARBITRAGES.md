@@ -268,6 +268,40 @@ modifient pas G1 à G5 et G11, quels que soient les réglages locaux.
 acquise. Deux limites restent suivies, sans bloquer la clôture de la
 maquette : VER-15 et VER-16.
 
+## Décisions sur les calendriers mobiles
+
+Le responsable valide la recette humaine de C6.2-D : rendu graphique des
+calendriers mobiles, menu secondaire et sélecteur intégré Date / Heure /
+Minute. Les valeurs ci-dessous sont les valeurs de référence de la
+proposition C6 dans la galerie. Elles ne modifient aucun arbitrage PC.
+[Comparaison et recette](../../design/mission-05-c6/CALENDRIERS_MOBILES.md)
+
+| Réf. | Décision validée |
+|---|---|
+| G7 | Barre temporelle fixe sur deux lignes : flèches, période courte et menu « … » sur la première ; sélecteur segmenté Jour / Semaine / Mois en toutes lettres sur la seconde. Menu secondaire en liste ancrée au bouton. « Déclarer » flottant. Sélecteur d'agent en puce compacte dans l'en-tête. Navigation principale inférieure permanente. « Déclarer » et « Copie dates » accessibles depuis toutes les vues, selon les habilitations. |
+| G8 | Confirmé sur mobile : suppression complète de la légende, sans accès de substitution ; détail individuel des créneaux conservé. |
+| G16 | Retrait latéral et arrondi des créneaux de 4 px. Calendrier bord à bord. Mini-frises mensuelles : piste de 24 h sous le numéro du jour. |
+| G17 | Présentation et fonctionnement de la maquette validés : ouverture depuis la date ou l'heure de chaque borne, trois roues indépendantes Date / Heure / Minute au pas d'une minute, aucun clavier virtuel ni bouton de saisie manuelle sur mobile, validation explicite et annulation sans modification, dates éloignées par le mini-calendrier, conventions de minuit et de 24:00 conservées. La suppression définitive de la saisie manuelle mobile est conditionnée à la recette physique (VER-17). Saisie clavier PC inchangée. |
+
+**Clôture de la recette C6.2-D.** La validation humaine finale est
+acquise. C6-O03 : conception retenue, tests automatisés conformes ; la
+vérification humaine des destinations Jour et Semaine est conservée pour
+l'intégration (VER-18). C6-O04 : menu secondaire validé. Limites suivies :
+C6.2-D-O01, VER-17 à VER-20.
+
+### C6.2-D-O01 · Retour à la ligne à 430 px
+
+Dans la variante de barre à une ligne, le retour à la ligne est
+déséquilibré à 430 px. Non bloquant : cette variante n'est pas retenue.
+
+### Identité visuelle à cadrer en C6.2-G et C6.5
+
+À traiter avant la v0.2, sans implémentation à ce stade : préférence du
+responsable pour l'emblème B08 plutôt que le calendrier rouge actuel ;
+logo facultatif du centre ; identité propre de diSPo conservée même en
+présence du logo du centre ; cohérence entre PC, mobile, favicon et
+future icône PWA (G13).
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -284,7 +318,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G4 | Jour courant | oui | validé pour les frises PC, barre et trait rouges sur fond ordinaire |
 | G5 | Colonne des jours | oui | validé pour les frises PC, format intermédiaire à 100 px |
 | G6 | Barre PC et emplacement de « Déclarer » (D1) | oui | validé (C6.2-C), barre dans la carte, « + Déclarer » à droite, « Copie dates » |
-| G7 | Barre temporelle mobile | oui, avec essai tactile | ouvert, orientation favorable à une barre plus compacte (MOD-02) |
+| G7 | Barre temporelle mobile | oui, avec essai tactile | validé (C6.2-D), barre sur deux lignes, vues en toutes lettres, liste ancrée, « Déclarer » flottant |
 | G8 | Légende | C6.2-C | validé, suppression complète dans toutes les vues PC et mobiles, sans substitut, libellés des créneaux conservés |
 | G9 | Taille du texte | oui | ouvert |
 | G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px |
@@ -293,8 +327,8 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G13 | Identité : emblème, variantes, usages | oui | ouvert ; emblème à fournir puis valider (ORI-06) |
 | G14 | Graphie et `DISPO_NAME` | non | ouvert ; la graphie diSPo est retenue (ORI-05) |
 | G15 | 1 024 px : repli de la barre latérale | oui | validé (C6.2-C), repli automatique sous 1 100 px et déploiement superposé au survol (350 ms) ; voir E-01 |
-| G16 | Créneaux mobiles | oui (avec G7) | ouvert |
-| G17 | D-O07 : détection et saisie libre | non, prototype recetté sur appareil | ouvert |
+| G16 | Créneaux mobiles | oui (avec G7) | validé (C6.2-D), retrait et arrondi de 4 px, bord à bord, piste de 24 h |
+| G17 | D-O07 : détection et saisie libre | oui (C6.2-D) | validé (C6.2-D), sélecteur à trois roues ; retrait de la saisie manuelle mobile conditionné à VER-17 |
 
 ### Autres décisions
 
@@ -328,6 +362,10 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (recette) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
 | VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol | intégration applicative de G15 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
 | VER-16 | Ergonomie des retours à la ligne de la barre de commandes en gestion d'autrui | intégration applicative de G6 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
+| VER-17 | Recette physique Android et iPhone de G7 et G17 : inertie, précision, gestes, accessibilité (TalkBack, VoiceOver), absence de clavier virtuel, zones système en PWA installée | C6.4c, C6.7 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#à-vérifier-sur-android-et-iphone-réels) |
+| VER-18 | Vérification humaine des destinations Jour et Semaine depuis le mois (C6-O03) | C6.4c | [C6-O03](#c6-o03--navigation-depuis-le-mois-sur-mobile) |
+| VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle | C6.4c | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |
+| VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : exigence d'intégration à examiner | C6.4, VER-11 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
 
 ## Corrections et errata
 
