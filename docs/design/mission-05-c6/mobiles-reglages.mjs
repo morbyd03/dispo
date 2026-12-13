@@ -60,8 +60,25 @@ export const valeursReference = {
     retrait: '4', arrondi: '4', carte: 'bord', mini: 'piste', zones: 'navigateur',
 };
 
-// Destination d'un toucher sur une journée du mois (C6-O03), simulée localement.
-export const destinationsMois = {jour: 'Jour', semaine: 'Semaine'};
+// C6-O03 étendu : destination d'un toucher sur une journée, préférence propre à chaque vue,
+// simulée localement. « Vue actuelle » sélectionne la date sans changer d'affichage.
+export const destinationsVues = {
+    jour: {actuelle: 'Vue actuelle', semaine: 'Vue Semaine', mois: 'Vue Mois'},
+    semaine: {actuelle: 'Vue actuelle', jour: 'Vue Jour', mois: 'Vue Mois'},
+    mois: {actuelle: 'Vue actuelle', jour: 'Vue Jour', semaine: 'Vue Semaine'},
+};
+// Comportements actuels par défaut : le Jour reste au Jour, la Semaine et le Mois ouvrent le Jour.
+export const destinationsDefaut = {jour: 'actuelle', semaine: 'jour', mois: 'jour'};
+
+// Préférences relues sans perte : l'ancienne clé « destinationMois » (Jour / Semaine) alimente la vue Mois.
+export function lireDestinations(source, ancienneMois) {
+    const destinations = {...destinationsDefaut};
+    if (Object.hasOwn(destinationsVues.mois, ancienneMois)) destinations.mois = ancienneMois;
+    for (const vue of Object.keys(destinationsVues)) {
+        if (Object.hasOwn(destinationsVues[vue], source?.[vue])) destinations[vue] = source[vue];
+    }
+    return destinations;
+}
 
 export function lireValeurs(source) {
     const valeurs = {...valeursReference};

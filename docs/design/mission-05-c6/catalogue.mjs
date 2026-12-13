@@ -58,8 +58,8 @@ export const calendriersMobiles = {
     reglages: {
         cle: 'mobiles', phase: 'Mission 05 · C6.2-D', scenarioDefaut: 'semaine', message: 'reglages-mobiles', formats: 'mobile', dimensionDefaut: '390x844',
         scenarios: reglagesMobiles.scenarios, arbitrages: reglagesMobiles.arbitrages, valeursReference: reglagesMobiles.valeursReference,
-        lireValeurs: reglagesMobiles.lireValeurs, structure: [], preferences: reglagesMobiles.destinationsMois,
-        restaurer: 'Rétablir la proposition de départ', restaure: 'Proposition de départ rétablie, vue Jour depuis le mois.',
+        lireValeurs: reglagesMobiles.lireValeurs, structure: [], preferences: {vues: reglagesMobiles.destinationsVues, lire: reglagesMobiles.lireDestinations},
+        restaurer: 'Rétablir la proposition de départ', restaure: 'Proposition de départ rétablie, destinations par défaut depuis chaque vue.',
         decisions: ['G8 appliqué à la proposition C6 · aucune légende, aucun bouton ni accès de substitution, détail individuel des créneaux conservé.',
             'G17 · sélecteur intégré à trois roues Date / Heure / Minute décidé par le responsable ; seule sa présentation est soumise à avis.',
             '« Déclarer » et « Copie dates » dans toutes les vues, selon les habilitations.'],

@@ -296,6 +296,17 @@ leur développement. Prévoir des revues de maquettes et des recettes à
 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1).
 [Observations et vérifications](docs/audits/mission-05-c6/ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
 
+**Navigation depuis une journée (C6-O03 étendu).** En C6.4c, avant la
+v0.2 : préférence indépendante pour chacune des vues mobiles Jour,
+Semaine et Mois (vue actuelle ou l’une des deux autres), réglée dans le
+menu « … », date conservée, défauts égaux aux comportements actuels.
+Elle est mémorisée dans le compte de l’agent. La maquette est dans
+l’espace 03 de la galerie. Non-régression à vérifier en recette
+applicative : toucher un horaire libre en vue Jour ou Semaine ouvre
+toujours la déclaration préremplie (date et heure), et C6-O03
+n’intercepte ni les pistes horaires ni la modification des créneaux.
+[C6-O03](docs/audits/mission-05-c6/ARBITRAGES.md#c6-o03--navigation-depuis-le-mois-sur-mobile)
+
 **Demandes administratives individuelles (C6-O06).** Avant la v0.2,
 étudier puis traiter la présentation de chaque modification métier
 indépendante comme une demande individuelle au gestionnaire. Les envois

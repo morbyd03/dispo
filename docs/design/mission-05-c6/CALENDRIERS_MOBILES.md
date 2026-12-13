@@ -43,17 +43,28 @@ d’heure. La proposition reste navigable depuis chacun.
   une **approximation** des encarts réels, appliquée à la seule
   proposition (le rendu actuel utilise `env(safe-area-inset-*)`, non
   simulable dans un cadre).
-- **C6-O03** : préférence « Toucher une journée ouvre » Jour (défaut) ou
-  Semaine. Dans la galerie, elle se règle dans le menu « … » de la vue
-  Mois et reste locale. Dans l’application, elle relèvera des
-  préférences personnelles du compte.
+- **C6-O03 (étendu)** : préférence « Toucher une journée ouvre »
+  indépendante pour chaque vue.
+  - Depuis le Jour : vue actuelle (défaut), Semaine ou Mois.
+  - Depuis la Semaine : vue actuelle, Jour (défaut) ou Mois.
+  - Depuis le Mois : vue actuelle, Jour (défaut) ou Semaine.
+
+  « Vue actuelle » sélectionne la date sans changer d’affichage ; la date
+  est toujours conservée. Le réglage se trouve dans le menu « … » de
+  chaque vue, avec une coche sur le choix actif. Dans la galerie, il
+  reste local ; l’ancienne préférence du mois est relue. Dans
+  l’application, il relèvera des préférences personnelles du compte
+  (C6.4c). Il ne concerne que le bandeau des jours et les cases du mois :
+  le toucher d’un horaire libre, qui ouvre dans l’application la
+  déclaration préremplie, n’est pas reproduit par la maquette et doit
+  rester intact (non-régression C6.4c).
 - **C6-O04** : liste compacte (Aujourd’hui, Aller à une date, densité,
-  destination en vue Mois, Copie dates selon les droits), sans « Détail
+  destination de la journée touchée, Copie dates selon les droits), sans « Détail
   des créneaux » ni légende. Le détail d’un créneau reste accessible en
   le touchant.
 
 Formats : 430 × 932, 390 × 844, 360 × 780, 320 × 740 et 320 × 568.
-La synthèse Markdown reprend réglages, avis, préférence C6-O03 et
+La synthèse Markdown reprend réglages, avis, les trois préférences C6-O03 et
 contexte de simulation.
 
 ## Sélecteur intégré Date / Heure / Minute

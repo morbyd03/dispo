@@ -173,9 +173,34 @@ l'identification du profil, avec ses propres contraintes d'affichage.
 
 Exigence v0.2. Une préférence individuelle, associée au compte de
 l'agent, choisit la destination d'un toucher sur une journée du
-calendrier mensuel : vue Jour (par défaut) ou vue Semaine. La date
-sélectionnée est conservée. Le comportement PC ne change pas.
-Cadrage en C6.2-D, implémentation prévue en C6.4c.
+calendrier. Élargie après C6.2-E aux trois vues mobiles, avec une
+préférence indépendante pour chacune :
+
+| Vue | Destinations | Défaut (comportement actuel) |
+|---|---|---|
+| Jour | Vue actuelle, Semaine, Mois | Vue actuelle |
+| Semaine | Vue actuelle, Jour, Mois | Jour |
+| Mois | Vue actuelle, Jour, Semaine | Jour |
+
+« Vue actuelle » sélectionne la date sans changer d'affichage. La date
+sélectionnée est conservée dans tous les cas. Le réglage se fait dans le
+menu « … » de chaque vue, avec une coche sur le choix actif. Il n'interfère
+pas avec la consultation, la déclaration ou la modification des créneaux.
+Le comportement PC ne change pas.
+
+Maquette dans l'espace 03 de la galerie (mémorisation locale). Intégration
+prévue en C6.4c avant la v0.2, avec mémorisation dans le compte de l'agent
+et accès depuis ses préférences personnelles.
+
+**Exigence de non-régression pour C6.4c.** Sur mobile, en vue Jour ou
+Semaine, toucher un horaire libre d'une piste ouvre directement le
+formulaire de déclaration, prérempli avec la date et l'heure touchées
+(comportement actuel de l'application). La navigation configurable C6-O03
+ne concerne que les zones de sélection des journées (bandeau des jours,
+cases du mois). Elle ne doit intercepter ni les pistes horaires, ni la
+consultation et la modification des créneaux existants. La maquette ne
+reproduit pas ce toucher, sans correction prévue. Vérification
+obligatoire lors de la recette applicative avant la v0.2.
 
 ### C6-O04 · Menu secondaire mobile « … »
 

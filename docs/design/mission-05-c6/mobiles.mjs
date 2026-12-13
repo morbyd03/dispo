@@ -4,7 +4,7 @@
 // - proposition : maquette interactive C6 (G7, G16, G8 appliqué, C6-O03, C6-O04, G17).
 import {agents, aujourdhui, dateSelectionnee, decaler, ecartJours, formatHeure, heure, heuresCiviles, journee,
     lundi, maintenant, semaineISO, statuts, utc} from './mobiles-donnees.mjs';
-import {contextes, destinationsMois, lireValeurs, scenarios} from './mobiles-reglages.mjs';
+import {contextes, destinationsVues, lireDestinations, lireValeurs, scenarios} from './mobiles-reglages.mjs';
 import {miniCalendrier, ouvrirSelecteur} from './selecteur-roues.mjs';
 
 const parametres = new URLSearchParams(location.search);
@@ -215,7 +215,9 @@ function rendreActuel() {
 // ---------------------------------------------------------------------------
 // Proposition C6.
 let valeurs = lireValeurs();
-let destinationMois = 'jour';
+let destinations = lireDestinations();
+const nomsVues = {jour: 'Jour', semaine: 'Semaine', mois: 'Mois'};
+const suiteLecture = (vue) => destinations[vue] === 'actuelle' ? '' : ` · Ouvrir la vue ${nomsVues[destinations[vue]]}`;
 const etat = {
     vue: contexte.vue,
     ancre: ancreScenario,
@@ -326,7 +328,7 @@ function bandeau() {
         const jour = decaler(debut, index);
         const lecture = `${dateLongue.format(utc(jour))}${jour === aujourdhui ? ' · Aujourd’hui' : ''}${jour === etat.ancre ? ' · Date sélectionnée' : ''}`;
         return `<button type="button" class="m-jour${jour === aujourdhui ? ' m-aujourdhui' : ''}${jour === etat.ancre ? ' m-selection' : ''}" data-action="jour" data-jour="${jour}"
-            aria-label="${lecture}"${jour === etat.ancre ? ' aria-current="date"' : ''}><span aria-hidden="true">${nomCourt.format(utc(jour)).replace('.', '')}</span>
+            aria-label="${lecture}${suiteLecture(etat.vue)}"${jour === etat.ancre ? ' aria-current="date"' : ''}><span aria-hidden="true">${nomCourt.format(utc(jour)).replace('.', '')}</span>
             <strong aria-hidden="true">${utc(jour).getUTCDate()}</strong>${etat.vue === 'jour' ? miniFrise(jour) : ''}</button>`;
     }).join('')}</nav>`;
 }
@@ -360,7 +362,7 @@ function mois() {
                 const classes = ['m-mois-jour', jour.slice(0, 7) !== etat.ancre.slice(0, 7) && 'm-hors-mois', jour === aujourdhui && 'm-aujourdhui',
                     jour === etat.ancre && 'm-selection', jour < aujourdhui && 'm-passe'].filter(Boolean).join(' ');
                 return `<div role="cell" class="${classes}"><button type="button" data-action="jour-mois" data-jour="${jour}"
-                    aria-label="${dateLongue.format(utc(jour))}${jour === aujourdhui ? ' · Aujourd’hui' : ''}${jour === etat.ancre ? ' · Date sélectionnée' : ''} · ${detail} · Ouvrir la vue ${destinationsMois[destinationMois]}">
+                    aria-label="${dateLongue.format(utc(jour))}${jour === aujourdhui ? ' · Aujourd’hui' : ''}${jour === etat.ancre ? ' · Date sélectionnée' : ''} · ${detail}${suiteLecture('mois')}">
                     <strong aria-hidden="true">${utc(jour).getUTCDate()}</strong>${miniFrise(jour)}</button></div>`;
             }).join('')}</div>`);
     }
@@ -376,8 +378,8 @@ function menuHTML() {
     const vues = valeurs.barre === 'compacte' ? `<li class="m-groupe" role="presentation"><span id="m-menu-vues">Vue</span></li>${['jour', 'semaine', 'mois'].map((cle) =>
         ligne(`vue-${cle}`, majuscule(cle), `aria-describedby="m-menu-vues"${cle === etat.vue ? ' aria-current="true"' : ''}`, cle === etat.vue ? 'check' : '')).join('')}<li class="m-separateur" role="separator"></li>` : '';
     const densite = etat.vue === 'mois' ? '' : ligne('densite', 'Affichage détaillé', `aria-pressed="${etat.densite[etat.vue] === 'detaillee'}"`, etat.densite[etat.vue] === 'detaillee' ? 'check' : '');
-    const destination = etat.vue === 'mois' ? `<li class="m-groupe"><span id="m-menu-destination">Toucher une journée ouvre</span></li>${Object.entries(destinationsMois).map(([cle, texte]) =>
-        ligne(`destination-${cle}`, `Vue ${texte}`, `aria-pressed="${destinationMois === cle}" aria-describedby="m-menu-destination"`, destinationMois === cle ? 'check' : '')).join('')}` : '';
+    const destination = `<li class="m-groupe"><span id="m-menu-destination">Toucher une journée ouvre</span></li>${Object.entries(destinationsVues[etat.vue]).map(([cle, texte]) =>
+        ligne(`destination-${cle}`, texte, `aria-pressed="${destinations[etat.vue] === cle}" aria-describedby="m-menu-destination"`, destinations[etat.vue] === cle ? 'check' : '')).join('')}`;
     const copie = peutModifier() ? `<li class="m-separateur" role="separator"></li>${ligne('copie', 'Copie dates', '', 'copy')}` : '';
     return `${valeurs.forme === 'feuille' ? '<div class="m-voile" data-action="fermer-menu" aria-hidden="true"></div>' : ''}
         <div class="m-menu m-menu-${valeurs.forme} m-menu-${valeurs.options === 'entete' && valeurs.barre !== 'compacte' ? 'haut' : 'bas'}" id="m-menu" role="group" aria-label="Options du calendrier">
@@ -568,15 +570,17 @@ const actions = {
     'vue-jour': () => changerVue('jour'),
     'vue-semaine': () => changerVue('semaine'),
     'vue-mois': () => changerVue('mois'),
-    jour: (element) => { etat.ancre = element.dataset.jour; if (etat.vue === 'semaine') etat.vue = 'jour'; rendre(`[data-action="jour"][data-jour="${etat.ancre}"]`); },
-    'jour-mois': (element) => { etat.ancre = element.dataset.jour; etat.vue = destinationMois; rendre(`[data-action="jour"][data-jour="${etat.ancre}"]`); },
+    jour: (element) => ouvrirJournee(element.dataset.jour),
+    'jour-mois': (element) => ouvrirJournee(element.dataset.jour),
     menu: () => { etat.menu = !etat.menu; rendre(etat.menu ? '#m-menu .m-entree' : '.m-options'); },
     'fermer-menu': () => { etat.menu = false; rendre('.m-options'); },
     aujourdhui: () => { etat.ancre = aujourdhui; etat.menu = false; rendre('.m-options'); },
     date: () => { etat.menu = false; rendre(); document.querySelector('#m-dates-calendrier-bouton')?.click(); },
     densite: () => { etat.densite[etat.vue] = etat.densite[etat.vue] === 'detaillee' ? 'compacte' : 'detaillee'; etat.menu = false; rendre('.m-options'); },
+    'destination-actuelle': () => choisirDestination('actuelle'),
     'destination-jour': () => choisirDestination('jour'),
     'destination-semaine': () => choisirDestination('semaine'),
+    'destination-mois': () => choisirDestination('mois'),
     copie: () => { etat.menu = false; annoncer('Copie dates · parcours simulé, hors du périmètre de la maquette.'); rendre('.m-options'); },
     declarer: () => ouvrirFormulaire('declaration'),
     retour: () => fermerFormulaire(),
@@ -624,11 +628,17 @@ function changerVue(vue) {
     etat.menu = false;
     rendre(`[data-action="vue-${vue}"]`);
 }
+// Toucher une journée : la date devient la date sélectionnée, puis la vue change selon la préférence de la vue courante.
+function ouvrirJournee(jourIso) {
+    etat.ancre = jourIso;
+    if (destinations[etat.vue] !== 'actuelle') etat.vue = destinations[etat.vue];
+    rendre(`[data-jour="${jourIso}"]:is([data-action="jour"], [data-action="jour-mois"])`);
+}
 function choisirDestination(cle) {
-    destinationMois = cle;
+    destinations = {...destinations, [etat.vue]: cle};
     etat.menu = false;
-    envoyer({type: 'preference-mobiles', destinationMois: cle});
-    annoncer(`Toucher une journée du mois ouvre désormais la vue ${destinationsMois[cle]}.`);
+    envoyer({type: 'preference-mobiles', destinations});
+    annoncer(`Depuis la vue ${nomsVues[etat.vue]}, toucher une journée ${cle === 'actuelle' ? 'la sélectionne sans changer de vue' : `ouvre désormais la vue ${nomsVues[cle]}`}.`);
     rendre('.m-options');
 }
 
@@ -700,7 +710,7 @@ function activerProposition() {
     window.addEventListener('message', (evenement) => {
         if (evenement.origin !== location.origin || evenement.data?.type !== 'reglages-mobiles') return;
         valeurs = lireValeurs(evenement.data.valeurs);
-        if (Object.hasOwn(destinationsMois, evenement.data.destinationMois)) destinationMois = evenement.data.destinationMois;
+        destinations = lireDestinations(evenement.data.destinations);
         rendre();
         signalerPret();
     });

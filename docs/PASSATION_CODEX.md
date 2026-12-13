@@ -115,7 +115,12 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    C6.2-E est clos : recette validée, G9 (14 / 20 / 16 px), G11 adapté
    (sélection neutre) et G12 (variante a, séparateurs, lignes de 40 px)
    arbitrés ; C6.2-E-O01 et O02 intégrés. C6-O06 (demandes administratives
-   individuelles) est à étudier avant la v0.2. C6.3 mutualisera les
+   individuelles) est à étudier avant la v0.2. C6-O03 est étendu aux
+   trois vues mobiles (préférence par vue, maquette dans l'espace 03,
+   intégration en C6.4c avec mémorisation dans le compte), sans
+   régression du toucher d'un horaire libre (déclaration préremplie,
+   à vérifier en recette applicative avant la v0.2) ; cette évolution
+   attend sa validation humaine. C6.3 mutualisera les
    styles communs dupliqués par les maquettes. C6.2-F et C6.2-G attendent une
    instruction du responsable. Les
    autres espaces détaillés, dont les
