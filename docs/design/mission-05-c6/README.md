@@ -15,7 +15,11 @@ recette et arbitré G7, G16 et G17, désormais valeurs de référence.
 C6.2-E ajoute dans l'espace 04 la comparaison des composants
 administratifs ; le responsable a validé sa recette et arbitré G9, G11
 adapté et G12.
+C6.2-F ajoute dans l'espace 05 les cinq matrices comparées, leurs
+réglages et leurs jeux de charge. La recette humaine de cet espace
+reste ouverte.
 [Registre des arbitrages](../../audits/mission-05-c6/ARBITRAGES.md) ·
+[Comparaison des matrices C6.2-F](MATRICES.md) ·
 [Inventaire des matrices](INVENTAIRE_MATRICES.md) ·
 [Comparaison des frises PC et recette humaine](FRISES_PC.md) ·
 [Commandes et navigation PC](COMMANDES_NAVIGATION.md) ·
@@ -49,7 +53,7 @@ La navigation ouvre six espaces avec un lien direct pour chacun.
 2. Commandes et navigation.
 3. Calendriers mobiles.
 4. Composants administratifs.
-5. Matrices.
+5. [Matrices](index.html#matrices) · les cinq matrices actuelles et la proposition C6, avec mesures et catalogues de charge.
 6. Identité visuelle.
 
 - **Dimensions.** « Largeur disponible » offre un aperçu fluide. Un
@@ -132,6 +136,10 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
 | `commandes.mjs`, `commandes.css`, `commandes-reglages.mjs` | Habillage complet de l'espace 02 (`frises.html?espace=commandes`), repli isolé du menu, mesures, scénarios et réglages G6, G10 et G15 |
 | `servir.py` | Serveur statique local des ressources de la galerie |
 | `INVENTAIRE_MATRICES.md` | Inventaire et analyse de C6-O01 et C6-O02 |
+| `matrices.html`, `matrices.mjs`, `matrices.css` | Espace 05, interactions, préférences, modes de travail et mesures |
+| `matrices-rendus.mjs`, `matrices-dialogues.mjs` | Gabarits statiques des deux rendus et dialogues simulés |
+| `matrices-donnees.mjs`, `matrices-reglages.mjs` | Jeux fictifs évolutifs de référence et de charge, réglages et préférences |
+| `MATRICES.md`, `matrices.test.mjs`, `verifier-matrices.mjs` | Rapport, arbitrages, recette et banc de mesures Firefox |
 
 ## Vérifications C6.2-A
 

@@ -1,3 +1,4 @@
+import * as reglagesMatrices from './matrices-reglages.mjs';
 import * as reglagesFrises from './frises-reglages.mjs';
 import * as reglagesCommandes from './commandes-reglages.mjs';
 import * as reglagesMobiles from './mobiles-reglages.mjs';
@@ -88,12 +89,31 @@ export const composantsAdministratifs = {
     },
 };
 
+export const matrices = {
+    id: 'matrices',
+    titre: 'Matrices de gestion',
+    description: 'Comparer les mêmes données fictives et les mêmes parcours dans les cinq matrices. Les mesures se font dans les cadres à taille réelle.',
+    variantes: [
+        {id: 'actuel', titre: 'Application actuelle', statut: 'Reproduction statique · 74c72d0', page: 'matrices.html?style=actuel'},
+        {id: 'proposition', titre: 'Proposition C6', statut: 'Maquette interactive · à arbitrer', page: 'matrices.html?style=proposition'},
+    ],
+    reglages: {
+        cle: 'matrices', phase: 'Mission 05 · C6.2-F', scenarioDefaut: 'qualifications', dimensionDefaut: '1280x600',
+        message: 'reglages-matrices', formats: reglagesMatrices.formats, tousLesRendus: true, matrices: true,
+        scenarios: reglagesMatrices.scenarios, arbitrages: reglagesMatrices.arbitrages, valeursReference: reglagesMatrices.valeursReference,
+        lireValeurs: reglagesMatrices.lireValeurs, structure: reglagesMatrices.champsDonnees,
+        restaurer: 'Rétablir les réglages de comparaison', restaure: 'Réglages de comparaison rétablis. Les réglages de colonnes restent propres à chaque matrice.',
+        decisions: ['C6.2-F · identification fixe, redimensionnement, mode étendu et conservation du contexte acquis.',
+            'G9, G10, G11 administratif et G12 appliqués à la proposition. Les variantes des matrices restent à arbitrer.'],
+    },
+};
+
 export const espaces = [
     {id: 'frises-pc', titre: 'Frises et calendriers PC', description: 'Semaine en lecture et en édition, proportions et repères temporels.', references: referencesFrises, comparaison: frisesPC},
     {id: 'commandes', titre: 'Commandes et navigation', description: 'Commandes du calendrier, accès à « Déclarer », menu latéral et en-tête sur ordinateur.', references: ['G6', 'G8', 'G10', 'G15'], comparaison: commandesPC},
     {id: 'calendriers-mobiles', titre: 'Calendriers mobiles', description: 'Vues Jour, Semaine et Mois, menu « … », déclaration et sélecteur intégré Date / Heure / Minute.', references: ['G7', 'G8', 'G16', 'G17', 'C6-O03', 'C6-O04'], comparaison: calendriersMobiles},
     {id: 'administration', titre: 'Composants administratifs', description: 'Densité, typographie et composants communs aux écrans de gestion.', references: ['G9', 'G10', 'G11', 'G12', 'C6-O05', 'C6-O06'], comparaison: composantsAdministratifs},
-    {id: 'matrices', titre: 'Matrices', description: 'Hauteur utile, identification des lignes et accès à la validation dans les cinq matrices.', references: ['C6-O01', 'C6-O02']},
+    {id: 'matrices', titre: 'Matrices', description: 'Hauteur utile, identification des lignes et accès à la validation dans les cinq matrices.', references: ['C6-O01', 'C6-O02', 'G9', 'G10', 'G11', 'G12'], comparaison: matrices},
     {id: 'identite', titre: 'Identité visuelle', description: 'Graphie, emplacements et usages des identités de diSPo et du centre.', references: ['G13', 'G14']},
 ];
 
@@ -126,7 +146,7 @@ export function reference(id, espace) {
     if (['G7', 'G16', 'G17'].includes(id)) return {statut: 'Validé pour les calendriers mobiles', lien: `${registre}#décisions-sur-les-calendriers-mobiles`};
     if (id === 'G8') return {statut: 'Validé · légende supprimée', lien: `${registre}#décision-g8-pour-c62-c`};
     if (['G6', 'G10', 'G15'].includes(id)) return {statut: 'Validé pour les commandes et la navigation PC', lien: `${registre}#décisions-sur-les-commandes-et-la-navigation-pc`};
-    if (espace === 'administration' && ['G9', 'G11', 'G12'].includes(id)) return {statut: 'Validé pour les composants administratifs', lien: `${registre}#décisions-sur-les-composants-administratifs`};
+    if (['administration', 'matrices'].includes(espace) && ['G9', 'G11', 'G12'].includes(id)) return {statut: 'Validé pour les composants administratifs', lien: `${registre}#décisions-sur-les-composants-administratifs`};
     if (espace === 'frises-pc' && referencesFrises.includes(id)) {
         return {statut: 'Validé pour les frises PC', lien: `${registre}#décisions-sur-les-frises-pc`};
     }

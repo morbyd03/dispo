@@ -1,5 +1,7 @@
-import {calendriersMobiles, commandesPC, composantsAdministratifs, dimensions, echantillon, espaces, frisesPC, reference} from './catalogue.mjs';
+import {calendriersMobiles, commandesPC, composantsAdministratifs, dimensions, echantillon, espaces, frisesPC, matrices, reference} from './catalogue.mjs';
 import {avisPossibles} from './frises-reglages.mjs';
+import {champsDonnees, lirePreferences, modesCommandes, presentations, secondaires} from './matrices-reglages.mjs';
+import {lireCatalogue} from './matrices-donnees.mjs';
 
 const cle = 'dispo-galerie-c6-v1';
 const saisir = (id) => document.getElementById(id);
@@ -16,17 +18,19 @@ const dimensionsMobiles = [...valeursDimensions].filter(([, mesure]) => mesure.l
 // Formats proposés par un comparatif doté de réglages : ordinateur (défaut) ou smartphone.
 // Espace 04 : formats PC de référence et deux formats mobiles représentatifs.
 const dimensionsMixtes = [...valeursDimensions].filter(([id]) => ['1440x900', '1280x800', '1280x600', '1024x768', '390x844', '320x740'].includes(id));
-const formatsDe = (definition) => ({mobile: dimensionsMobiles, mixte: dimensionsMixtes})[definition.formats] ?? dimensionsPC;
+const formatsDe = (definition) => Array.isArray(definition.formats)
+    ? definition.formats.map((id) => [id, valeursDimensions.get(id)])
+    : ({mobile: dimensionsMobiles, mixte: dimensionsMixtes})[definition.formats] ?? dimensionsPC;
 // « libre » : cadre à la largeur disponible et 800 px de haut, pour franchir un seuil en redimensionnant la fenêtre.
 const libelleDimension = (id) => valeursDimensions.get(id)?.libelle ?? (id === 'libre' ? 'Largeur libre' : 'Largeur disponible');
 const formatLibre = {largeur: 1024, hauteur: 800};
 const contexteDimension = (id) => valeursDimensions.has(id) ? `${libelleDimension(id)} px CSS` : libelleDimension(id);
 // Comparatifs dotés de réglages : leur état est rangé sous leur clé (frises, commandes, mobiles).
-const reglables = [frisesPC, commandesPC, calendriersMobiles, composantsAdministratifs];
+const reglables = [frisesPC, commandesPC, calendriersMobiles, composantsAdministratifs, matrices];
 const etatsMenu = ['reduit', 'deploye'];
 function defautReglages({reglages}) {
     return {scenario: reglages.scenarioDefaut, dimension: reglages.dimensionDefaut ?? '1280x800', valeurs: {...reglages.valeursReference}, avis: {},
-        ...(reglages.menus ? {menus: {}} : {}), ...(reglages.preferences ? {destinations: reglages.preferences.lire(), selecteurMasque: false} : {})};
+        ...(reglages.menus ? {menus: {}} : {}), ...(reglages.matrices ? {parMatrice: {}} : {}), ...(reglages.preferences ? {destinations: reglages.preferences.lire(), selecteurMasque: false} : {})};
 }
 const defauts = () => ({theme: 'light', dimension: 'souple', mode: 'auto', visible: 'a', comparatifs: {},
     ...Object.fromEntries(reglables.map((comparatif) => [comparatif.reglages.cle, defautReglages(comparatif)]))});
@@ -37,6 +41,8 @@ let espace;
 let comparaison;
 let cleComparaison;
 let selection;
+const dernieresMesuresMatrices = new Map();
+const relevesMatrices = [];
 
 function lireEtat() {
     const initial = defauts();
@@ -59,6 +65,9 @@ function lireEtat() {
                 cible.selecteurMasque = lus?.selecteurMasque === true;
             }
             cible.valeurs = reglages.lireValeurs(lus?.valeurs);
+            if (reglages.matrices) for (const id of Object.keys(reglages.scenarios)) {
+                if (lus?.parMatrice?.[id]) cible.parMatrice[id] = lirePreferences(id, lus.parMatrice[id]);
+            }
             for (const {id} of reglages.arbitrages) {
                 if (Object.hasOwn(avisPossibles, lus?.avis?.[id])) cible.avis[id] = lus.avis[id];
             }
@@ -174,6 +183,11 @@ function transmettreReglages(cadre) {
     const definition = reglages();
     if (!definition || (!definition.tousLesRendus && cadre.dataset.variante !== 'proposition')) return;
     const message = {type: definition.message, valeurs: etatReglages().valeurs};
+    if (definition.matrices) {
+        const {scenario: mode, parMatrice, valeurs} = etatReglages();
+        Object.assign(message, {mode, variante: cadre.dataset.variante, theme: etat.theme, preferences: parMatrice[mode]});
+        for (const cle of champsDonnees) message[cle] = valeurs[cle];
+    }
     if (definition.menus) message.menu = etatReglages().menus[cadre.dataset.variante];
     if (definition.preferences) Object.assign(message, {destinations: etatReglages().destinations, selecteurMasque: etatReglages().selecteurMasque === true});
     cadre.contentWindow?.postMessage(message, location.origin);
@@ -235,6 +249,9 @@ function ouvrirEspace() {
         if (champ === champs.choix) option(champ, '', 'Aucune préférence');
         for (const item of comparaison.variantes) option(champ, item.id, item.titre);
     }
+    cadres.dataset.comparatif = comparaison.id;
+    saisir('atelier-matrices').hidden = !reglages()?.matrices;
+    dernieresMesuresMatrices.clear();
     construireReglages();
     actualiserReglages();
     actualiser();
@@ -261,13 +278,14 @@ function actualiser() {
         cadre.title = `Rendu ${cote.toUpperCase()} · ${item.titre}`;
         cadre.dataset.variante = item.id;
         const destination = new URL(item.page, location.href);
-        destination.searchParams.set('theme', etat.theme);
+        if (!reglages()?.matrices) destination.searchParams.set('theme', etat.theme);
         if (reglages()) {
             destination.searchParams.set('scenario', etatReglages().scenario);
             // Les réglages de structure de la proposition imposent un nouveau rendu.
-            if (item.id === 'proposition') for (const nom of reglages().structure) destination.searchParams.set(nom, etatReglages().valeurs[nom]);
+            if (reglages().matrices || item.id === 'proposition') for (const nom of reglages().structure) destination.searchParams.set(nom, etatReglages().valeurs[nom]);
         }
         if (cadre.src !== destination.href) {
+            dernieresMesuresMatrices.delete(panneau);
             panneau.querySelector('[data-mesures]').textContent = '';
             cadre.src = destination.href;
         }
@@ -292,6 +310,7 @@ function disposerCadres() {
     for (const panneau of panneaux) {
         const cote = panneau.dataset.panneau;
         panneau.hidden = !coteACote && cote !== etat.visible;
+        panneau.inert = Boolean(reglages()?.matrices && panneau.hidden);
         const fenetre = panneau.querySelector('.fenetre-rendu');
         const deborde = !panneau.hidden && dimension && fenetre.clientWidth < dimension.largeur;
         if (deborde) {
@@ -308,6 +327,7 @@ function disposerCadres() {
     const mode = coteACote ? 'Côte à côte' : 'Bascule';
     const taille = dimension ? `${dimension.libelle} px CSS à taille réelle` : libre ? 'Largeur libre · redimensionner la fenêtre pour franchir le seuil' : 'Largeur disponible';
     saisir('affichage').textContent = `${mode} · ${taille}`;
+    if (reglages()?.matrices) actualiserReleve();
 }
 
 // Mesures transmises par un rendu de l'espace 02, affichées hors du rendu simulé.
@@ -326,6 +346,75 @@ function afficherMesures(panneau, {cadre, menu, superpose, piste, cellule, haut,
 function afficherMesuresMobiles(panneau, {cadre, calendrier, cible, debordement}) {
     panneau.querySelector('[data-mesures]').textContent = [`Cadre ${cadre}`, calendrier !== null && `Calendrier ${calendrier} px utiles`,
         cible !== null && `Plus petite cible ${cible} px`, debordement && 'Débordement horizontal'].filter(Boolean).join(' · ');
+}
+
+function texteMesuresMatrices(mesures) {
+    const {hauteur, utile, lignes, identite, identificationTotale, colonnes, colonnesTotal, entete, presentation} = mesures;
+    return presentation === 'fiche'
+        ? `${utile} px utiles sur ${hauteur} px · ${lignes} éléments entiers`
+        : `${utile} px utiles sur ${hauteur} px · ${lignes} lignes entières · identité ${identite}/${identificationTotale} px (fixe/total) · ${colonnes}/${colonnesTotal} colonnes · en-têtes ${entete} px`;
+}
+
+function mesuresCourantes() {
+    return panneaux.map((panneau) => dernieresMesuresMatrices.get(panneau)).filter((entree) =>
+        entree?.mode === etat.matrices.scenario && entree.mesures.tailleCadre === etat.matrices.dimension &&
+        entree.mesures.theme === etat.theme);
+}
+
+function conditionsMesure(mesure) {
+    const filtres = Object.entries(mesure.filtres).filter(([, valeur]) => valeur).map(([id, valeur]) => `${id} ${valeur === true ? 'actif' : valeur}`);
+    const lot = mesure.lot ? `${mesure.lot} en attente, validation ${mesure.validation ? 'visible' : 'hors champ'}` : 'sans lot';
+    return [mesure.cadre, mesure.commandes, mesure.defilement, mesure.presentation, mesure.entetes,
+        lot, `tri ${mesure.tri} ${mesure.sens}`, ...filtres,
+        mesure.x || mesure.y || mesure.page ? `défilement x ${mesure.x ?? 0}, y ${mesure.y ?? 0}, page ${mesure.page ?? 0}` : 'au début'].join(' · ');
+}
+
+function actualiserReleve() {
+    saisir('relever-matrices').disabled = mesuresCourantes().length < 2;
+}
+
+function releverMatrices() {
+    const encours = mesuresCourantes();
+    if (encours.length !== 2) return;
+    relevesMatrices.push({mode: etat.matrices.scenario, dimension: etat.matrices.dimension, theme: etat.theme,
+        valeurs: {...etat.matrices.valeurs}, rendus: encours});
+    if (relevesMatrices.length > 40) relevesMatrices.shift();
+    saisir('total-releves-matrices').textContent = `${relevesMatrices.length} relevé(s) dans la synthèse`;
+}
+
+function echapperMarkdown(texte) {
+    return String(texte).replaceAll('|', '\|').replace(/[\r\n]+/g, ' ');
+}
+
+function syntheseMatrices(lignes, local, definition) {
+    const noms = new Map();
+    for (const [mode, titre] of Object.entries(definition.scenarios)) {
+        const preferences = lirePreferences(mode, local.parMatrice[mode]);
+        const colonnes = [...lireCatalogue(mode, '100').colonnes, ...lireCatalogue(mode, '100', 'evolue').colonnes];
+        const libelles = new Map(colonnes.map(({id, nom}) => [id, nom]));
+        const libelle = (id) => libelles.get(id) ?? secondaires[id] ?? ({identite: 'Identité', selection: 'Sélection'})[id] ?? id;
+        noms.set(mode, titre);
+        const largeurs = Object.entries(preferences.largeurs);
+        lignes.push('', `### ${titre}`, '', `- Commandes · ${modesCommandes[preferences.commandes]} · Présentation · ${presentations[preferences.presentation]}`,
+            `- Colonnes masquées · ${preferences.masquees.map((id) => echapperMarkdown(libelle(id))).join(', ') || 'Aucune'}`,
+            `- Largeurs · ${largeurs.map(([id, valeur]) => `${echapperMarkdown(libelle(id))} ${valeur === 'compacte' ? 'compactée' : valeur + ' px'}`).join(', ') || 'Par défaut'}`,
+            `- Ordre · ${preferences.ordre.map(([groupe, ids]) => `${groupe} (${ids.join(', ')})`).join(' · ') || 'Officiel'}`);
+    }
+    const encours = mesuresCourantes();
+    const mesures = [...relevesMatrices];
+    if (encours.length === 2) {
+        const dernier = mesures.at(-1);
+        if (JSON.stringify(dernier?.rendus) !== JSON.stringify(encours)) mesures.push({
+            mode: local.scenario, dimension: local.dimension, theme: etat.theme, valeurs: local.valeurs, rendus: encours,
+        });
+    }
+    for (const [index, releve] of mesures.entries()) {
+        lignes.push('', `### Relevé ${index + 1} · ${noms.get(releve.mode)} · ${libelleDimension(releve.dimension)} · ${releve.theme === 'dark' ? 'Sombre' : 'Clair'}`, '',
+            `- Situation ${releve.valeurs.jeu} · catalogue ${releve.valeurs.taille} · état ${releve.valeurs.evolution}`, '',
+            '| Rendu | Conditions | Mesures |', '|---|---|---|');
+        for (const {variante: id, mesures: mesure} of releve.rendus) lignes.push(
+            `| ${id === 'actuel' ? 'Application actuelle' : 'Proposition C6'} | ${echapperMarkdown(conditionsMesure(mesure))} | ${texteMesuresMatrices(mesure)} |`);
+    }
 }
 
 function synthese() {
@@ -367,6 +456,7 @@ function synthese() {
                 const avis = contexte ? '—' : avisPossibles[local.avis[id]] ?? 'À arbitrer';
                 lignes.push(`| ${contexte ? titre : `${id} · ${titre}`} | ${reglagesTexte.join(' · ') || 'Principe décidé, présentation à apprécier'} | ${avis} |`);
             }
+            if (definition.matrices) syntheseMatrices(lignes, local, definition);
         }
         lignes.push('');
     }
@@ -399,6 +489,28 @@ window.addEventListener('message', (evenement) => {
     const panneau = panneaux.find((item) => item.querySelector('iframe').contentWindow === evenement.source);
     if (!panneau) return;
     const {type} = evenement.data ?? {};
+    if (reglages().matrices) {
+        const message = evenement.data;
+        const cadre = panneau.querySelector('iframe');
+        const {scenario, valeurs, parMatrice} = etatReglages();
+        if (message.mode !== scenario || message.variante !== cadre.dataset.variante ||
+            champsDonnees.some((cle) => message[cle] !== valeurs[cle])) return;
+        if (type === 'preferences-matrices' && message.variante === 'proposition') {
+            parMatrice[scenario] = lirePreferences(scenario, message.preferences);
+            memoriser();
+        } else if (type === 'mesures-matrices' && message.mesures?.tailleCadre === dimensionActive()) {
+            const mesures = message.mesures;
+            dernieresMesuresMatrices.set(panneau, {mode: scenario, variante: message.variante, mesures});
+            panneau.querySelector('[data-mesures]').textContent = texteMesuresMatrices(mesures);
+            actualiserReleve();
+        } else if (type === 'scenario-matrices' && Object.hasOwn(reglages().scenarios, message.scenario)) {
+            etatReglages().scenario = message.scenario;
+            actualiserReglages();
+            actualiser();
+            memoriser();
+        }
+        return;
+    }
     if (reglages().preferences) {
         if (type === 'mesures-mobiles' && evenement.data.mesures) afficherMesuresMobiles(panneau, evenement.data.mesures);
         if (type === 'preference-mobiles' && evenement.data.destinations) {
@@ -492,9 +604,12 @@ champs.choix.addEventListener('change', () => {
     saisir('annonce').textContent = selection.choix ? 'Préférence provisoire mise à jour.' : 'Préférence retirée.';
 });
 
+saisir('relever-matrices').addEventListener('click', releverMatrices);
 saisir('exporter').addEventListener('click', exporter);
 saisir('reinitialiser').addEventListener('click', () => {
     etat = defauts();
+    relevesMatrices.length = 0;
+    saisir('total-releves-matrices').textContent = '';
     memoriser();
     ouvrirEspace();
     saisir('annonce').textContent = 'Préférences et choix provisoires réinitialisés.';

@@ -122,11 +122,14 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    régression du toucher d'un horaire libre (déclaration préremplie,
    à vérifier en recette applicative avant la v0.2) ; cette évolution
    attend sa validation humaine. C6.3 mutualisera les
-   styles communs dupliqués par les maquettes. C6.2-F et C6.2-G attendent une
-   instruction du responsable. Les
-   autres espaces détaillés, dont les
-   pistes C6-O01 et C6-O02 pour les cinq matrices, attendent également
-   une demande du responsable.
+   styles communs dupliqués par les maquettes. Le périmètre du point de
+   sauvegarde intermédiaire de C6.2-F est documenté. L’espace 05 compare
+   les cinq matrices pour C6-O01 et C6-O02 et intègre les corrections de
+   recette O01 à O03. Les 11 tests JavaScript ont réussi. Les vérifications Firefox,
+   les mesures réelles et la suite de la recette humaine restent ouvertes.
+   La prochaine étape est la réévaluation ergonomique des matrices avec
+   Claude Code, en conservant les acquis techniques. C6.2-G attend une
+   instruction du responsable.
    Prévoir la revue à 100 % de zoom aux formats
    1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et
    1 280 × 600 (DPR 1). Suivre les modalités du registre pour soumettre
@@ -136,7 +139,7 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    [Comparaison des frises PC](design/mission-05-c6/FRISES_PC.md) ·
    [Commandes et navigation PC](design/mission-05-c6/COMMANDES_NAVIGATION.md) ·
    [Décision G8 pour C6.2-C](audits/mission-05-c6/ARBITRAGES.md#décision-g8-pour-c62-c) ·
-   [Pistes pour les matrices](audits/mission-05-c6/ARBITRAGES.md#pistes-à-examiner-en-c62)
+   [Point de sauvegarde des matrices](design/mission-05-c6/MATRICES.md#point-de-sauvegarde-intermédiaire)
 3. Réaliser C6.3a à C6.7 selon le découpage retenu et les arbitrages
    validés. C6.3b traite C6-O01 et C6-O02. Terminer la recette physique
    du lot D après les corrections concernées.

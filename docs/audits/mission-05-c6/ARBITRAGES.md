@@ -384,6 +384,20 @@ acquise. Corrections intégrées à la maquette :
 C6-O06 est consigné pour étude avant la v0.2. C6.3 mutualisera les styles
 communs que les maquettes dupliquent.
 
+## Premières observations de recette C6.2-F
+
+Le responsable valide le style général des matrices, le mode étendu et
+le principe du redimensionnement et du compactage des colonnes.
+La recette humaine de l’espace 05 se poursuit.
+
+| Réf. | Retour et correction dans la proposition C6 |
+|---|---|
+| C6.2-F-O01 | Les listes d’archives dans une cellule pouvaient étirer la ligne à faible largeur. La cellule présente une icône et un compteur. Elle ouvre le détail en lecture seule. La hauteur de la ligne et le nombre de lignes entières à 1 280 × 600, en normal et en étendu, restent à relever dans le navigateur. |
+| C6.2-F-O02 | Le panneau **Colonnes visibles** couvre la visibilité seule. Les groupes repliables affichent un compteur et une case à trois états. Les choix sont immédiats et mémorisés. Le redimensionnement dispose de ses propres commandes dans les en-têtes. |
+| C6.2-F-O03 | Le menu « … » conserve son style. Il conserve le compactage et regroupe les trois choix de restauration sous **Rétablir l’affichage**. Le libellé **Colonnes visibles** est commun au menu et à la barre développée. |
+
+[Rapport et vérifications des corrections](../../design/mission-05-c6/MATRICES.md#premières-corrections-de-recette-humaine)
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17

@@ -123,3 +123,18 @@ main { min-inline-size: 0; padding: clamp(.85rem, 3vw, 2rem); }
 @media (forced-colors: active) {
     .navigation a[aria-current], .bascule button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+/* Les cadres de l'espace 05 gardent leur fenêtre CSS et leur travail en bascule. */
+.atelier-matrices { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-block: .4rem; }
+.atelier-matrices a { color: var(--primary-text); }
+.cadres[data-comparatif="matrices"] { position: relative; }
+.cadres[data-comparatif="matrices"] .rendu[hidden] {
+    display: block !important;
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
