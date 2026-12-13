@@ -1,6 +1,6 @@
 # Feuille de route de diSPo
 
-Dernière révision stratégique : 11 décembre 2026.
+Feuille de route révisée le 13 décembre 2026.
 
 ## Orientation générale
 
@@ -223,26 +223,41 @@ Points de vigilance issus de la revue B03 :
 
 ##### C6 — Consolidation graphique, ergonomique et fonctionnelle
 
-C6 est le prochain lot à cadrer dans la mission 05. Sa réalisation
-suit la validation du périmètre par le responsable. Les lots E et F,
-puis la clôture de la mission 05, précèdent la mission 06. Le périmètre
-général de la v0.2 reste celui défini ci-dessus.
+C6 précède les lots E et F. La mission 06 reprendra après la clôture
+de la mission 05. Le pilotage a validé la consolidation documentaire
+C6.1 avec le bilan et le complément des essais Firefox du 13 décembre
+2026.
+C6.2 est le prochain sous-lot à engager sur demande du responsable.
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
+
+| Sous-lot | Objet |
+|---|---|
+| C6.1 | Cadrage et consolidation |
+| C6.2 | Maquettes comparatives et arbitrages |
+| C6.3a | Variables graphiques et accessibilité |
+| C6.3b | Composants communs et interfaces administratives |
+| C6.4a | Frises PC |
+| C6.4b | Commandes et navigation PC |
+| C6.4c | Calendriers mobiles, mini-frises et aperçus |
+| C6.5 | Identité visuelle |
+| C6.6 | Corrections résiduelles et ergonomie tactile |
+| C6.7 | Consolidation et recette |
 
 **Identité visuelle.** Examiner avec le responsable le nouvel emblème
 diSPo, les variantes du logo et leurs usages avant leur intégration
-définitive. Harmoniser les éléments d’identité, réexaminer le favicon
-et anticiper l’icône de la future PWA. La validation des choix de logo
-reste ouverte.
+définitive. Harmoniser les éléments d’identité, réaliser le favicon en C6
+et préparer la cohérence des futures icônes PWA. La validation des choix
+de logo reste ouverte.
 
 **Harmonisation avec B08.** Le responsable retient le rendu de B08
-comme référence graphique prioritaire. Comparer les sources de la
-maquette et de l’application sur PC et smartphone, en clair et sombre.
-Examiner les proportions et l’épaisseur des frises, la hiérarchie
-visuelle, la typographie, les espacements, la densité, le regroupement
-des commandes, les boutons et formulaires, la navigation des calendriers,
-les légendes, les panneaux et bordures, l’usage de l’espace et l’ergonomie
-tactile. Privilégier les composants partagés et les styles mutualisés.
+comme référence graphique prioritaire. L’expertise C6.1 a comparé les
+sources de la galerie et de l’application. En C6.2, comparer les variantes
+sur PC et smartphone, en clair et sombre. Examiner les proportions et
+l’épaisseur des frises, la hiérarchie visuelle, la typographie, les
+espacements, la densité, le regroupement des commandes, les boutons et
+formulaires, la navigation des calendriers, les légendes, les panneaux et
+bordures, l’usage de l’espace et l’ergonomie tactile. Privilégier les
+composants partagés et les styles mutualisés.
 Préserver les fonctionnalités, les protections, les habilitations et
 les exigences d’accessibilité acquises. Soumettre les choix graphiques
 structurants à la validation du responsable avant leur réalisation.
@@ -252,19 +267,27 @@ structurants à la validation du responsable avant leur réalisation.
 
 **Harmonisations déjà prévues.** Optimiser la hauteur de la barre
 temporelle mobile et rapprocher les indicateurs de vue du libellé de
-période en préservant les cibles tactiles. Superposer le bouton de
-déclaration sur la semaine PC, unifier les légendes, affiner les libellés
-horaires et approfondir les contrôles des changements d’heure.
+période en préservant les cibles tactiles. Soumettre l’emplacement de
+« Déclarer » sur PC à l’arbitrage G6. Unifier les légendes, affiner les
+libellés horaires et approfondir les contrôles des changements d’heure.
 
 **Suites du lot D.** Traiter D-O07 et les autres corrections résiduelles
 de D éventuellement identifiées. Terminer la recette sur
 smartphone physique. [Suivi du lot D](docs/LIVRAISON_MISSION_05_D.md#observations)
 
-**Préparation.** Recueillir le bilan de la présentation aux agents du
-13 décembre 2026. Soumettre les nouvelles demandes à arbitrage.
-Commencer l’analyse par un inventaire exhaustif en lecture seule des
-observations ouvertes ou reportées depuis le début du projet. Proposer
-leur classement pour validation avant d’arrêter le périmètre C6.
+**Matrices de qualifications et d’habilitations.** Comparer en C6.2 les
+variantes de hauteur et de défilement (C6-O01) et de réglage des colonnes
+d’identification (C6-O02). Les deux observations relèvent de C6.3b pour
+leur développement. Prévoir des revues de maquettes et des recettes à
+100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768,
+1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1).
+[Observations et vérifications](docs/audits/mission-05-c6/ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
+
+**Préparation des arbitrages.** Les rapports T01 à T04 servent de base
+aux maquettes comparatives. G1 à G17 restent ouverts. Le pilotage
+finalisera le cahier des charges après les arbitrages visuels.
+[Index de l’expertise C6.1](docs/audits/mission-05-c6/README.md) ·
+[Registre des arbitrages](docs/audits/mission-05-c6/ARBITRAGES.md)
 
 #### Lot D — Formulaire commun de déclaration
 
@@ -415,7 +438,7 @@ présenté comme une capacité opérationnelle calculée.
 Obligatoires pour la v0.2.
 
 - [ ] Installation guidée sur Android et iOS.
-- [ ] Icônes d'installation et favicon.
+- [ ] Icônes d'installation et favicon. Le favicon est prévu en C6.5.
 - [ ] Navigation adaptée au mode autonome.
 - [ ] Connexion persistante, sécurisée et révocable.
 - [ ] Expiration après 30 jours d'inactivité.
@@ -493,15 +516,17 @@ validation préalable explicite du responsable.
 
 ## Après la v0.2 — Programme d'évolutions
 
-Les fonctionnalités suivantes ne conditionnent pas la
-première mise en service.
+Les agents ont exprimé les priorités suivantes lors de la présentation
+du 13 décembre 2026, dans cet ordre.
 
-Leur ordre de réalisation sera déterminé à partir
-des retours des agents, des responsables et de
-l'expérience d'utilisation réelle.
+1. Indicateurs de couverture opérationnelle.
+2. Agenda partagé du centre, notamment les manœuvres et les notifications
+   associées.
+3. Inventaire et gestion du matériel.
 
-Aucun contenu définitif n'est attribué à la v0.3
-ou aux versions suivantes.
+Le périmètre obligatoire de la v0.2 reste celui du 11 décembre 2026.
+Les versions de livraison des futurs modules restent à fixer.
+[Bilan de la présentation](docs/audits/mission-05-c6/ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
 
 ### Missions 08 et 09 — Couverture opérationnelle
 

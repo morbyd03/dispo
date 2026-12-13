@@ -1,14 +1,15 @@
 # Registre des arbitrages · Expertise C6.1
 
-Ce registre consigne le sort des recommandations des rapports
-d'expertise C6.1. À sa création, il ne contient que les orientations
-explicitement communiquées par le pilotage pendant la session du 12 au
-13 décembre 2026.
+Ce registre consigne les orientations du pilotage communiquées pendant
+l'expertise C6.1 et les décisions prises à la suite de la présentation
+aux agents du 13 décembre 2026.
 
-- **Statut de C6.1** : en cours de consolidation. Les rapports T01 à T04
-  sont terminés et acceptés comme bases de travail. Les arbitrages
-  graphiques, l'intégration des retours des agents et le cahier des
-  charges C6 restent à consolider.
+- **Statut de C6.1** · Les rapports T01 à T04 sont acceptés comme bases de
+  travail. Les retours communiqués sont consignés et le découpage est
+  arrêté. Le pilotage valide la consolidation documentaire avec le
+  complément des essais Firefox du 13 décembre 2026. Les arbitrages
+  graphiques et la rédaction définitive du cahier des charges restent
+  à venir.
 - **Prévalence** : le cahier des charges C6 validé, les décisions
   explicites du responsable et les arbitrages du pilotage prévalent sur
   les rapports.
@@ -36,7 +37,7 @@ explicitement communiquées par le pilotage pendant la session du 12 au
 
 | Réf. | Recommandation | Orientation communiquée par le pilotage | Rapport |
 |---|---|---|---|
-| ACC-01 | Découpage C6.1 à C6.7 avec subdivisions de C6.3 et C6.4 | Retenu, sous réserve des arbitrages graphiques et de l'intégration des retours des agents. | T04 §1 |
+| ACC-01 | Découpage C6.1 à C6.7 avec subdivisions de C6.3 et C6.4 | Confirmé le 13 décembre 2026 dans le cadrage C6.1. C6.3b inclut les interfaces administratives et les deux observations sur les matrices. [Découpage retenu](../../../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle) | T04 §1, DEC-01 |
 | ACC-02 | Maquette comparative C6.2 avant toute modification applicative | Retenue : la maquette C6.2 précédera les modifications applicatives. | T04 §1 |
 | ACC-03 | B08 comme référence graphique prioritaire | Retenue. | T02 ; T04 §5 |
 | ACC-04 | Conserver CSS natif et l'architecture actuelle, sans changement de framework | Retenue. | T03 §6 |
@@ -85,6 +86,90 @@ recommandation précise, ou en tranchant un point signalé comme incertain.
 | ORI-10 | Les décisions définitives de disposition, de dimensions, de typographie, de sélection et de branding restent soumises à validation humaine. | T04 §2 |
 | ORI-11 | La rédaction définitive du cahier des charges et les arbitrages relèvent du pilotage ChatGPT et du responsable du projet. | — |
 
+## Retours de la présentation du 13 décembre 2026
+
+**DEC-01 · Intégration des retours.** Le responsable du projet a communiqué
+le bilan dans le cadrage C6.1 du 13 décembre 2026. Les retours des agents
+sont globalement positifs. Le bilan répond au point D2 de T01 et suit le
+classement proposé en T04 §4.
+
+Les agents ont exprimé les priorités suivantes pour les évolutions après
+la v0.2, dans cet ordre.
+
+1. Indicateurs de couverture opérationnelle.
+2. Agenda partagé du centre, notamment les manœuvres et les notifications
+   associées.
+3. Inventaire et gestion du matériel.
+
+Le périmètre obligatoire de la v0.2 reste celui du 11 décembre 2026.
+Les versions de livraison de ces évolutions restent à fixer.
+[Programme d'évolutions](../../../ROADMAP.md#après-la-v02--programme-dévolutions)
+
+Les deux observations ci-dessous concernent les matrices de qualifications
+et d'habilitations. C6.2 comparera les variantes sur maquette avant le
+développement en C6.3b. Les solutions visuelles restent à arbitrer.
+
+### C6-O01 · Hauteur des matrices
+
+Sur l'écran plus petit du PC du chef de centre, seules une ou deux lignes
+sont visibles. Le défilement vertical de la page ne suffit pas à agrandir
+la zone visible et le chef de centre réduit le zoom du navigateur.
+
+Les essais du 13 décembre 2026, réalisés sur la préproduction dans le
+mode adaptatif de Firefox et communiqués par le responsable, confirment
+le manque de hauteur utile.
+
+| Dimensions | DPR | Lignes d'agents visibles |
+|---|---|---|
+| 1 280 × 800 | 1 | Trois lignes complètes |
+| 1 280 × 600 | 1 | Deux lignes |
+
+La cause CSS exacte reste à établir.
+
+Viser une utilisation confortable à 100 % de zoom, avec une hauteur
+adaptée à l'espace disponible et un défilement naturel. Conserver les
+en-têtes utiles et l'accès aux actions de validation, ainsi que les
+modifications en cours. Les variantes de défilement sont à examiner
+au regard de la convention B05 en vigueur.
+[Convention B05](../../design/mission-04-sexies-b/CONVENTIONS.md#b05--listes-tableaux-et-matrices)
+
+### C6-O02 · Encombrement des colonnes d'identification
+
+Les essais Firefox du 13 décembre 2026 confirment l'encombrement des
+premières colonnes d'identification. Le libellé « Matricule » se répartit
+sur deux lignes et seules trois colonnes de qualifications sont visibles.
+
+L'orientation validée prévoit de pouvoir masquer individuellement les
+colonnes d'identification facultatives, d'optimiser les largeurs et les
+espacements, et de mémoriser les préférences par utilisateur et par
+matrice. Une commande permet de réinitialiser l'affichage des colonnes.
+
+Le nom et le prénom restent visibles. L'identification doit rester sans
+ambiguïté, y compris pour les homonymes, et son repère principal doit
+rester visible lors du défilement horizontal. Le changement d'affichage
+préserve les tris, les filtres, les sélections et les modifications en
+cours. Il est sans effet sur les données, les habilitations et les
+traitements métier.
+
+Vérifier les colonnes réellement présentes dans chaque matrice avant
+d'arrêter la liste de celles qui pourront être masquées.
+
+### Pistes à examiner en C6.2
+
+Les variantes suivantes restent soumises à l'arbitrage visuel du
+responsable.
+
+- Défilement vertical naturel.
+- Regroupement et repli des filtres.
+- Légende repliable.
+- Accès aux instructions à la demande.
+- Présentation compacte du grade.
+- Regroupement éventuel du nom et du prénom.
+- Visibilité personnalisable des colonnes.
+- Encombrement des en-têtes.
+- Comportement de la matrice lorsque la barre de validation des
+  modifications apparaît.
+
 ## Décisions restant à prendre
 
 ### Arbitrages graphiques G1 à G17
@@ -116,8 +201,7 @@ conséquences figurent dans [T04 §2](T04_SYNTHESE_DECOUPAGE.md#2-arbitrages-gra
 
 | Réf. | Objet | Rapport |
 |---|---|---|
-| DEC-01 | Intégration des retours des agents de la manœuvre du 13 décembre 2026 (point d'entrée proposé avant le gel des arbitrages C6.2) | T01 D2 ; T04 §4 |
-| DEC-02 | Rédaction et validation du cahier des charges C6 | T04 §5 |
+| DEC-02 | Rédaction définitive et validation du cahier des charges C6 après les arbitrages visuels | T04 §5 |
 | DEC-03 | Révision éventuelle des arbitrages déjà validés : C2-01, C2-R01, C2-R03, C2-R04, quadrillage C3, C52C-O04, C52B-O07 | T02 §1 ; T04 §2 |
 | DEC-04 | Définition ou abandon des pistes E2 (V02-SEC, V02-MAINT, V02-DOC) | T01 D4 |
 | DEC-05 | Orientation de confidentialité de C52D-O06 | T01 B3 |
@@ -142,6 +226,7 @@ conséquences figurent dans [T04 §2](T04_SYNTHESE_DECOUPAGE.md#2-arbitrages-gra
 | VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
 | VER-12 | Suites complètes Django (deux configurations) et JavaScript | C6.7 | T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
+| VER-14 | Matrices de qualifications et d'habilitations à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (recette) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
 
 ## Corrections et errata
 

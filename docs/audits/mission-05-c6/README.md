@@ -1,8 +1,8 @@
 # Expertise C6.1 · Cadrage de la consolidation C6
 
 Ce répertoire conserve les quatre rapports d'expertise produits pendant
-le cadrage C6.1 de la mission 05. Ils servent de base de travail pour
-la rédaction du cahier des charges C6.
+le cadrage C6.1 de la mission 05. Ils servent de base aux maquettes
+comparatives C6.2 et au futur cahier des charges C6.
 
 > **Prévalence.** Le cahier des charges C6 validé, les décisions
 > explicites du responsable du projet et les arbitrages du pilotage
@@ -31,9 +31,11 @@ référence graphique prioritaire.
 [Cadrage C6 dans la feuille de route](../../../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle) ·
 [Ordre de reprise dans la passation](../../PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
-Le cadrage C6.1 a été conduit en quatre tâches successives, chacune
+L'expertise C6.1 a été conduite en quatre tâches successives, chacune
 remise puis acceptée par le pilotage comme base de travail avant la
-suivante.
+suivante. Le bilan de la présentation aux agents a été ajouté au
+registre après l'expertise.
+[Retours du 13 décembre 2026](ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
 
 ## Rapports
 
@@ -64,7 +66,7 @@ vérifications à réaliser et les errata des rapports.
   (recommandation) et **[A]** (arbitrage ouvert).
 - Vérification à chaque étape que le dépôt restait inchangé.
 
-## Limites
+## Limites de l'expertise
 
 - **Aucune recette visuelle.** Aucun navigateur ni capture n'a été
   utilisé. Les hauteurs, largeurs et rendus marqués [H] sont des
@@ -75,8 +77,8 @@ vérifications à réaliser et les errata des rapports.
 - **Styles présumés inutilisés** (T03, I9) : non démontrés, à confirmer
   avant tout retrait. Les classes générées dynamiquement ont été prises
   en compte autant que possible.
-- **Retours des agents** de la manœuvre du 13 décembre 2026 : non
-  disponibles pendant l'analyse, donc non intégrés.
+- **Retours des agents** de la manœuvre du 13 décembre 2026 : ils sont
+  arrivés après l'analyse et sont consignés dans le registre.
 - **Identité** : aucune ressource graphique n'a été créée ni évaluée.
   Le nouvel emblème sera fourni séparément.
 - **Archivage** : T01 a été archivé à partir du fichier de travail dans
@@ -85,17 +87,25 @@ vérifications à réaliser et les errata des rapports.
   conservées. Les corrections postérieures figurent dans le registre et
   dans une note en tête de chaque rapport, sans modifier le texte remis.
 
-## Articulation avec le cahier des charges C6
+## Suite du cadrage
 
-1. Le pilotage et le responsable rédigent le cahier des charges C6 en
-   s'appuyant sur ces rapports, notamment la synthèse de T04 (§5).
-2. Les retours des agents sont triés selon le point d'entrée proposé
-   dans T04 (§4) avant le gel des arbitrages de la maquette C6.2.
-3. Les arbitrages G1 à G17 sont tranchés sur la maquette comparative
-   C6.2, puis consignés dans le [registre](ARBITRAGES.md) et dans les
-   [conventions ergonomiques](../../design/mission-04-sexies-b/CONVENTIONS.md).
-4. Chaque sous-lot C6 n'est commencé que sur demande explicite du
-   responsable, selon le cahier des charges validé.
+1. Le pilotage a validé la consolidation documentaire C6.1, qui intègre
+   le bilan et le complément des essais Firefox du 13 décembre 2026 et
+   consigne le découpage retenu.
+   [Registre](ARBITRAGES.md) ·
+   [Feuille de route](../../../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
+2. Sur demande du responsable, C6.2 prépare les maquettes comparatives
+   à partir de B08 et des rapports, avec les observations C6-O01 et
+   C6-O02 sur les matrices. Les pistes pour les matrices et G1 à G17
+   restent à arbitrer selon les modalités de revue indiquées dans le
+   registre.
+   [Pistes pour les matrices](ARBITRAGES.md#pistes-à-examiner-en-c62) ·
+   [Arbitrages graphiques](ARBITRAGES.md#arbitrages-graphiques-g1-à-g17)
+3. Le pilotage consigne les décisions validées dans le registre et
+   reporte les arbitrages ergonomiques validés dans les conventions
+   concernées. Il finalise le cahier des charges après les arbitrages
+   visuels. Les sous-lots de réalisation sont engagés sur demande
+   explicite du responsable, selon le cahier des charges validé.
 
-C6.1 n'est pas définitivement clôturé tant que les arbitrages, les
-retours des agents et le cahier des charges ne sont pas consolidés.
+Consolidation documentaire réalisée avec la collaboration de ChatGPT
+(OpenAI) et Codex.

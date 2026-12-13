@@ -54,10 +54,9 @@ commande de développement pour la v0.2.
 
 ### Évolutions ultérieures
 
-La priorité des futurs modules sera déterminée à partir
-des retours des agents et de l'expérience d'utilisation.
-
-Aucun contenu définitif n'est imposé à la v0.3.
+Le bilan du 13 décembre 2026 fixe l’ordre des priorités exprimées par
+les agents pour les évolutions après la v0.2. Les versions de livraison
+restent à fixer. [Priorités après la v0.2](#priorités-après-la-v02)
 
 La PWA reste la solution mobile privilégiée.
 Des applications natives ne seront étudiées que si
@@ -89,44 +88,33 @@ présenter le planning collectif aux agents. La présentation V6 destinée
 à la manœuvre du 13 décembre 2026 constitue un support distinct.
 [Analyse préalable 06-A](#mission-06-a--analyse-préalable-conservée)
 
-1. Faire le bilan des retours des agents sur la présentation du
-   13 décembre 2026. Analyser les nouvelles demandes et soumettre leur
-   intégration à l’arbitrage du responsable.
-2. Ouvrir le travail d’analyse de la prochaine session par un inventaire
-   exhaustif en lecture seule des observations ouvertes ou reportées
-   depuis le début du projet. Examiner la feuille de route, les passations,
-   les livraisons et les suivis, ainsi que les corrections différées,
-   les anomalies mineures temporairement acceptées, les limitations
-   ergonomiques et la dette technique documentée. Indiquer pour chaque
-   observation son origine, son état actuel et ses dépendances. Proposer
-   l’une des échéances suivantes pour chacune. Soumettre
-   le classement au responsable avant de fixer le périmètre C6.
+1. La consolidation documentaire C6.1 est validée par le pilotage avec
+   le complément des essais Firefox du 13 décembre 2026. Les rapports
+   T01 à T04 couvrent l’inventaire, la comparaison avec B08,
+   l’architecture graphique et le découpage.
+   [Expertise C6.1](audits/mission-05-c6/README.md) ·
+   [Registre des arbitrages](audits/mission-05-c6/ARBITRAGES.md)
+2. Sur demande du responsable, réaliser les maquettes comparatives C6.2
+   avec B08 comme référence graphique prioritaire. Inclure les deux
+   observations sur les matrices de qualifications et d’habilitations.
+   Vérifier les colonnes présentes et comparer les pistes consignées
+   dans le registre. Prévoir la revue à 100 % de zoom aux formats
+   1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et
+   1 280 × 600 (DPR 1). Soumettre les choix visuels au responsable en
+   suivant les modalités du registre pour G1 à G17.
+   Finaliser le cahier des charges après les arbitrages visuels.
+   [Pistes pour les matrices](audits/mission-05-c6/ARBITRAGES.md#pistes-à-examiner-en-c62)
+3. Réaliser C6.3a à C6.7 selon le découpage retenu et les arbitrages
+   validés. C6.3b traite C6-O01 et C6-O02. Terminer la recette physique
+   du lot D après les corrections concernées.
+   [Découpage C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
+4. Réaliser E, puis F, et clôturer la mission 05.
+5. Commencer la mission 06.
 
-   - À traiter dans C6.
-   - À traiter avant la livraison v0.2.
-   - À traiter ultérieurement.
-
-3. Comparer les sources de B08 et de l’application réelle sur les parcours
-   concernés. B08 est la référence graphique prioritaire.
-4. Cadrer C6 en détail et faire valider le périmètre, l’identité visuelle
-   et les choix graphiques structurants par le responsable.
-5. Réaliser C6, dont les corrections résiduelles de D et les recettes
-   associées. Terminer la recette physique du lot D.
-6. Réaliser le lot E.
-7. Réaliser le lot F.
-8. Clôturer la mission 05.
-9. Commencer la mission 06.
-
-[Cadrage de C6 dans la feuille de route](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
-
-Les rapports d'expertise du cadrage C6.1 (inventaire, comparaison B08,
-architecture graphique, synthèse et découpage) et leur registre des
-arbitrages sont conservés dans le répertoire d'expertise C6.1. Ils
-constituent une base de travail pour C6 et doivent être consultés avant
-la rédaction du cahier des charges. Ils ne donnent aucune autorisation
-d'implémentation. Le cahier des charges validé et les décisions du
-responsable prévalent sur leurs recommandations.
-[Expertise C6.1](audits/mission-05-c6/README.md)
+La consolidation C6.1 du 13 décembre 2026 part du HEAD
+`19e09990d8e8e310d6d570ca2d5c5fe92eda3c36` sur
+`fonctionnalite/profils-agents`. Les sept fichiers non suivis
+préexistants sont conservés.
 
 Le dernier commit applicatif est
 `fc26ec45e7b0eeb0b7e67ea3e9251ec88b982abc`. Conserver la préproduction D
@@ -167,7 +155,7 @@ du code. L’étude doit préserver l’intégrité de l’historique et la
 protection du statut système IND. Toute évolution fonctionnelle sur
 ce sujet relève de la finalisation v0.2.
 
-### Point de reprise technique
+### Clôture technique de C5.1
 
 C5.1 intégralement clôturé au commit :
 
@@ -694,11 +682,16 @@ applicable jusqu’à la réalisation de cet arbitrage en mission 06.
 
 ### Priorités après la v0.2
 
-La livraison de la v0.2 reste la priorité immédiate. **Agenda et
-événements** est un livrable prioritaire rapidement après la v0.2, au
-même niveau que **Pharmacie** et **Inventaire**. Les trois chantiers
-pourront avancer en parallèle. Le cadrage fonctionnel détaillé viendra
-ultérieurement.
+La livraison de la v0.2 reste la priorité immédiate. Les agents ont
+exprimé, le 13 décembre 2026, les priorités suivantes pour la suite.
+
+1. Indicateurs de couverture opérationnelle.
+2. Agenda partagé du centre, notamment les manœuvres et les notifications
+   associées.
+3. Inventaire et gestion du matériel.
+
+Le cadrage fonctionnel détaillé viendra ultérieurement.
+[Programme d’évolutions](../ROADMAP.md#après-la-v02--programme-dévolutions)
 
 Agenda et événements doit fournir un calendrier partagé de la caserne
 pour les manœuvres, réunions, formations et autres activités. Prévoir
@@ -713,7 +706,7 @@ les événements et les disponibilités pourront coexister sur un axe
 temporel commun, avec des couches et des interactions propres.
 Un événement pourra chevaucher d’autres événements et des disponibilités
 sans modifier les déclarations. Le chevauchement entre disponibilités
-reste interdit. [Feuille de route](../ROADMAP.md#priorités-après-la-v02)
+reste interdit. [Agenda et événements](../ROADMAP.md#agenda-et-événements)
 
 ### Mission 07 réintégrée à la v0.2
 
