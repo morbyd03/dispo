@@ -192,6 +192,15 @@ Maquette dans l'espace 03 de la galerie (mémorisation locale). Intégration
 prévue en C6.4c avant la v0.2, avec mémorisation dans le compte de l'agent
 et accès depuis ses préférences personnelles.
 
+**Sélecteur de vues facultatif.** Le menu « … » propose « Masquer le
+sélecteur de vues », puis « Afficher le sélecteur de vues ». Une fois
+masquée, la ligne Jour / Semaine / Mois ne prend plus aucune place, ce qui
+agrandit le calendrier (50 px à 390 px dans la maquette). Le menu donne
+alors un accès direct aux trois vues. La préférence est commune aux trois
+vues mobiles, avec le sélecteur visible par défaut. La date et la vue
+active sont conservées, et le PC ne change pas. Intégration en C6.4c avec
+les autres préférences C6-O03, mémorisées dans le compte de l'agent.
+
 **Exigence de non-régression pour C6.4c.** Sur mobile, en vue Jour ou
 Semaine, toucher un horaire libre d'une piste ouvre directement le
 formulaire de déclaration, prérempli avec la date et l'heure touchées

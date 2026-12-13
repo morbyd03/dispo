@@ -54,7 +54,12 @@ d’heure. La proposition reste navigable depuis chacun.
   chaque vue, avec une coche sur le choix actif. Dans la galerie, il
   reste local ; l’ancienne préférence du mois est relue. Dans
   l’application, il relèvera des préférences personnelles du compte
-  (C6.4c). Il ne concerne que le bandeau des jours et les cases du mois :
+  (C6.4c). Le même menu propose de masquer ou d’afficher le sélecteur
+  Jour / Semaine / Mois. Cette préférence est commune aux trois vues et
+  le sélecteur est visible par défaut. Une fois masqué, sa ligne
+  disparaît entièrement et les trois vues restent proposées dans le menu.
+  La préférence figure dans la synthèse et suit la réinitialisation.
+  Le réglage de destination ne concerne que le bandeau des jours et les cases du mois :
   le toucher d’un horaire libre, qui ouvre dans l’application la
   déclaration préremplie, n’est pas reproduit par la maquette et doit
   rester intact (non-régression C6.4c).

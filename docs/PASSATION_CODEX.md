@@ -117,7 +117,8 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    arbitrés ; C6.2-E-O01 et O02 intégrés. C6-O06 (demandes administratives
    individuelles) est à étudier avant la v0.2. C6-O03 est étendu aux
    trois vues mobiles (préférence par vue, maquette dans l'espace 03,
-   intégration en C6.4c avec mémorisation dans le compte), sans
+   sélecteur de vues masquable, intégration en C6.4c avec mémorisation
+   dans le compte), sans
    régression du toucher d'un horaire libre (déclaration préremplie,
    à vérifier en recette applicative avant la v0.2) ; cette évolution
    attend sa validation humaine. C6.3 mutualisera les

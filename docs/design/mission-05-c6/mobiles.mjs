@@ -216,6 +216,9 @@ function rendreActuel() {
 // Proposition C6.
 let valeurs = lireValeurs();
 let destinations = lireDestinations();
+// C6-O03 : sélecteur Jour / Semaine / Mois masquable, préférence commune aux trois vues, visible par défaut.
+let selecteurMasque = false;
+const selecteurVisible = () => valeurs.barre !== 'compacte' && !selecteurMasque;
 const nomsVues = {jour: 'Jour', semaine: 'Semaine', mois: 'Mois'};
 const suiteLecture = (vue) => destinations[vue] === 'actuelle' ? '' : ` · Ouvrir la vue ${nomsVues[destinations[vue]]}`;
 const etat = {
@@ -296,7 +299,7 @@ function barre() {
     const plus = valeurs.declarer === 'barre' && peutModifier() ? declarer('m-declarer-barre') : '';
     const fin = options || plus ? `<div class="m-fin-barre">${options}${plus}</div>` : '';
     const contenu = valeurs.barre === 'compacte' ? `${periode}${fin}` :
-        valeurs.barre === 'deux' ? `<div class="m-ligne-barre">${periode}${fin}</div>${vuesHTML()}` : `${periode}${vuesHTML()}${fin}`;
+        valeurs.barre === 'deux' ? `<div class="m-ligne-barre">${periode}${fin}</div>${selecteurVisible() ? vuesHTML() : ''}` : `${periode}${selecteurVisible() ? vuesHTML() : ''}${fin}`;
     return `<nav class="m-barre m-barre-${valeurs.barre}" aria-label="Navigation dans le calendrier" data-mesure="commandes" data-geste-vue>${contenu}</nav>`;
 }
 
@@ -375,7 +378,8 @@ function mois() {
 function menuHTML() {
     if (!etat.menu || etat.formulaire) return '';
     const ligne = (action, texte, attributs = '', nomIcone = '') => `<li>${bouton(action, `${nomIcone ? icone(nomIcone) : '<span class="m-sans-icone"></span>'}<span>${texte}</span>`, attributs, 'm-entree')}</li>`;
-    const vues = valeurs.barre === 'compacte' ? `<li class="m-groupe" role="presentation"><span id="m-menu-vues">Vue</span></li>${['jour', 'semaine', 'mois'].map((cle) =>
+    const masquage = valeurs.barre === 'compacte' ? '' : ligne('selecteur-vues', selecteurMasque ? 'Afficher le sélecteur de vues' : 'Masquer le sélecteur de vues');
+    const vues = !selecteurVisible() ? `<li class="m-groupe" role="presentation"><span id="m-menu-vues">Vue</span></li>${['jour', 'semaine', 'mois'].map((cle) =>
         ligne(`vue-${cle}`, majuscule(cle), `aria-describedby="m-menu-vues"${cle === etat.vue ? ' aria-current="true"' : ''}`, cle === etat.vue ? 'check' : '')).join('')}<li class="m-separateur" role="separator"></li>` : '';
     const densite = etat.vue === 'mois' ? '' : ligne('densite', 'Affichage détaillé', `aria-pressed="${etat.densite[etat.vue] === 'detaillee'}"`, etat.densite[etat.vue] === 'detaillee' ? 'check' : '');
     const destination = `<li class="m-groupe"><span id="m-menu-destination">Toucher une journée ouvre</span></li>${Object.entries(destinationsVues[etat.vue]).map(([cle, texte]) =>
@@ -385,7 +389,7 @@ function menuHTML() {
         <div class="m-menu m-menu-${valeurs.forme} m-menu-${valeurs.options === 'entete' && valeurs.barre !== 'compacte' ? 'haut' : 'bas'}" id="m-menu" role="group" aria-label="Options du calendrier">
         <p class="m-menu-titre">${majuscule(etat.vue)} · ${libellePeriode()}</p><ul>
         ${ligne('aujourdhui', 'Aujourd’hui', '', 'calendar-check')}${ligne('date', 'Aller à une date', '', 'calendar-days')}
-        <li class="m-separateur" role="separator"></li>${vues}${densite}${destination}${copie}</ul></div>`;
+        <li class="m-separateur" role="separator"></li>${vues}${densite}${masquage}${destination}${copie}</ul></div>`;
 }
 
 function navigation() {
@@ -577,6 +581,13 @@ const actions = {
     aujourdhui: () => { etat.ancre = aujourdhui; etat.menu = false; rendre('.m-options'); },
     date: () => { etat.menu = false; rendre(); document.querySelector('#m-dates-calendrier-bouton')?.click(); },
     densite: () => { etat.densite[etat.vue] = etat.densite[etat.vue] === 'detaillee' ? 'compacte' : 'detaillee'; etat.menu = false; rendre('.m-options'); },
+    'selecteur-vues': () => {
+        selecteurMasque = !selecteurMasque;
+        etat.menu = false;
+        envoyer({type: 'preference-mobiles', destinations, selecteurMasque});
+        annoncer(selecteurMasque ? 'Sélecteur de vues masqué. Les vues restent accessibles dans le menu « … ».' : 'Sélecteur de vues affiché.');
+        rendre('.m-options');
+    },
     'destination-actuelle': () => choisirDestination('actuelle'),
     'destination-jour': () => choisirDestination('jour'),
     'destination-semaine': () => choisirDestination('semaine'),
@@ -637,7 +648,7 @@ function ouvrirJournee(jourIso) {
 function choisirDestination(cle) {
     destinations = {...destinations, [etat.vue]: cle};
     etat.menu = false;
-    envoyer({type: 'preference-mobiles', destinations});
+    envoyer({type: 'preference-mobiles', destinations, selecteurMasque});
     annoncer(`Depuis la vue ${nomsVues[etat.vue]}, toucher une journée ${cle === 'actuelle' ? 'la sélectionne sans changer de vue' : `ouvre désormais la vue ${nomsVues[cle]}`}.`);
     rendre('.m-options');
 }
@@ -711,6 +722,7 @@ function activerProposition() {
         if (evenement.origin !== location.origin || evenement.data?.type !== 'reglages-mobiles') return;
         valeurs = lireValeurs(evenement.data.valeurs);
         destinations = lireDestinations(evenement.data.destinations);
+        selecteurMasque = evenement.data.selecteurMasque === true;
         rendre();
         signalerPret();
     });

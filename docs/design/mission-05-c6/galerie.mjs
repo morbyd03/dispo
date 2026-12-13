@@ -26,7 +26,7 @@ const reglables = [frisesPC, commandesPC, calendriersMobiles, composantsAdminist
 const etatsMenu = ['reduit', 'deploye'];
 function defautReglages({reglages}) {
     return {scenario: reglages.scenarioDefaut, dimension: reglages.dimensionDefaut ?? '1280x800', valeurs: {...reglages.valeursReference}, avis: {},
-        ...(reglages.menus ? {menus: {}} : {}), ...(reglages.preferences ? {destinations: reglages.preferences.lire()} : {})};
+        ...(reglages.menus ? {menus: {}} : {}), ...(reglages.preferences ? {destinations: reglages.preferences.lire(), selecteurMasque: false} : {})};
 }
 const defauts = () => ({theme: 'light', dimension: 'souple', mode: 'auto', visible: 'a', comparatifs: {},
     ...Object.fromEntries(reglables.map((comparatif) => [comparatif.reglages.cle, defautReglages(comparatif)]))});
@@ -54,7 +54,10 @@ function lireEtat() {
             const cible = initial[reglages.cle];
             if (Object.hasOwn(reglages.scenarios, lus?.scenario)) cible.scenario = lus.scenario;
             if (formatsDe(reglages).some(([id]) => id === lus?.dimension) || (reglages.largeurLibre && lus?.dimension === 'libre')) cible.dimension = lus.dimension;
-            if (reglages.preferences) cible.destinations = reglages.preferences.lire(lus?.destinations, lus?.destinationMois);
+            if (reglages.preferences) {
+                cible.destinations = reglages.preferences.lire(lus?.destinations, lus?.destinationMois);
+                cible.selecteurMasque = lus?.selecteurMasque === true;
+            }
             cible.valeurs = reglages.lireValeurs(lus?.valeurs);
             for (const {id} of reglages.arbitrages) {
                 if (Object.hasOwn(avisPossibles, lus?.avis?.[id])) cible.avis[id] = lus.avis[id];
@@ -172,7 +175,7 @@ function transmettreReglages(cadre) {
     if (!definition || (!definition.tousLesRendus && cadre.dataset.variante !== 'proposition')) return;
     const message = {type: definition.message, valeurs: etatReglages().valeurs};
     if (definition.menus) message.menu = etatReglages().menus[cadre.dataset.variante];
-    if (definition.preferences) message.destinations = etatReglages().destinations;
+    if (definition.preferences) Object.assign(message, {destinations: etatReglages().destinations, selecteurMasque: etatReglages().selecteurMasque === true});
     cadre.contentWindow?.postMessage(message, location.origin);
 }
 
@@ -353,6 +356,7 @@ function synthese() {
                 for (const [vue, choix] of Object.entries(definition.preferences.vues)) {
                     lignes.push(`- Préférence simulée C6-O03 · depuis la vue ${noms[vue]}, une journée touchée ouvre : ${choix[local.destinations[vue]]}`);
                 }
+                lignes.push(`- Préférence simulée C6-O03 · sélecteur de vues ${local.selecteurMasque ? 'masqué (vues dans le menu « … »)' : 'affiché'}`);
             }
             lignes.push('', '| Arbitrage | Réglages de la proposition C6 | Préférence provisoire |', '|---|---|---|');
             for (const {id, titre, champs: definitions, contexte} of definition.arbitrages) {
@@ -399,6 +403,7 @@ window.addEventListener('message', (evenement) => {
         if (type === 'mesures-mobiles' && evenement.data.mesures) afficherMesuresMobiles(panneau, evenement.data.mesures);
         if (type === 'preference-mobiles' && evenement.data.destinations) {
             etatReglages().destinations = reglages().preferences.lire(evenement.data.destinations);
+            etatReglages().selecteurMasque = evenement.data.selecteurMasque === true;
             memoriser();
         }
         return;
@@ -450,7 +455,7 @@ saisir('proportions').addEventListener('change', (evenement) => {
 saisir('restaurer-frises').addEventListener('click', () => {
     etatReglages().valeurs = {...reglages().valeursReference};
     if (reglages().menus) etatReglages().menus = {};
-    if (reglages().preferences) etatReglages().destinations = reglages().preferences.lire();
+    if (reglages().preferences) Object.assign(etatReglages(), {destinations: reglages().preferences.lire(), selecteurMasque: false});
     actualiserReglages();
     actualiser();
     memoriser();

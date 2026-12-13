@@ -300,8 +300,10 @@ leur développement. Prévoir des revues de maquettes et des recettes à
 v0.2 : préférence indépendante pour chacune des vues mobiles Jour,
 Semaine et Mois (vue actuelle ou l’une des deux autres), réglée dans le
 menu « … », date conservée, défauts égaux aux comportements actuels.
-Elle est mémorisée dans le compte de l’agent. La maquette est dans
-l’espace 03 de la galerie. Non-régression à vérifier en recette
+S’y ajoute le masquage facultatif du sélecteur Jour / Semaine / Mois
+(préférence commune, visible par défaut, vues toujours accessibles dans
+le menu « … »). Ces préférences sont mémorisées dans le compte de
+l’agent. La maquette est dans l’espace 03 de la galerie. Non-régression à vérifier en recette
 applicative : toucher un horaire libre en vue Jour ou Semaine ouvre
 toujours la déclaration préremplie (date et heure), et C6-O03
 n’intercepte ni les pistes horaires ni la modification des créneaux.
