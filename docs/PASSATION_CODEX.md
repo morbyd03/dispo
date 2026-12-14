@@ -122,14 +122,14 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    régression du toucher d'un horaire libre (déclaration préremplie,
    à vérifier en recette applicative avant la v0.2) ; cette évolution
    attend sa validation humaine. C6.3 mutualisera les
-   styles communs dupliqués par les maquettes. Le périmètre du point de
-   sauvegarde intermédiaire de C6.2-F est documenté. L’espace 05 compare
-   les cinq matrices pour C6-O01 et C6-O02 et intègre les corrections de
-   recette O01 à O03. Les 11 tests JavaScript ont réussi. Les vérifications Firefox,
-   les mesures réelles et la suite de la recette humaine restent ouvertes.
-   La prochaine étape est la réévaluation ergonomique des matrices avec
-   Claude Code, en conservant les acquis techniques. C6.2-G attend une
-   instruction du responsable.
+   styles communs dupliqués par les maquettes. C6.2-F est clôturé : le
+   responsable retient la proposition C6 de Codex (`884b43f`) avec les
+   corrections O01 à O03 comme référence des cinq matrices, avec les
+   intitulés horizontaux. La contre-proposition ergonomique de Claude Code
+   n’est pas retenue et a été retirée de la galerie. Les 12 tests
+   JavaScript et les bancs Firefox `--corrections` et `--mesures` ont
+   réussi. Les vérifications physiques et applicatives restent ouvertes
+   (VER-14, VER-21). C6.2-G attend une instruction du responsable.
    Prévoir la revue à 100 % de zoom aux formats
    1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et
    1 280 × 600 (DPR 1). Suivre les modalités du registre pour soumettre

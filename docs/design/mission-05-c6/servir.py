@@ -21,6 +21,12 @@ class RessourcesGalerie(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DEPOT, **kwargs)
 
+    def end_headers(self):
+        # Sans directive, le navigateur peut réutiliser un module ES périmé
+        # même après rechargement : chaque ressource est donc revalidée.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def send_head(self):
         chemin = Path(self.translate_path(self.path)).resolve()
         if not any(chemin.is_relative_to(racine) for racine in RESSOURCES):

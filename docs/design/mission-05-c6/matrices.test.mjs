@@ -184,3 +184,13 @@ test('les commandes de visibilité, de restauration et de largeur sont distincte
     assert.match(entete, /data-action="palier-largeur"/);
     assert.match(entete, /Trier par prénom/);
 });
+
+test('l’action collective lit les dates du dialogue qu’elle affiche', async () => {
+    const {readFile} = await import('node:fs/promises');
+    const controleur = await readFile(new URL('matrices.mjs', import.meta.url), 'utf8');
+    const travail = ecran('qualifications', lireCatalogue('qualifications'), {}, false, 'courant');
+    for (const id of ['debut-collectif', 'fin-collectif']) {
+        assert.match(controleur, new RegExp(`lire\\('${id}'\\)`));
+        assert.match(travail, new RegExp(`id="${id}"`));
+    }
+});

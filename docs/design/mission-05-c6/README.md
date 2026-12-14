@@ -16,8 +16,8 @@ C6.2-E ajoute dans l'espace 04 la comparaison des composants
 administratifs ; le responsable a validé sa recette et arbitré G9, G11
 adapté et G12.
 C6.2-F ajoute dans l'espace 05 les cinq matrices comparées, leurs
-réglages et leurs jeux de charge. La recette humaine de cet espace
-reste ouverte.
+réglages et leurs jeux de charge. Le responsable retient la proposition
+C6 ; C6.2-F est clôturé.
 [Registre des arbitrages](../../audits/mission-05-c6/ARBITRAGES.md) ·
 [Comparaison des matrices C6.2-F](MATRICES.md) ·
 [Inventaire des matrices](INVENTAIRE_MATRICES.md) ·
@@ -134,12 +134,12 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
 | `frises.html`, `frises.mjs`, `frises.css` | Reproductions statiques des frises PC, interactions d'essai et règles de la proposition |
 | `frises-donnees.mjs`, `frises-reglages.mjs` | Scénarios fictifs, projection civile et valeurs des arbitrages de l'espace 01 |
 | `commandes.mjs`, `commandes.css`, `commandes-reglages.mjs` | Habillage complet de l'espace 02 (`frises.html?espace=commandes`), repli isolé du menu, mesures, scénarios et réglages G6, G10 et G15 |
-| `servir.py` | Serveur statique local des ressources de la galerie |
+| `servir.py` | Serveur statique local des ressources de la galerie, avec revalidation systématique (`Cache-Control: no-cache`) |
 | `INVENTAIRE_MATRICES.md` | Inventaire et analyse de C6-O01 et C6-O02 |
 | `matrices.html`, `matrices.mjs`, `matrices.css` | Espace 05, interactions, préférences, modes de travail et mesures |
 | `matrices-rendus.mjs`, `matrices-dialogues.mjs` | Gabarits statiques des deux rendus et dialogues simulés |
 | `matrices-donnees.mjs`, `matrices-reglages.mjs` | Jeux fictifs évolutifs de référence et de charge, réglages et préférences |
-| `MATRICES.md`, `matrices.test.mjs`, `verifier-matrices.mjs` | Rapport, arbitrages, recette et banc de mesures Firefox |
+| `MATRICES.md`, `matrices.test.mjs`, `verifier-matrices.mjs` | Rapport, arbitrages, recette et banc de mesures Firefox (`--corrections`, `--mesures`) |
 
 ## Vérifications C6.2-A
 

@@ -6,11 +6,69 @@ du commit `74c72d0` avec leurs feuilles locales. **Proposition C6** permet
 d’essayer les réglages de présentation sur le même catalogue et les mêmes
 lignes fictives. Les deux rendus ont chacun leur état de travail.
 
-Réalisation avec Codex et ChatGPT (OpenAI). Le responsable a validé le style
-général, le mode étendu et le principe du redimensionnement et du compactage
-des colonnes. La recette humaine se poursuit après les premières corrections.
+Réalisation avec Codex et ChatGPT (OpenAI). Le responsable retient la
+proposition C6 comme référence définitive des matrices. C6.2-F est clôturé.
 [Inventaire de référence](INVENTAIRE_MATRICES.md) ·
-[Registre C6](../../audits/mission-05-c6/ARBITRAGES.md#c6-o01--hauteur-des-matrices)
+[Registre C6](../../audits/mission-05-c6/ARBITRAGES.md#décisions-sur-les-matrices)
+
+## Décision du 14 décembre 2026
+
+Le responsable retient la **proposition C6** de Codex (commit `884b43f`),
+avec les corrections O01 à O03. Elle devient la référence définitive des
+cinq matrices.
+
+Sont validés :
+- le style général et le mode étendu ;
+- les colonnes d’identification fixes ;
+- le masquage individuel et par groupe ;
+- le redimensionnement adaptatif et le compactage global ;
+- le panneau simplifié **Colonnes visibles** ;
+- les menus secondaires ;
+- les archives compactes avec détail consultable ;
+- les commandes adaptatives ;
+- les présentations mobiles de la proposition ;
+- les préférences indépendantes par matrice ;
+- l’extensibilité des catalogues et des domaines d’habilitations.
+
+Les **intitulés horizontaux** sont la présentation de référence. Les
+essais inclinés et verticaux restent consultables dans le comparateur,
+sans être retenus.
+
+**Contre-proposition non retenue.** Claude Code (Anthropic) a réalisé une
+révision ergonomique expérimentale :
+- cellules sur une ligne ;
+- rangée unique de commandes ;
+- menus par colonne ;
+- barre de sélection.
+
+Elle a été comparée dans la galerie, puis retirée. Le responsable ne la
+retient pas. Son ergonomie n’apporte pas assez au regard de celle, déjà
+satisfaisante, de la proposition, de la fréquence d’utilisation des
+matrices et du temps de conception. Aucune nouvelle recherche ergonomique
+n’est engagée.
+
+Cette validation porte sur la direction graphique et ergonomique des
+maquettes. Les vérifications suivantes restent à faire :
+- vérifications physiques et applicatives :
+  [VER-14](../../audits/mission-05-c6/ARBITRAGES.md#vérifications-restant-à-réaliser)
+  (formats et zoom) et VER-21 (tactile réel, zoom à 200 %, lecteurs
+  d’écran, activation réelle au clavier) ;
+- contrôles serveur, transactions et droits effectifs, lors de
+  l’intégration C6.3b.
+
+Apports techniques conservés lors de la consolidation :
+- **Cache du serveur** : `servir.py` envoie `Cache-Control: no-cache`.
+  Sans cette directive, Firefox pouvait réutiliser un module ES périmé
+  même après rechargement.
+- **Banc Firefox** : l’activation clavier fonctionne sans focus système
+  (voir [Vérifications techniques](#vérifications-techniques)). Le mode
+  `--mesures` mesure la proposition de façon ciblée.
+- **Défaut corrigé dans la maquette.** Le dialogue collectif nommait le
+  champ de fin `fin-collective`, alors que le contrôleur lit
+  `fin-collectif`. La fin de validité collective était donc ignorée dans
+  les deux rendus. L’application n’est pas concernée : son formulaire
+  collectif lit le champ `date_expiration` par son nom
+  (`qualifications_collectives.html`, `qualifications_collectives.js`).
 
 ## Point de sauvegarde intermédiaire
 
@@ -236,6 +294,34 @@ intégré était indisponible. Les plafonds et largeurs ci-dessus sont les
 comparaisons nominales vérifiables dans les sources, avec le repère
 historique de C6.2-A.
 
+**Mesures de la proposition retenue (14 décembre 2026).** Relevées avec
+Firefox headless (DPR 1), le catalogue de référence, le thème clair et
+les préférences par défaut. Le stockage est effacé avant chaque mesure.
+Commande : `verifier-matrices.mjs --mesures`.
+
+| 1 280 × 600 | Lignes entières | Hauteur des lignes | Colonnes métier entières | Lignes en mode étendu | Après compactage : lignes · colonnes |
+|---|---|---|---|---|---|
+| Fonctions | 7 | 40–72 px | 5 | 9 | 7 · 9 |
+| Qualifications | 3 | 77–101 px | 4 | 4 | 6 · 8 |
+| Profils attribués | 8 | 40–54 px | 5 | 9 | 8 · 10 |
+| Habilitations individuelles | 5 | 41–81 px | 4 | 6 | 8 · 8 |
+| Gestion des profils | 6 | 40–56 px | 5 | 8 | 6 · 11 |
+
+| Lignes entières | 1 366 × 768 | 1 024 × 768 | 320 × 568 | 390 × 844 |
+|---|---|---|---|---|
+| Fonctions | 11 | 11 | 3 | 8 |
+| Qualifications | 5 | 5 | 2 | 7 |
+| Profils attribués | 12 | 12 | 2 | 7 |
+| Habilitations individuelles | 8 | 8 | 2 | 6 |
+| Gestion des profils | 9 | 9 | 1 | 6 |
+
+- Sur PC, la grille commence à 164 px, et à 98 px en mode étendu.
+- Sur smartphone, elle commence à 249 px, et à 299 px en Gestion des
+  profils. Une colonne métier est visible en largeur par défaut.
+- Les catalogues de 100 colonnes donnent les mêmes lignes.
+- Aucun débordement horizontal de page, aucune erreur JavaScript et aucune
+  requête externe, dans les deux thèmes.
+
 ### Comparaison avant/après O01
 
 Le banc ciblé utilise la même matrice de qualifications à **1 280 × 600**
@@ -248,10 +334,16 @@ la hauteur utile du corps et les lignes entièrement visibles en mode
 normal puis en mode étendu. Le bouton d’archives utilise la hauteur de
 référence de la rangée, 40 px sur PC et 44 px en tactile.
 
-Le lancement du banc ciblé a été bloqué par le refus du socket local.
-Le nombre de lignes avant/après et les hauteurs de rangée restent à relever
-dans les deux modes. La commande `--corrections` ci-dessous restitue ces
-valeurs dans `archives1280x600`.
+Mesuré le 14 décembre 2026 avec la commande `--corrections` (valeurs
+dans `archives1280x600`) :
+
+| Mode | Ligne aux cinq archives, avant → après | Lignes entières, avant → après | Hauteur utile |
+|---|---|---|---|
+| Normal | 1 065 px → 101 px | 1 → 3 | 355 px |
+| Étendu | 1 065 px → 101 px | 1 → 4 | 424 px |
+
+Après O01, la ligne garde 101 px : c’est la hauteur des cellules de
+qualification sur plusieurs lignes, les archives ne l’allongent plus.
 
 ### Charge du catalogue
 
@@ -284,8 +376,30 @@ les deux commandes de recette navigateur.
 ```bash
 node docs/design/mission-05-c6/matrices.test.mjs
 node docs/design/mission-05-c6/verifier-matrices.mjs --corrections > /tmp/dispo-c62f-corrections.json
+node docs/design/mission-05-c6/verifier-matrices.mjs --mesures > /tmp/dispo-c62f-proposition.json
 node docs/design/mission-05-c6/verifier-matrices.mjs > /tmp/dispo-c62f-mesures.json
 ```
+
+**Clôture du 14 décembre 2026.**
+- **Tests JavaScript** : 12 réussis. Le dernier vérifie que l’action
+  collective lit les champs de dates qu’affiche son dialogue.
+- **`--corrections`** : réussi.
+- **`--mesures`** : réussi. Il couvre :
+  - cinq formats, les cinq matrices et deux catalogues ;
+  - les deux thèmes à 1 280 × 600 et 390 × 844 ;
+  - une action collective dont la fin de validité est reprise dans le
+    lot.
+- **Campagne complète** (sans option) : non relancée.
+- **Limite de l’émulation clavier.** Firefox headless sans affichage ne
+  donne jamais le focus système au document. La touche Entrée atteint
+  alors le bouton sans déclencher son activation native ;
+  `browsingContext.activate` et `focusmanager.testmode` n’y changent rien.
+  Le banc envoie toujours la touche réelle. Il n’émule l’activation, par
+  un clic sur l’élément focalisé, qu’en l’absence de focus, et consigne
+  chaque émulation dans `activationsEmulees`. Tab, Échap et les flèches
+  restent réels. L’activation réelle au clavier relève de VER-21.
+
+Le paragraphe ci-dessous conserve l’état antérieur.
 
 - **Exécuté et réussi.** Onze tests JavaScript de données, préférences et
   génération des gabarits. Ils couvrent les cinq matrices, les 30, 60 et

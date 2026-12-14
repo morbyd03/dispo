@@ -388,15 +388,50 @@ communs que les maquettes dupliquent.
 
 Le responsable valide le style général des matrices, le mode étendu et
 le principe du redimensionnement et du compactage des colonnes.
-La recette humaine de l’espace 05 se poursuit.
 
 | Réf. | Retour et correction dans la proposition C6 |
 |---|---|
-| C6.2-F-O01 | Les listes d’archives dans une cellule pouvaient étirer la ligne à faible largeur. La cellule présente une icône et un compteur. Elle ouvre le détail en lecture seule. La hauteur de la ligne et le nombre de lignes entières à 1 280 × 600, en normal et en étendu, restent à relever dans le navigateur. |
+| C6.2-F-O01 | Les listes d’archives dans une cellule pouvaient étirer la ligne à faible largeur. La cellule présente une icône et un compteur. Elle ouvre le détail en lecture seule. Mesure Firefox à 1 280 × 600 : la ligne aux cinq archives passe de 1 065 à 101 px ; on gagne 2 lignes entières en mode normal et 3 en mode étendu. |
 | C6.2-F-O02 | Le panneau **Colonnes visibles** couvre la visibilité seule. Les groupes repliables affichent un compteur et une case à trois états. Les choix sont immédiats et mémorisés. Le redimensionnement dispose de ses propres commandes dans les en-têtes. |
 | C6.2-F-O03 | Le menu « … » conserve son style. Il conserve le compactage et regroupe les trois choix de restauration sous **Rétablir l’affichage**. Le libellé **Colonnes visibles** est commun au menu et à la barre développée. |
 
 [Rapport et vérifications des corrections](../../design/mission-05-c6/MATRICES.md#premières-corrections-de-recette-humaine)
+
+## Décisions sur les matrices
+
+Le responsable retient la **proposition C6** de Codex (commit `884b43f`),
+avec les corrections C6.2-F-O01 à O03, comme référence définitive des
+cinq matrices. C6.2-F est clôturé.
+[Décision et mesures](../../design/mission-05-c6/MATRICES.md#décision-du-14-décembre-2026)
+
+Sont validés :
+- le style général et le mode étendu ;
+- les colonnes d’identification fixes ;
+- le masquage individuel et par groupe ;
+- le redimensionnement adaptatif et le compactage global ;
+- le panneau simplifié **Colonnes visibles** ;
+- les menus secondaires ;
+- les archives compactes avec détail consultable ;
+- les commandes adaptatives ;
+- les présentations mobiles de la proposition ;
+- les préférences indépendantes par matrice ;
+- l’extensibilité des catalogues et des domaines d’habilitations.
+
+Les **intitulés horizontaux** sont la présentation de référence des
+en-têtes.
+
+**Contre-proposition non retenue.** Une révision ergonomique de Claude
+Code (Anthropic) a été comparée à titre expérimental. Elle proposait des
+cellules sur une ligne, une rangée unique de commandes et des menus par
+colonne. Le responsable ne la retient pas. Son ergonomie n’apporte pas
+assez au regard de celle, déjà satisfaisante, de la proposition, de la
+fréquence d’utilisation des matrices et du temps de conception. Elle a été
+retirée de la galerie. Aucune nouvelle recherche ergonomique n’est
+engagée.
+
+Cette validation porte sur la direction graphique et ergonomique des
+maquettes. Les vérifications physiques et applicatives restent à faire :
+VER-14 et VER-21.
 
 ## État des arbitrages
 
@@ -462,6 +497,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-18 | Vérification humaine des destinations Jour et Semaine depuis le mois (C6-O03) | C6.4c | [C6-O03](#c6-o03--navigation-depuis-le-mois-sur-mobile) |
 | VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle | C6.4c | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |
 | VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : exigence d'intégration à examiner | C6.4, VER-11 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
+| VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. | C6.3b, C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
 
 ## Corrections et errata
 

@@ -95,7 +95,7 @@ export const matrices = {
     description: 'Comparer les mêmes données fictives et les mêmes parcours dans les cinq matrices. Les mesures se font dans les cadres à taille réelle.',
     variantes: [
         {id: 'actuel', titre: 'Application actuelle', statut: 'Reproduction statique · 74c72d0', page: 'matrices.html?style=actuel'},
-        {id: 'proposition', titre: 'Proposition C6', statut: 'Maquette interactive · à arbitrer', page: 'matrices.html?style=proposition'},
+        {id: 'proposition', titre: 'Proposition C6', statut: 'Maquette interactive · retenue (C6.2-F)', page: 'matrices.html?style=proposition'},
     ],
     reglages: {
         cle: 'matrices', phase: 'Mission 05 · C6.2-F', scenarioDefaut: 'qualifications', dimensionDefaut: '1280x600',
@@ -104,7 +104,8 @@ export const matrices = {
         lireValeurs: reglagesMatrices.lireValeurs, structure: reglagesMatrices.champsDonnees,
         restaurer: 'Rétablir les réglages de comparaison', restaure: 'Réglages de comparaison rétablis. Les réglages de colonnes restent propres à chaque matrice.',
         decisions: ['C6.2-F · identification fixe, redimensionnement, mode étendu et conservation du contexte acquis.',
-            'G9, G10, G11 administratif et G12 appliqués à la proposition. Les variantes des matrices restent à arbitrer.'],
+            'G9, G10, G11 administratif et G12 appliqués à la proposition.',
+            'C6.2-F clôturé · proposition C6 retenue avec les corrections O01 à O03 ; intitulés horizontaux de référence.'],
     },
 };
 

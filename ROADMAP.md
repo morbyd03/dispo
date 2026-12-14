@@ -238,7 +238,10 @@ validée et G7, G16 et G17 sont arbitrés. L’identité visuelle (emblème
 B08 préféré, logo facultatif du centre, cohérence favicon et icône PWA)
 est à cadrer en C6.2-G et C6.5, avant la v0.2. C6.2-E livre l’espace 04
 (composants administratifs) ; sa recette est validée et G9, G11 adapté
-et G12 sont arbitrés.
+et G12 sont arbitrés. C6.2-F livre l’espace 05 (matrices) et le clôture :
+la proposition C6 est retenue avec les corrections O01 à O03 ; les
+vérifications physiques et applicatives restent à réaliser (VER-14,
+VER-21).
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |

@@ -97,7 +97,7 @@ function collectif(definition, jeu) {
         ${definition.famille === 'terrain' ? `<label class="m-champ">Action<select id="action-collective">
             ${actions.filter(([id]) => jeu !== 'delegation' || id === 'attribution').map(([id, libelle]) => option(id, libelle)).join('')}</select></label>` : ''}
         ${definition.dates ? `<label class="m-champ">Début de validité<input type="date" id="debut-collectif"></label>
-            <label class="m-champ">Fin de validité<input type="date" id="fin-collective"></label>` : ''}</div>
+            <label class="m-champ">Fin de validité<input type="date" id="fin-collectif"></label>` : ''}</div>
         ${definition.dates ? '<label class="m-case"><input type="checkbox" id="effacer-dates"> Effacer les dates laissées vides lors d’une modification</label>' : ''}
         <div class="actions-interface-agents">${definition.famille === 'terrain'
         ? bouton('collectif-appliquer', 'Appliquer à la sélection', 'dispo-bouton-principal')

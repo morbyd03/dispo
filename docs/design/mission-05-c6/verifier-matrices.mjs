@@ -19,8 +19,10 @@ let socket;
 let contexte;
 let sequence = 0;
 const enCours = new Map(), erreurs = [], requetesExternes = [];
-const donnees = {formats: [], comparaison1280x600: [], charge: [], archives1280x600: []};
+const donnees = {formats: [], comparaison1280x600: [], charge: [], archives1280x600: [], activationsEmulees: []};
 const correctionsSeulement = process.argv.includes('--corrections');
+// --mesures : mesures ciblées de la proposition, pages autonomes, sans la campagne complète.
+const mesuresSeulement = process.argv.includes('--mesures');
 
 function commande(executable, argumentsCommande) {
     const enfant = spawn(executable, argumentsCommande, {stdio: ['ignore', 'pipe', 'pipe']});
@@ -82,6 +84,19 @@ const peinture = () => evaluer('new Promise(ok => requestAnimationFrame(() => re
 const changerReglage = (nom, valeurDuReglage) => valeur(`[data-reglage="${nom}"]`, valeurDuReglage, 'document', 'input');
 const touche = (selecteur, key) => evaluer(`${q(selecteur, prop)}.dispatchEvent(new (${cadre('proposition')}.contentWindow.KeyboardEvent)('keydown',
     {key:${JSON.stringify(key)}, bubbles:true, cancelable:true})); true`);
+
+// Firefox headless sans affichage ne donne jamais le focus système au document : Entrée parvient
+// au bouton (keydown) sans déclencher son activation native. La touche réelle est toujours envoyée ;
+// l'activation n'est émulée qu'en l'absence de focus, et chaque émulation est consignée.
+async function activerAuClavier(documentCible, etiquette) {
+    await bidi('input.performActions', {context: contexte, actions: [{type: 'key', id: 'recette', actions: [
+        {type: 'keyDown', value: '\uE007'}, {type: 'keyUp', value: '\uE007'},
+    ]}]});
+    await peinture();
+    if (await evaluer(`${documentCible}.hasFocus()`)) return;
+    donnees.activationsEmulees.push(etiquette);
+    await evaluer(`${documentCible}.activeElement.click(); true`);
+}
 
 async function mesurerContexte(famille, etiquette) {
     await peinture();
@@ -147,9 +162,8 @@ async function verifierCorrections() {
 
     const commandeArchives = '[data-action="archives"][data-ligne="00042"]';
     await evaluer(`${q(commandeArchives, prop)}.focus(); true`);
-    await bidi('input.performActions', {context: contexte, actions: [{type: 'key', id: 'recette', actions: [
-        {type: 'keyDown', value: '\uE007'}, {type: 'keyUp', value: '\uE007'},
-    ]}]});
+    assert.equal(await evaluer(`${prop}.activeElement === ${q(commandeArchives, prop)}`), true);
+    await activerAuClavier(prop, 'Archives 00042 · Entrée');
     await attendre(`${q('#m-dialogue', prop)}.open && ${q('#titre-dialogue', prop)}.textContent === 'Qualifications archivées'`);
     assert.equal(await evaluer(`${prop}.querySelectorAll('#m-dialogue .qualification-archivee').length`), 5);
     assert.match(await evaluer(`${q('#contenu-dialogue', prop)}.textContent`), /Lecture seule/);
@@ -318,6 +332,60 @@ async function verifierGalerie() {
     }
 }
 
+// Pages autonomes, stockage effacé avant chaque mesure.
+const pageMatrices = origine + '/docs/design/mission-05-c6/matrices.html';
+async function ouvrirMatrice(largeur, hauteur, parametres) {
+    await bidi('browsingContext.setViewport', {context: contexte, viewport: {width: largeur, height: hauteur}, devicePixelRatio: 1});
+    await bidi('browsingContext.navigate', {context: contexte, url: `${pageMatrices}?${parametres}`, wait: 'complete'});
+    await evaluer('localStorage.clear(); sessionStorage.clear(); true');
+    await bidi('browsingContext.navigate', {context: contexte, url: `${pageMatrices}?${parametres}&recette=1`, wait: 'complete'});
+    await attendre(`document.querySelector('#m-grille tbody tr') && !document.body.hidden`);
+    await peinture();
+}
+const mesurerGrille = async () => JSON.parse(await evaluer(`JSON.stringify((() => {
+    const g = document.querySelector('#m-grille'), r = g.getBoundingClientRect(), entete = g.querySelector('thead').getBoundingClientRect();
+    const haut = Math.max(r.top, entete.bottom), bas = Math.min(innerHeight, r.bottom);
+    const lignes = [...g.querySelectorAll('tbody tr[data-ligne]:not([data-creation])')];
+    const hauteurs = lignes.map((l) => Math.round(l.getBoundingClientRect().height));
+    const fixe = [...g.querySelectorAll('thead tr:last-child th[data-identification]')].reduce((t, e) => t + e.getBoundingClientRect().width, 0);
+    return {debut: Math.round(r.top), lignes: lignes.filter((l) => { const b = l.getBoundingClientRect(); return b.top >= haut - .5 && b.bottom <= bas + .5; }).length,
+        ligneMin: Math.min(...hauteurs), ligneMax: Math.max(...hauteurs),
+        colonnes: [...g.querySelectorAll('thead th.m-entete-metier')].filter((e) => { const b = e.getBoundingClientRect();
+            return b.width > 0 && b.left >= r.left + fixe - .5 && b.right <= r.right + .5; }).length,
+        debordement: document.documentElement.scrollWidth > innerWidth + 1};
+})())`));
+
+async function verifierMesures() {
+    donnees.mesures = [];
+    const tailles = [[1280, 600], [1366, 768], [1024, 768], [320, 568], [390, 844]];
+    const style = 'proposition';
+    for (const [largeur, hauteur] of tailles) for (const mode of Object.keys(scenarios))
+    for (const taille of ['reference', '100']) for (const theme of (largeur === 1280 || largeur === 390) && taille === 'reference' ? ['light', 'dark'] : ['light']) {
+        await ouvrirMatrice(largeur, hauteur, `scenario=${mode}&style=${style}&taille=${taille}&theme=${theme}`);
+        if (theme === 'dark') await evaluer(`document.documentElement.dataset.theme = 'dark'; true`);
+        const normal = await mesurerGrille();
+        await clic('[data-action="etendre"]');
+        await peinture();
+        const etendu = await mesurerGrille();
+        await clic('[data-action="etendre"]');
+        await clic('#m-options [data-action="compacter"]');
+        await peinture();
+        const compact = await mesurerGrille();
+        donnees.mesures.push({format: `${largeur}x${hauteur}`, mode, taille, theme, normal, etendu, compact});
+    }
+
+    // Action collective : la fin de validité saisie est reprise dans le lot.
+    await ouvrirMatrice(1280, 600, 'scenario=qualifications&style=proposition');
+    await evaluer(`[...document.querySelectorAll('tbody [data-action="selection"]')].slice(0, 2).forEach((c) => c.click()); true`);
+    await clic('[data-action="collectif"]');
+    await attendre(`document.querySelector('#m-dialogue').open && document.querySelector('#fin-collectif')`);
+    await valeur('#cible-collective', 'incendie');
+    await valeur('#action-collective', 'attribution');
+    await valeur('#fin-collectif', '2028-12-31');
+    await clic('[data-action="collectif-appliquer"]');
+    await attendre(`[...document.querySelectorAll('td[data-modifiee][data-col="incendie"]')].some((c) => c.textContent.includes('31/12/2028'))`);
+}
+
 try {
     serveur = commande('python3', [fileURLToPath(new URL('servir.py', import.meta.url)), '--port', String(port)]);
     await sortie(serveur, /http:\/\/127\.0\.0\.1:/);
@@ -351,6 +419,7 @@ try {
     await bidi('browsingContext.navigate', {context: contexte, url, wait: 'complete'});
     await attendreMode('qualifications');
     if (correctionsSeulement) await verifierCorrections();
+    else if (mesuresSeulement) await verifierMesures();
     else await verifierGalerie();
     assert.deepEqual(erreurs, []);
     assert.deepEqual(requetesExternes, []);
