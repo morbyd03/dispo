@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" role="img" aria-label="Icône diSPo masquable (C6.2-G)">
+  <!-- Plein cadre, sans coins arrondis : le système applique son propre masque.
+       Motif réduit à 80 % : il tient dans la zone de sécurité (cercle de 40 % du côté). -->
+  <rect width="48" height="48" fill="#c52e3e"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" transform="translate(24 24.5) scale(.8) translate(-24 -24.5)">
+    <path d="M24 8c5 4 9 5 14 6v10c0 8-6 13-14 17-8-4-14-9-14-17V14c5-1 9-2 14-6Z"/>
+    <path d="M15 25h5l3-7 4 12 3-5h3"/>
+  </g>
+</svg>

@@ -1,0 +1,169 @@
+/* Espace 06 · identité visuelle (C6.2-G). Les feuilles de l'application sont chargées
+   avant ce fichier (sauf pour B08). Règles communes : maquette uniquement ;
+   règles de la proposition C6 : préfixées par [data-variante="proposition"]. */
+html[data-variante="b08"] {
+    color-scheme: light;
+    --bg: #f4f5f7; --surface: #fff; --surface-alt: #f7f8fa; --border: #d6dae1; --text: #1d232b; --text-muted: #5b6573;
+    font: 15px/1.45 Inter, system-ui, sans-serif;
+}
+html[data-variante="b08"][data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #181c22; --surface: #252b34; --surface-alt: #21262e; --border: #3b4350; --text: #eef1f5; --text-muted: #a7b0bd;
+}
+html[data-variante="b08"] body { margin: 0; background: var(--bg); color: var(--text); }
+
+/* Contenu fictif de la coquille. */
+.c6-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--espace-4); }
+.c6-carte h2 { margin: 0 0 var(--espace-3); font-size: var(--taille-section, 1.125rem); }
+.c6-ligne-fictive { block-size: .625rem; margin: 0 0 var(--espace-2); border-radius: 99px; background: var(--surface-hover); }
+.c6-ligne-fictive:nth-child(odd) { inline-size: 72%; }
+.c6-note { color: var(--text-muted); font-size: var(--taille-secondaire); }
+
+/* Connexion : reprise du style en ligne de registration/base_compte.html. */
+body.c6-page-connexion { min-block-size: 100dvh; display: grid; place-items: center; margin: 0; padding: var(--espace-page); box-sizing: border-box; }
+.login-card { inline-size: 100%; max-inline-size: 26.25rem; min-inline-size: 0; overflow-wrap: anywhere; box-sizing: border-box; }
+.login-card h1, .subtitle, .login-aide { text-align: center; }
+.login-card .logo { display: block; inline-size: clamp(5rem, 24vw, 8rem); aspect-ratio: 1; object-fit: contain; margin: 0 auto var(--espace-4); }
+.login-card label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: var(--espace-2); min-block-size: var(--hauteur-controle); }
+.login-card form > button { inline-size: 100%; }
+.login-aide { margin-block-end: 0; }
+
+/* Planches (icônes et écran d'accueil). */
+body.c6-page-planche { margin: 0; background: var(--bg); }
+.c6-planche { max-inline-size: 72rem; margin: 0 auto; padding: var(--espace-page, 1.5rem); box-sizing: border-box; overflow-wrap: anywhere; }
+.c6-planche h1 { margin-block-start: 0; font-size: var(--taille-titre, 1.5rem); }
+.c6-planche h2 { margin: 0 0 var(--espace-2, .5rem); font-size: var(--taille-section, 1.125rem); }
+.c6-planche h3 { margin: 0 0 var(--espace-2, .5rem); font-size: var(--taille-secondaire, .875rem); color: var(--text-muted); }
+.c6-planche > section { margin-block: 0 var(--espace-5, 2rem); padding: var(--espace-4, 1rem); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.c6-rangee { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espace-4, 1rem); }
+.c6-planche figure { margin: 0; display: grid; justify-items: center; gap: var(--espace-1, .25rem); }
+.c6-planche figcaption { max-inline-size: 11rem; color: var(--text-muted); font-size: .75rem; text-align: center; }
+.c6-pixels canvas { image-rendering: pixelated; border: 1px dashed var(--border); background: repeating-conic-gradient(#0000 0 25%, #8881 0 50%) 0 0 / 16px 16px; }
+.c6-comparaison-pixels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--espace-4, 1rem); margin-block-end: var(--espace-4, 1rem); }
+.c6-reelles { padding: var(--espace-3, .75rem); border-radius: 8px; background: var(--surface-alt); }
+
+/* Barres d'onglets simulées : la barre du navigateur suit le système, pas le thème de diSPo. */
+.c6-onglets { display: grid; gap: var(--espace-3, .75rem); }
+.c6-navigateur { display: flex; gap: 2px; min-inline-size: 0; padding: 6px 6px 0; border-radius: 8px 8px 0 0; background: #dee1e6; color: #1f1f1f; font: 12px/1.2 system-ui, sans-serif; }
+.c6-navigateur[data-chrome="sombre"] { background: #1f2023; color: #e3e3e3; }
+.c6-onglet { display: flex; align-items: center; gap: 8px; min-inline-size: 0; inline-size: 15rem; max-inline-size: 50%; padding: 8px 10px; border-radius: 8px 8px 0 0; }
+.c6-onglet span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c6-onglet img { flex: none; }
+.c6-onglet-actif { background: #fff; }
+.c6-navigateur[data-chrome="sombre"] .c6-onglet-actif { background: #35363a; }
+.c6-favicon-absent { flex: none; inline-size: 16px; block-size: 16px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .55; box-sizing: border-box; }
+
+/* Icônes d'application et masques des systèmes. */
+.c6-icone-app img { display: block; }
+.c6-zone-cadre { position: relative; display: block; }
+.c6-zone-cadre::after { content: ''; position: absolute; inset: 10%; border: 1.5px dashed #fff; border-radius: 50%; }
+.c6-masque-cercle { border-radius: 50%; }
+.c6-masque-ecureuil { border-radius: 30%; }
+.c6-masque-goutte { border-radius: 50% 50% 50% 12%; }
+.c6-masque-ios { border-radius: 22.4%; }
+.c6-badges { align-items: center; }
+.c6-barre-etat { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: #f1f3f4; color: #202124; font: 600 13px/1 system-ui, sans-serif; }
+.c6-barre-sombre { background: #202124; color: #e8eaed; }
+.c6-badge { display: inline-block; inline-size: 18px; block-size: 18px; background: currentColor; mask: var(--badge) center / contain no-repeat; }
+
+/* Écrans d'accueil simulés. */
+.c6-telephones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espace-5, 2rem); }
+.c6-telephone { inline-size: min(100%, 20rem); }
+.c6-ecran-accueil { inline-size: 100%; aspect-ratio: 9 / 17; padding: 14px 14px 20px; box-sizing: border-box; border: 6px solid #111; border-radius: 34px;
+    background: linear-gradient(160deg, #cfd8e3, #f1ebe2); color: #111; }
+html[data-theme="dark"] .c6-ecran-accueil { background: linear-gradient(160deg, #1d2633, #3a2f34); color: #fff; }
+.c6-barre-etat-tel { display: flex; justify-content: space-between; align-items: center; margin-block-end: 22px; padding-inline: 8px; font: 600 12px/1 system-ui, sans-serif; }
+.c6-grille-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; margin: 0; padding: 0; list-style: none; }
+.c6-grille-apps li { display: grid; justify-items: center; gap: 5px; min-inline-size: 0; }
+.c6-app { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%; background: var(--fond, #888); color: #fff; }
+.c6-telephone[data-systeme="ios"] .c6-app { border-radius: 22.4%; }
+.c6-app .dispo-icone { inline-size: 26px; block-size: 26px; }
+.c6-app-generee { background: #5f6368; font: 600 24px/1 system-ui, sans-serif; }
+.c6-app-nom { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.2 system-ui, sans-serif; text-shadow: 0 1px 2px #0003; }
+.c6-telephone figcaption { margin-block-start: var(--espace-2, .5rem); }
+
+/* ---------------------------------------------------------------------------
+   Proposition C6.
+   G10 validé : liens de 13 px en gris secondaire, groupes en capitales de 10 px,
+   barre active de 3 px, en-tête PC de 64 px (repris d'admin.css). L'en-tête mobile
+   garde les 56 px de l'application : G10 porte sur la navigation PC. */
+@media (min-width: 801px) {
+    [data-variante="proposition"] .dispo-authentifie { --dispo-hauteur-entete: 4rem; }
+}
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien { color: var(--text-muted); font-size: .8125rem; font-weight: 560; }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien:hover { color: var(--text); }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien[aria-current] { color: var(--primary-text); font-weight: 720; box-shadow: none; }
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-groupe h2 {
+    margin: var(--espace-2) .625rem .375rem;
+    font-size: .625rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+[data-variante="proposition"] .dispo-sidebar .dispo-nav-lien[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 9px auto 9px 0;
+    inline-size: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+}
+
+/* Marque : emblème B08, logotype « diSPo » et nom du centre limité à deux lignes. */
+[data-variante="proposition"] .c6-marque { flex-wrap: wrap; row-gap: var(--espace-2); }
+[data-variante="proposition"] .c6-marque .dispo-marque-texte { flex: 1 1 0; }
+[data-variante="proposition"] .c6-marque strong { display: inline-flex; align-items: center; gap: .3125rem; font-size: 1.25rem; font-weight: 780; letter-spacing: -.04em; line-height: 1.1; }
+[data-variante="proposition"] .c6-marque small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    color: var(--text-muted);
+    font-size: .6875rem;
+    font-weight: 590;
+}
+[data-variante="proposition"] .c6-marque .c6-mini { flex: none; inline-size: 1rem; block-size: 1rem; }
+[data-variante="proposition"] .c6-repli { display: none; }
+
+/* Logos du centre : jamais déformés ; une pastille claire les protège en thème sombre,
+   car un logo fourni par le centre n'est pas conçu pour les deux thèmes. */
+[data-variante="proposition"] .c6-logo { display: block; flex: none; object-fit: contain; box-sizing: border-box; }
+[data-variante="proposition"][data-theme="dark"] .c6-logo { padding: 3px; border-radius: 8px; background: #fff; }
+[data-variante="proposition"] .c6-marque .c6-logo-carre { inline-size: 2.5rem; block-size: 2.5rem; }
+[data-variante="proposition"] .c6-marque .c6-logo-horizontal { flex-basis: 100%; inline-size: auto; max-inline-size: 100%; block-size: 2.75rem; object-position: left center; }
+
+/* G13 a : le logo du centre complète la marque au pied du menu développé. */
+[data-variante="proposition"] .c6-centre-pied { margin: 0 var(--espace-4); padding-block: var(--espace-3) var(--espace-1); border-block-start: 1px solid var(--border); }
+[data-variante="proposition"] .c6-centre-pied .c6-logo-carre { inline-size: 3rem; block-size: 3rem; }
+[data-variante="proposition"] .c6-centre-pied .c6-logo-horizontal { inline-size: 100%; block-size: 3rem; object-position: left center; }
+
+@media (min-width: 801px) {
+    [data-variante="proposition"][data-navigation-compacte="true"] .c6-centre-pied { display: none; }
+    [data-variante="proposition"][data-navigation-compacte="true"] .c6-marque { flex-wrap: nowrap; }
+    [data-variante="proposition"][data-navigation-compacte="true"] .c6-marque .c6-logo-horizontal { display: none; }
+    [data-variante="proposition"][data-navigation-compacte="true"] .c6-marque .c6-repli { display: block; }
+}
+
+/* En-tête mobile : une ligne pour diSPo, une ligne tronquée pour le centre. */
+@media (max-width: 800px) {
+    [data-variante="proposition"] .dispo-titre-mobile .c6-marque { flex-wrap: nowrap; min-inline-size: 0; }
+    [data-variante="proposition"] .dispo-titre-mobile .c6-marque :is(.c6-embleme, .c6-logo-carre) { inline-size: 2rem; block-size: 2rem; }
+    [data-variante="proposition"] .dispo-titre-mobile .c6-marque .c6-logo-horizontal { flex-basis: auto; block-size: 2rem; max-inline-size: 40%; }
+    [data-variante="proposition"] .dispo-titre-mobile .c6-marque strong { font-size: 1.0625rem; }
+    [data-variante="proposition"] .dispo-titre-mobile .c6-marque small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Connexion. */
+[data-variante="proposition"] .c6-identite-connexion { display: grid; justify-items: center; gap: var(--espace-2); margin-block-end: var(--espace-4); text-align: center; }
+[data-variante="proposition"] .c6-titre-connexion { margin: 0; }
+[data-variante="proposition"] .c6-logotype { display: inline-flex; align-items: center; gap: .625rem; font-size: 2rem; font-weight: 780; letter-spacing: -.045em; line-height: 1; }
+[data-variante="proposition"] .c6-titre-secondaire .c6-logotype { gap: .4375rem; font-size: 1.375rem; }
+[data-variante="proposition"] .c6-centre-connexion { display: grid; justify-items: center; gap: var(--espace-2); margin: 0; }
+[data-variante="proposition"] .c6-centre-connexion .dispo-centre { margin: 0; color: var(--text-muted); }
+[data-variante="proposition"] .c6-logo-complement { padding-block-start: var(--espace-3); }
+[data-variante="proposition"] .c6-logo-complement.c6-logo-carre { inline-size: 4rem; block-size: 4rem; }
+[data-variante="proposition"] .c6-logo-complement.c6-logo-horizontal { inline-size: min(100%, 15rem); block-size: 4rem; }
+[data-variante="proposition"] .c6-logo-connexion.c6-logo-carre { inline-size: 6rem; block-size: 6rem; }
+[data-variante="proposition"] .c6-logo-connexion.c6-logo-horizontal { inline-size: min(100%, 18rem); block-size: 5rem; }
+[data-variante="proposition"] .c6-identite-connexion > .c6-centre-connexion:not(:has(.c6-logo)) { margin-block-start: calc(-1 * var(--espace-1)); }

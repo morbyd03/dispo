@@ -129,7 +129,16 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    n’est pas retenue et a été retirée de la galerie. Les 12 tests
    JavaScript et les bancs Firefox `--corrections` et `--mesures` ont
    réussi. Les vérifications physiques et applicatives restent ouvertes
-   (VER-14, VER-21). C6.2-G attend une instruction du responsable.
+   (VER-14, VER-21). C6.2-G est clôturé :
+   [IDENTITE_VISUELLE.md](design/mission-05-c6/IDENTITE_VISUELLE.md).
+   G13 b et G14 b sont validés. `DISPO_NAME` n'est pas modifié avant
+   C6.5, et son devenir y est documenté. En-tête PC de 64 px, en-tête
+   mobile de 56 px. **C6.2 est clôturé.** Pour l'intégration (C6.3 à
+   C6.5), partir de la
+   [synthèse des décisions C6.2](design/mission-05-c6/SYNTHESE_C6_2.md)
+   et du registre, qui fait foi. Les observations et vérifications
+   ouvertes y restent suivies (dont VER-22). C6.3 attend une instruction
+   du responsable.
    Prévoir la revue à 100 % de zoom aux formats
    1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et
    1 280 × 600 (DPR 1). Suivre les modalités du registre pour soumettre

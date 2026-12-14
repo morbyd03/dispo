@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Logo fictif · Centre de démonstration">
+  <!-- Logo FICTIF de démonstration, sans rapport avec un centre réel. -->
+  <circle cx="48" cy="48" r="46" fill="#1f3a5f"/>
+  <circle cx="48" cy="48" r="39" fill="none" stroke="#e8b04b" stroke-width="3"/>
+  <path d="M48 20 66 31v18c0 12-8 20-18 25-10-5-18-13-18-25V31Z" fill="#e8b04b"/>
+  <text x="48" y="56" fill="#1f3a5f" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="800" text-anchor="middle">CD</text>
+</svg>

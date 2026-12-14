@@ -359,6 +359,10 @@ logo facultatif du centre ; identité propre de diSPo conservée même en
 présence du logo du centre ; cohérence entre PC, mobile, favicon et
 future icône PWA (G13).
 
+C6.2-G a présenté ces éléments dans l'espace 06 de la galerie. Les
+décisions figurent dans la section
+[Décisions sur l'identité visuelle](#décisions-sur-lidentité-visuelle).
+
 ## Décisions sur les composants administratifs
 
 Le responsable valide la recette humaine de C6.2-E. Les valeurs ci-dessous
@@ -433,6 +437,41 @@ Cette validation porte sur la direction graphique et ergonomique des
 maquettes. Les vérifications physiques et applicatives restent à faire :
 VER-14 et VER-21.
 
+## Décisions sur l'identité visuelle
+
+Le 14 décembre 2026, le responsable valide définitivement la proposition
+C6 de l'espace 06, avec les réglages ci-dessous. G13 et G14 sont clos.
+Ce sont les valeurs de référence de la galerie.
+[Comparaison, décision et orientation pour C6.5](../../design/mission-05-c6/IDENTITE_VISUELLE.md)
+
+| Réf. | Décision validée |
+|---|---|
+| G13 | Variante b : le logo du centre remplace l'emblème principal, accompagné de la mention « diSPo » et de son repère graphique (emblème de 16 px), comme dans la maquette. Sans logo personnalisé : emblème B08. Gamme : bouclier plein à 16 px, traits épaissis de 24 à 32 px, emblème B08 d'origine à partir de 40 px. Favicon et icônes PWA toujours diSPo, jamais le logo du centre. Logos personnalisés lisibles dans les deux thèmes. Nom complet du centre accessible lorsqu'il est tronqué. |
+| G14 | Variante b : graphie officielle « diSPo » fixe. `DISPO_NAME` n'intervient plus dans l'identité affichée. Le paramètre n'est ni supprimé ni modifié dans l'application à ce stade. Son devenir et la compatibilité des configurations existantes sont documentés pour C6.5. |
+
+**Références communes pour C6.3 et C6.5.**
+- En-tête PC de 64 px (G10) et en-tête mobile de 56 px.
+- Les propositions des espaces 04 et 05 de la galerie appliquent 64 px
+  aux deux formats. L'intégration suit cette distinction.
+- L'affichage facultatif du logo du centre dans la page Menu mobile est
+  prévu à l'intégration, sans nouvelle phase de maquettage.
+
+**Galerie.** La consultation de B08 depuis le comparateur ne modifie plus
+durablement les préférences locales de la galerie B08 originale.
+
+## Clôture de C6.2
+
+C6.2-G est clôturé, et avec lui l'ensemble de C6.2 (lots A à G), le
+14 décembre 2026. La
+[synthèse des décisions C6.2](../../design/mission-05-c6/SYNTHESE_C6_2.md)
+résume pour l'intégration les arbitrages consignés dans ce registre, qui
+fait foi.
+
+Restent ouverts :
+- les observations C6-O03, C6-O05, C6-O06 et C6.2-D-O01 ;
+- les vérifications VER-01 à VER-22 ;
+- les décisions DEC-02 à DEC-08.
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -452,11 +491,11 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G7 | Barre temporelle mobile | oui, avec essai tactile | validé (C6.2-D), barre sur deux lignes, vues en toutes lettres, liste ancrée, « Déclarer » flottant |
 | G8 | Légende | C6.2-C | validé, suppression complète dans toutes les vues PC et mobiles, sans substitut, libellés des créneaux conservés |
 | G9 | Taille du texte | oui | validé (C6.2-E), texte administratif 14 px, titres 20 / 16 px |
-| G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px |
+| G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px sur PC ; en-tête mobile de 56 px (C6.2-G) |
 | G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 ; composants administratifs (C6.2-E) : fond neutre et barre latérale foncée |
 | G12 | Bordures | oui (C6.2-E) | validé (C6.2-E), variante a, séparateurs fins, lignes d'au moins 40 px |
-| G13 | Identité : emblème, variantes, usages | oui | ouvert ; emblème à fournir puis valider (ORI-06) |
-| G14 | Graphie et `DISPO_NAME` | non | ouvert ; la graphie diSPo est retenue (ORI-05) |
+| G13 | Identité : emblème, variantes, usages | oui (C6.2-G) | validé (C6.2-G), variante b : logo du centre à la place de l'emblème avec mention diSPo ; emblème B08 et gamme 16 / 24-32 / 40 px ; favicon et icônes toujours diSPo |
+| G14 | Graphie et `DISPO_NAME` | oui (C6.2-G) | validé (C6.2-G), variante b : « diSPo » fixe, `DISPO_NAME` hors de l'identité affichée (devenir en C6.5) |
 | G15 | 1 024 px : repli de la barre latérale | oui | validé (C6.2-C), repli automatique sous 1 100 px et déploiement superposé au survol (350 ms) ; voir E-01 |
 | G16 | Créneaux mobiles | oui (avec G7) | validé (C6.2-D), retrait et arrondi de 4 px, bord à bord, piste de 24 h |
 | G17 | D-O07 : détection et saisie libre | oui (C6.2-D) | validé (C6.2-D), sélecteur à trois roues ; retrait de la saisie manuelle mobile conditionné à VER-17 |
@@ -498,6 +537,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle | C6.4c | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |
 | VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : exigence d'intégration à examiner | C6.4, VER-11 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
 | VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. | C6.3b, C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
+| VER-22 | Identité visuelle sur appareils et navigateurs réels : favicons (16, 32, SVG et ICO) dans plusieurs navigateurs, masques réels d'Android et d'iOS à l'installation, DPR 2 et 3, lisibilité des logos de centre réels dans les deux thèmes | C6.5, jalon PWA, C6.7 | [IDENTITE_VISUELLE](../../design/mission-05-c6/IDENTITE_VISUELLE.md#vérifications-réalisées-firefox-headless-dpr-1) |
 
 ## Corrections et errata
 

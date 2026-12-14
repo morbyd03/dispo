@@ -1,5 +1,6 @@
-import {calendriersMobiles, commandesPC, composantsAdministratifs, dimensions, echantillon, espaces, frisesPC, matrices, reference} from './catalogue.mjs';
+import {calendriersMobiles, commandesPC, composantsAdministratifs, dimensions, echantillon, espaces, frisesPC, identiteVisuelle, matrices, reference} from './catalogue.mjs';
 import {avisPossibles} from './frises-reglages.mjs';
+import {estPageB08, retablirB08} from './b08-apercu.mjs';
 import {champsDonnees, lirePreferences, modesCommandes, presentations, secondaires} from './matrices-reglages.mjs';
 import {lireCatalogue} from './matrices-donnees.mjs';
 
@@ -26,7 +27,7 @@ const libelleDimension = (id) => valeursDimensions.get(id)?.libelle ?? (id === '
 const formatLibre = {largeur: 1024, hauteur: 800};
 const contexteDimension = (id) => valeursDimensions.has(id) ? `${libelleDimension(id)} px CSS` : libelleDimension(id);
 // Comparatifs dotés de réglages : leur état est rangé sous leur clé (frises, commandes, mobiles).
-const reglables = [frisesPC, commandesPC, calendriersMobiles, composantsAdministratifs, matrices];
+const reglables = [frisesPC, commandesPC, calendriersMobiles, composantsAdministratifs, matrices, identiteVisuelle];
 const etatsMenu = ['reduit', 'deploye'];
 function defautReglages({reglages}) {
     return {scenario: reglages.scenarioDefaut, dimension: reglages.dimensionDefaut ?? '1280x800', valeurs: {...reglages.valeursReference}, avis: {},
@@ -476,7 +477,23 @@ function exporter() {
 }
 
 construireNavigation();
-for (const cadre of cadres.querySelectorAll('iframe')) cadre.addEventListener('load', () => transmettreReglages(cadre));
+// B08 originale : ses préférences locales, imposées le temps de son ouverture dans un cadre,
+// sont rétablies dès qu'elle les a lues, puis à chaque changement de cadre et à la fermeture.
+function synchroniserB08() {
+    const fenetres = [...cadres.querySelectorAll('iframe')].map((cadre) => cadre.contentWindow);
+    const redirectionEnCours = fenetres.some((fenetre) => {
+        try {
+            return !estPageB08(fenetre) && new URLSearchParams(fenetre.location.search).get('style') === 'b08' && fenetre.document.body?.hidden;
+        } catch { return false; }
+    });
+    if (!redirectionEnCours) retablirB08({conserver: fenetres.some(estPageB08)});
+}
+retablirB08();
+window.addEventListener('pagehide', () => retablirB08());
+for (const cadre of cadres.querySelectorAll('iframe')) cadre.addEventListener('load', () => {
+    transmettreReglages(cadre);
+    synchroniserB08();
+});
 saisir('atelier').hidden = false;
 champs.theme.disabled = false;
 ouvrirEspace();

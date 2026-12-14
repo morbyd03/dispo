@@ -5,6 +5,7 @@
 // Le même balisage sert au PC et au mobile : les feuilles de l'application gèrent le responsive.
 import {agents, centre, demande, etatsCompte, moi} from './admin-donnees.mjs';
 import {lireValeurs, pagesB08, scenarios} from './admin-reglages.mjs';
+import {ouvrirB08} from './b08-apercu.mjs';
 
 const parametres = new URLSearchParams(location.search);
 const variante = ['actuel', 'b08', 'proposition'].includes(parametres.get('style')) ? parametres.get('style') : 'actuel';
@@ -14,10 +15,9 @@ const app = '../../../app/planning/static/planning/';
 const racine = document.querySelector('#admin');
 const proposition = variante === 'proposition';
 
-// B08 : la galerie originale, sans modification ; seul son thème est aligné sur la galerie C6.
+// B08 : la galerie originale, sans modification ; seul son thème est aligné, le temps de l'ouverture.
 if (variante === 'b08') {
-    try { localStorage.setItem('dispo-sexies-b:theme', JSON.stringify(sombre ? 'sombre' : 'clair')); } catch { /* thème système */ }
-    location.replace(`../mission-04-sexies-b/index.html#${pagesB08[scenario]}`);
+    ouvrirB08({theme: sombre ? 'sombre' : 'clair'}, pagesB08[scenario]);
 }
 
 const icone = (nom) => `<svg class="dispo-icone" aria-hidden="true" focusable="false"><use href="${app}vendor/lucide/lucide.svg#${nom}"></use></svg>`;

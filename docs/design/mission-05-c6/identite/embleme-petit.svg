@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Emblème diSPo · version petites tailles (C6.2-G)">
+  <!-- Dérivé de mission-04-sexies-b/ressources/embleme.svg pour 16 à 32 px :
+       motif agrandi de 12 %, traits portés de 2 à 3,4 unités, tracé du pouls simplifié. -->
+  <rect width="48" height="48" rx="10" fill="#c52e3e"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" transform="translate(24 24.5) scale(1.12) translate(-24 -24.5)">
+    <path d="M24 8c5 4 9 5 14 6v10c0 8-6 13-14 17-8-4-14-9-14-17V14c5-1 9-2 14-6Z" stroke-width="3"/>
+    <path d="M15.5 25.5h4.5l3.5-7 4 11 3-4.5h2.5" stroke-width="3"/>
+  </g>
+</svg>

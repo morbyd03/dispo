@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80" role="img" aria-label="Logo fictif horizontal · Centre de démonstration">
+  <!-- Logo FICTIF de démonstration, proportions 15:4, sans rapport avec un centre réel. -->
+  <circle cx="40" cy="40" r="36" fill="#1f3a5f"/>
+  <path d="M40 16 55 25v15c0 10-7 17-15 21-8-4-15-11-15-21V25Z" fill="#e8b04b"/>
+  <text x="90" y="35" fill="#1f3a5f" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" textLength="196" lengthAdjust="spacingAndGlyphs">CENTRE DE SECOURS</text>
+  <text x="90" y="62" fill="#9a6b12" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" textLength="168" lengthAdjust="spacingAndGlyphs">de Démonstration</text>
+</svg>

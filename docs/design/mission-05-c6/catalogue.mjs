@@ -3,6 +3,7 @@ import * as reglagesFrises from './frises-reglages.mjs';
 import * as reglagesCommandes from './commandes-reglages.mjs';
 import * as reglagesMobiles from './mobiles-reglages.mjs';
 import * as reglagesAdmin from './admin-reglages.mjs';
+import * as reglagesIdentite from './identite-reglages.mjs';
 
 const referencesFrises = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11'];
 
@@ -109,13 +110,34 @@ export const matrices = {
     },
 };
 
+export const identiteVisuelle = {
+    id: 'identite-visuelle',
+    titre: 'Identités de diSPo et du centre',
+    description: 'Même instance fictive dans les rendus : nom et logo du centre réglables. Navigation PC et mobile, connexion, favicon, icônes PWA et écran d’accueil.',
+    variantes: [
+        {id: 'actuel', titre: 'Application actuelle', statut: 'Reproduction statique · ff849b7', page: 'identite.html?style=actuel'},
+        {id: 'proposition', titre: 'Proposition C6', statut: 'Retenue (C6.2-G) · G13 b et G14 b validés', page: 'identite.html?style=proposition'},
+        {id: 'b08', titre: 'B08', statut: 'Galerie B08 originale · emblème brut', page: 'identite.html?style=b08'},
+    ],
+    reglages: {
+        cle: 'identite', phase: 'Mission 05 · C6.2-G', scenarioDefaut: 'pc', dimensionDefaut: '1280x800', message: 'reglages-identite',
+        formats: reglagesIdentite.formats, tousLesRendus: true,
+        scenarios: reglagesIdentite.scenarios, arbitrages: reglagesIdentite.arbitrages, valeursReference: reglagesIdentite.valeursReference,
+        lireValeurs: reglagesIdentite.lireValeurs, structure: [],
+        restaurer: 'Rétablir les réglages validés', restaure: 'Réglages validés G13 et G14 rétablis, configuration fictive par défaut.',
+        decisions: ['C6.2-G clôturé · G13 b : logo du centre à la place de l’emblème avec la mention diSPo et son repère ; emblème B08 sans logo ; bouclier plein à 16 px, traits épaissis à 24-32 px, emblème B08 à partir de 40 px.',
+            'G14 b : graphie « diSPo » fixe ; DISPO_NAME n’intervient plus dans l’identité affichée. Favicon et icônes PWA toujours diSPo.',
+            'En-tête PC de 64 px, en-tête mobile de 56 px ; G10 et G15 appliqués.'],
+    },
+};
+
 export const espaces = [
     {id: 'frises-pc', titre: 'Frises et calendriers PC', description: 'Semaine en lecture et en édition, proportions et repères temporels.', references: referencesFrises, comparaison: frisesPC},
     {id: 'commandes', titre: 'Commandes et navigation', description: 'Commandes du calendrier, accès à « Déclarer », menu latéral et en-tête sur ordinateur.', references: ['G6', 'G8', 'G10', 'G15'], comparaison: commandesPC},
     {id: 'calendriers-mobiles', titre: 'Calendriers mobiles', description: 'Vues Jour, Semaine et Mois, menu « … », déclaration et sélecteur intégré Date / Heure / Minute.', references: ['G7', 'G8', 'G16', 'G17', 'C6-O03', 'C6-O04'], comparaison: calendriersMobiles},
     {id: 'administration', titre: 'Composants administratifs', description: 'Densité, typographie et composants communs aux écrans de gestion.', references: ['G9', 'G10', 'G11', 'G12', 'C6-O05', 'C6-O06'], comparaison: composantsAdministratifs},
     {id: 'matrices', titre: 'Matrices', description: 'Hauteur utile, identification des lignes et accès à la validation dans les cinq matrices.', references: ['C6-O01', 'C6-O02', 'G9', 'G10', 'G11', 'G12'], comparaison: matrices},
-    {id: 'identite', titre: 'Identité visuelle', description: 'Graphie, emplacements et usages des identités de diSPo et du centre.', references: ['G13', 'G14']},
+    {id: 'identite', titre: 'Identité visuelle', description: 'Graphie, emplacements et usages des identités de diSPo et du centre.', references: ['G13', 'G14'], comparaison: identiteVisuelle},
 ];
 
 export const dimensions = [[1440, 900], [1366, 768], [1280, 800], [1280, 720], [1280, 600], [1024, 800], [1024, 768],
@@ -146,6 +168,7 @@ export function reference(id, espace) {
     if (observations[id]) return {statut: 'Observation', lien: `${registre}#${observations[id]}`};
     if (['G7', 'G16', 'G17'].includes(id)) return {statut: 'Validé pour les calendriers mobiles', lien: `${registre}#décisions-sur-les-calendriers-mobiles`};
     if (id === 'G8') return {statut: 'Validé · légende supprimée', lien: `${registre}#décision-g8-pour-c62-c`};
+    if (['G13', 'G14'].includes(id)) return {statut: 'Validé pour l’identité visuelle', lien: `${registre}#décisions-sur-lidentité-visuelle`};
     if (['G6', 'G10', 'G15'].includes(id)) return {statut: 'Validé pour les commandes et la navigation PC', lien: `${registre}#décisions-sur-les-commandes-et-la-navigation-pc`};
     if (['administration', 'matrices'].includes(espace) && ['G9', 'G11', 'G12'].includes(id)) return {statut: 'Validé pour les composants administratifs', lien: `${registre}#décisions-sur-les-composants-administratifs`};
     if (espace === 'frises-pc' && referencesFrises.includes(id)) {

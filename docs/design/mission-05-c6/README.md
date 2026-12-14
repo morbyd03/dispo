@@ -18,13 +18,20 @@ adapté et G12.
 C6.2-F ajoute dans l'espace 05 les cinq matrices comparées, leurs
 réglages et leurs jeux de charge. Le responsable retient la proposition
 C6 ; C6.2-F est clôturé.
+C6.2-G ajoute dans l'espace 06 la comparaison des identités de diSPo et
+du centre (emblème B08, favicon, icônes PWA). Le responsable retient G13 b
+et G14 b, qui deviennent les valeurs de référence ; C6.2-G et l'ensemble
+de C6.2 sont clôturés. La [synthèse des décisions C6.2](SYNTHESE_C6_2.md)
+prépare l'intégration applicative.
 [Registre des arbitrages](../../audits/mission-05-c6/ARBITRAGES.md) ·
 [Comparaison des matrices C6.2-F](MATRICES.md) ·
 [Inventaire des matrices](INVENTAIRE_MATRICES.md) ·
 [Comparaison des frises PC et recette humaine](FRISES_PC.md) ·
 [Commandes et navigation PC](COMMANDES_NAVIGATION.md) ·
 [Calendriers mobiles](CALENDRIERS_MOBILES.md) ·
-[Composants administratifs](COMPOSANTS_ADMINISTRATIFS.md)
+[Composants administratifs](COMPOSANTS_ADMINISTRATIFS.md) ·
+[Identité visuelle](IDENTITE_VISUELLE.md) ·
+[Synthèse C6.2 pour l'intégration](SYNTHESE_C6_2.md)
 
 ## Ouvrir la galerie
 
@@ -54,7 +61,7 @@ La navigation ouvre six espaces avec un lien direct pour chacun.
 3. Calendriers mobiles.
 4. Composants administratifs.
 5. [Matrices](index.html#matrices) · les cinq matrices actuelles et la proposition C6, avec mesures et catalogues de charge.
-6. Identité visuelle.
+6. [Identité visuelle](index.html#identite) · emblème, logo du centre, connexion, favicon, icônes PWA et écran d'accueil.
 
 - **Dimensions.** « Largeur disponible » offre un aperçu fluide. Un
   format de référence donne à chaque iframe sa largeur et sa hauteur
@@ -87,7 +94,8 @@ et ses classes. Le cadre Application actuelle charge directement
 documents distincts isolent la cascade de chaque rendu et font évaluer
 les requêtes média à la largeur du cadre. La variante de démonstration
 ajoute un seul ajustement d'espacement à l'échantillon. La marque de la
-galerie est textuelle. Le nouvel emblème sera fourni par le responsable.
+galerie est textuelle. L'emblème B08 et ses déclinaisons sont étudiés
+dans l'espace 06 (G13 b et G14 b validés).
 [Source B08](../mission-04-sexies-b/galerie.css) ·
 [Source diSPo](../../../app/planning/static/planning/css/theme.css)
 
@@ -139,6 +147,9 @@ actuel vérifie le chargement des styles et l'isolation des cadres.
 | `matrices.html`, `matrices.mjs`, `matrices.css` | Espace 05, interactions, préférences, modes de travail et mesures |
 | `matrices-rendus.mjs`, `matrices-dialogues.mjs` | Gabarits statiques des deux rendus et dialogues simulés |
 | `matrices-donnees.mjs`, `matrices-reglages.mjs` | Jeux fictifs évolutifs de référence et de charge, réglages et préférences |
+| `identite.html`, `identite.mjs`, `identite.css`, `identite-reglages.mjs` | Espace 06 : marque, connexion, planche des icônes et écran d'accueil des trois rendus, configuration fictive de l'instance, réglages G13 et G14 |
+| `b08-apercu.mjs` | Ouverture de la galerie B08 originale depuis un cadre (espaces 03, 04 et 06) et rétablissement de ses préférences locales par le comparateur |
+| `identite/` | Emblèmes adaptés (16 px, 24 à 32 px), icône masquable, badge monochrome et logos de centre fictifs (`IDENTITE_VISUELLE.md`) |
 | `MATRICES.md`, `matrices.test.mjs`, `verifier-matrices.mjs` | Rapport, arbitrages, recette et banc de mesures Firefox (`--corrections`, `--mesures`) |
 
 ## Vérifications C6.2-A

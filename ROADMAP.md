@@ -241,7 +241,14 @@ est à cadrer en C6.2-G et C6.5, avant la v0.2. C6.2-E livre l’espace 04
 et G12 sont arbitrés. C6.2-F livre l’espace 05 (matrices) et le clôture :
 la proposition C6 est retenue avec les corrections O01 à O03 ; les
 vérifications physiques et applicatives restent à réaliser (VER-14,
-VER-21).
+VER-21). C6.2-G livre l’espace 06 (identité visuelle) ; G13 b (logo du
+centre à la place de l’emblème avec la mention diSPo, emblème B08 et gamme
+16 / 24-32 / 40 px, favicon et icônes toujours diSPo) et G14 b (« diSPo »
+fixe) sont validés. En-têtes de référence : 64 px sur PC, 56 px sur mobile.
+**C6.2 est clôturé** ; la reprise applicative s’appuie sur la
+[synthèse des décisions C6.2](docs/design/mission-05-c6/SYNTHESE_C6_2.md).
+Les observations et vérifications ouvertes restent suivies au registre
+(VER-22 pour l’identité).
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
 | Sous-lot | Objet |
@@ -323,15 +330,14 @@ habilitations, les compteurs, les notifications et la journalisation.
 [C6-O06](docs/audits/mission-05-c6/ARBITRAGES.md#c6-o06--demandes-administratives-individuelles)
 
 **Mutualisation des styles (C6.3).** Les maquettes dupliquent certains
-styles communs, dont la navigation G10 reprise dans les espaces 02 et 04.
+styles communs, dont la navigation G10 reprise dans les espaces 02, 04 et 06.
 C6.3 les mutualisera dans les feuilles communes de l’application au lieu
 de reproduire ces duplications.
 
 **Préparation des arbitrages.** Les rapports T01 à T04 servent de base
-aux maquettes comparatives. G1 à G5 et G11 sont validés pour les frises
-PC. G8 est validé pour le prochain lot C6.2-C. Les autres arbitrages
-restent ouverts. Le pilotage
-finalisera le cahier des charges après les arbitrages visuels.
+aux maquettes comparatives. Les arbitrages graphiques G1 à G17 sont
+tous validés au terme de C6.2 (registre, état des arbitrages). Le pilotage
+finalisera le cahier des charges après les arbitrages visuels (DEC-02).
 [Index de l’expertise C6.1](docs/audits/mission-05-c6/README.md) ·
 [Registre des arbitrages](docs/audits/mission-05-c6/ARBITRAGES.md) ·
 [Socle de la galerie comparative](docs/design/mission-05-c6/README.md)

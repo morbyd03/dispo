@@ -6,6 +6,7 @@ import {agents, aujourdhui, dateSelectionnee, decaler, ecartJours, formatHeure, 
     lundi, maintenant, semaineISO, statuts, utc} from './mobiles-donnees.mjs';
 import {contextes, destinationsVues, lireDestinations, lireValeurs, scenarios} from './mobiles-reglages.mjs';
 import {miniCalendrier, ouvrirSelecteur} from './selecteur-roues.mjs';
+import {ouvrirB08} from './b08-apercu.mjs';
 
 const parametres = new URLSearchParams(location.search);
 const variante = ['actuel', 'b08', 'proposition'].includes(parametres.get('style')) ? parametres.get('style') : 'actuel';
@@ -29,10 +30,9 @@ const centre = 'Centre de secours de Valmont';
 const agentCible = agents.find((item) => item.id === 'martin');
 const ancreScenario = contexte.transition ? '2026-10-25' : dateSelectionnee;
 
-// B08 : la galerie originale, sans modification ; seul son thème est aligné sur la galerie C6.
+// B08 : la galerie originale, sans modification ; seul son thème est aligné, le temps de l'ouverture.
 if (variante === 'b08') {
-    try { localStorage.setItem('dispo-sexies-b:theme', JSON.stringify(sombre ? 'sombre' : 'clair')); } catch { /* thème système */ }
-    location.replace('../mission-04-sexies-b/index.html#dispos');
+    ouvrirB08({theme: sombre ? 'sombre' : 'clair'}, 'dispos');
 }
 
 function charger(feuilles) {
