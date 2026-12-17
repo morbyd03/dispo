@@ -1,3 +1,8 @@
+.calendrier-personnel, .apercu-comparaisons {
+    --repere-heure-inexistante: var(--warning);
+    --repere-heure-repetee: var(--info);
+}
+
 .calendrier-personnel {
     display: grid;
     gap: var(--espace-3);
@@ -294,7 +299,7 @@
 }
 .frise-saut {
     background: repeating-linear-gradient(135deg, var(--warning-bg) 0 6px,
-        color-mix(in srgb, var(--warning-bg) 82%, var(--warning)) 6px 8px);
+        color-mix(in srgb, var(--warning-bg) 82%, var(--repere-heure-inexistante)) 6px 8px);
 }
 .frise-zone, .frise-segment {
     position: absolute;
@@ -306,13 +311,13 @@
 .frise-zone { inset-block: 0; }
 .frise-repetition {
     background: color-mix(in srgb, var(--info-bg) 78%, transparent);
-    border-inline: 1px dashed var(--info);
+    border-inline: 1px dashed var(--repere-heure-repetee);
 }
 .frise-repetition::after {
     content: "";
     position: absolute;
     inset: 50% 0 auto;
-    border-block-start: 1px dashed var(--info);
+    border-block-start: 1px dashed var(--repere-heure-repetee);
 }
 .frise-etat {
     position: relative;
@@ -339,7 +344,6 @@
     block-size: min(46%, 2.625rem);
     translate: 0 -50%;
 }
-.calendrier-semaine .frise-segment:is(:hover, :focus-visible) { outline-offset: -2px; }
 .frise-frontiere::after {
     content: "";
     position: absolute;
@@ -347,10 +351,15 @@
     inline-size: min(1px, 30%);
     background: color-mix(in srgb, var(--texte-statut) 42%, transparent);
 }
-.frise-segment:is(:hover, :focus-visible) {
+.frise-segment:hover:not(:focus-visible, [data-editeur-selectionne]) {
     z-index: 1;
-    outline: 2px solid var(--focus);
-    outline-offset: 0;
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+}
+.frise-segment:focus-visible {
+    z-index: 1;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 3px var(--surface);
 }
 .frise-texte {
     position: absolute;
@@ -666,3 +675,25 @@
 .calendrier-menu-mobile li { margin-block-end: var(--espace-2); }
 .calendrier-details-mobile:has(ul) .calendrier-details-vides { display: none; }
 .calendrier-menu-mobile > details > summary { cursor: pointer; font-weight: 600; }
+
+@media (forced-colors: active) {
+    .calendrier-personnel, .apercu-comparaisons {
+        --repere-heure-inexistante: CanvasText;
+        --repere-heure-repetee: CanvasText;
+    }
+    :where(.frise-segment, .mini-frise-segment):not(:focus-visible) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
+    .frise-segment[data-editeur-provisoire]:not(:focus-visible) { outline-style: dashed; }
+    :where(.frise-piste, .frise-mobile-piste, .frise-zone, .mini-frise-zone).frise-saut {
+        outline: 2px dotted var(--repere-heure-inexistante);
+        outline-offset: -2px;
+    }
+    .calendrier-mois-selection {
+        outline: 2px solid CanvasText;
+        outline-offset: -2px;
+    }
+    :is(.frise-date, .calendrier-bandeau a)[aria-current="date"],
+    .calendrier-mois-aujourdhui time { text-decoration: underline; }
+}

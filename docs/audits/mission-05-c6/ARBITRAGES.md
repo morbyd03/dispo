@@ -472,6 +472,16 @@ Restent ouverts :
 - les vérifications VER-01 à VER-22 ;
 - les décisions DEC-02 à DEC-08.
 
+## Recette C6.3a et observation reportée
+
+Le pilotage et le responsable valident techniquement C6.3a et affectent
+**C6.3a-O01** à **C6.4a**. L’observation est reproduite sur les glissières
+Début et Fin de l’éditeur hebdomadaire sous Firefox et Chromium avec
+l’image candidate C6.3a. Son antériorité est établie par analyse statique.
+L’essai sur l’ancienne image n’a pas été effectué. Le rapport de recette
+sert de référence pour le cadrage C6.4a.
+[Recette et suivi C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#c63a-o01--glissières-de-léditeur-hebdomadaire)
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -521,9 +531,9 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-03 | Rendu sombre de la piste teintée et des hachures | C6.2, C6.7 | T02 §9 ; T03 §7 |
 | VER-04 | Deux niveaux de l'heure répétée dans la hauteur de ligne retenue | C6.2, C6.4a | T02 §5 |
 | VER-05 | Hauteurs et rendus estimés marqués [H] dans T02 | C6.2 | T02 |
-| VER-06 | Zoom iOS au focus des champs et règle des 16 px | C6.3a | T02 §5 ; T03 I10 |
-| VER-07 | Contraste forcé | C6.3a, C6.7 | T03 I10 |
-| VER-08 | Contraste de 3:1 des bordures de champ et des contours de sélection et de focus | C6.3, C6.7 | T03 §4 |
+| VER-06 | Plancher de 16 px vérifié sur les champs mesurés en C6.3a. Lisibilité et clavier virtuel validés sur OnePlus 15. Le zoom au focus reste à vérifier sur iPhone physique. | C6.3a, suivi physique ouvert | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T02 §5 · T03 I10 |
+| VER-07 | Contraste forcé vérifié en émulation Chromium sur le périmètre C6.3a. Essai sous Windows réel et revue transversale à réaliser. | C6.3a, C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 I10 |
+| VER-08 | Seuil de 3:1 atteint sur les bordures de champ et les contours de sélection et de focus mesurés en C6.3a. Reprendre les mesures sur les composants modifiés et en recette transversale. | C6.3b, C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 §4 |
 | VER-09 | Styles présumés inutilisés (I9) avant tout retrait | facultatif | T03 §2 |
 | VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile | C6.7 | T01 A2 à A4 |
 | VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |

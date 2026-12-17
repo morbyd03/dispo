@@ -251,14 +251,20 @@ Les observations et vérifications ouvertes restent suivies au registre
 (VER-22 pour l’identité).
 [Ordre de reprise dans la passation](docs/PASSATION_CODEX.md#ordre-de-reprise-de-la-mission-05)
 
+**C6.3a est techniquement validé.** La recette couvre H01 à H08 sur PC
+sous Firefox et Chromium et les parcours essayés sur OnePlus 15 physique.
+Les contrôles sur iPhone et en contraste forcé sous Windows réel restent
+ouverts. C6.3a-O01 est affecté à C6.4a. Le prochain cadrage porte sur C6.3b.
+[Rapport C6.3a](docs/LIVRAISON_MISSION_05_C6_3A.md)
+
 | Sous-lot | Objet |
 |---|---|
 | C6.1 | Cadrage et consolidation |
 | C6.2 | Maquettes comparatives et arbitrages |
 | C6.3a | Variables graphiques et accessibilité |
-| C6.3b | Composants communs et interfaces administratives |
-| C6.4a | Frises PC |
-| C6.4b | Commandes et navigation PC |
+| C6.3b | Composants communs, interfaces administratives et navigation générale (G10, G15) |
+| C6.4a | Frises PC et traitement de C6.3a-O01 |
+| C6.4b | Commandes des calendriers PC et contrôle D3 |
 | C6.4c | Calendriers mobiles, mini-frises et aperçus |
 | C6.5 | Identité visuelle |
 | C6.6 | Corrections résiduelles et ergonomie tactile |

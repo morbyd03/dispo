@@ -59,7 +59,6 @@
     max-width: 100%;
     min-height: var(--hauteur-controle);
     padding: .35rem .5rem;
-    font: inherit;
     color: var(--text);
     background: var(--input-bg);
     border: 1px solid var(--bordure-controle);

@@ -36,10 +36,9 @@
     max-inline-size: 100%;
     resize: vertical;
     padding: .5rem;
-    font: inherit;
     color: var(--text);
     background: var(--input-bg);
-    border: 1px solid var(--border);
+    border: 1px solid var(--bordure-controle);
     border-radius: .4rem;
 }
 

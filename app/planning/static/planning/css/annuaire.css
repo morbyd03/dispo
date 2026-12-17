@@ -13,6 +13,11 @@
 .recherche-annuaire-champ { flex: 1 1 15rem; }
 .recherche-annuaire-champ input { width: 100%; }
 .recherche-annuaire :is(input[type="search"], select, .bouton-agents, summary) { min-height: 2.5rem; }
+@media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape), (pointer: coarse) {
+    .recherche-annuaire :is(input[type="search"], select, .bouton-agents, summary) {
+        min-height: max(44px, var(--cible-tactile));
+    }
+}
 .recherche-annuaire summary {
     padding: .5rem .65rem;
     color: var(--text);

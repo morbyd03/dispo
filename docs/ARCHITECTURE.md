@@ -85,6 +85,43 @@ restent des pages dédiées avec les formulaires de confirmation
 des vues existantes.
 [Inventaire et réutilisation en sexies D](LIVRAISON_MISSION_04_SEXIES_D.md)
 
+### Évolution Mission 05 · C6.3a
+
+Le socle reste en CSS natif. `planning/css/theme.css` définit le thème clair,
+sombre ou système et les primitives d’interface. `--contour-focus` réutilise
+`--focus` pour les éléments focalisés. `--bordure-controle` identifie les
+champs et `--border` sert aux séparateurs décoratifs. `--taille-champ` impose
+un plancher de 16 px aux champs de saisie, listes déroulantes et zones de
+texte jusqu’à 800 px, en paysage jusqu’à 950 × 540 et avec un pointeur
+grossier. Ces conditions couvrent la navigation mobile et les formats tactiles
+qui conservent une disposition PC. Les recherches et filtres de l’annuaire
+reprennent `--cible-tactile` (44 px à la taille racine usuelle).
+
+| Feuille | Rôle et consommateur |
+|---|---|
+| `composants.css` | `--selection-statut` dessine le trait persistant d’une tuile de D ou de l’éditeur. Le focus est un contour distinct. |
+| `calendrier_personnel.css` | `--repere-heure-inexistante` et `--repere-heure-repetee` alimentent les pistes, mini-frises et aperçus. Les contours pointillés du saut et la séparation en tirets des occurrences restent visibles en contraste forcé. |
+| `editeur_hebdomadaire.css` | `--selection-creneau`, `--repere-conflit` et `--repere-heure-courante` portent les repères affichés par l’éditeur. Le trait de sélection reste visible en même temps que le focus. |
+| Feuilles de parcours | Les corrections de focus, de bordures ou de contraste forcé sont placées auprès des contrôles ou repères concernés. Les gabarits continuent de fournir les libellés, états et détails horaires. |
+
+Les segments gardent les couleurs configurées au centre, via
+`--couleur-statut` et `--texte-statut`. Les cellules, créneaux, poignées et
+commandes temporelles gardent leurs propres contraintes de densité et
+d’interaction. Le déplacement animé des colonnes respecte
+`prefers-reduced-motion` dans `ordre_matrices.js`.
+Le réglage de mouvement laisse utilisables le défilement et le recalage
+fonctionnel des roues.
+
+Les dimensions validées sont consignées avec leur premier consommateur.
+C6.3b appliquera G9/G11/G12 aux composants administratifs et portera G10/G15
+dans la navigation générale, avec un en-tête de 64 px sur PC et de 56 px
+sur mobile plus la zone de sécurité. C6.4a portera les valeurs 52/42/5/4 px
+et la colonne de 100 px dans la frise PC, le cadre G11 et le fond non déclaré
+uni G2. C6.4b reprendra les commandes PC et vérifiera D3. Ce complément C6
+s’appuie sur le registre pour la consolidation DEC-02.
+[Arbitrages](audits/mission-05-c6/ARBITRAGES.md) ·
+[Synthèse C6.2](design/mission-05-c6/SYNTHESE_C6_2.md)
+
 ## Configuration
 
 Les référentiels et les futures règles de couverture

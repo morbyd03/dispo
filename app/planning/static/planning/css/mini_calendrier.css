@@ -82,3 +82,8 @@
 @media (max-width: 800px), (pointer: coarse) {
     .mini-calendrier td a { min-block-size: 2.5rem; }
 }
+
+@media (forced-colors: active) {
+    .mini-calendrier a[aria-current="date"] { text-decoration: overline; }
+    .mini-calendrier :is(a[data-selectionnee], button[aria-current]) { text-decoration: underline; }
+}

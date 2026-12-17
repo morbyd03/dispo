@@ -232,3 +232,8 @@
 .dispo-authentifie:has(.modal-overlay:not([hidden])) :is(
     .dispo-entete, .dispo-sidebar, .dispo-barre-mobile, .dispo-acces-contenu
 ) { visibility: hidden; }
+
+@media (forced-colors: active) {
+    :is(.dispo-nav-lien[aria-current], .dispo-onglets-referentiels .active) { text-decoration: underline; }
+    .dispo-indicateur { border: 1px solid CanvasText; }
+}

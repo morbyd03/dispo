@@ -79,6 +79,10 @@ autorisation explicite du responsable.
 
 Le responsable a décidé de différer tout push vers GitHub jusqu’à la v0.2.
 
+Un intervenant principal conserve la responsabilité d’un lot, du cadrage
+jusqu’à sa clôture. Les contre-expertises sont ponctuelles, indépendantes
+et menées en lecture seule.
+
 ### Ordre de reprise de la mission 05
 
 L’anticipation de la mission 06-A est annulée. La mission 06 reprendra
@@ -137,8 +141,7 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    C6.5), partir de la
    [synthèse des décisions C6.2](design/mission-05-c6/SYNTHESE_C6_2.md)
    et du registre, qui fait foi. Les observations et vérifications
-   ouvertes y restent suivies (dont VER-22). C6.3 attend une instruction
-   du responsable.
+   ouvertes y restent suivies (dont VER-22).
    Prévoir la revue à 100 % de zoom aux formats
    1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et
    1 280 × 600 (DPR 1). Suivre les modalités du registre pour soumettre
@@ -149,12 +152,23 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    [Commandes et navigation PC](design/mission-05-c6/COMMANDES_NAVIGATION.md) ·
    [Décision G8 pour C6.2-C](audits/mission-05-c6/ARBITRAGES.md#décision-g8-pour-c62-c) ·
    [Point de sauvegarde des matrices](design/mission-05-c6/MATRICES.md#point-de-sauvegarde-intermédiaire)
-3. Réaliser C6.3a à C6.7 selon le découpage retenu et les arbitrages
-   validés. C6.3b traite C6-O01 et C6-O02. Terminer la recette physique
-   du lot D après les corrections concernées.
+3. **C6.3a est techniquement validé.** H01 à H08 sont validés sur PC
+   sous Firefox et Chromium. Sur OnePlus 15 physique, la connexion, la
+   navigation, la lisibilité des champs, le clavier virtuel et le parcours
+   D essayé sont validés. La rotation n’a pas été confirmée. Restent ouverts
+   le zoom au focus sur iPhone et le contraste forcé sous Windows réel,
+   ainsi que les contrôles détaillés des lots concernés. C6.3a-O01 a été
+   reproduit sur les deux glissières et les deux navigateurs. Son traitement
+   relève de C6.4a.
+   [Rapport C6.3a et reprise](LIVRAISON_MISSION_05_C6_3A.md)
+4. Après validation du point de reprise, cadrer C6.3b. Il couvre les
+   composants communs et administratifs, C6-O01 et C6-O02 pour les
+   matrices, et G10/G15 pour la navigation générale. Les commandes PC et
+   D3 relèvent de C6.4b. Terminer la recette physique détaillée de D
+   après les corrections concernées.
    [Découpage C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
-4. Réaliser E, puis F, et clôturer la mission 05.
-5. Commencer la mission 06.
+5. Réaliser E, puis F, et clôturer la mission 05 après C6.
+6. Commencer la mission 06.
 
 La consolidation C6.1 du 13 décembre 2026 part du HEAD
 `19e09990d8e8e310d6d570ca2d5c5fe92eda3c36` sur

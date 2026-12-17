@@ -451,7 +451,7 @@
 
 [data-matrice-droits] .onglets-matrice { flex-wrap: wrap; }
 [data-matrice-droits][data-interactif] input[data-cle] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
-[data-matrice-droits] label:has(input[data-cle]:focus-visible) { outline: 2px solid var(--primary-text); }
+[data-matrice-droits] label:has(input[data-cle]:focus-visible) { outline: var(--contour-focus); }
 [data-matrice-droits] [data-creation] input:not([type="checkbox"]) { max-width: 100%; }
 
 .dispo-poignee-matrice {
@@ -503,4 +503,12 @@
     background: var(--focus);
     border-radius: 2px;
     box-shadow: 0 0 0 1px var(--surface);
+}
+
+@media (forced-colors: active) {
+    .onglets-matrice [aria-current="page"] { text-decoration: underline; }
+    .matrice-qualifications td.cellule-qualification:has([data-marqueur]:not([hidden])) {
+        outline: 1px dashed CanvasText;
+        outline-offset: -1px;
+    }
 }

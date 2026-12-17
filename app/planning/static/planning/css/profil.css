@@ -139,7 +139,7 @@
 }
 summary.demande-cible-entete { cursor: pointer; border-radius: .45rem; }
 summary.demande-cible-entete:hover { background: var(--surface-hover); }
-.demande-cible-entete:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.demande-cible-entete:focus-visible { outline-offset: -2px; }
 .demande-cible-commande { color: var(--link, var(--text)); font-weight: 600; }
 .demande-cible-commande, .demande-cible-reservee { justify-self: end; }
 .demande-cible-commande::after { content: " ▸"; }
@@ -181,7 +181,7 @@ details[open] > summary .demande-cible-commande::after { content: " ▾"; }
     background: var(--danger-bg);
 }
 .interface-agents .demande-actions-collectives button:not(:disabled):hover { background: var(--surface); }
-.interface-agents .demande-actions-collectives button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.interface-agents .demande-actions-collectives button:focus-visible { outline-offset: 3px; }
 .interface-agents .demande-actions-collectives button:disabled {
     color: var(--text-muted);
     background: var(--surface-alt);

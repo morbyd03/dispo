@@ -323,11 +323,11 @@
     }
     .frise-mobile-piste .frise-occurrence-1 { inset-inline-end: 50%; }
     .frise-mobile-piste .frise-occurrence-2 { inset-inline-start: 50%; }
-    .frise-mobile-piste .frise-repetition { border-inline: 0; border-block: 1px dashed var(--info); }
+    .frise-mobile-piste .frise-repetition { border-inline: 0; border-block: 1px dashed var(--repere-heure-repetee); }
     .frise-mobile-piste .frise-repetition::after {
         inset: 0 auto 0 50%;
         border: 0;
-        border-inline-start: 1px dashed var(--info);
+        border-inline-start: 1px dashed var(--repere-heure-repetee);
     }
     .frise-mobile-piste .frise-frontiere::after {
         inset: 0 0 auto;
@@ -337,12 +337,18 @@
     .calendrier-mobile-jour .frise-texte strong { font-size: 1rem; }
     .calendrier-mobile-jour .frise-texte span { font-size: var(--taille-secondaire); }
     .frise-mobile-piste button.frise-segment { border: 0; padding: 0; font: inherit; cursor: pointer; }
-    .frise-mobile-piste .frise-segment:is(:hover, :focus-visible) { outline-offset: -2px; }
     .frise-mobile-etat {
         display: block;
         text-align: center;
         color: var(--text-muted);
         padding-block-start: var(--espace-2);
+    }
+}
+
+@media (forced-colors: active) {
+    .calendrier-mobile-semaine .frise-mobile-active:not(.frise-saut) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
     }
 }
 

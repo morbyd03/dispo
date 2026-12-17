@@ -39,7 +39,7 @@
     justify-content: space-between;
     inline-size: 100%;
     background: var(--input-bg);
-    border-color: var(--input-border, var(--border));
+    border-color: var(--bordure-controle);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
 }
@@ -57,13 +57,13 @@
     margin-block-start: var(--espace-2);
 }
 .declaration-cadrans {
+    --ligne-roue: 2.75rem;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--espace-2);
     text-align: center;
 }
 .declaration-roue {
-    --ligne-roue: 2.75rem;
     block-size: calc(3 * var(--ligne-roue));
     overflow: auto;
     scroll-snap-type: y mandatory;
@@ -84,7 +84,6 @@
 .declaration-statut { position: relative; }
 .declaration-statut input { position: absolute; clip-path: inset(50%); }
 .declaration-statuts .dispo-tuile-statut { cursor: pointer; }
-.declaration-statut input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
 .declaration-statuts + p { margin-block-start: var(--espace-2); }
 .declaration-actions {
     display: flex;
@@ -104,6 +103,19 @@
     .declaration-supprimer { display: inline-flex; align-items: center; }
     .declaration-statut { flex: 0 0 calc((100% - .7rem) / 3); }
     .declaration-statuts .dispo-tuile-statut { block-size: 44px; inline-size: 100%; }
+}
+
+@media (forced-colors: active) {
+    .declaration-cadrans > div { position: relative; }
+    .declaration-cadrans > div::after {
+        content: "";
+        position: absolute;
+        inset-inline: 1px;
+        inset-block-end: var(--ligne-roue);
+        block-size: var(--ligne-roue);
+        border-block: 1px solid CanvasText;
+        pointer-events: none;
+    }
 }
 
 .dispo-dialogue.declaration-modale {

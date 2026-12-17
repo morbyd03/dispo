@@ -1,16 +1,21 @@
 .calendrier-espace-editeur { display: contents; }
+.calendrier-disposition-editeur {
+    --repere-conflit: var(--signal-attention);
+    --repere-heure-courante: var(--primary-text);
+    --selection-creneau: var(--signal-attention);
+}
 .editeur-actions, .editeur-declaration { display: none; }
 .editeur-vues-declaration { display: contents; }
 .editeur-hebdomadaire[hidden], .editeur-hebdomadaire [hidden] { display: none; }
 .calendrier-semaine[hidden] { display: none; }
 .frise-date [hidden] { display: none; }
-.frise-jour[data-editeur-conflit] .frise-date { box-shadow: inset 3px 0 var(--signal-attention); }
+.frise-jour[data-editeur-conflit] .frise-date { box-shadow: inset 3px 0 var(--repere-conflit); }
 .frise-heure-actuelle {
     position: absolute;
     inset-inline-start: var(--position-maintenant);
     inset-block: 0;
     z-index: 1;
-    border-inline-start: 2px solid var(--primary-text);
+    border-inline-start: 2px solid var(--repere-heure-courante);
     pointer-events: none;
 }
 .frise-heure-actuelle[data-occurrence="1"] { inset-block-end: 50%; }
@@ -61,7 +66,6 @@
         display: none;
     }
     .calendrier-semaine:has([data-editeur-choix-jour]:enabled) {
-        --contour-editeur: var(--signal-attention);
         --frise-date: 6.5rem;
     }
     .calendrier-semaine:has([data-editeur-choix-jour]:enabled) .frise-selectionnee {
@@ -204,17 +208,23 @@
 .editeur-poignee, .editeur-zone-deplacement { display: none; }
 .calendrier-semaine .frise-segment[data-editeur-selectionne] {
     z-index: 2;
-    outline: 2px solid var(--contour-editeur);
-    outline-offset: 1px;
     overflow: visible;
+}
+.calendrier-semaine .frise-segment[data-editeur-selectionne]::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--selection-creneau);
+    border-radius: 6px;
+    pointer-events: none;
 }
 .calendrier-semaine a.frise-segment[data-editeur-selectionne][aria-current] {
     background: var(--couleur-statut);
     color: var(--texte-statut);
 }
 .calendrier-semaine .frise-segment[data-editeur-selectionne]:focus-visible {
-    outline-color: var(--focus);
-    outline-offset: 2px;
+    outline-offset: 4px;
+    box-shadow: none;
 }
 .frise-segment[data-editeur-futur] .editeur-zone-deplacement {
     display: block;
@@ -307,4 +317,16 @@
     margin: 0;
     font-size: var(--taille-secondaire);
     color: var(--text-muted);
+}
+
+@media (forced-colors: active) {
+    .calendrier-disposition-editeur {
+        --repere-conflit: CanvasText;
+        --repere-heure-courante: CanvasText;
+        --selection-creneau: CanvasText;
+    }
+    .frise-jour[data-editeur-conflit] .frise-date {
+        outline: 1px dashed var(--repere-conflit);
+        outline-offset: -2px;
+    }
 }

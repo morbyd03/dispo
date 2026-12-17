@@ -68,6 +68,7 @@
     gap: .35rem;
 }
 :is(.editeur-choix-statut, .dispo-tuile-statut) {
+    position: relative;
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -85,4 +86,28 @@
     white-space: nowrap;
 }
 .editeur-choix-statut[aria-pressed="true"],
-.declaration-statut input:checked + .dispo-tuile-statut { outline: 2px solid var(--signal-attention); outline-offset: 1px; }
+.declaration-statut input:checked + .dispo-tuile-statut {
+    --selection-statut: var(--signal-attention);
+}
+.editeur-choix-statut[aria-pressed="true"]::after,
+.declaration-statut input:checked + .dispo-tuile-statut::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--selection-statut);
+    border-radius: calc(.3rem + 3px);
+    pointer-events: none;
+}
+.editeur-choix-statut:focus-visible,
+.declaration-statut input:focus-visible + .dispo-tuile-statut {
+    z-index: 1;
+    outline: var(--contour-focus);
+    outline-offset: 4px;
+}
+
+@media (forced-colors: active) {
+    :is(.editeur-choix-statut, .dispo-tuile-statut) { border-color: ButtonText; }
+    .editeur-choix-statut[aria-pressed="true"],
+    .declaration-statut input:checked + .dispo-tuile-statut { --selection-statut: CanvasText; }
+    .dispo-onglets [aria-current] { text-decoration: underline; }
+}

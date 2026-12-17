@@ -48,9 +48,10 @@
     --text: light-dark(#252b34, #eff2f7);
     --text-muted: light-dark(#566273, #b6c1d0);
     --border: light-dark(#dce1e8, #414b58);
-    --bordure-controle: light-dark(#818d9e, #8693a4);
+    --bordure-controle: light-dark(#788598, #8693a4);
     --focus: light-dark(#155daf, #9acdff);
     --focus-inverse: #9acdff;
+    --contour-focus: 2px solid var(--focus);
     --input-bg: var(--surface);
     --overlay: light-dark(#0009, #000b);
     --shadow: 0 1px 2px light-dark(#2026330a, #0002);
@@ -87,6 +88,17 @@
     :root { --hauteur-controle: max(44px, var(--cible-tactile)); }
 }
 
+@media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape), (pointer: coarse) {
+    :root { --taille-champ: max(16px, 1rem); }
+}
+
+@media (forced-colors: active) {
+    :root {
+        --bordure-controle: ButtonText;
+        --focus: Highlight;
+    }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; font-size: var(--taille-texte); }
@@ -99,7 +111,7 @@ body { margin: 0; font-size: var(--taille-texte); }
 :where(a) { color: var(--primary-text); text-underline-offset: .17em; }
 :where(button, input, select, textarea) { font: inherit; }
 :where(button, summary) { cursor: pointer; }
-:where(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+:where(:focus-visible) { outline: var(--contour-focus); outline-offset: 2px; }
 
 .dispo-icone {
     display: inline-block;
@@ -120,6 +132,7 @@ body { margin: 0; font-size: var(--taille-texte); }
 :where(input:not([type]), input:is([type="text"], [type="search"], [type="email"],
     [type="password"], [type="tel"], [type="number"], [type="url"], [type="date"],
     [type="time"], [type="datetime-local"], [type="file"]), select, textarea) {
+    font-size: var(--taille-champ, inherit);
     min-block-size: var(--hauteur-controle);
     min-inline-size: 0;
     max-inline-size: 100%;

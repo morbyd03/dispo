@@ -160,7 +160,7 @@
 }
 [data-qualification-active] label.fiche-choix-qualification:hover { color: var(--primary-text); }
 [data-qualification-active] label.fiche-choix-qualification:has(input:focus-visible) {
-    outline: 2px solid var(--primary-text);
+    outline: var(--contour-focus);
     outline-offset: 2px;
 }
 .barre-qualifications-fiche {
