@@ -171,7 +171,9 @@ dans les plages Arcep réservées à la fiction.
 
 ## Environnement de développement
 
-Le développement est effectué exclusivement sur AsthePC.
+Le développement est effectué sur AsthePC, poste de référence.
+Un autre poste suit la procédure de changement de poste de
+[CONTRIBUTING.md](CONTRIBUTING.md#branches-et-synchronisation).
 
 - Répertoire : ~/Projets/dispo
 - Projet Docker : dispo-local
@@ -288,6 +290,21 @@ Dépôt : https://github.com/morbyd03/dispo
 - Aucun force-push.
 - Aucune fusion automatique.
 - Respecter la licence AGPL-3.0.
+
+Méthode de branches et de synchronisation :
+[CONTRIBUTING.md](CONTRIBUTING.md#branches-et-synchronisation).
+
+- Travailler sur `developpement`, ou sur `fonctionnalite/<lot>` si le
+  chantier le justifie. `main` reçoit uniquement les versions stables.
+- Au début de chaque séance : `git status`, `git fetch origin`, puis
+  `git pull --ff-only` sur la branche de travail.
+- Committer aux points de stabilité validés. Proposer un push explicite
+  de la branche en fin de séance et avant un changement de poste.
+- Pousser uniquement une branche nommée, jamais `--all` ni `--mirror`,
+  ni une référence privée (`refs/sauvegardes/…`).
+- Pas de squash systématique : préserver la traçabilité des commits.
+- Développements parallèles : se coordonner avant de modifier le socle
+  commun ou d’ajouter une migration.
 
 Mentionner la collaboration de ChatGPT (OpenAI) et Codex
 dans la documentation et les descriptions de contribution.

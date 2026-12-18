@@ -19,12 +19,94 @@ Les propositions peuvent concerner :
 
 ## Développement
 
-Créer une branche dédiée à chaque évolution.
+Travailler sur `developpement`, ou sur une branche `fonctionnalite/<lot>`
+lorsque le chantier le justifie (voir ci-dessous).
 
 Privilégier les modifications ciblées et documentées.
 
 Ajouter des tests pour les nouvelles fonctionnalités
 et les corrections importantes.
+
+## Branches et synchronisation
+
+| Branche | Rôle |
+|---|---|
+| `main` | Versions officielles stables. Branche par défaut. |
+| `developpement` | Intégration courante. |
+| `fonctionnalite/<lot>` | Branche temporaire d’un chantier qui demande une isolation ou plusieurs séances. Conservée ensuite comme branche historique. |
+
+Règles :
+
+- Synchroniser au début de chaque séance.
+- Committer aux points de stabilité validés, en français.
+- Pousser régulièrement, notamment en fin de séance et avant un
+  changement de poste. Toujours pousser une branche nommée :
+  `git push origin <branche>`.
+- Intégrer un lot dans `developpement` après sa validation, et
+  `developpement` dans `main` à la publication d’une version.
+- Préserver la traçabilité : fusion ou avance rapide, sans squash
+  systématique.
+- Jamais de push forcé, de `push --all` ni de `push --mirror`. `main` et
+  `developpement` sont protégées contre le push forcé et la suppression.
+- Ne jamais envoyer de références privées, de données réelles, de
+  secrets, de sauvegardes ni de configuration locale (`.env`,
+  `docker-compose.override.yml`).
+- En cas de développements parallèles, se coordonner avant de modifier
+  le socle commun (thème, composants, gabarits et services partagés) ou
+  d’ajouter une migration. Après chaque intégration, vérifier
+  l’enchaînement des migrations avec `makemigrations --check`.
+
+### Première installation sur un autre poste
+
+```sh
+git clone https://github.com/morbyd03/dispo.git ~/Projets/dispo
+cd ~/Projets/dispo
+git switch developpement
+git config user.email <adresse noreply GitHub>
+cp .env.example .env
+```
+
+Compléter `.env` sur ce poste uniquement, puis suivre le
+[guide d’installation](docs/INSTALLATION.md) avec un administrateur fictif.
+
+### Reprise d’une branche existante
+
+```sh
+git status
+git fetch origin
+git switch <branche>
+git pull --ff-only
+```
+
+`git switch` crée la branche locale de suivi si elle n’existe que sur
+GitHub. Si `git pull --ff-only` échoue, les historiques ont divergé :
+s’arrêter et analyser, sans forcer.
+
+### Fin de séance et changement de poste
+
+1. `git status` : committer le point de stabilité atteint. Le travail
+   non commité et les fichiers non suivis restent sur le poste.
+2. `git push origin <branche>`.
+3. `git status -sb` ne doit plus signaler de commit en avance.
+
+### Données fictives
+
+Les bases de développement ne passent jamais par Git. Sur un nouveau
+poste, partir d’une base vide (installation), puis générer un jeu fictif
+reproductible avec `generer_disponibilites_fictives` dans un conteneur
+isolé. [Jeux fictifs B4](docs/LIVRAISON_MISSION_05_B4.md#générer-et-réutiliser-un-jeu)
+Une base fictive peut aussi être transférée par
+[sauvegarde et restauration](docs/SAUVEGARDES.md), sur un support privé.
+
+### Sauvegarde du code et des données
+
+- **Code** : Git et GitHub. Seuls les commits poussés sont sauvegardés ;
+  le travail non commité, les fichiers non suivis et les références
+  locales ne le sont pas.
+- **Données applicatives** : base SQLite et photos du volume Docker,
+  sauvegardées par `scripts/backup.sh` dans un dossier privé, jamais
+  dans le dépôt. La configuration locale se conserve de la même façon,
+  à part.
 
 ## Validation globale
 

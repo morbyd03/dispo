@@ -12,6 +12,27 @@
 Cette section prévaut sur les orientations historiques
 contradictoires présentes dans cette passation.
 
+### Synchronisation GitHub du 18 décembre 2026
+
+- `fonctionnalite/profils-agents` (avance rapide depuis `5a6e3b8`) et la
+  nouvelle branche `developpement` sont publiées sur `2743e16`. Aucun
+  push forcé, aucune référence privée envoyée ; l’ancien historique est
+  absent de GitHub.
+- `main` reste la branche par défaut, sur `9f4b882`. `fonctionnalite/pwa`
+  est inchangée. Les PR Dependabot ne sont pas traitées.
+- Ensemble de règles GitHub « Protection main et developpement » : push
+  forcé et suppression interdits, sans obligation de pull request ni de
+  revue.
+- CI « Tests Dispo » réussie sur les deux branches : 1 262 tests Django
+  dont 41 ignorés, 2 tests de sauvegarde fictive, 28 tests de
+  concurrence.
+- Méthode de travail :
+  [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
+
+**Point de reprise** : C6.4a, à partir de `developpement` à jour
+(`git pull --ff-only`). Une branche `fonctionnalite/<lot>` n’est créée
+que si le lot le justifie.
+
 ### Documents de référence
 
 - ROADMAP.md : périmètre et priorités de réalisation.
@@ -1287,7 +1308,7 @@ anciens états et objectifs.
 ## État du projet
 
 - Version en développement : v0.2.0.
-- Branche : fonctionnalite/profils-agents.
+- Branche d’intégration : developpement (depuis le 18 décembre 2026).
 - Dernière version stable : v0.1.0.
 - Objectif de mise en service réelle : dès que la v0.2.0 est fonctionnellement aboutie, sécurisée et validée. Aucune échéance calendaire impérative.
 - Les données actuellement utilisées sont des données de test.

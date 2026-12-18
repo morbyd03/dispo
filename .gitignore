@@ -47,5 +47,8 @@ compose.override.yaml
 .DS_Store
 Thumbs.db
 
+# Cahiers des charges de mission conservés localement
+/mission*.txt
+
 # Verrou de maintenance
 /.dispo-maintenance.lock
