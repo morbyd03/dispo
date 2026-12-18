@@ -19,6 +19,14 @@ export function etatFragment(fragment, reference) {
     return comparerInstantsUtc(fragment.debut, reference) < 0 ? "entame" : "futur";
 }
 
+export function annonceCurseurBorne(nom, position, minute, occurrence) {
+    const heure = afficherHeure(minute);
+    const detail = occurrence ? `${heure} · ${occurrence}ᵉ occurrence` : heure;
+    if (minute === position) return detail;
+    const borne = nom === "debut" ? "Borne de début" : "Borne de fin";
+    return `Curseur ${afficherHeure(position)} · ${borne} ${detail}`;
+}
+
 export async function ouvrirSemaine(configuration, dates, interaction, fetcher = fetch, signal) {
     const destination = new URL(configuration.ouverture, configuration.origine);
     destination.search = new URLSearchParams({profil_id: configuration.profil, lundi: configuration.lundi});
@@ -194,6 +202,7 @@ function monterEditeur(panneau) {
         !jourDistant(selection.jour) && !selectionHorsContexte() && !contexteSelectionPerime() &&
         selection.fragment && etatSelection(selection.fragment) !== "passe";
     const debutEditable = () => selectionEditable() && etatSelection(selection.fragment) === "futur";
+    const borneEditable = nom => nom === "debut" ? debutEditable() : selectionEditable();
     const conflitActif = () => [...joursActifs()].some(jourDistant);
     const peutEnregistrer = () => !bloque() && !horsLigne && !problemeSynchro && !conflitActif() &&
         historique?.precedent && !historique.attente && !saisie && !geste;
@@ -221,25 +230,29 @@ function monterEditeur(panneau) {
         return axes.get(selection.jour).repere(positionInstant(instantsSelection()[nom]));
     }
 
-    function afficherBorne(nom, modifiable) {
+    function afficherBorne(nom) {
         const {texte, curseur, occurrence, choix} = bornes[nom];
+        const modifiable = Boolean(borneEditable(nom));
+        const verrouillee = modifiable && historique.attente;
         const locale = saisie?.evaluation.bornes[nom];
         const originale = lireBorne(nom);
         const minute = locale?.minute ?? Math.floor(originale.minute);
-        const repetition = locale ? locale.occurrence : originale.occurrence;
+        const repetition = locale?.minute == null ? originale.occurrence : locale.occurrence;
         const heure = afficherHeure(minute);
         const valeur = locale?.texte ?? heure;
         if (texte.value !== valeur) texte.value = valeur;
-        texte.readOnly = !modifiable;
+        texte.readOnly = !modifiable || verrouillee;
         texte.setAttribute("aria-invalid", String(Boolean(locale?.erreur || saisie?.evaluation.incoherente)));
-        curseur.disabled = !modifiable;
+        for (const controle of [curseur, choix]) {
+            controle.disabled = !modifiable;
+            if (verrouillee) controle.setAttribute("aria-disabled", "true");
+            else controle.removeAttribute("aria-disabled");
+        }
         curseur.value = minute;
         occurrence.hidden = locale ? !locale.ambigue : !repetition;
-        choix.disabled = !modifiable;
         choix.value = repetition ?? "";
-        const heureCurseur = afficherHeure(curseur.valueAsNumber);
-        curseur.setAttribute("aria-valuetext", repetition && minute === curseur.valueAsNumber
-            ? `${heureCurseur} · ${repetition}ᵉ occurrence` : heureCurseur);
+        const annonce = annonceCurseurBorne(nom, curseur.valueAsNumber, minute, repetition);
+        if (curseur.getAttribute("aria-valuetext") !== annonce) curseur.setAttribute("aria-valuetext", annonce);
     }
 
     function signaler(message) {
@@ -319,7 +332,7 @@ function monterEditeur(panneau) {
     }
 
     function modifierBorne(nom, minute, occurrence, interaction) {
-        if (!selectionEditable() || historique.attente || nom === "debut" && !debutEditable()) return;
+        if (!borneEditable(nom) || historique.attente) return;
         actualiserSaisie(nom, afficherHeure(minute), occurrence);
         projeterSaisie(interaction);
     }
@@ -413,8 +426,8 @@ function monterEditeur(panneau) {
         ].filter(Boolean).join(" · ");
         champs.hidden = !fragment;
         if (fragment) {
-            afficherBorne("debut", toutFutur && editable && !historique.attente);
-            afficherBorne("fin", editable && !historique.attente);
+            afficherBorne("debut");
+            afficherBorne("fin");
             detailStatut.textContent = statut?.getAttribute("aria-label") ?? "Statut indisponible";
             for (const choix of statuts) {
                 choix.setAttribute("aria-pressed", String(choix === statut));
@@ -1288,7 +1301,25 @@ function monterEditeur(panneau) {
 
     for (const [nom, {texte, curseur, choix}] of Object.entries(bornes)) {
         let saisieHumaine = false;
-        const peutSaisir = () => selectionEditable() && !historique.attente && (nom !== "debut" || debutEditable());
+        const peutSaisir = () => borneEditable(nom) && !historique.attente;
+        const empecherModification = evenement => {
+            if (!peutSaisir()) evenement.preventDefault();
+        };
+        const saisieBloquee = () => {
+            if (peutSaisir()) return false;
+            if (!champs.hidden) afficherBorne(nom);
+            return true;
+        };
+        // aria-disabled préserve le focus. Bloquer les actions natives et
+        // rétablir la valeur affichée si le navigateur émet tout de même un événement.
+        for (const controle of [curseur, choix]) {
+            controle.addEventListener("pointerdown", empecherModification);
+            controle.addEventListener("click", empecherModification);
+            controle.addEventListener("keydown", evenement => {
+                if (evenement.key === "Tab" || evenement.key === "Escape" || evenement.ctrlKey || evenement.metaKey) return;
+                empecherModification(evenement);
+            });
+        }
         const appliquerTexte = evenement => {
             if (!peutSaisir() || !saisie?.valeurs[nom]) return;
             if (evenement.type === "blur" && (saisie.refusee ||
@@ -1314,17 +1345,17 @@ function monterEditeur(panneau) {
             actualiserSaisie(nom, texte.value, occurrence);
         });
         curseur.addEventListener("input", () => {
-            if (!peutSaisir()) return;
+            if (saisieBloquee()) return;
             const minute = curseur.valueAsNumber;
             const repetee = axes.get(selection.jour).candidats(minute).length > 1;
             const occurrence = repetee ? (saisie?.evaluation.bornes[nom] ?? lireBorne(nom)).occurrence : null;
             actualiserSaisie(nom, afficherHeure(minute), occurrence);
         });
         curseur.addEventListener("change", evenement => {
-            if (peutSaisir()) projeterSaisie(evenement.isTrusted);
+            if (!saisieBloquee()) projeterSaisie(evenement.isTrusted);
         });
         choix.addEventListener("change", evenement => {
-            if (!peutSaisir()) return;
+            if (saisieBloquee()) return;
             actualiserSaisie(nom, texte.value, Number(choix.value));
             projeterSaisie(evenement.isTrusted);
         });

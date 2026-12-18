@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-    cleFragment, comparerInstantsUtc, etatFragment, heureSurPiste, ouvrirSemaine,
+    annonceCurseurBorne, cleFragment, comparerInstantsUtc, etatFragment, heureSurPiste, ouvrirSemaine,
 } from "../static/planning/js/editeur_hebdomadaire.mjs";
 
 const configuration = {
@@ -42,6 +42,13 @@ test("la classification du fragment respecte les bornes exactes de la référenc
     assert.equal(etatFragment(portion, utc("52.000001")), "entame");
     assert.equal(etatFragment(portion, utc("52.000002")), "passe");
     assert.equal(etatFragment(portion, utc("53")), "passe");
+});
+
+test("l’annonce distingue le quart d’heure de la borne précise et identifie son occurrence", () => {
+    assert.equal(annonceCurseurBorne("debut", 675, 677), "Curseur 11:15 · Borne de début 11:17");
+    assert.equal(annonceCurseurBorne("fin", 135, 137, 2), "Curseur 02:15 · Borne de fin 02:17 · 2ᵉ occurrence");
+    assert.equal(annonceCurseurBorne("debut", 135, 135, 1), "02:15 · 1ᵉ occurrence");
+    assert.equal(annonceCurseurBorne("fin", 1440, 1440), "24:00");
 });
 
 test("l’ouverture accepte un fragment d’une microseconde et refuse des bornes égales ou inversées", async () => {

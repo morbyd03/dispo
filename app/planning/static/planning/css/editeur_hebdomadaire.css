@@ -162,10 +162,14 @@
     background: transparent;
     color: var(--accent);
 }
+.editeur-borne input[type="range"]:is(:disabled, [aria-disabled="true"]) {
+    color: var(--text-muted);
+}
+.editeur-borne [aria-disabled="true"] { cursor: default; }
 .editeur-borne input[type="range"]::-moz-range-track {
     block-size: .22rem;
     border-radius: .2rem;
-    background: var(--border);
+    background: var(--bordure-controle);
 }
 .editeur-borne input[type="range"]::-moz-range-progress {
     block-size: .22rem;
@@ -182,7 +186,7 @@
 .editeur-borne input[type="range"]::-webkit-slider-runnable-track {
     block-size: .22rem;
     border-radius: .2rem;
-    background: var(--border);
+    background: var(--bordure-controle);
 }
 .editeur-borne input[type="range"]::-webkit-slider-thumb {
     appearance: none;
@@ -320,6 +324,12 @@
 }
 
 @media (forced-colors: active) {
+    .editeur-borne input[type="range"] {
+        forced-color-adjust: none;
+        color: ButtonText;
+        --surface: Canvas;
+    }
+    .editeur-borne input[type="range"]:is(:disabled, [aria-disabled="true"]) { color: GrayText; }
     .calendrier-disposition-editeur {
         --repere-conflit: CanvasText;
         --repere-heure-courante: CanvasText;

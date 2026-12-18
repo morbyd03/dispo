@@ -22,17 +22,19 @@
             <div class="editeur-borne">
                 <label for="editeur-debut">Début</label>
                 <input id="editeur-debut" type="text" inputmode="numeric" aria-describedby="editeur-saisie-horaires editeur-erreur" readonly>
-                <input type="range" min="0" max="1440" step="15" disabled aria-label="Curseur de début" data-editeur-curseur="debut">
+                <input type="range" min="0" max="1440" step="15" disabled aria-label="Curseur de début"
+                       aria-describedby="editeur-saisie-horaires editeur-erreur" data-editeur-curseur="debut">
                 <label data-editeur-occurrence="debut" hidden>Occurrence du début
-                    <select aria-label="Occurrence du début"><option value="" disabled>Choisir</option><option value="1">Première</option><option value="2">Seconde</option></select>
+                    <select aria-label="Occurrence du début" aria-describedby="editeur-saisie-horaires editeur-erreur"><option value="" disabled>Choisir</option><option value="1">Première</option><option value="2">Seconde</option></select>
                 </label>
             </div>
             <div class="editeur-borne">
                 <label for="editeur-fin">Fin</label>
                 <input id="editeur-fin" type="text" inputmode="numeric" aria-describedby="editeur-saisie-horaires editeur-erreur" readonly>
-                <input type="range" min="0" max="1440" step="15" disabled aria-label="Curseur de fin" data-editeur-curseur="fin">
+                <input type="range" min="0" max="1440" step="15" disabled aria-label="Curseur de fin"
+                       aria-describedby="editeur-saisie-horaires editeur-erreur" data-editeur-curseur="fin">
                 <label data-editeur-occurrence="fin" hidden>Occurrence de la fin
-                    <select aria-label="Occurrence de la fin"><option value="" disabled>Choisir</option><option value="1">Première</option><option value="2">Seconde</option></select>
+                    <select aria-label="Occurrence de la fin" aria-describedby="editeur-saisie-horaires editeur-erreur"><option value="" disabled>Choisir</option><option value="1">Première</option><option value="2">Seconde</option></select>
                 </label>
             </div>
             <div class="editeur-statut">
