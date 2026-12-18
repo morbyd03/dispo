@@ -84,8 +84,8 @@ const signatureJour = (visible, cles) => JSON.stringify([visible, [...new Set(cl
 function actualiserNavigation(page, ancien, jour) {
     const liens = page.querySelectorAll(
         ".calendrier-vues a, [data-lien-vue], [data-retour-calendrier], [data-editeur-pas], " +
-        "[data-pas-periode], .calendrier-actions-secondaires a, .calendrier-declaration a, " +
-        ".calendrier-declaration-mobile a, .editeur-declaration a, a[data-editeur-fragment]",
+        "[data-pas-periode], .calendrier-actions-secondaires a, .calendrier-declaration-mobile a, " +
+        "a[data-editeur-fragment]",
     );
     for (const lien of liens) {
         const url = new URL(lien.href);
@@ -112,6 +112,9 @@ function monterEditeur(panneau) {
     const page = panneau.closest("#calendrier-page");
     const espace = panneau.closest(".calendrier-espace-editeur");
     const semaine = page.querySelector(".calendrier-semaine");
+    // G6 · la barre de commandes suit les bords de la carte, gouttière de défilement comprise.
+    new ResizeObserver(() => page.style.setProperty("--gouttiere-editeur", `${espace.offsetWidth - espace.clientWidth}px`))
+        .observe(espace);
     const mini = document.getElementById("mini-calendrier-personnel");
     const formatMobile = window.matchMedia(mobile);
     const cadres = new Map([...semaine.querySelectorAll("[data-editeur-jour]")].map(ligne => [ligne.dataset.editeurJour, {

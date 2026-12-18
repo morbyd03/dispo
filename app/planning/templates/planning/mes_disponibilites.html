@@ -52,9 +52,6 @@
                 {% if semaine_horizontale %}{% include "planning/_semaine_personnelle.html" %}{% endif %}
                 {% if frise_mobile %}{% include "planning/_frise_personnelle_mobile.html" %}{% endif %}
                 {% if mois_personnel %}{% include "planning/_mois_personnel.html" %}{% endif %}
-                {% if semaine_horizontale and url_declarer and not editeur_hebdomadaire %}
-                    <div class="calendrier-declaration">{% include "planning/_bouton_declarer_calendrier.html" %}</div>
-                {% endif %}
             </div>
             {% include "planning/composants/mini_calendrier.html" with identifiant="mini-calendrier-personnel" ancre=contexte.ancre debut_semaine=mini_debut_semaine aujourd_hui=aujourd_hui only %}
         </div>

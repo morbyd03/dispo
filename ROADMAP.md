@@ -270,10 +270,18 @@ catégorie ont été arbitrés en recette.
 et à l’éditeur hebdomadaire.
 G1 à G5, G11 et les deux niveaux de l’heure répétée (VER-04) ont été
 vérifiés. Le focus des glissières est corrigé et le contrôle avec un
-lecteur d’écran réel reste ouvert. Le commit de clôture et l’intégration
-dans `developpement` restent soumis à validation. Le prochain lot prévu
-est C6.4b.
+lecteur d’écran réel reste ouvert. C6.4a est intégré dans
+`developpement` (`1d9f0c9`).
 [Rapport C6.4a](docs/LIVRAISON_MISSION_05_C6_4A.md)
+
+**C6.4b est validé en recette humaine et consolidé techniquement** sur
+`fonctionnalite/c6-4b`. La barre de commandes PC unique (G6) sert la
+Semaine, en lecture et en édition, et le Mois. Elle comprend le bouton de
+période, « Copie dates » et « + Déclarer ». La légende PC est supprimée
+(G8). D3 (VER-01) et VER-16 sont vérifiés, et C6.4b-O01 est résolue. Le
+commit de clôture, sa publication et l’intégration dans `developpement`
+restent soumis à validation. Le prochain lot prévu est C6.4c.
+[Rapport C6.4b](docs/LIVRAISON_MISSION_05_C6_4B.md)
 
 | Sous-lot | Objet |
 |---|---|
@@ -282,7 +290,7 @@ est C6.4b.
 | C6.3a | Variables graphiques et accessibilité |
 | C6.3b | Composants communs, interfaces administratives et navigation générale (G10, G15) |
 | C6.4a | Frises PC communes et correction validée de C6.3a-O01 |
-| C6.4b | Commandes des calendriers PC et contrôle D3 |
+| C6.4b | Commandes des calendriers PC (G6, G8) et contrôle D3, validés |
 | C6.4c | Calendriers mobiles, mini-frises et aperçus |
 | C6.5 | Identité visuelle |
 | C6.6 | Corrections résiduelles et ergonomie tactile ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06) |

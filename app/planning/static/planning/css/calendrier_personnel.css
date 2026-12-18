@@ -73,25 +73,26 @@
 }
 
 .calendrier-outils .dispo-bouton { min-block-size: 2rem; }
-.calendrier-periode { min-inline-size: 0; }
-.calendrier-pas, .calendrier-vues { display: flex; gap: 2px; }
-.calendrier-vues { margin-inline-start: auto; }
-.calendrier-commandes-principales:has(> .calendrier-agent-actif) .calendrier-vues { margin-inline-start: 0; }
+.calendrier-periode { gap: 2px; min-inline-size: 0; }
+.calendrier-vues { display: flex; gap: 2px; }
 .calendrier-vues .calendrier-vue-jour { display: none; }
 .calendrier-vues [aria-current] { font-weight: 700; }
-.calendrier-periode-semaine {
-    display: grid;
-    align-content: center;
-    padding-inline: var(--espace-2);
-    text-align: center;
+.calendrier-pas-bouton { padding-inline: var(--espace-2); }
+.calendrier-periode .calendrier-aujourd-hui { margin-inline-start: var(--espace-1); }
+/* G6 · la période affichée est la commande d'accès à une date. */
+.calendrier-periode-bouton {
+    gap: var(--espace-2);
+    min-block-size: 2.625rem;
+    padding-block: 2px;
+    text-align: start;
+    background: var(--surface-alt);
     font-variant-numeric: tabular-nums;
-    line-height: 1.25;
 }
-.calendrier-periode-semaine strong { font-weight: 700; }
-.calendrier-periode-semaine span { color: var(--text-muted); font-size: var(--taille-secondaire); }
-.calendrier-date summary, .calendrier-legende-menu summary { list-style: none; }
-.calendrier-date summary::-webkit-details-marker,
-.calendrier-legende-menu summary::-webkit-details-marker { display: none; }
+.calendrier-periode-libelle { display: grid; line-height: 1.25; }
+.calendrier-periode-libelle strong { font-weight: 700; white-space: nowrap; }
+.calendrier-periode-libelle small { color: var(--text-muted); font-size: var(--taille-secondaire); font-weight: 500; }
+.calendrier-date summary { list-style: none; }
+.calendrier-date summary::-webkit-details-marker { display: none; }
 
 .calendrier-menu {
     position: absolute;
@@ -159,29 +160,10 @@
 .calendrier-combobox li[aria-selected="true"] { font-weight: 700; }
 .calendrier-retour-soi { white-space: nowrap; }
 
-.calendrier-commandes-secondaires {
-    justify-content: space-between;
-    font-size: var(--taille-secondaire);
-}
-.calendrier-commandes-secondaires:not(:has(.dispo-bouton:not([hidden]), .calendrier-legende)) { display: none; }
-.calendrier-actions-secondaires {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espace-2);
-    justify-content: end;
-    margin-inline-start: auto;
-}
-.calendrier-actions-secondaires .calendrier-mini-bouton-panneau { display: none; }
-.calendrier-legende {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--espace-2) var(--espace-3);
-    color: var(--text-muted);
-}
-.calendrier-legende-menu { position: relative; }
-.calendrier-legende-menu > summary.dispo-bouton { min-block-size: 1.5rem; padding: 0 var(--espace-2); }
-.calendrier-legende-menu .calendrier-menu { display: grid; gap: var(--espace-1); }
+/* G6 · « Copie dates » et « Déclarer » à droite de la barre, selon les droits. */
+.calendrier-actions-secondaires { justify-content: end; margin-inline-start: auto; }
+.calendrier-actions-secondaires .dispo-bouton { white-space: nowrap; }
+.calendrier-declarer { gap: var(--espace-1); }
 .frise-echantillon {
     display: inline-block;
     inline-size: .8rem;
@@ -192,8 +174,6 @@
     background-color: var(--couleur-statut, var(--surface));
 }
 .frise-echantillon.frise-vide { background: var(--surface-alt); }
-.calendrier-legende-statut strong { color: var(--text); font-weight: 650; }
-.calendrier-archive { color: var(--text-muted); font-size: .72rem; font-weight: 400; }
 
 .calendrier-avec-semaine {
     min-block-size: calc(100dvh - var(--dispo-hauteur-entete) - var(--dispo-hauteur-bandeau));
@@ -203,13 +183,6 @@
 .frise-passee { background: var(--surface-alt); }
 .frise-aujourdhui { background: color-mix(in srgb, var(--surface), var(--accent) 10%); }
 
-.calendrier-declaration {
-    position: sticky;
-    inset-block-end: 0;
-    display: flex;
-    justify-content: end;
-    pointer-events: none;
-}
 .calendrier-plus {
     inline-size: 2.75rem;
     block-size: 2.75rem;
@@ -224,7 +197,7 @@
 
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
     .calendrier-avec-semaine { min-block-size: 0; grid-template-rows: none; }
-    .calendrier-semaine, .calendrier-declaration { display: none; }
+    .calendrier-semaine { display: none; }
     .calendrier-vues { margin-inline-start: 0; }
     .calendrier-vues .calendrier-vue-jour { display: inline-flex; }
     .calendrier-cadre.calendrier-jour-mobile { display: contents; }
@@ -240,34 +213,44 @@
 }
 
 @media (min-width: 951px), (min-width: 801px) and (min-height: 541px) {
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) { gap: var(--espace-3); }
+    :is(.calendrier-avec-semaine, .calendrier-avec-mois) {
+        --ecart-calendrier: var(--espace-3);
+        gap: var(--ecart-calendrier);
+    }
     .calendrier-avec-mois .calendrier-disposition { --mini-calendrier-mode: ancre; }
-    .calendrier-avec-semaine .calendrier-contenu:has(> .calendrier-declaration) { grid-template-rows: 1fr auto; }
+    /* G6 · barre de commandes solidaire du haut de la carte, collante et repliée
+       sur plusieurs lignes plutôt que de chevaucher. */
     :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-outils {
         position: sticky;
-        grid-template-columns: minmax(0, 1fr) auto;
+        display: block;
         align-self: start;
         inset-block-start: calc(var(--dispo-hauteur-entete) + var(--dispo-hauteur-bandeau));
         z-index: 3;
-        background: var(--bg);
+        margin-block-end: calc(-1 * var(--ecart-calendrier));
+        padding: var(--espace-2) var(--espace-3);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-block-end: 0;
+        border-radius: var(--radius) var(--radius) 0 0;
     }
+    :is(.calendrier-avec-semaine, .calendrier-avec-mois) :is(.calendrier-semaine, .calendrier-mois) {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
+    /* C6.4b-O01 · l'en-tête collant du Mois garde son niveau dans la carte :
+       il ne recouvre plus les menus de la barre (sélecteur d'agents). */
+    .calendrier-avec-mois .calendrier-mois { isolation: isolate; }
     .calendrier-avec-mois .calendrier-outils:has(.calendrier-acces-date > .mini-calendrier:not([hidden])) {
         z-index: 4;
     }
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-commandes-secondaires { display: contents; }
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-commandes-principales { grid-area: 1 / 1; }
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-legende { grid-area: 2 / 1 / auto / -1; }
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-actions-secondaires { grid-area: 1 / 2; align-self: start; }
+    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-commandes-principales { gap: var(--espace-2) var(--espace-3); }
+    /* Hauteur commune : « Déclarer » garde sa place en lecture, en édition et en Mois. */
+    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-periode { min-block-size: 2.625rem; }
+    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-declaration-mois { display: none; }
     :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-outils .dispo-bouton:not(summary) { min-block-size: 2.25rem; }
     :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-outils .dispo-bouton:not(.dispo-bouton-principal) { border-color: var(--border); }
     :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-outils .dispo-bouton:is([aria-current], [aria-expanded="true"]) { border-color: var(--accent); }
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-pas { align-items: center; }
-    :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-vues { margin-inline-start: 0; }
     :is(.calendrier-avec-semaine, .calendrier-avec-mois) .calendrier-combobox input { inline-size: 12.5rem; min-block-size: 2.25rem; }
-}
-
-@media (max-height: 650px) {
-    .calendrier-declaration { position: static; }
 }
 
 .calendrier-personnel { container: calendrier-personnel / inline-size; }
@@ -282,8 +265,6 @@
 .calendrier-mini-bouton[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary-text); }
 
 @container calendrier-personnel (min-width: 65rem) {
-    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-acces-date:has(> .calendrier-mini-bouton:not([hidden])) { display: none; }
-    .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-actions-secondaires .calendrier-mini-bouton-panneau { display: inline-flex; }
     .calendrier-avec-semaine:not(:has(.calendrier-disposition-editeur)) .calendrier-disposition {
         --mini-calendrier-mode: panneau;
     }
@@ -300,6 +281,10 @@
 
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
     .calendrier-avec-semaine .calendrier-contenu { grid-template-rows: none; }
+    /* Le « + » flottant du Mois ne subsiste que sur mobile (G6). */
+    .calendrier-mois:has(.calendrier-declaration-mois) {
+        --hauteur-derniere-cellule: calc(2.75rem + 1.65rem + var(--hauteur-mini-frise) + var(--hauteur-reperes-mois) + 2 * var(--marge-cellule));
+    }
 }
 
 .calendrier-commande-mobile, .calendrier-options, .calendrier-options-navigation,
@@ -314,12 +299,6 @@
     min-block-size: 0;
     grid-template-rows: minmax(0, 1fr);
 }
-.calendrier-mois-periode {
-    align-self: center;
-    min-inline-size: 8rem;
-    padding-inline: var(--espace-2);
-    text-align: center;
-}
 .calendrier-mois {
     --largeur-semaine: 3rem;
     --hauteur-mini-frise: 22px;
@@ -333,9 +312,6 @@
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
     background: var(--surface);
-}
-.calendrier-mois:has(.calendrier-declaration-mois) {
-    --hauteur-derniere-cellule: calc(2.75rem + 1.65rem + var(--hauteur-mini-frise) + var(--hauteur-reperes-mois) + 2 * var(--marge-cellule));
 }
 .calendrier-mois-grille {
     display: grid;

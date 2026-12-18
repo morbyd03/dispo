@@ -89,8 +89,11 @@ class CalendrierPersonnelTests(TestCase):
         page = self.ouvrir(vue="semaine", **params)
         self.assertContains(page, 'data-editeur-hebdomadaire')
         self.assertContains(page, 'class="calendrier-disposition calendrier-disposition-editeur"')
-        self.assertContains(page, 'class="editeur-vues-declaration"')
-        self.assertContains(page, 'class="editeur-declaration"')
+        # G6 · « Copie dates » et « Déclarer » libellé dans la barre, édition comprise ; G8 · sans légende.
+        self.assertContains(page, 'calendrier-actions-secondaires')
+        self.assertContains(page, "Copie dates", count=1)
+        self.assertContains(page, 'class="dispo-bouton dispo-bouton-principal calendrier-declarer"', count=1)
+        self.assertNotContains(page, "calendrier-legende")
         self.assertContains(page, 'data-editeur-abandonner-saisie')
         self.assertContains(page, 'data-editeur-inserer')
         self.assertContains(page, f'data-preparation="{reverse("preparer_brouillon")}"')
@@ -104,7 +107,10 @@ class CalendrierPersonnelTests(TestCase):
         for vue in ("jour", "mois"):
             autre_vue = self.ouvrir(vue=vue, **params)
             self.assertNotContains(autre_vue, 'data-editeur-hebdomadaire')
-            self.assertNotContains(autre_vue, 'editeur-vues-declaration')
+            self.assertNotContains(autre_vue, "calendrier-legende")
+            if vue == "mois":
+                self.assertContains(autre_vue, "Copie dates", count=1)
+                self.assertContains(autre_vue, 'calendrier-declarer', count=1)
         self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
         self.assertNotContains(self.ouvrir(vue="semaine", agent=self.autre.pk, **params), 'data-editeur-hebdomadaire')
         self.assertNotContains(self.ouvrir(vue="semaine", agent=self.inactif.pk, **params), 'data-editeur-hebdomadaire')
@@ -353,7 +359,11 @@ class CalendrierPersonnelTests(TestCase):
         self.assertContains(page, 'data-aujourd-hui="2027-01-03"')
         self.assertContains(page, 'data-semaine="2026-12-28"')
         self.assertContains(page, 'id="mini-calendrier-personnel-secours"')
-        self.assertContains(page, 'id="mini-calendrier-personnel-panneau"')
+        self.assertNotContains(page, 'id="mini-calendrier-personnel-panneau"')
+        # G6 · la période affichée est l'accès à une date, avec ou sans JavaScript.
+        self.assertContains(page, 'class="dispo-bouton calendrier-mini-bouton calendrier-periode-bouton" id="mini-calendrier-personnel-bouton"')
+        self.assertContains(page, 'class="dispo-bouton calendrier-periode-bouton" title="Aller à une date"')
+        self.assertContains(page, "<small>Semaine 53 · 2026</small>", count=2)
         self.assertContains(page, 'aria-controls="mini-calendrier-personnel-choix-mois"')
         self.assertContains(page, 'aria-controls="mini-calendrier-personnel-choix-annee"')
         self.assertContains(page, 'class="mini-calendrier-annees" role="group"')

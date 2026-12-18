@@ -152,7 +152,8 @@ C6.3b applique G9/G11/G12 aux composants administratifs et G10/G15 à la
 navigation générale, avec un en-tête de 64 px sur PC et de 56 px sur mobile
 plus la zone de sécurité (voir ci-dessous). C6.4a intègre les valeurs
 52/42/5/4 px et la colonne de 100 px dans la frise PC, avec le cadre G11
-et le fond uni G2. C6.4b reprendra les commandes PC et vérifiera D3.
+et le fond uni G2. C6.4b intègre la barre de commandes PC (G6) et
+supprime la légende PC (G8).
 Ce complément C6 s’appuie sur le registre pour la consolidation DEC-02.
 [Arbitrages](audits/mission-05-c6/ARBITRAGES.md) ·
 [Synthèse C6.2](design/mission-05-c6/SYNTHESE_C6_2.md)
@@ -188,6 +189,28 @@ agent, les habilitations, la sélection et les actions seront celles du
 planning collectif. Les dimensions du calendrier personnel servent de
 référence et peuvent être adaptées aux contraintes de la vue collective.
 [Livraison C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
+
+### Évolution Mission 05 · C6.4b
+
+`_commandes_calendrier_personnel.html` porte la barre unique des
+calendriers PC. Elle sert la Semaine, en lecture et en édition, et le
+Mois. Ses éléments réutilisables :
+- `_periode_calendrier.html` : libellé de période commun au bouton du
+  mini-calendrier et à son repli sans JavaScript ;
+- `_bouton_declarer_calendrier.html` : variante `libelle` pour le bouton
+  « + Déclarer » de la barre. Le `+` rond reste celui du mobile ;
+- `.calendrier-actions-secondaires` : groupe des actions de droite. Le
+  brouillon de l’éditeur actualise les dates de ses liens et contrôle le
+  départ.
+
+Le bouton de période est la commande unique du mini-calendrier : menu
+ancré, ou panneau latéral en grand format.
+La barre est collante et solidaire de la carte. En édition, elle reprend
+la gouttière de défilement mesurée (`--gouttiere-editeur`). Les couches
+d’une carte qui ont leur propre `z-index` doivent rester isolées pour ne
+pas recouvrir les menus de la barre : la carte du Mois porte `isolation:
+isolate` (C6.4b-O01). Les commandes mobiles sont inchangées jusqu’à C6.4c.
+[Livraison C6.4b](LIVRAISON_MISSION_05_C6_4B.md)
 
 ### Évolution Mission 05 · C6.3b
 

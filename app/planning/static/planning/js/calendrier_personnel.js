@@ -90,7 +90,7 @@
     document.addEventListener("click", evenement => {
         if (!evenement.defaultPrevented && !evenement.metaKey && !evenement.ctrlKey &&
             !evenement.altKey && !evenement.shiftKey && evenement.target.closest(
-                ".calendrier-plus, a.frise-segment, [data-retour-calendrier], [data-editeur-classique]",
+                ".calendrier-plus, .calendrier-declarer, a.frise-segment, [data-retour-calendrier], [data-editeur-classique]",
             )) memoriserPosition();
         if (options.open && !options.contains(evenement.target)) options.open = false;
     });

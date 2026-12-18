@@ -72,11 +72,6 @@
             <a class="dispo-bouton" href="{{ url_declarer }}" data-editeur-declaration data-retour-calendrier data-formulaire-calendrier>
                 Déclarer avec le formulaire
             </a>
-            {% if url_copier %}
-            <a class="dispo-bouton" href="{{ url_copier }}" data-retour-calendrier>
-                {% include "planning/_icone.html" with nom="copy" only %} Copier une journée
-            </a>
-            {% endif %}
         </p>
     </section>
     <dialog class="dispo-dialogue" data-editeur-reprise aria-labelledby="titre-reprise-editeur">

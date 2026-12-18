@@ -578,6 +578,23 @@ Les commandes PC, la légende et D3 restent en C6.4b. Les adaptations
 mobiles et les autres observations conservent leurs affectations.
 [Rapport de livraison C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md)
 
+## Livraison C6.4b
+
+Le responsable valide définitivement la recette humaine de C6.4b, ainsi
+que les décisions de réalisation R-01 à R-03. **C6.4b-O01**
+(en-tête du Mois devant le menu du sélecteur d’agents, conflit
+d’empilement antérieur au lot) est corrigée et sa contre-recette
+validée. L’observation est clôturée. G6 et G8 sont intégrés dans
+les vues PC de la Semaine, en lecture et en édition, et du Mois : barre
+solidaire de la carte, bouton de période, « Aujourd’hui », « Copie
+dates » et « + Déclarer » à droite selon les droits. La légende PC est
+supprimée et le `+` flottant disparaît sur PC seulement. D3 (VER-01) est
+vérifié par mesure à 1 024 × 800 et 1 024 × 768. **R-01** : le bouton de
+période commande aussi le panneau latéral du mini-calendrier validé en
+C2-R06 et R09. Le mobile reste en
+C6.4c.
+[Rapport de livraison C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md)
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -622,7 +639,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 
 | Réf. | Vérification | Lot proposé | Rapport |
 |---|---|---|---|
-| VER-01 | Rendu à 1 024 × 800 avec panneau ouvert (D3) | C6.4b, C6.7 | T02 §6 ; T04 |
+| VER-01 | Rendu à 1 024 × 800 avec panneau ouvert (D3). Mesuré en C6.4b (Chromium) : semaine entière visible lors d’une sélection, panneau ouvert. Recette humaine C6.4b validée. Revue transversale en C6.7. | C6.4b, C6.7 | T02 §6 ; T04 ; [Recette C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#vérifications-ciblées) |
 | VER-02 | Barre mobile compactée à 320 px, gestes et cibles | C6.2, C6.4c | T02 §6 |
 | VER-03 | Rendu sombre de la piste teintée et des hachures | C6.2, C6.7 | T02 §9 ; T03 §7 |
 | VER-04 | Deux niveaux de l’heure répétée, 42 px par créneau sur une ligne de 104 px, vérifiés en lecture et en édition | C6.4a (fait) | [Recette C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#vérifications-ciblées-c64a-2-et-c64a-3) · T02 §5 |
@@ -633,11 +650,11 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-09 | Styles présumés inutilisés (I9) avant tout retrait | facultatif | T03 §2 |
 | VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile | C6.7 | T01 A2 à A4 |
 | VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
-| VER-12 | Suites complètes Django (deux configurations) et JavaScript. Réussies à la consolidation de C6.4a et à rejouer à la clôture de C6. | C6.7 | [Validation C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#validation-technique-finale) · T01 A13 |
+| VER-12 | Suites complètes Django (deux configurations) et JavaScript. Réussies aux consolidations de C6.4a et de C6.4b, à rejouer à la clôture de C6. | C6.7 | [Validation C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#validation-technique-finale) · [Validation C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#validation-technique-finale) · T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
 | VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (fait : mesures aux formats cités, recette humaine PC à 100 %), C6.7 | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
 | VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol. Contrôlé sur OnePlus 15 physique en C6.3b-3 (M05). | C6.3b (fait) | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
-| VER-16 | Ergonomie des retours à la ligne de la barre de commandes en gestion d'autrui | intégration applicative de G6 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
+| VER-16 | Ergonomie des retours à la ligne de la barre de commandes en gestion d'autrui. En C6.4b, les actions passent sur une seconde ligne, alignée à droite, dès 1 280 px avec le sélecteur, sans chevauchement. Rendu accepté en recette humaine C6.4b. | C6.4b (fait) | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) · [Recette C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#vérifications-ciblées) |
 | VER-17 | Recette physique Android et iPhone de G7 et G17 : inertie, précision, gestes, accessibilité (TalkBack, VoiceOver), absence de clavier virtuel, zones système en PWA installée | C6.4c, C6.7 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#à-vérifier-sur-android-et-iphone-réels) |
 | VER-18 | Vérification humaine des destinations Jour et Semaine depuis le mois (C6-O03) | C6.4c | [C6-O03](#c6-o03--navigation-depuis-le-mois-sur-mobile) |
 | VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle | C6.4c | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |

@@ -202,6 +202,8 @@ class SemainePersonnelleTests(TestCase):
         self.assertContains(page, "Consultation d’autrui")
         self.assertNotContains(page, 'role="combobox"')
         self.assertNotContains(page, 'class="dispo-bouton dispo-bouton-principal calendrier-plus"')
+        self.assertNotContains(page, "calendrier-declarer")
+        self.assertNotContains(page, "Copie dates")
         self.assertContains(page, 'class="frise-heure-actuelle"', count=1)
         self.assertNotContains(page, "data-editeur-maintenant")
         self.assertIsNone(page.context["semaine_horizontale"]["jours"][0]["segments"][0]["url"])

@@ -29,12 +29,15 @@ contradictoires présentes dans cette passation.
 - Méthode de travail :
   [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
 
-**Point de reprise** · La recette et les suites complètes de C6.4a sont
-validées. La branche
-`fonctionnalite/c6-4a` est à `36990c8`, dernier commit publié, avec la
-consolidation finale dans l’arbre de travail. La reprise porte sur la
-validation du commit de clôture et, séparément, de l’intégration dans
-`developpement`. C6.4b est le prochain lot prévu.
+**Point de reprise** · C6.4a est clôturé et intégré dans `developpement`
+(`1d9f0c9`). C6.4b (commandes et navigation PC, G6, G8, D3) est validé
+en recette humaine, contre-recette de C6.4b-O01 comprise, et consolidé
+techniquement sur `fonctionnalite/c6-4b`. Les suites complètes sont
+réussies. Le commit de clôture, sa publication et l’intégration dans
+`developpement` restent soumis à validation. Le prochain lot est C6.4c :
+calendriers mobiles, légende et commandes mobiles (G7, G8 mobile,
+« Copie dates » mobile, G16, G17, C6-O03, VER-17 à VER-20).
+[Journal C6.4b](LIVRAISON_MISSION_05_C6_4B.md) ·
 [Journal C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
 
 ### Documents de référence
@@ -215,9 +218,14 @@ présenter le planning collectif aux agents. La présentation V6 destinée
      commune est documentée pour la mission 06. C6.3a-O01 est résolue et
      le contrôle de l’annonce des glissières avec un lecteur d’écran
      réel reste ouvert (C52C-O02). Le contraste forcé sous Windows réel
-     reste suivi en C6.7. Le prochain lot, C6.4b, porte sur les commandes
-     PC et D3.
+     reste suivi en C6.7.
      [Rapport C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
+   - **C6.4b** est validé : barre de commandes PC unique (G6), légende PC
+     supprimée (G8), D3 et VER-16 vérifiés, C6.4b-O01 résolue. R-01 :
+     le bouton de période commande aussi le panneau latéral du
+     mini-calendrier. Le mobile (légende, « Copier une journée », `+`
+     flottant) reste en C6.4c.
+     [Rapport C6.4b](LIVRAISON_MISSION_05_C6_4B.md)
    - **C6.6** reçoit la mutualisation des cartes par catégorie entre les
      matrices, Mon profil et les fiches agents, ainsi que le traitement
      compact des demandes administratives (C6-O06). Obligatoires avant la

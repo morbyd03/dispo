@@ -1,0 +1,7 @@
+{% include "planning/_icone.html" with nom="calendar-days" only %}
+<span class="calendrier-lecteur">Aller à une date · </span>
+{% if semaine_horizontale %}
+<span class="calendrier-periode-libelle"><strong>{{ semaine_horizontale.jours.0.date|date:"j M"|lower }} – {{ semaine_horizontale.jours.6.date|date:"j M Y"|lower }}</strong><small>Semaine {{ semaine_iso }} · {{ annee_iso }}</small></span>
+{% else %}
+<span class="calendrier-periode-libelle"><strong>{{ contexte.ancre|date:"F Y"|capfirst }}</strong></span>
+{% endif %}

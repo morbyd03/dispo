@@ -32,9 +32,8 @@
         const bouton = document.getElementById(calendrier.id + "-bouton");
         const emplacement = calendrier.parentElement;
         const supportBouton = bouton.parentElement;
-        const boutonPanneau = document.getElementById(calendrier.id + "-panneau");
         const commandesMobiles = [...document.querySelectorAll(`[data-commande-mini="${calendrier.id}"]`)];
-        const commandes = [bouton, ...(boutonPanneau ? [boutonPanneau] : []), ...commandesMobiles];
+        const commandes = [bouton, ...commandesMobiles];
         const secoursMobiles = document.querySelectorAll(`[data-secours-mini="${calendrier.id}"]`);
         const secours = document.getElementById(calendrier.id + "-secours");
         const formulaire = secours?.querySelector("form");
@@ -216,11 +215,6 @@
         function ouvrir(visible) {
             calendrier.hidden = !visible;
             for (const commande of commandes) commande.setAttribute("aria-expanded", String(visible));
-            if (boutonPanneau) {
-                const libelle = visible ? "Replier le mini-calendrier" : "Ouvrir le mini-calendrier";
-                boutonPanneau.setAttribute("aria-label", libelle);
-                boutonPanneau.title = libelle;
-            }
             if (visible) positionnerSousBouton();
             else afficherVue("jours");
             if (saisie) calendrier.dispatchEvent(new CustomEvent("calendrier:visibilite", {detail: visible}));
@@ -236,8 +230,7 @@
             panneau = mode === "panneau";
             const conteneur = mode === "ancre" ? supportBouton : emplacement;
             if (calendrier.parentElement !== conteneur) conteneur.append(calendrier);
-            bouton.hidden = panneau && Boolean(boutonPanneau);
-            if (boutonPanneau) boutonPanneau.hidden = !panneau;
+            bouton.hidden = false;
             ouvrir(panneau && !replie);
         }
 

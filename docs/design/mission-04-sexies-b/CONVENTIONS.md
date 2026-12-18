@@ -160,12 +160,16 @@ Le Jour sélectionné est signalé dans le bandeau. En Semaine, la colonne
 sélectionnée reste repérable dans la frise. Le rendu reprend la palette
 P2 et les cibles tactiles B08. Les créneaux conservent leurs couleurs métier.
 Dans le mini-calendrier, le libellé combiné mois et année ouvre les
-mois, dont l’en-tête donne accès aux années. Sur PC, les onglets
-Semaine et Mois se placent près du sélecteur. Les flèches encadrent la
-période et les actions secondaires restent à droite. La légende est
-placée en dessous. La frise et le mini-calendrier s’alignent en haut.
-Le bouton Déclarer suit le bord droit de la frise principale au repli
-du panneau. Le quadrillage privilégie les repères de quatre heures et
+mois, dont l’en-tête donne accès aux années. Sur PC (G6, C6.4b), une
+barre unique, collante et solidaire du haut de la carte, sert la
+Semaine en lecture et en édition et le Mois : les flèches encadrent le
+bouton de période, qui donne accès à une date. « Aujourd’hui » suit la
+période. Viennent ensuite le contexte d’autrui et les onglets Semaine et
+Mois. « Copie dates » et « + Déclarer » sont à droite, selon les droits.
+La barre passe à la ligne plutôt que de chevaucher. Aucune légende
+n’est affichée (G8). Le bouton de période replie aussi le panneau
+latéral du mini-calendrier en grand format. La frise et le
+mini-calendrier s’alignent en haut. Le quadrillage privilégie les repères de quatre heures et
 atténue les subdivisions. Les créneaux restent centrés et leurs proportions
 sont conservées.
 
