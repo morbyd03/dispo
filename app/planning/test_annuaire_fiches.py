@@ -244,6 +244,38 @@ class AnnuaireFichesTests(TestCase):
         self.assertTrue(journal.details["modification_personnelle"])
         self.assertEqual(journal.auteur_id, self.ordinaire.utilisateur_id)
 
+    def test_crayon_propose_telephone_et_adresse_sans_second_formulaire(self):
+        adresse = reverse("changer_email_profil")
+        contexte = "?retour=recherche%3DRobin"
+        page = self.get(self.profil + contexte)
+        self.assertContains(page, "data-menu-secondaire", count=1)
+        self.assertContains(page, f'href="{adresse}{contexte}#compte-securite"', count=1)
+        self.assertContains(page, 'name="valeur"', count=1)
+        self.assertNotContains(page, "Identité et téléphone")
+        self.assertContains(self.get(adresse + contexte), 'name="securite-personnelle" open', count=1)
+
+        # La fiche d'un autre agent garde son crayon direct et n'ouvre aucun changement d'adresse.
+        self.client.force_login(self.gestionnaire.utilisateur)
+        autre = self.get(self.fiche)
+        self.assertContains(autre, 'aria-label="Modifier l’identité"', count=1)
+        self.assertNotContains(autre, "data-menu-secondaire")
+        self.assertNotContains(autre, adresse)
+        self.assertContains(self.get(self.profil), "Identité et téléphone", count=1)
+
+    def test_menu_annuaire_selon_les_habilitations(self):
+        ajouter, exporter = reverse("ajouter_agent"), reverse("export_agents")
+        entree = 'class="dispo-entree-menu" href="{}"'.format
+        page = self.get(self.annuaire)
+        self.assertContains(page, 'id="menu-annuaire" hidden')
+        self.assertNotContains(page, entree(ajouter))
+        self.assertNotContains(page, entree(exporter))
+        self.client.force_login(self.gestionnaire.utilisateur)
+        page = self.get(self.annuaire)
+        self.assertNotContains(page, 'id="menu-annuaire" hidden')
+        self.assertContains(page, entree(ajouter), count=1)
+        self.assertContains(page, entree(exporter), count=1)
+        self.assertContains(page, 'name="grade"', count=1)
+
     def test_crayon_unique_et_telephone_personnel_dans_identite(self):
         contexte = "?retour=recherche%3DRobin"
         consultation = self.get(self.profil + contexte)

@@ -11,7 +11,10 @@
 {% block title %}Demandes à traiter · {{ dispo_name }}{% endblock %}
 {% block content %}
 <main class="interface-agents profil-container demandes-administratives parcours-fiche">
-    <h1>Demandes à traiter</h1>
+    <header class="entete-interface-agents dispo-entete-liste">
+        <h1>Demandes à traiter</h1>
+        {% if not demande_selectionnee %}{% include "planning/composants/menu_secondaire.html" with identifiant="menu-demandes" libelle="Options des demandes" contenu="planning/_menu_demandes.html" classe_menu="dispo-menu-mobile" masque=True %}{% endif %}
+    </header>
     {% include "planning/_messages_profil.html" %}
     {% if erreur_decision %}<p class="profil-message dispo-ton-erreur" role="alert">{{ erreur_decision }}</p>{% endif %}
     {% if demande_selectionnee %}
@@ -19,13 +22,13 @@
     {% else %}
     <div>
         <form class="recherche-annuaire" method="get" action="{% url 'demandes_a_traiter' %}"
-              data-recherche-dynamique="resultats-demandes" data-champ-recherche="agent">
+              data-recherche-dynamique="resultats-demandes" data-champ-recherche="agent" data-menu-liste="menu-demandes">
             <div class="recherche-annuaire-champ">
                 <label class="texte-accessible" for="recherche-demandes">Rechercher un agent ou un élément</label>
                 <input id="recherche-demandes" type="search" name="agent" value="{{ agent_filtre }}"
                        placeholder="Rechercher un agent ou un élément" maxlength="150">
             </div>
-            <details class="recherche-annuaire-filtres" data-panneau-filtres>
+            <details class="recherche-annuaire-filtres" data-panneau-filtres data-panneau="filtres">
                 <summary>Filtres <span data-nombre-filtres></span></summary>
                 <div class="champs-interface-agents">
                     <label><span class="texte-accessible">Nature</span>
@@ -40,8 +43,10 @@
                     </label>
                 </div>
             </details>
+            <div data-criteres-actifs class="dispo-criteres dispo-criteres-mobile" aria-label="Filtres actifs" hidden></div>
             <a class="bouton-agents" href="{% url 'demandes_a_traiter' %}" data-reinitialiser>Réinitialiser</a>
             <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+            {% include "planning/composants/feuille_liste.html" %}
         </form>
         <p class="etat-recherche" data-etat-recherche role="status"></p>
     {% endif %}

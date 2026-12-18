@@ -1,0 +1,5 @@
+{# Commandes d'affichage communes aux cinq matrices, réservées au navigateur avec JavaScript. #}
+<button type="button" class="dispo-bouton commande-directe" data-commande="tri" data-affichage hidden>Tri <small data-tri-courant></small></button>
+<button type="button" class="dispo-bouton commande-directe" data-commande="colonnes" data-affichage hidden>Colonnes visibles</button>
+{% include "planning/composants/menu_secondaire.html" with identifiant="menu-matrice" libelle="Options de la matrice" contenu="planning/_menu_matrice.html" classe_menu="menu-matrice" masque=True %}
+<button type="button" class="dispo-bouton commande-presentation" data-commande="presentation" data-affichage aria-pressed="false" hidden>{% if type_matrice == "gestion" %}Par profil{% else %}Par agent{% endif %}</button>

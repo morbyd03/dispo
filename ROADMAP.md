@@ -254,8 +254,16 @@ Les observations et vérifications ouvertes restent suivies au registre
 **C6.3a est techniquement validé.** La recette couvre H01 à H08 sur PC
 sous Firefox et Chromium et les parcours essayés sur OnePlus 15 physique.
 Les contrôles sur iPhone et en contraste forcé sous Windows réel restent
-ouverts. C6.3a-O01 est affecté à C6.4a. Le prochain cadrage porte sur C6.3b.
+ouverts. C6.3a-O01 est affecté à C6.4a.
 [Rapport C6.3a](docs/LIVRAISON_MISSION_05_C6_3A.md)
+
+**C6.3b est clôturé** (recette finale validée le 18 décembre 2026). Navigation
+générale (G10, G15), composants administratifs (G9, G11, G12), menus « … »,
+annuaire mobile, crayon d’Identité (C6-O05) et matrices (C6-O01, C6-O02,
+C6.2-F-O01 à O03) sont intégrés. Les sous-étapes C6.3b-1 à C6.3b-6 sont
+validées ; l’affichage compact par défaut et la vue par ligne en cartes par
+catégorie ont été arbitrés en recette. Le prochain lot est C6.4a.
+[Rapport C6.3b](docs/LIVRAISON_MISSION_05_C6_3B.md)
 
 | Sous-lot | Objet |
 |---|---|
@@ -267,7 +275,7 @@ ouverts. C6.3a-O01 est affecté à C6.4a. Le prochain cadrage porte sur C6.3b.
 | C6.4b | Commandes des calendriers PC et contrôle D3 |
 | C6.4c | Calendriers mobiles, mini-frises et aperçus |
 | C6.5 | Identité visuelle |
-| C6.6 | Corrections résiduelles et ergonomie tactile |
+| C6.6 | Corrections résiduelles et ergonomie tactile ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06) |
 | C6.7 | Consolidation et recette |
 
 **Identité visuelle.** Examiner avec le responsable le nouvel emblème
@@ -306,8 +314,8 @@ smartphone physique. [Suivi du lot D](docs/LIVRAISON_MISSION_05_D.md#observation
 
 **Matrices.** Comparer en C6.2, pour les cinq matrices, les
 variantes de hauteur et de défilement (C6-O01) et de réglage des colonnes
-d’identification (C6-O02). Les deux observations relèvent de C6.3b pour
-leur développement. Prévoir des revues de maquettes et des recettes à
+d’identification (C6-O02). Les deux observations sont intégrées en C6.3b ;
+la recette physique tactile des matrices reste ouverte (VER-21). Prévoir des revues de maquettes et des recettes à
 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768,
 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1).
 [Observations et vérifications](docs/audits/mission-05-c6/ARBITRAGES.md#retours-de-la-présentation-du-13-décembre-2026)
@@ -325,8 +333,18 @@ toujours la déclaration préremplie (date et heure), et C6-O03
 n’intercepte ni les pistes horaires ni la modification des créneaux.
 [C6-O03](docs/audits/mission-05-c6/ARBITRAGES.md#c6-o03--navigation-depuis-le-mois-sur-mobile)
 
-**Demandes administratives individuelles (C6-O06).** Avant la v0.2,
-étudier puis traiter la présentation de chaque modification métier
+**Cartes par catégorie (C6.6).** Mutualiser la présentation en cartes par
+catégorie des vues individuelles des matrices avec les onglets Fonctions,
+Qualifications et Habilitations de Mon profil et des fiches agents. Seule la
+présentation est partagée : traitements métier, demandes et contrôles
+d’habilitation restent distincts. Obligatoire avant la clôture de C6,
+vérifié en C6.7.
+[Travail restant](docs/LIVRAISON_MISSION_05_C6_3B.md#étude--cartes-par-catégorie-dans-la-fiche-agent-et-mon-profil)
+
+**Demandes administratives individuelles (C6-O06).** Affecté à C6.6,
+obligatoire avant la clôture de C6 et vérifié en C6.7. Simplifier et
+compacter le traitement, supprimer les informations et commandes
+redondantes, puis étudier et traiter la présentation de chaque modification métier
 indépendante comme une demande individuelle au gestionnaire. Les envois
 multiples restent possibles pour l’agent, les informations indissociables
 restent ensemble, le commentaire global et « Tout accepter / Tout
@@ -494,7 +512,16 @@ présenté comme une capacité opérationnelle calculée.
 
 ### PWA et notifications push
 
-Obligatoires pour la v0.2.
+Obligatoires pour la v0.2. La PWA est la solution mobile pérenne de diSPo
+(décision de pilotage du 17 décembre 2026) : aucune application native
+Android ou iOS n’est planifiée et aucune publication sur les stores n’est
+prévue. Tous les futurs modules intègrent l’ergonomie mobile dès leur
+conception.
+
+- [ ] Aide à l’installation depuis la page de connexion, adaptée au
+  système utilisé.
+- [ ] Facultatif selon le temps disponible : générateur de QR code d’accès
+  à l’instance, notamment pour l’affichage en caserne.
 
 - [ ] Installation guidée sur Android et iOS.
 - [ ] Icônes d'installation et favicon. Le favicon est prévu en C6.5.
@@ -675,8 +702,8 @@ tant qu'aucune interface autorisée n'est disponible.
 - Gestion avancée des appareils connectés.
 - Politiques de sécurité complémentaires.
 - API documentée selon les besoins.
-- Étude éventuelle de clients Android et iOS natifs,
-  uniquement si les limites de la PWA le justifient.
+- Étude éventuelle d’une solution hybride ou native, uniquement si un
+  besoin métier concret justifie de dépasser les capacités de la PWA.
 - Étude éventuelle d'une authentification commune
   entre instances indépendantes.
 

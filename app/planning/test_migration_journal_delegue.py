@@ -13,7 +13,9 @@ class MigrationJournalDelegueTests(TransactionTestCase):
     def test_migration_additive_sans_attribution_ni_modification_du_journal(self):
         executant = MigrationExecutor(connection)
         executant.migrate([self.ancien])
-        self.addCleanup(lambda: MigrationExecutor(connection).migrate([self.nouveau]))
+        # Retour au dernier schéma, pour les tests suivants sur la même base.
+        self.addCleanup(lambda: MigrationExecutor(connection).migrate(
+            MigrationExecutor(connection).loader.graph.leaf_nodes("planning")))
         apps = executant.loader.project_state([self.ancien]).apps
         User = apps.get_model("auth", "User")
         Groupe = apps.get_model("auth", "Group")

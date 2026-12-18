@@ -1,0 +1,10 @@
+<th scope="row" class="identite-matrice" data-col="identite">
+    {% if url %}<a class="identite-ligne" href="{{ url }}" title="{{ identite.libelle }}" aria-label="{{ identite.libelle }}"{% if conserver_lot %} data-conserver-lot{% endif %}{% if panneau %} data-ouvrir-profil aria-haspopup="dialog"{% endif %}>
+    {% else %}<span class="identite-ligne">{% endif %}
+        <span class="nom-ligne">{% for partie in identite.parties %}<span>{{ partie }}</span> {% endfor %}</span>
+        {% if identite.repere or identite.marques %}<span class="reperes-ligne">
+            {% if identite.repere %}<small{% if not identite.repere_necessaire %} data-repere-facultatif{% endif %}>{{ identite.repere }}</small>{% endif %}
+            {% for marque in identite.marques %}<small class="marque-ligne">{{ marque }}</small>{% endfor %}
+        </span>{% endif %}
+    {% if url %}</a>{% else %}</span>{% endif %}
+</th>

@@ -1,0 +1,9 @@
+{# Entrées activées par matrices_colonnes.js. Les filtres ouvrent la feuille commune de recherche_dynamique.js. #}
+<li data-entree-liste hidden><button type="button" class="dispo-entree-menu" data-ouvrir-feuille="filtres">{% include "planning/_icone.html" with nom="list-filter" only %} Filtres <span class="dispo-compte-menu" data-compte-filtres></span></button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="tri">{% include "planning/_icone.html" with nom="arrow-up-down" only %} Tri <span class="dispo-compte-menu" data-tri-courant></span></button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="colonnes">{% include "planning/_icone.html" with nom="columns-3" only %} Colonnes visibles</button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="compacter"><span data-icone-compacter>{% include "planning/_icone.html" with nom="panel-left-close" only %}</span><span data-icone-developper hidden>{% include "planning/_icone.html" with nom="panel-left-open" only %}</span> <span data-texte-compacter>Compacter toutes les colonnes</span></button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="retablir">{% include "planning/_icone.html" with nom="refresh-cw" only %} Rétablir l’affichage</button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="reorganiser">{% include "planning/_icone.html" with nom="grip-horizontal" only %} Réorganiser</button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="legende">{% include "planning/_icone.html" with nom="circle-help" only %} Légende</button></li>
+<li><button type="button" class="dispo-entree-menu" data-commande="mode">{% include "planning/_icone.html" with nom="sliders-horizontal" only %} Mode de commandes</button></li>

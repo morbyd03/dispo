@@ -1,0 +1,3 @@
+{% if peut_ajouter %}<li><a class="dispo-entree-menu" href="{% url 'ajouter_agent' %}" data-ouvrir-dialogue="panneau">{% include "planning/_icone.html" with nom="plus" only %} Ajouter un agent</a></li>{% endif %}
+{% if peut_exporter %}<li><a class="dispo-entree-menu" href="{% url 'export_agents' %}">{% include "planning/_icone.html" with nom="archive" only %} Exporter les agents</a></li>{% endif %}
+{% url 'liste_agents' as url_liste %}{% include "planning/composants/entrees_liste.html" with avec_tri=True separateur=commandes_annuaire %}

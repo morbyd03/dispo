@@ -1,9 +1,10 @@
 {% load l10n matrices_dispo %}
-<form method="post" id="lot-droits" class="zone-matrice" action="{{ url_filtres }}{% querystring %}">
+<form method="post" id="lot-droits" action="{{ url_filtres }}{% querystring %}">
 {% csrf_token %}
 <p class="compteur-matrice" data-compteur>{{ lignes|length }} ligne{{ lignes|length|pluralize }} affichée{{ lignes|length|pluralize }} <output data-selection></output></p>
 <details data-collectif class="carte-interface-agents actions-qualifications habilitations-collectif">
     <summary>Action sur la sélection</summary>
+    <div class="panneau-matrice">
     <div class="champs-interface-agents">
         <label class="champ-interface-agents">{% if mode == "profils" %}Profil{% else %}Habilitation{% endif %}
             <select name="colonne">{% for domaine, cols in groupes %}<optgroup label="{{ domaine }}">{% for cle, nom in cols %}<option value="{{ cle|unlocalize }}">{{ nom }}</option>{% endfor %}</optgroup>{% endfor %}</select>
@@ -15,29 +16,31 @@
         <button class="bouton-agents" type="button" data-action="oui" hidden>Attribuer</button>
         <button class="bouton-agents" type="button" data-action="non" hidden>Retirer</button>
     </div>
+    </div>
 </details>
 <div tabindex="0" role="region" aria-label="Matrice des habilitations" class="conteneur-matrice conteneur-tableau-agents">
 <table class="tableau-agents matrice-qualifications">
-<colgroup span="{% if mode == 'gestion' %}3{% else %}6{% endif %}"></colgroup>
-{% for domaine, cols in groupes %}<colgroup span="{{ cols|length }}" data-ordre-groupe="{{ domaine|groupe_droits }}"></colgroup>{% endfor %}
+{% if mode == "gestion" %}{% include "planning/_colonnes_matrice.html" with profils=True only %}{% else %}{% include "planning/_colonnes_matrice.html" only %}{% endif %}
+{% for domaine, cols in groupes %}<colgroup data-ordre-groupe="{{ domaine|groupe_droits }}">{% for col, nom in cols %}<col data-ordre-colonne="{{ col|unlocalize }}">{% endfor %}</colgroup>{% endfor %}
 <thead><tr>
-<th class="selection-matrice" rowspan="2"><input hidden type="checkbox" data-tous aria-label="Sélectionner toutes les lignes affichées"></th>
-{% include "planning/entete_tri_agents.html" with critere="nom" libelle="Nom" classe="nom-matrice" deux_lignes=True recherche_dynamique=True %}
+<th class="selection-matrice" data-col="selection" rowspan="2"><label class="case-selection"><input hidden type="checkbox" data-tous aria-label="Sélectionner toutes les lignes affichées"></label></th>
+{% if mode == "gestion" %}{% include "planning/_entete_identite_matrice.html" with deux_lignes=True profils=True %}{% else %}{% include "planning/_entete_identite_matrice.html" with deux_lignes=True %}{% endif %}
 {% if mode != 'gestion' %}
-{% include "planning/entete_tri_agents.html" with critere="prenom" libelle="Prénom" classe="prenom-matrice" deux_lignes=True recherche_dynamique=True %}
-{% include "planning/entete_tri_agents.html" with critere="matricule" libelle="Matricule" classe="matricule-matrice" deux_lignes=True recherche_dynamique=True %}
-{% include "planning/entete_tri_agents.html" with critere="grade" libelle="Grade" deux_lignes=True recherche_dynamique=True %}
-{% include "planning/entete_tri_agents.html" with critere="statut" libelle="Statut" deux_lignes=True recherche_dynamique=True %}
-{% else %}{% include "planning/entete_tri_agents.html" with critere="nombre" libelle="Titulaires" classe="titulaires-matrice" deux_lignes=True recherche_dynamique=True %}{% endif %}
-{% for domaine, cols in groupes %}<th colspan="{{ cols|length }}" scope="colgroup" data-ordre-groupe="{{ domaine|groupe_droits }}">{{ domaine }}
+{% include "planning/entete_tri_agents.html" with critere="matricule" libelle="Matricule" colonne="matricule" deux_lignes=True recherche_dynamique=True %}
+{% include "planning/entete_tri_agents.html" with critere="grade" libelle="Grade" colonne="grade" deux_lignes=True recherche_dynamique=True %}
+{% include "planning/entete_tri_agents.html" with critere="statut" libelle="Statut" colonne="statut" deux_lignes=True recherche_dynamique=True %}
+{% else %}{% include "planning/entete_tri_agents.html" with critere="nombre" libelle="Titulaires" colonne="titulaires" deux_lignes=True recherche_dynamique=True %}{% endif %}
+{% for domaine, cols in groupes %}<th colspan="{{ cols|length }}" scope="colgroup" class="categorie-matrice" data-ordre-groupe="{{ domaine|groupe_droits }}"><span class="libelle-groupe">{{ domaine }}</span>
     {% include "planning/composants/poignee_matrice.html" with libelle_colonne=domaine only %}</th>{% endfor %}</tr>
 <tr>{% for domaine, cols in groupes %}{% for col, nom in cols %}
-<th scope="col" data-code-droit="{{ col|unlocalize }}" data-ordre-colonne="{{ col|unlocalize }}" data-groupe-colonne="{{ domaine|groupe_droits }}">{{ nom }}
+<th scope="col" data-code-droit="{{ col|unlocalize }}" data-ordre-colonne="{{ col|unlocalize }}" data-groupe-colonne="{{ domaine|groupe_droits }}"><span class="libelle-colonne">{{ nom }}</span>
     {% include "planning/composants/poignee_matrice.html" with libelle_colonne=nom only %}</th>
 {% endfor %}{% endfor %}</tr></thead><tbody>
-{% for l in lignes %}<tr id="agent-{{ l.id|unlocalize }}"><td class="selection-matrice">{% if not l.reserve %}<input type="checkbox" data-ligne name="selection" value="{{ l.id|unlocalize }}|{{ l.revision_selection }}" aria-label="Sélectionner {{ l.nom }}">{% endif %}</td>
-<th scope="row" class="nom-matrice">{% if l.url %}<a title="{{ l.nom }}" {% if mode == "gestion" %}data-ouvrir-profil aria-haspopup="dialog"{% endif %} href="{{ l.url }}{% if mode == 'gestion' %}{% querystring %}{% endif %}">{{ l.nom }}</a>{% else %}{{ l.nom }}{% endif %}{% if l.archive %} · Archivé{% endif %}</th>
-{% if l.agent %}<td class="prenom-matrice"><a href="{{ l.url }}{% if mode == 'gestion' %}{% querystring %}{% endif %}" title="{{ l.prenom }}">{{ l.prenom|default:"—" }}</a></td><td>{{ l.agent.utilisateur.username }}</td><td>{{ l.agent.grade.nom }}</td><td>{% include "planning/statut_agent.html" with utilisateur=l.agent.utilisateur %}</td>{% else %}<td>{{ l.nombre }}</td>{% endif %}
+{% for l in lignes %}<tr id="agent-{{ l.id|unlocalize }}"><td class="selection-matrice" data-col="selection">{% if not l.reserve %}<label class="case-selection"><input type="checkbox" data-ligne name="selection" value="{{ l.id|unlocalize }}|{{ l.revision_selection }}" aria-label="Sélectionner {{ l.identite.libelle }}"></label>{% endif %}</td>
+{% if mode == "gestion" %}{% querystring as parametres %}{% include "planning/_identite_matrice.html" with identite=l.identite url=l.url|add:parametres panneau=True only %}
+<td data-col="titulaires">{{ l.nombre }}</td>
+{% else %}{% include "planning/_identite_matrice.html" with identite=l.identite url=l.url only %}
+<td data-col="matricule">{{ l.agent.utilisateur.username }}</td><td data-col="grade">{{ l.agent.grade.nom }}</td><td data-col="statut">{% include "planning/statut_agent.html" with utilisateur=l.agent.utilisateur %}</td>{% endif %}
 {% for c in l.cellules %}
     {% include "planning/composants/cellule_habilitation.html" with c=c l=l mode=mode only %}
 {% endfor %}</tr>{% empty %}<tr data-aucune-ligne><td colspan="3">Aucun résultat.</td></tr>{% endfor %}</tbody></table></div></form>

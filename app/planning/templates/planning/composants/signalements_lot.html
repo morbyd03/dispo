@@ -1,0 +1,7 @@
+{# Une colonne masquée par préférence n'empêche pas l'envoi ; une ligne absente des résultats le bloque. #}
+<div class="signalements-lot">
+    {% if avec_message %}<p id="lot-masque" class="information-lot" role="status" hidden></p>{% endif %}
+    <button type="button" class="dispo-bouton" data-commande="lot" data-affichage hidden>Détail du lot</button>
+    <button type="button" class="dispo-bouton" id="montrer-colonnes-lot" hidden>Afficher les colonnes du lot</button>
+    <a class="dispo-bouton" href="{{ url_lot }}" id="montrer-lot" hidden>Réafficher les résultats du lot</a>
+</div>

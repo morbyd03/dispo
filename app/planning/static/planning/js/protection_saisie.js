@@ -11,6 +11,24 @@ function valeurFormulaire(formulaire) {
         }));
 }
 
+// Valeur placée par le navigateur (identifiants enregistrés) : ce n'est pas une saisie. Dès que la
+// personne modifie le champ, le navigateur lui retire cet état et la protection s'applique.
+function rempliParNavigateur(element) {
+    for (const etat of [":autofill", ":-webkit-autofill"]) {
+        try {
+            if (element.matches?.(etat)) return true;
+        } catch {
+            // Pseudo-classe inconnue de ce navigateur.
+        }
+    }
+    return false;
+}
+
+function sansRemplissageNavigateur(formulaire, valeur) {
+    const ignores = new Set([...(formulaire.elements ?? [])].filter(rempliParNavigateur).map(element => element.name));
+    return ignores.size ? JSON.stringify(JSON.parse(valeur).filter(([nom]) => !ignores.has(nom))) : valeur;
+}
+
 function protegerModifications(fiche) {
     const selecteur = "[data-modifications], [data-previsualisation]";
     const lireFormulaires = () => fiche.matches?.(selecteur) ? [fiche] : [...fiche.querySelectorAll(selecteur)];
@@ -21,7 +39,8 @@ function protegerModifications(fiche) {
     const message = "Des modifications restent à enregistrer. Abandonner la saisie ?";
     const modifie = formulaire => formulaire.hasAttribute("data-previsualisation")
         || formulaire.dataset.modifications === "en-cours"
-        || valeurFormulaire(formulaire) !== initiaux.get(formulaire);
+        || sansRemplissageNavigateur(formulaire, valeurFormulaire(formulaire))
+            !== sansRemplissageNavigateur(formulaire, initiaux.get(formulaire));
 
     function avantDepart(evenement) {
         evenement.preventDefault();
@@ -48,8 +67,13 @@ function protegerModifications(fiche) {
             surveiller();
         });
     }
-    fiche.addEventListener("input", surveiller);
-    fiche.addEventListener("change", surveiller);
+    // Le navigateur signale son remplissage après les événements : nouvelle lecture juste après.
+    function apresSaisie() {
+        surveiller();
+        window.setTimeout?.(surveiller, 0);
+    }
+    fiche.addEventListener("input", apresSaisie);
+    fiche.addEventListener("change", apresSaisie);
     function enregistree() {
         soumission = true;
         surveiller();
@@ -95,8 +119,8 @@ function protegerModifications(fiche) {
             surveiller();
         },
         arreter() {
-            fiche.removeEventListener("input", surveiller);
-            fiche.removeEventListener("change", surveiller);
+            fiche.removeEventListener("input", apresSaisie);
+            fiche.removeEventListener("change", apresSaisie);
             fiche.removeEventListener("saisie:enregistree", enregistree);
             fiche.removeEventListener("saisie:actualiser", actualiser);
             document.removeEventListener("click", verifierNavigation);

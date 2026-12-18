@@ -1,9 +1,9 @@
 "use strict";
 
 const MARQUEURS = {
-    attribuer: {symbole: "✓", libelle: "Attribution prévue"},
-    modifier: {symbole: "✓", libelle: "Modification des dates prévue"},
-    retirer: {symbole: "×", libelle: "Retrait prévu"},
+    attribuer: {symbole: "✓", libelle: "Attribution prévue", court: "✓ Ajout"},
+    modifier: {symbole: "✓", libelle: "Modification des dates prévue", court: "◷ Dates"},
+    retirer: {symbole: "×", libelle: "Retrait prévu", court: "× Retrait"},
 };
 
 function cleCellule(profil, competence) {
@@ -45,6 +45,7 @@ function activerMatrice() {
     const resultats = document.getElementById("resultats-matrice");
     const avertissement = document.getElementById("lot-masque");
     const montrerLot = document.getElementById("montrer-lot");
+    const montrerColonnes = document.getElementById("montrer-colonnes-lot");
     let agents, compteurAgents, selectionTous;
     const dialogue = document.getElementById("dates-cellule");
     const formulaireDates = document.getElementById("formulaire-dates-cellule");
@@ -59,7 +60,6 @@ function activerMatrice() {
     const signatures = new Map();
     const cleBrouillon = formulaireLot.dataset.brouillon;
     let brouillonConserve = false;
-    let suiviEntete;
     const limite = Number(formulaireLot.dataset.limite);
     let celluleCourante;
 
@@ -128,17 +128,34 @@ function activerMatrice() {
         }
         envoyer.disabled = !lot.size || lot.size > limite || Boolean(resultats?.hidden) || masques > 0 || obsoletes > 0;
         effacer.disabled = !lot.size;
+        // Masquer une colonne ne retire rien du lot et n'empêche pas sa vérification.
+        const colonnes = colonnesMasqueesDuLot();
+        if (montrerColonnes) montrerColonnes.hidden = !colonnes.length;
         if (avertissement) {
             avertissement.textContent = [
-                masques ? `${masques} modification(s) masquée(s) par les filtres. Réaffichez-les pour prévisualiser le lot.` : "",
+                masques ? `${masques} modification(s) masquée(s) par les filtres. Réaffichez-les pour vérifier le lot.` : "",
+                colonnes.length ? `${colonnes.length} sur des colonnes masquées dans la grille.` : "",
                 obsoletes ? `${obsoletes} cellule(s) ont changé. Annulez puis préparez à nouveau les modifications concernées.` : "",
             ].filter(Boolean).join(" ");
             avertissement.hidden = !avertissement.textContent;
+            barre.setAttribute("data-alerte", String(!avertissement.hidden));
             montrerLot.hidden = !masques;
         }
         memoriserBrouillon();
         if (lot.size > limite) informer(`Le lot est limité à ${limite} modifications.`);
         synchroniserDepart();
+    }
+
+    function colonnesMasqueesDuLot() {
+        if (typeof colonnesMasquees === "undefined") return [];
+        return [...lot.values()].map(operation => operation.competence_id).filter(id => colonnesMasquees.has(id));
+    }
+
+    function annulerOperation(cle) {
+        lot.delete(cle);
+        signatures.delete(cle);
+        if (cellules.has(cle)) afficherCellule(cellules.get(cle));
+        actualiserBilan();
     }
 
     function afficherCellule(cellule) {
@@ -154,6 +171,7 @@ function activerMatrice() {
         marqueur.hidden = !action;
         marqueur.textContent = action ? (obsolete ? "! Modification obsolète" : action === "modifier" ?
             "◷ Dates à modifier" : `${MARQUEURS[action].symbole} ${MARQUEURS[action].libelle}`) : "";
+        marqueur.setAttribute("data-court", action ? (obsolete ? "! Conflit" : MARQUEURS[action].court) : "");
         if (bouton) {
             bouton.setAttribute("aria-pressed", String(action === "attribuer" || action === "retirer"));
             bouton.setAttribute("aria-description", annonce.textContent);
@@ -194,21 +212,6 @@ function activerMatrice() {
         }
     }
 
-    function ajusterDefilement() {
-        const zone = formulaire.querySelector(".conteneur-matrice");
-        const entete = zone?.querySelector("thead");
-        if (!entete) return;
-        const ajuster = () => zone.style.setProperty("--hauteur-entete", `${entete.offsetHeight}px`);
-        suiviEntete?.disconnect();
-        suiviEntete = new ResizeObserver(ajuster);
-        suiviEntete.observe(entete);
-        ajuster();
-        if (location.hash.startsWith("#agent-")) {
-            const ligne = document.getElementById(location.hash.slice(1));
-            ligne?.scrollIntoView({block: "start", inline: "nearest"});
-        }
-    }
-
     function monterResultats() {
         formulaire = document.getElementById("operation-qualifications");
         formulaireLot.action = formulaire.getAttribute("action") || location.href;
@@ -232,7 +235,6 @@ function activerMatrice() {
         }
         const appliquer = document.getElementById("appliquer-selection");
         if (appliquer) appliquer.textContent = "Appliquer à la sélection";
-        ajusterDefilement();
         cellules.clear();
         for (const element of formulaire.querySelectorAll("[data-profil][data-competence]")) {
             const bouton = element.querySelector("[data-basculer]");
@@ -389,6 +391,23 @@ function activerMatrice() {
         if (evenement.defaultPrevented || evenement.button !== 0) return;
         if (evenement.target.closest?.("[data-conserver-lot]")) protegerNavigation(evenement);
     });
+    montrerColonnes?.addEventListener("click", () => {
+        resultats.dispatchEvent(new CustomEvent("dispo:afficher-colonnes", {detail: colonnesMasqueesDuLot()}));
+    });
+    // Le détail est demandé par la page : le lot reste tenu par ce script.
+    resultats?.addEventListener("dispo:detail-lot", evenement => {
+        for (const [cle, operation] of lot) {
+            const cellule = cellules.get(cle);
+            evenement.detail.push({
+                ligne: operation.profil_id, colonne: operation.competence_id,
+                libelle: MARQUEURS[operation.action].libelle,
+                dates: [operation.date_validation, operation.date_expiration],
+                filtree: !cellule, obsolete: Boolean(cellule) && celluleModifiee(cellule),
+                annuler: () => annulerOperation(cle),
+            });
+        }
+    });
+    resultats?.addEventListener("dispo:colonnes-modifiees", actualiserBilan);
     resultats?.addEventListener("dispo:matrice-en-attente", actualiserBilan);
     resultats?.addEventListener("dispo:matrice-chargee", () => {
         monterResultats();

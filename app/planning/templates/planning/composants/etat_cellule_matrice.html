@@ -1,4 +1,4 @@
-<span class="etat-cellule-matrice etat-{{ code }}"{% if enregistrer %} data-etat-enregistre{% endif %}>
+{% load matrices_dispo %}<span class="etat-cellule-matrice etat-{{ code }}" data-court="{{ libelle|libelle_court }}" title="{{ libelle }}"{% if enregistrer %} data-etat-enregistre{% endif %}>
     {% if code == "non_attribuee" %}
         {% include "planning/_icone.html" with nom="circle-minus" only %}
     {% elif code == "valide" %}

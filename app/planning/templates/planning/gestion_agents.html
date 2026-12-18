@@ -12,11 +12,12 @@
 
 {% block content %}
 <main class="interface-agents annuaire">
-    <header class="entete-interface-agents dispo-entete-creation">
+    <header class="entete-interface-agents dispo-entete-creation dispo-entete-liste">
         <h1>Annuaire</h1>
         <div class="actions-interface-agents">
             {% if peut_ajouter %}<a href="{% url 'ajouter_agent' %}" class="dispo-bouton dispo-bouton-principal" data-ouvrir-dialogue="panneau">{% include "planning/_icone.html" with nom="plus" only %} Ajouter un agent</a>{% endif %}
         </div>
+        {% include "planning/composants/menu_secondaire.html" with identifiant="menu-annuaire" libelle="Options de l’annuaire" contenu="planning/_menu_annuaire.html" classe_menu="dispo-menu-mobile" masque=commandes_annuaire|yesno:',oui' %}
     </header>
 
     {% include "planning/_messages_profil.html" with notifications_simples=True %}

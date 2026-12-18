@@ -10,6 +10,8 @@ function activerRecherche(formulaire) {
     const compteurFiltres = formulaire.querySelector("[data-nombre-filtres]");
     const criteresActifs = formulaire.querySelector("[data-criteres-actifs]");
     const indicationTri = formulaire.querySelector("[data-indication-tri]");
+    const menuListe = formulaire.dataset.menuListe ? document.getElementById(formulaire.dataset.menuListe) : null;
+    const feuille = menuListe ? formulaire.querySelector("[data-feuille-liste]") : null;
     const matrice = formulaire.hasAttribute?.("data-recherche-matrice");
     const protection = typeof protectionsSaisie === "undefined" ? null : protectionsSaisie.get(resultats);
     let adresseAffichee = location.href;
@@ -65,7 +67,8 @@ function activerRecherche(formulaire) {
                     else champ.value = "";
                     champ.focus();
                     champ.dispatchEvent(new Event("change", {bubbles: true}));
-                    formulaire.querySelector("[data-reinitialiser]")?.focus();
+                    (menuListe?.getClientRects().length ? menuListe.querySelector("summary")
+                        : formulaire.querySelector("[data-reinitialiser]"))?.focus();
                 });
                 criteresActifs.append(bouton);
             }
@@ -73,6 +76,14 @@ function activerRecherche(formulaire) {
         }
         if (indicationTri && tri && ordre) {
             indicationTri.textContent = `${tri.selectedOptions[0].textContent} ${ordre.value === "desc" ? "↓" : "↑"}`;
+        }
+        const compteFiltres = menuListe?.querySelector("[data-compte-filtres]");
+        const compteTri = menuListe?.querySelector("[data-compte-tri]");
+        if (compteFiltres) {
+            compteFiltres.textContent = filtres.length ? `${filtres.length} actif${filtres.length > 1 ? "s" : ""}` : "";
+        }
+        if (compteTri) {
+            compteTri.textContent = `${tri.selectedOptions[0].textContent}, ${ordre.selectedOptions[0].textContent.toLowerCase()}`;
         }
     }
 
@@ -170,10 +181,63 @@ function activerRecherche(formulaire) {
         }
     }
 
+    // Filtres et tri du menu « … » : les champs du formulaire passent dans une feuille, puis reviennent à leur place.
+    let panneauFeuille = null;
+    let valeursFeuille = null;
+
+    function ouvrirFeuille(nom) {
+        panneauFeuille = formulaire.querySelector(`[data-panneau="${nom}"]`);
+        const champs = [...panneauFeuille.querySelectorAll("input, select")];
+        valeursFeuille = champs.map(champ => [champ, champ.value, champ.checked]);
+        const titre = feuille.querySelector("h2");
+        titre.textContent = nom === "tri" ? "Tri" : "Filtres";
+        feuille.querySelector("[data-champs-feuille]").append(panneauFeuille.querySelector("div"));
+        feuille.showModal();
+        titre.focus();
+    }
+
+    function fermerFeuille(conserver) {
+        if (conserver) valeursFeuille = null;
+        feuille.close();
+    }
+
+    function appliquerFeuille() {
+        fermerFeuille(true);
+        actualiserIndications();
+        charger(adresse());
+    }
+
+    if (feuille) {
+        feuille.addEventListener("close", () => {
+            for (const [champ, valeur, coche] of valeursFeuille || []) {
+                champ.value = valeur;
+                champ.checked = coche;
+            }
+            valeursFeuille = null;
+            if (formulaire.elements.qualification) formulaire.elements.qualification.disabled = false;
+            panneauFeuille.append(feuille.querySelector("[data-champs-feuille]").firstElementChild);
+            menuListe.querySelector("summary").focus();
+        });
+        feuille.querySelector("[data-appliquer-feuille]").addEventListener("click", appliquerFeuille);
+        for (const bouton of feuille.querySelectorAll("[data-fermer-feuille]")) {
+            bouton.addEventListener("click", () => fermerFeuille(false));
+        }
+        for (const bouton of menuListe.querySelectorAll("[data-ouvrir-feuille]")) {
+            bouton.addEventListener("click", () => ouvrirFeuille(bouton.dataset.ouvrirFeuille));
+        }
+        menuListe.querySelector("[data-reinitialiser-liste]")?.addEventListener("click", reinitialiser);
+        for (const entree of menuListe.querySelectorAll("[data-entree-liste]")) entree.hidden = false;
+        menuListe.hidden = false;
+        formulaire.dataset.menuActif = "";
+        matchMedia("(max-width: 1000px)").addEventListener("change", () => { if (feuille.open) fermerFeuille(false); });
+    }
+
     formulaire.querySelector("[data-valider-recherche]").hidden = true;
     formulaire.dataset.active = "";
     const mobile = matchMedia("(max-width: 1000px)");
     const adapter = () => {
+        // Les filtres des matrices s'ouvrent à la demande, au-dessus de la grille.
+        if (matrice) return;
         for (const panneau of formulaire.querySelectorAll("[data-panneau-filtres]")) {
             panneau.open = !mobile.matches;
         }
@@ -184,7 +248,8 @@ function activerRecherche(formulaire) {
 
     formulaire.addEventListener("submit", evenement => {
         evenement.preventDefault();
-        charger(adresse());
+        if (feuille?.open) appliquerFeuille();
+        else charger(adresse());
     });
     let composition = false;
     const programmer = () => {
@@ -196,10 +261,13 @@ function activerRecherche(formulaire) {
     recherche.addEventListener("compositionend", () => { composition = false; programmer(); });
     recherche.addEventListener("input", () => { if (!composition) programmer(); });
     formulaire.addEventListener("change", evenement => {
-        if (evenement.target === recherche) return;
-        if (matrice && evenement.target === formulaire.elements.categorie) {
-            formulaire.elements.qualification.value = "";
+        if (matrice && formulaire.elements.categorie && evenement.target === formulaire.elements.categorie) {
+            const {qualification} = formulaire.elements;
+            qualification.value = "";
+            // Dans la feuille, la liste ne correspondra à la catégorie qu'après le chargement.
+            qualification.disabled = Boolean(feuille?.open);
         }
+        if (evenement.target === recherche || feuille?.open) return;
         actualiserIndications();
         charger(adresse());
     });
@@ -208,6 +276,7 @@ function activerRecherche(formulaire) {
     function reinitialiser(evenement) {
         if (!simple(evenement)) return;
         evenement.preventDefault();
+        if (feuille?.open) fermerFeuille(true);
         const url = new URL(evenement.currentTarget.href);
         synchroniserChamps(url);
         charger(url);
@@ -224,6 +293,7 @@ function activerRecherche(formulaire) {
         charger(adresse(), true, document.activeElement === lien ? tri.value : null);
     });
     window.addEventListener("popstate", () => {
+        if (feuille?.open) fermerFeuille(true);
         synchroniserChamps(location.href);
         charger(new URL(location.href), false);
     });

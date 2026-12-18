@@ -46,8 +46,9 @@ def inventaire(db):
     ancienne = migration == ("0035_ecritures_disponibilites",)
     if not ancienne and migration not in {
         ("0036_statut_systeme_ind",), ("0037_longueur_code_statut_disponibilite",),
+        ("0038_affichage_matrices",),
     }:
-        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036 ou 0037.")
+        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036, 0037 ou 0038.")
     if not ancienne:
         noms = {nom for nom, in db.execute(
             "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?",

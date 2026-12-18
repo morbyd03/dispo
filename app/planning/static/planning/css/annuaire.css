@@ -1,7 +1,8 @@
 .annuaire-agents td { overflow-wrap: anywhere; }
+/* La colonne garde la largeur du mot le plus long ; un mot n'est coupé qu'en dernier recours. */
+.annuaire-agents :is(.annuaire-nom, .annuaire-bureau, .annuaire-matricule, .annuaire-grade) { overflow-wrap: break-word; }
 .annuaire-fiche { font-weight: 700; }
 .annuaire-mobile { display: none; }
-.annuaire-agents tr:target > * { background: var(--primary-soft); }
 
 .recherche-annuaire {
     display: flex;
@@ -32,7 +33,7 @@
 .recherche-annuaire details label { min-width: 0; }
 .etat-recherche:empty { display: none; }
 .etat-recherche { color: var(--danger); }
-#resultats-annuaire { font-size: .88rem; color: var(--text-muted); margin: .55rem 0; }
+#resultats-annuaire { color: var(--text-muted); margin: .55rem 0; }
 
 .annuaire-contact a {
     display: inline-flex;
@@ -45,12 +46,16 @@
 .annuaire-contact a .dispo-icone { color: var(--text-muted); flex-shrink: 0; }
 .annuaire-fiche { text-decoration: none; }
 .annuaire-agents th:first-child { width: 3.5rem; }
-.annuaire-agents tbody tr:nth-child(even) { background: var(--surface-alt); }
+.annuaire-agents tbody tr:target { background: var(--selection-fond); box-shadow: var(--selection-barre); }
+.annuaire-photo .avatar-profil { inline-size: 2rem; block-size: 2rem; }
 
 @media (min-width: 1001px) {
     .recherche-annuaire[data-active] .recherche-annuaire-tri,
     .recherche-annuaire[data-active] .recherche-annuaire-filtres > summary { display: none; }
     .recherche-annuaire[data-active] details > div { padding: 0; }
+}
+@media (min-width: 1001px) and (max-width: 1199px) {
+    .annuaire-agents :is(td, th:not(.colonne-triable), .colonne-triable a) { padding-inline: .5rem; }
 }
 @media (min-width: 1200px) {
     .annuaire-contact a[href^="tel:"] { white-space: nowrap; }
@@ -70,25 +75,36 @@
     .annuaire-agents thead, .annuaire-agents .annuaire-bureau, .annuaire .entete-interface-agents .annuaire-bureau { display: none; }
     .annuaire-agents .annuaire-mobile { display: inline; }
     .annuaire-agents tr {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: .15rem .65rem;
-        padding: .7rem;
-        margin-block: .4rem;
+        --taille-photo: 2.5rem;
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 var(--espace-3);
+        min-block-size: calc(var(--taille-photo) + 2 * var(--espace-2));
+        padding: var(--espace-1) var(--espace-3) var(--espace-1) calc(var(--taille-photo) + 2 * var(--espace-3));
+        margin-block: var(--espace-2);
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: .75rem;
     }
-    .annuaire-agents tbody tr:nth-child(even) { background: var(--surface); }
     .annuaire-agents tr:target {
-        outline: 2px solid var(--primary-text);
-        scroll-margin-block-start: 4rem;
+        scroll-margin-block-start: calc(var(--dispo-hauteur-entete) + var(--dispo-hauteur-bandeau) + var(--espace-2));
     }
-    .annuaire-agents tr:target > * { background: transparent; }
-    .annuaire-agents td { border: 0; padding: 0; grid-column: 2; }
-    .annuaire-agents .annuaire-photo { grid-column: 1; grid-row: 1 / span 3; }
-    .annuaire-agents :is(.annuaire-matricule, .annuaire-fonctions, .annuaire-etat) { color: var(--text-muted); font-size: .8rem; }
+    .annuaire-agents td { flex: 0 0 100%; block-size: auto; min-inline-size: 0; border: 0; padding: 0; }
+    .annuaire-agents .annuaire-photo { position: absolute; inset: var(--espace-2) auto auto var(--espace-3); }
+    .annuaire-photo .avatar-profil { inline-size: var(--taille-photo); block-size: var(--taille-photo); }
+    .annuaire-agents :is(.annuaire-matricule, .annuaire-grade, .annuaire-contact, .annuaire-etat) { flex: 0 1 auto; }
+    .annuaire-agents :is(.annuaire-matricule, .annuaire-grade, .annuaire-fonctions, .annuaire-etat) { color: var(--text-muted); font-size: var(--taille-secondaire); }
+    .annuaire-agents .annuaire-grade .dispo-galon { display: none; }
+    .annuaire-agents .annuaire-grade:not(.annuaire-bureau) { display: flex; gap: var(--espace-3); }
+    .annuaire-agents .annuaire-grade::before { content: "·"; }
+    .annuaire-agents .annuaire-etat { font-weight: 650; }
     .annuaire-fiche { display: flex; flex-wrap: wrap; column-gap: .3em; align-items: center; min-height: var(--hauteur-controle); }
     .annuaire-contact a { min-height: var(--hauteur-controle); padding-block: .15rem; }
     .annuaire-contact a span:last-child { overflow-wrap: anywhere; min-width: 0; }
+}
+
+@media (forced-colors: active) {
+    .annuaire-agents tr:target { outline: 2px solid Highlight; outline-offset: -2px; }
 }

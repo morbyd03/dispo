@@ -72,14 +72,6 @@
 [data-matrice-droits] [data-creation] td { background: var(--surface-alt); }
 [data-matrice-droits] [data-creation] td:first-child .bouton-agents { min-inline-size: 0; padding-inline: .35rem; }
 
-@media (max-width: 520px) {
-    [data-matrice-droits] .onglets-matrice {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    [data-matrice-droits] .onglets-matrice .bouton-agents { text-align: center; }
-}
-
 [data-matrice-droits] .symboles-habilitations {
     display: flex;
     flex-wrap: wrap;
@@ -124,26 +116,6 @@
     }
 }
 
-[data-matrice-droits] .nom-matrice,
-[data-matrice-droits] .prenom-matrice,
-[data-matrice-droits] .matricule-matrice,
-[data-matrice-droits] .titulaires-matrice {
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-}
-
-[data-matrice-droits] .colonne-triable a { white-space: nowrap; }
-[data-matrice-droits] .matricule-matrice { min-inline-size: 6.6rem; }
-[data-matrice-droits] .titulaires-matrice { min-inline-size: 6.4rem; }
-[data-matrice-droits] tbody :is(.nom-matrice, .prenom-matrice) a {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-block: .55rem;
-}
-[data-matrice-droits="gestion"] .zone-matrice { --largeur-nom: clamp(8.2rem, 17vw, 14rem); }
-
 .panneau-profil-habilitation {
     inline-size: min(42rem, calc(100vw - 1.5rem));
     max-inline-size: calc(100vw - 1.5rem);
@@ -151,10 +123,3 @@
     overflow: auto;
 }
 .panneau-profil-habilitation > form { justify-content: end; }
-
-@media (max-width: 800px), (pointer: coarse) {
-    [data-matrice-droits]:not([data-matrice-droits="gestion"]) .zone-matrice {
-        --largeur-nom: clamp(6.5rem, 24vw, 8rem);
-        --largeur-prenom: clamp(5.2rem, 19vw, 7rem);
-    }
-}

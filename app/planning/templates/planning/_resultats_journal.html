@@ -5,14 +5,6 @@
     </div>
 {% elif page %}
     <p data-compteur>{{ page.paginator.count }} événement{{ page.paginator.count|pluralize }}</p>
-    <details class="journal-tri-mobile">
-        <summary>Trier les événements</summary>
-        <ul class="dispo-actions">
-            {% for cle, libelle, url in colonnes %}
-            <li><a class="dispo-bouton" href="{{ url }}"{% if tri == cle %} aria-current="true"{% endif %}>{{ libelle }}{% if tri == cle %} · {% if ordre == "asc" %}Croissant{% else %}Décroissant{% endif %}{% endif %}</a></li>
-            {% endfor %}
-        </ul>
-    </details>
     <div class="profil-table-wrapper" tabindex="0" role="region" aria-label="Tableau du journal des actions">
         <table class="profil-table journal-table" role="table">
             <thead role="rowgroup">

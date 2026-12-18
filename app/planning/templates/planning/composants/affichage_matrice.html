@@ -1,0 +1,59 @@
+{{ preference_matrice|json_script:"preference-matrice" }}
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="colonnes" aria-labelledby="titre-dialogue-colonnes">
+    {% include "planning/composants/dialogue_matrice.html" with nom="colonnes" titre="Colonnes visibles" only %}
+    <label class="champ-dialogue-matrice">Rechercher une colonne ou un groupe <input type="search" autocomplete="off" data-recherche-colonnes></label>
+    <p class="aide-dialogue-matrice">Les changements s’appliquent immédiatement. Le lot conserve les opérations sur les colonnes masquées.</p>
+    <p role="status" data-etat-affichage></p>
+    <button type="button" class="dispo-bouton" data-retablir="visibilite">Rétablir la visibilité</button>
+    <p data-aucune-colonne role="status" hidden>Aucune colonne ni aucun groupe trouvé.</p>
+    <div class="liste-colonnes-matrice">
+        {% for cle, libelle, colonnes in catalogue_colonnes %}{% if colonnes %}
+        <div class="groupe-colonnes-matrice" data-groupe-reglage="{{ cle }}" data-nom="{{ libelle }}">
+            <label class="case-groupe-colonnes"><input type="checkbox" data-visibilite-groupe aria-label="Afficher toutes les colonnes · {{ libelle }}" aria-describedby="compte-colonnes-{{ cle }}"></label>
+            <details>
+                <summary>{% include "planning/_icone.html" with nom="chevron-right" only %} <span>{{ libelle }}</span> <span class="compte-colonnes" id="compte-colonnes-{{ cle }}" data-compte-colonnes></span></summary>
+                <ul>{% for colonne, nom in colonnes %}<li data-nom="{{ nom }}"><label><input type="checkbox" data-visibilite="{{ colonne }}"> {{ nom }}</label></li>{% endfor %}</ul>
+            </details>
+        </div>
+        {% endif %}{% endfor %}
+    </div>
+</dialog>
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="retablir" aria-labelledby="titre-dialogue-retablir">
+    {% include "planning/composants/dialogue_matrice.html" with nom="retablir" titre="Rétablir l’affichage" only %}
+    <form method="dialog" class="dispo-actions">
+        <button class="dispo-bouton" data-retablir="largeurs">Largeurs</button>
+        <button class="dispo-bouton" data-retablir="visibilite">Visibilité</button>
+        <button class="dispo-bouton dispo-bouton-principal" data-retablir="tout" data-focus-initial>Tout rétablir</button>
+    </form>
+</dialog>
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="mode" aria-labelledby="titre-dialogue-mode">
+    {% include "planning/composants/dialogue_matrice.html" with nom="mode" titre="Mode de commandes" only %}
+    <label class="champ-dialogue-matrice">Densité des commandes <select data-reglage="commandes"><option value="auto">Automatique</option><option value="developpe">Développé</option><option value="compact">Compact</option></select></label>
+    <label class="champ-dialogue-matrice">Présentation <select data-reglage="presentation"><option value="auto">Automatique</option><option value="grille">Matrice</option><option value="fiche">Par agent ou profil</option></select></label>
+</dialog>
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="tri" aria-labelledby="titre-dialogue-tri">
+    {% include "planning/composants/dialogue_matrice.html" with nom="tri" titre="Tri" only %}
+    <form method="dialog" data-formulaire-tri>
+        <label class="champ-dialogue-matrice">Trier par <select data-critere-tri></select></label>
+        <label class="champ-dialogue-matrice">Ordre <select data-sens-tri><option value="asc">Croissant</option><option value="desc">Décroissant</option></select></label>
+        <div class="dispo-actions"><button class="dispo-bouton dispo-bouton-principal" value="appliquer">Appliquer</button> <button class="dispo-bouton" value="">Annuler</button></div>
+    </form>
+</dialog>
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="colonne" aria-labelledby="titre-dialogue-colonne">
+    {% include "planning/composants/dialogue_matrice.html" with nom="colonne" titre="Colonne" only %}
+    <p>Largeur <output data-largeur-colonne></output></p>
+    <div class="dispo-actions">
+        <button type="button" class="dispo-bouton" data-pas-largeur="-24">Réduire</button>
+        <button type="button" class="dispo-bouton" data-pas-largeur="24">Élargir</button>
+        <button type="button" class="dispo-bouton" data-ajuster-largeur>Ajuster au contenu</button>
+    </div>
+    <div class="dispo-actions" data-tris-colonne></div>
+</dialog>
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="legende" aria-labelledby="titre-dialogue-legende">
+    {% include "planning/composants/dialogue_matrice.html" with nom="legende" titre="Légende" only %}
+    <div data-corps-legende></div>
+</dialog>
+<dialog class="dispo-dialogue dialogue-matrice" data-dialogue="lot" aria-labelledby="titre-dialogue-lot">
+    {% include "planning/composants/dialogue_matrice.html" with nom="lot" titre="Détail du lot" only %}
+    <ul class="detail-lot-matrice" data-detail-lot></ul>
+</dialog>

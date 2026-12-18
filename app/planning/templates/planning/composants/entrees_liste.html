@@ -1,0 +1,4 @@
+{# Entrées activées par recherche_dynamique.js : elles ouvrent les champs du formulaire de recherche. #}
+<li{% if separateur %} class="dispo-separateur-menu"{% endif %} data-entree-liste hidden><button type="button" class="dispo-entree-menu" data-ouvrir-feuille="filtres">{% include "planning/_icone.html" with nom="list-filter" only %} Filtres <span class="dispo-compte-menu" data-compte-filtres></span></button></li>
+{% if avec_tri %}<li data-entree-liste hidden><button type="button" class="dispo-entree-menu" data-ouvrir-feuille="tri">{% include "planning/_icone.html" with nom="arrow-up-down" only %} Tri <span class="dispo-compte-menu" data-compte-tri></span></button></li>{% endif %}
+<li data-entree-liste hidden><a class="dispo-entree-menu" href="{{ url_liste }}" data-reinitialiser-liste>{% include "planning/_icone.html" with nom="refresh-cw" only %} Réinitialiser les filtres</a></li>

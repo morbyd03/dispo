@@ -39,6 +39,7 @@
             {% if droit_statuts and not statut.est_systeme and not statut.utilise and statut.deja_utilise == False %}
                 <a class="bouton-agents action-supprimer" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">Supprimer</a>
             {% endif %}
+            {% if droit_statuts %}{% with libelle="Actions · "|add:statut.libelle %}{% include "planning/composants/menu_secondaire.html" with contenu="planning/_menu_statut.html" classe_menu="dispo-menu-mobile" %}{% endwith %}{% endif %}
         </div>
     </li>
     {% empty %}

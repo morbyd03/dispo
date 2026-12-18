@@ -1,0 +1,11 @@
+<dialog class="dispo-dialogue dispo-feuille-liste" aria-labelledby="titre-feuille-liste" data-feuille-liste>
+    <div class="dispo-dialogue-entete">
+        <h2 id="titre-feuille-liste" tabindex="-1"></h2>
+        <button type="button" class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" data-fermer-feuille aria-label="Fermer">{% include "planning/_icone.html" with nom="x" only %}</button>
+    </div>
+    <div data-champs-feuille></div>
+    <div class="dispo-actions">
+        <button type="button" class="dispo-bouton dispo-bouton-principal" data-appliquer-feuille>Appliquer</button>
+        <button type="button" class="dispo-bouton" data-fermer-feuille>Annuler</button>
+    </div>
+</dialog>

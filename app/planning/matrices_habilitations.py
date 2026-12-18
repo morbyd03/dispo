@@ -20,6 +20,8 @@ from .autorisations import (GROUPE_ADMINISTRATEURS, charger_attributions, exiger
 from .fiches_agents import url_fiche
 from .filtres_agents import FiltresMatriceForm
 from .habilitations import cle_stockage, preparer
+from .identites_matrices import homonymes, identite_agent, identite_profil
+from .preferences_matrices import DOMAINES, contexte_affichage
 from .services.droits import empreinte, origines_heritees
 from .services.lots_habilitations import ADMIN, CONFLIT, catalogue_profils, normaliser
 
@@ -36,6 +38,7 @@ def lignes_agents(request, mode, catalogue, filtres, colonnes):
     query = profils_visibles_annuaire(droits).select_related("utilisateur", "grade")
     agents = list(filtres.filtrer(query))
     attributions = charger_attributions([p.utilisateur for p in agents])
+    ambigus = homonymes()
     navigation = {"matrice": mode, "retour_matrice": request.GET.urlencode()}
     for agent in agents:
         u = agent.utilisateur
@@ -51,7 +54,7 @@ def lignes_agents(request, mode, catalogue, filtres, colonnes):
                                         modifiable=not p or (not p.protege and (present or not p.archive))))
             else:
                 cellules.append(cellule(agent.pk, col, nom, col in attr.delegations, rev, sources=origines_heritees(attr, col)))
-        yield {"id": agent.pk, "nom": u.last_name or u.username, "prenom": u.first_name, "agent": agent,
+        yield {"id": agent.pk, "identite": identite_agent(agent, ambigus), "agent": agent,
                "url": url_fiche(request, agent, rubrique="habilitations", navigation=navigation), "cellules": cellules}
 
 
@@ -59,11 +62,13 @@ def lignes_gestion(request, catalogue, colonnes):
     groupes = list(Group.objects.values("pk", "name").annotate(nombre=Count("user")))
     comptes = {g["pk"]: g["nombre"] for g in groupes}
     lignes = [{"id": ADMIN, "nom": GROUPE_ADMINISTRATEURS, "nombre": g["nombre"], "reserve": True,
+               "identite": identite_profil(GROUPE_ADMINISTRATEURS, marques=["Réservé"]),
                "url": reverse("profil_administrateur_reserve"),
                "cellules": [cellule(ADMIN, c, n, True, "", modifiable=False) for c, n in colonnes]}
               for g in groupes if g["name"] == GROUPE_ADMINISTRATEURS]
     for p in catalogue.values():
         lignes.append({"id": p.pk, "nom": p.nom, "archive": p.archive, "nombre": comptes[p.groupe_id],
+                       "identite": identite_profil(p.nom, marques=["Archivé"] if p.archive else []),
                        "url": reverse("profil_habilitation", args=[p.pk]),
                        "cellules": [cellule(p.pk, c, n, c in p.codes, str(p.revision), modifiable=not p.archive and not p.protege)
                                     for c, n in colonnes]})
@@ -96,6 +101,12 @@ def contexte(request, mode):
     return {"mode": mode, "onglets": ONGLETS.items(), "lignes": lignes, "groupes": groupes.items(),
             "colonnes": colonnes, "filtres": filtres, "url_filtres": reverse("matrice_habilitations", args=[mode]),
             "stockage": cle_stockage(request)}
+
+
+def affichage(request, ctx):
+    return contexte_affichage(request, ctx["mode"], [
+        (DOMAINES.get(domaine, "profils"), domaine, colonnes) for domaine, colonnes in ctx["groupes"]
+    ])
 
 
 def lire_lot(request, ctx):
@@ -164,6 +175,8 @@ def matrice(request, mode):
             except (IntegrityError, OperationalError):
                 ctx["erreur"] = "Conflit de modification. Rechargez la matrice."
                 status = 409
+        if not fragment:
+            ctx.update(affichage(request, ctx))
         rep = render(request, "planning/_table_habilitations.html" if fragment else "planning/liste_habilitations.html",
                      ctx, status=status if ctx["filtres"].is_valid() else 400)
     patch_vary_headers(rep, ["X-Dispo-Resultats"])
@@ -182,4 +195,5 @@ def corriger(request, operation):
                 c["preparee"] = True
                 cellules.append([c["cle"], c["revision"], demandes[c["cle"]]])
     ctx["restauration"] = {"cellules": cellules, "creations": operation["creations"]}
+    ctx.update(affichage(request, ctx))
     return render(request, "planning/liste_habilitations.html", ctx)

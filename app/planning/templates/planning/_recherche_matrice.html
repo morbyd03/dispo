@@ -1,5 +1,5 @@
 <form method="get" action="{{ url_filtres }}" class="recherche-annuaire filtres-agents filtres-matrice"
-      data-recherche-dynamique="resultats-matrice" data-recherche-matrice>
+      data-recherche-dynamique="resultats-matrice" data-recherche-matrice data-menu-liste="menu-matrice">
     {{ filtres.non_field_errors }}
     <input type="hidden" name="tri" value="{{ filtres.critere_tri }}" data-defaut="nom">
     <input type="hidden" name="ordre" value="{{ filtres.ordre_tri }}" data-defaut="asc">
@@ -8,8 +8,9 @@
         <label class="texte-accessible" for="{{ filtres.recherche.id_for_label }}">{{ filtres.recherche.label }}</label>
         {{ filtres.recherche }}{{ filtres.recherche.errors }}
     </div>
-    <details class="recherche-annuaire-filtres" data-panneau-filtres{% if filtres.errors %} open{% endif %}>
+    <details class="recherche-annuaire-filtres" data-panneau-filtres data-panneau="filtres"{% if filtres.errors %} open{% endif %}>
         <summary>Filtres <span data-nombre-filtres></span></summary>
+        <div class="panneau-matrice">
         <div class="champs-interface-agents">
             <label><span class="texte-accessible">{{ filtres.grade.label }}</span>{{ filtres.grade }}</label>
             <label><span class="texte-accessible">{{ filtres.fonction.label }}</span>{{ filtres.fonction }}</label>
@@ -21,8 +22,10 @@
             <label class="case-interface-agents">{{ filtres.desactives }} Désactivés inclus</label>
             {{ filtres.grade.errors }}{{ filtres.fonction.errors }}{{ filtres.desactives.errors }}
         </div>
+        <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
+        </div>
     </details>
     <div data-criteres-actifs class="dispo-criteres" aria-label="Filtres actifs" hidden></div>
-    <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
     <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+    {% include "planning/composants/feuille_liste.html" %}
 </form>

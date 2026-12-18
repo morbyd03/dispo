@@ -5,43 +5,59 @@
 <link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/matrices.css' %}">
 <script defer src="{% static 'planning/js/recherche_dynamique.js' %}"></script>
+<script defer src="{% static 'planning/js/matrices_reglages.js' %}"></script>
+<script defer src="{% static 'planning/js/matrices_affichage.js' %}"></script>
 <script defer src="{% static 'planning/js/matrices_habilitations.js' %}"></script>
+<script defer src="{% static 'planning/js/preferences_matrices.js' %}"></script>
 <script defer src="{% static 'planning/js/ordre_matrices.js' %}"></script>
+<script defer src="{% static 'planning/js/matrices_colonnes.js' %}"></script>
 {% endblock %}
 {% block content %}
-<main class="interface-agents qualifications-collectives" data-matrice-droits="{{ mode }}" data-stockage="{{ stockage }}" data-termine="{{ lot_termine|default:'' }}">
+<main class="interface-agents qualifications-collectives matrice-travail" data-mode="{{ type_matrice }}" data-matrice-droits="{{ mode }}" data-stockage="{{ stockage }}" data-termine="{{ lot_termine|default:'' }}">
 {{ restauration|json_script:"restauration-lot" }}
-<header class="entete-interface-agents dispo-entete-creation">
+<header class="titre-matrice">
     <h1>Habilitations</h1>
+    <nav class="onglets-matrice" aria-label="Habilitations">{% for cle, titre in onglets %}
+    <a href="{% url 'matrice_habilitations' cle %}" data-onglet="{{ cle }}" {% if mode == cle %}aria-current="page"{% endif %}><b>{% if cle == "profils" %}Profils<i> attribués</i>{% elif cle == "individuelles" %}<i>Habilitations </i>individuelles{% else %}Gestion<i> des profils</i>{% endif %}</b> <span></span></a>
+    {% endfor %}</nav>
     {% if mode == "gestion" %}
-    <button type="button" class="dispo-bouton dispo-bouton-principal" data-ajouter hidden>{% include "planning/_icone.html" with nom="plus" only %} Ajouter un profil</button>
+    <button type="button" class="dispo-bouton dispo-bouton-principal" data-ajouter hidden aria-label="Ajouter un profil" title="Ajouter un profil">{% include "planning/_icone.html" with nom="plus" only %} <span>Ajouter un profil</span></button>
     {% endif %}
+    <button type="button" class="dispo-bouton commande-etendue" data-commande="etendre" data-affichage aria-pressed="false" aria-label="Agrandir la matrice" title="Agrandir la matrice" hidden><span data-icone-agrandir>{% include "planning/_icone.html" with nom="external-link" only %}</span><span data-icone-quitter hidden>{% include "planning/_icone.html" with nom="x" only %}</span> <span data-texte-etendre>Agrandir</span></button>
 </header>
+<div class="alertes-matrice">
 {% include "planning/_messages_profil.html" %}
 {% if erreur %}<p class="carte-interface-agents message-habilitations" role="alert">{{ erreur }}</p>{% endif %}
-<nav class="onglets-matrice dispo-onglets" aria-label="Habilitations">{% for cle, titre in onglets %}
-<a class="bouton-agents" href="{% url 'matrice_habilitations' cle %}" data-onglet="{{ cle }}" {% if mode == cle %}aria-current="page"{% endif %}>{{ titre }} <span></span></a>
-{% endfor %}</nav>
+</div>
+<div class="outils-matrice">
 {% if mode == "gestion" %}
 <form class="recherche-annuaire filtres-agents filtres-matrice" action="{{ url_filtres }}" method="get"
-      data-recherche-dynamique="resultats-matrice" data-recherche-matrice>
+      data-recherche-dynamique="resultats-matrice" data-recherche-matrice data-menu-liste="menu-matrice">
     <div class="recherche-annuaire-champ">
         <label class="texte-accessible" for="recherche-profils">Rechercher un profil</label>
         <input id="recherche-profils" name="recherche" type="search" placeholder="Rechercher un profil…" value="{{ request.GET.recherche }}">
     </div>
-    <details class="recherche-annuaire-filtres" data-panneau-filtres>
+    <details class="recherche-annuaire-filtres" data-panneau-filtres data-panneau="filtres">
         <summary>Filtres <span data-nombre-filtres></span></summary>
-        <label class="case-interface-agents"><input name="archives" type="checkbox" {% if request.GET.archives %}checked{% endif %}> Inclure les profils archivés</label>
+        <div class="panneau-matrice">
+            <label class="case-interface-agents"><input name="archives" type="checkbox" {% if request.GET.archives %}checked{% endif %}> Inclure les profils archivés</label>
+            <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
+        </div>
     </details>
     <input name="tri" type="hidden" value="{{ filtres.critere_tri }}" data-defaut="nom">
     <input name="ordre" type="hidden" value="{{ filtres.ordre_tri }}" data-defaut="asc">
-    <a class="bouton-agents" href="{{ url_filtres }}" data-reinitialiser>Réinitialiser</a>
     <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+    {% include "planning/composants/feuille_liste.html" %}
 </form>
 {% else %}{% include "planning/_recherche_matrice.html" %}{% endif %}
-<p data-etat-recherche role="status"></p>
-<ul class="legende-qualifications carte-interface-agents" aria-label="États des habilitations et modifications prévues">
+{% include "planning/composants/commandes_matrice.html" %}
+<p data-etat-recherche role="status" class="etat-recherche"></p>
+    <details class="legende-matrice">
+        <summary aria-label="Légende" title="Légende">{% include "planning/_icone.html" with nom="circle-help" only %} <span>Légende</span></summary>
+        <div class="panneau-matrice">
+<ul class="legende-qualifications" aria-label="États des habilitations et modifications prévues">
     <li>{% include "planning/_icone.html" with nom="check" only %} {% if mode == "individuelles" %}Droit direct{% else %}Attribué{% endif %}</li>
     <li><span aria-hidden="true">–</span> Absent</li>
     {% if mode == "individuelles" %}<li>{% include "planning/_icone.html" with nom="shield-check" only %} Hérité (ouvrir pour voir les sources)</li>{% endif %}
@@ -49,8 +65,18 @@
     <li class="changement-attributions">{% include "planning/_icone.html" with nom="check" only %} Attribution prévue</li>
     <li class="changement-retraits">{% include "planning/_icone.html" with nom="x" only %} Retrait prévu</li>
 </ul>
+        </div>
+    </details>
 {% include "planning/composants/ordre_matrice.html" with type_matrice=mode only %}
+{% include "planning/composants/entete_fiche_matrice.html" %}
+</div>
+<div class="zone-matrice">
 <div id="resultats-matrice">{% include "planning/_table_habilitations.html" %}</div>
+<div data-barre-lot class="barre-lot-qualifications carte-interface-agents"><output role="status" data-bilan></output>
+{% include "planning/composants/signalements_lot.html" with url_lot=url_filtres|add:"?desactives=on&archives=on" only %}
+<button data-abandon hidden type="button" class="bouton-agents">Annuler</button>
+<button type="submit" form="lot-droits" class="bouton-agents bouton-agents-principal">Vérifier les modifications</button></div>
+</div>
 {% if mode == "gestion" %}
 <noscript>
     <details id="ajout-profil" class="carte-interface-agents habilitations-creation">
@@ -68,15 +94,11 @@
     {% endfor %}
 </noscript>
 {% endif %}
-<div data-barre-lot class="barre-lot-qualifications carte-interface-agents"><output role="status" data-bilan></output>
-<details data-masquees hidden><summary>Opérations masquées</summary><ul></ul></details>
-<a class="bouton-agents" id="montrer-lot" hidden href="{{ url_filtres }}?desactives=on&amp;archives=on">Réafficher tout le lot</a>
-<button data-abandon hidden type="button" class="bouton-agents">Annuler</button>
-<button type="submit" form="lot-droits" class="bouton-agents bouton-agents-principal">Vérifier les modifications</button></div>
 {% if mode == "gestion" %}
 <dialog class="dialogue-qualification panneau-profil-habilitation" data-panneau-profil aria-label="Profil d’habilitations">
     <form method="dialog" class="actions-interface-agents"><button class="bouton-agents">Fermer le panneau</button></form>
     <div data-contenu-panneau></div>
 </dialog>
 {% endif %}
+{% include "planning/composants/affichage_matrice.html" %}
 </main>{% endblock %}

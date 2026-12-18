@@ -7,23 +7,33 @@
 <link rel="stylesheet" href="{% static 'planning/css/gestion_agents.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/annuaire.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/matrices.css' %}">
 {% endblock %}
 
 {% block content %}
-<main class="interface-agents qualifications-collectives">
-    <header class="entete-interface-agents">
+<main class="interface-agents qualifications-collectives matrice-travail" data-mode="{{ type_matrice }}">
+    <header class="titre-matrice">
         <h1>Fonctions et qualifications</h1>
+        <nav class="onglets-matrice" aria-label="Mode de la matrice">
+            {% if dispo_acces_fonctions %}<a data-changer-mode data-conserver-lot href="{% url 'fonctions_collectives' %}"{% if mode_fonctions %} aria-current="page"{% endif %}>Fonctions</a>{% endif %}
+            {% if dispo_acces_qualifications %}<a data-changer-mode data-conserver-lot href="{% url 'qualifications_collectives' %}"{% if not mode_fonctions %} aria-current="page"{% endif %}>Qualifications</a>{% endif %}
+        </nav>
+        <button type="button" class="dispo-bouton commande-etendue" data-commande="etendre" data-affichage aria-pressed="false" aria-label="Agrandir la matrice" title="Agrandir la matrice" hidden><span data-icone-agrandir>{% include "planning/_icone.html" with nom="external-link" only %}</span><span data-icone-quitter hidden>{% include "planning/_icone.html" with nom="x" only %}</span> <span data-texte-etendre>Agrandir</span></button>
     </header>
+    <div class="alertes-matrice">
     {% if erreur %}<p class="carte-interface-agents erreur-qualifications" role="alert">{{ erreur }}</p>{% endif %}
     {% include "planning/_messages_profil.html" %}
-    <nav class="onglets-matrice dispo-onglets" aria-label="Mode de la matrice">
-        {% if dispo_acces_fonctions %}<a data-changer-mode data-conserver-lot class="bouton-agents" href="{% url 'fonctions_collectives' %}"{% if mode_fonctions %} aria-current="page"{% endif %}>Fonctions</a>{% endif %}
-        {% if dispo_acces_qualifications %}<a data-changer-mode data-conserver-lot class="bouton-agents" href="{% url 'qualifications_collectives' %}"{% if not mode_fonctions %} aria-current="page"{% endif %}>Qualifications</a>{% endif %}
-    </nav>
+    </div>
     {% url route_matrice as url_filtres %}
+    <div class="outils-matrice">
     {% include "planning/_recherche_matrice.html" %}
+    {% include "planning/composants/commandes_matrice.html" %}
     <p data-etat-recherche role="status" class="etat-recherche"></p>
-    <ul class="legende-qualifications carte-interface-agents" aria-label="États des qualifications et modifications prévues">
+    <p id="information-lot" class="etat-recherche" role="status" hidden></p>
+    <details class="legende-matrice">
+        <summary aria-label="Légende" title="Légende">{% include "planning/_icone.html" with nom="circle-help" only %} <span>Légende</span></summary>
+        <div class="panneau-matrice">
+    <ul class="legende-qualifications" aria-label="États des qualifications et modifications prévues">
         {% if mode_fonctions %}
         <li>{% include "planning/composants/etat_cellule_matrice.html" with code="valide" libelle="Attribuée" only %}</li>
         <li>{% include "planning/composants/etat_cellule_matrice.html" with code="non_attribuee" libelle="Non attribuée" only %}</li>
@@ -38,12 +48,11 @@
         <li data-interactif hidden><b class="prevu-retirer" aria-hidden="true">×</b> Retrait prévu</li>
     </ul>
     <p class="aide-qualifications" data-interactif hidden>Cliquez sur une cellule modifiable pour préparer ou annuler une attribution ou un retrait.{% if not mode_fonctions %} Le bouton Dates ouvre les dates de validité.{% endif %}</p>
-
-    {% if mode_fonctions %}
-        {% include "planning/composants/ordre_matrice.html" with type_matrice="fonctions" only %}
-    {% else %}
-        {% include "planning/composants/ordre_matrice.html" with type_matrice="qualifications" only %}
-    {% endif %}
+        </div>
+    </details>
+    {% include "planning/composants/ordre_matrice.html" with type_matrice=type_matrice only %}
+    {% include "planning/composants/entete_fiche_matrice.html" %}
+    </div>
     <div class="zone-matrice">
         <div id="resultats-matrice">{% include "planning/_resultats_matrice.html" %}</div>
         <div id="barre-lot" class="barre-lot-qualifications carte-interface-agents" hidden>
@@ -57,9 +66,7 @@
                 <button type="button" id="effacer-lot" class="bouton-agents" disabled>Annuler</button>
                 <button type="submit" id="envoyer-lot" form="previsualiser-lot" class="bouton-agents bouton-agents-principal" disabled>Vérifier les modifications</button>
             </div>
-            <p id="lot-masque" class="information-lot" role="status" hidden></p>
-            <a class="bouton-agents" href="{{ url_filtres }}?desactives=on" id="montrer-lot" hidden>Afficher toutes les lignes et colonnes</a>
-            <p id="information-lot" class="information-lot" role="status" hidden></p>
+            {% include "planning/composants/signalements_lot.html" with url_lot=url_filtres|add:"?desactives=on" avec_message=True only %}
         </div>
     </div>
     <form method="post" action="{{ url_matrice }}" id="previsualiser-lot" data-limite="{{ limite_operations|unlocalize }}" data-brouillon="{{ cle_brouillon }}">
@@ -81,12 +88,25 @@
             </div>
         </form>
     </dialog>{% endif %}
+    {% if not mode_fonctions %}<dialog id="archives-agent" class="dialogue-qualification" aria-labelledby="titre-archives-agent">
+        <form method="dialog" class="entete-dialogue-matrice">
+            <h2 id="titre-archives-agent" tabindex="-1">Qualifications archivées</h2>
+            <button class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" aria-label="Fermer" title="Fermer">{% include "planning/_icone.html" with nom="x" only %}</button>
+        </form>
+        <p data-archives-agent></p>
+        <div data-archives-detail></div>
+    </dialog>{% endif %}
+    {% include "planning/composants/affichage_matrice.html" %}
     {{ lot_initial|json_script:"lot-initial-qualifications" }}
 </main>
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'planning/js/matrices_reglages.js' %}" defer></script>
+<script src="{% static 'planning/js/matrices_affichage.js' %}" defer></script>
 <script src="{% static 'planning/js/qualifications_collectives.js' %}" defer></script>
 <script src="{% static 'planning/js/recherche_dynamique.js' %}" defer></script>
+<script src="{% static 'planning/js/preferences_matrices.js' %}" defer></script>
 <script src="{% static 'planning/js/ordre_matrices.js' %}" defer></script>
+<script src="{% static 'planning/js/matrices_colonnes.js' %}" defer></script>
 {% endblock %}

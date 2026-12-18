@@ -26,7 +26,7 @@
                 {% elif cellule.attribution.date_validation %}Début {{ cellule.attribution.date_validation|date:'d/m/Y' }}{% endif %}
             </small>
             <button type="button" class="dates-cellule" data-dates hidden aria-label="Dates · {{ profil }} · {{ cellule.competence.nom }}" aria-haspopup="dialog">
-                {% include "planning/_icone.html" with nom="calendar" only %} Dates
+                {% include "planning/_icone.html" with nom="calendar" only %} <span>Dates</span>
             </button>
         </div>
         {% endif %}{% endif %}

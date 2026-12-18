@@ -1,10 +1,10 @@
-<form method="get" action="{% url 'liste_agents' %}" class="recherche-annuaire" data-recherche-dynamique="liste-resultats-annuaire">
+<form method="get" action="{% url 'liste_agents' %}" class="recherche-annuaire" data-recherche-dynamique="liste-resultats-annuaire" data-menu-liste="menu-annuaire">
     <div class="recherche-annuaire-champ">
         <label class="texte-accessible" for="{{ filtres.recherche.id_for_label }}">{{ filtres.recherche.label }}</label>
         {{ filtres.recherche }}
         {{ filtres.recherche.errors }}
     </div>
-    <details class="recherche-annuaire-filtres" data-panneau-filtres>
+    <details class="recherche-annuaire-filtres" data-panneau-filtres data-panneau="filtres">
         <summary>Filtres <span data-nombre-filtres></span></summary>
         <div class="champs-interface-agents">
             <label><span class="texte-accessible">Grade</span>{{ filtres.grade }}</label>
@@ -13,7 +13,7 @@
             {{ filtres.grade.errors }}{{ filtres.fonction.errors }}{{ filtres.desactives.errors }}
         </div>
     </details>
-    <details class="recherche-annuaire-tri" data-panneau-filtres>
+    <details class="recherche-annuaire-tri" data-panneau-filtres data-panneau="tri">
         <summary>Tri <span data-indication-tri></span></summary>
         <div class="champs-interface-agents">
             <label>{{ filtres.tri.label }}{{ filtres.tri }}</label>
@@ -24,4 +24,5 @@
     <div data-criteres-actifs class="dispo-criteres" aria-label="Filtres actifs" hidden></div>
     <a class="bouton-agents" href="{% url 'liste_agents' %}" data-reinitialiser>Réinitialiser</a>
     <button class="bouton-agents" type="submit" data-valider-recherche>Filtrer</button>
+    {% include "planning/composants/feuille_liste.html" %}
 </form>

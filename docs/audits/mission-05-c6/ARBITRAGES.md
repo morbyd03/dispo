@@ -255,6 +255,16 @@ notifications et la journalisation. Rien n'est implémenté à ce stade, et
 le parcours actuel ne fait l'objet d'aucun perfectionnement graphique
 supplémentaire.
 
+**Complément du 17 décembre 2026 (C6.3b-2)** : le traitement reste trop
+volumineux. Objectifs : traitement plus compact ; suppression des
+informations et commandes redondantes ; présentation individuelle par
+modification métier ; parcours de soumission et de décision simplifiés,
+surtout sur mobile.
+
+**Affectation** : C6.6, par décision de pilotage du 17 décembre 2026.
+Obligatoire avant la clôture de C6, vérifiée en C6.7.
+[Décisions de pilotage](#décisions-de-pilotage-du-17-décembre-2026)
+
 ### Pistes à examiner en C6.2
 
 Les variantes suivantes restent soumises à l'arbitrage visuel du
@@ -482,6 +492,72 @@ L’essai sur l’ancienne image n’a pas été effectué. Le rapport de recett
 sert de référence pour le cadrage C6.4a.
 [Recette et suivi C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#c63a-o01--glissières-de-léditeur-hebdomadaire)
 
+## Livraison C6.3b
+
+C6.3b intègre dans l’application G9, G10, G11 (administration), G12, G15,
+C6-O01, C6-O02, C6-O04, C6-O05, C6.2-E-O01 et O02, et C6.2-F-O01 à O03. Les
+sous-étapes C6.3b-1 à C6.3b-6 ont été validées par le responsable le
+17 décembre 2026. C6.3b-7 consolide la livraison ; sa recette finale est
+validée le 18 décembre 2026 et clôture C6.3b.
+[Rapport de livraison C6.3b](../../LIVRAISON_MISSION_05_C6_3B.md)
+
+Décisions de réalisation acceptées au cadrage (A1 à A5) :
+
+| Réf. | Décision |
+|---|---|
+| A1 | Migration additive `0038` : réglages d’affichage des matrices liés au compte (C6-O02) |
+| A2 | 14 / 20 / 16 px et bordures discrètes limités à l’administration ; écrans opérationnels en C6.4 |
+| A3 | En-tête du calendrier mobile ramené à 56 px, comme ailleurs |
+| A4 | Lien « Exporter les agents » dans le menu « … » de l’annuaire, selon les droits |
+| A5 | Onglets entre les matrices conservés |
+
+Arbitrages et corrections du responsable pendant la recette :
+
+| Réf. | Décision |
+|---|---|
+| C6.3b-2 | Noms longs et intitulés jamais tronqués dans les listes et matrices |
+| C6.3b-6 | Affichage compact par défaut des cinq matrices, sur PC et mobile ; préférences enregistrées respectées ; développement possible par colonne ou global |
+| C6.3b-6-O05 | « Tout rétablir » (largeurs, compactage, visibilité) en commande principale, avec focus initial sans action ; « Largeurs » et « Visibilité » conservés |
+| C6.3b-6-O07 | Vue Par agent / Par profil : une carte par catégorie, éléments en lignes compactes, grille de cartes sur PC, une carte par rangée sur mobile |
+
+Le rapport de livraison détaille les observations C6.3b-5-O01 et
+C6.3b-6-O01 à O08, toutes corrigées. C6.3b-6-O08 (confirmation de départ
+provoquée par le remplissage des mots de passe) est un défaut antérieur à
+C6.3b.
+
+## Décisions de pilotage du 17 décembre 2026
+
+**C6.4a** conserve **C6.3a-O01** (perte du focus clavier des glissières
+de l’éditeur hebdomadaire PC).
+
+**C6.6** reçoit deux évolutions, **obligatoires avant la clôture de C6**
+et **vérifiées en C6.7** :
+- la mutualisation des cartes par catégorie entre les vues individuelles
+  des matrices, Mon profil et les fiches agents (onglets Fonctions,
+  Qualifications et Habilitations). Les présentations sont partagées ; les
+  traitements métier, les demandes et les contrôles d’habilitation restent
+  distincts. Le travail restant est décrit dans le
+  [rapport C6.3b](../../LIVRAISON_MISSION_05_C6_3B.md#étude--cartes-par-catégorie-dans-la-fiche-agent-et-mon-profil) ;
+- la simplification et le compactage du traitement des demandes
+  administratives ([C6-O06](#c6-o06--demandes-administratives-individuelles)).
+
+**Stratégie mobile à long terme** :
+- la PWA est la solution mobile pérenne de diSPo ;
+- la PWA et les notifications push sont obligatoires pour la v0.2 ;
+- aucune application native Android ou iOS n’est planifiée, et aucune
+  publication sur les stores n’est prévue ;
+- une solution hybride ou native ne sera étudiée que si un besoin métier
+  concret justifie de dépasser les capacités de la PWA ;
+- tous les futurs modules intègrent l’ergonomie mobile dès leur
+  conception ;
+- une aide à l’installation de la PWA, adaptée au système utilisé, est
+  proposée depuis la page de connexion. Elle fait partie de la v0.2 ;
+- un générateur de QR code d’accès à l’instance, notamment pour
+  l’affichage en caserne, est facultatif pour la v0.2, selon le temps
+  disponible.
+
+Ces décisions PWA sont documentaires : aucun développement n’est engagé.
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -533,20 +609,20 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-05 | Hauteurs et rendus estimés marqués [H] dans T02 | C6.2 | T02 |
 | VER-06 | Plancher de 16 px vérifié sur les champs mesurés en C6.3a. Lisibilité et clavier virtuel validés sur OnePlus 15. Le zoom au focus reste à vérifier sur iPhone physique. | C6.3a, suivi physique ouvert | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T02 §5 · T03 I10 |
 | VER-07 | Contraste forcé vérifié en émulation Chromium sur le périmètre C6.3a. Essai sous Windows réel et revue transversale à réaliser. | C6.3a, C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 I10 |
-| VER-08 | Seuil de 3:1 atteint sur les bordures de champ et les contours de sélection et de focus mesurés en C6.3a. Reprendre les mesures sur les composants modifiés et en recette transversale. | C6.3b, C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 §4 |
+| VER-08 | Seuil de 3:1 atteint sur les bordures de champ et les contours de sélection et de focus mesurés en C6.3a. En C6.3b, calcul sur les couleurs des composants modifiés, clair et sombre : texte secondaire sur fond de sélection 5,34:1 et 6,20:1, focus sur fond de sélection 5,63:1 et 6,75:1, bordure de champ 3,75:1 et 4,56:1. Bordures discrètes des boutons et cadres de cartes décoratifs (G12). Reste la recette transversale. | C6.3b (fait), C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 §4 |
 | VER-09 | Styles présumés inutilisés (I9) avant tout retrait | facultatif | T03 §2 |
 | VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile | C6.7 | T01 A2 à A4 |
 | VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
 | VER-12 | Suites complètes Django (deux configurations) et JavaScript | C6.7 | T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
-| VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (recette) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
-| VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol | intégration applicative de G15 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
+| VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (fait : mesures aux formats cités, recette humaine PC à 100 %), C6.7 | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
+| VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol. Contrôlé sur OnePlus 15 physique en C6.3b-3 (M05). | C6.3b (fait) | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
 | VER-16 | Ergonomie des retours à la ligne de la barre de commandes en gestion d'autrui | intégration applicative de G6 | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
 | VER-17 | Recette physique Android et iPhone de G7 et G17 : inertie, précision, gestes, accessibilité (TalkBack, VoiceOver), absence de clavier virtuel, zones système en PWA installée | C6.4c, C6.7 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#à-vérifier-sur-android-et-iphone-réels) |
 | VER-18 | Vérification humaine des destinations Jour et Semaine depuis le mois (C6-O03) | C6.4c | [C6-O03](#c6-o03--navigation-depuis-le-mois-sur-mobile) |
 | VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle | C6.4c | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |
 | VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : exigence d'intégration à examiner | C6.4, VER-11 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
-| VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. | C6.3b, C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
+| VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. Recette C6.3b faite sur PC et en mode adaptatif ; appareil tactile réel non utilisé pour les matrices. | C6.6, C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
 | VER-22 | Identité visuelle sur appareils et navigateurs réels : favicons (16, 32, SVG et ICO) dans plusieurs navigateurs, masques réels d'Android et d'iOS à l'installation, DPR 2 et 3, lisibilité des logos de centre réels dans les deux thèmes | C6.5, jalon PWA, C6.7 | [IDENTITE_VISUELLE](../../design/mission-05-c6/IDENTITE_VISUELLE.md#vérifications-réalisées-firefox-headless-dpr-1) |
 
 ## Corrections et errata

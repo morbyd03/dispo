@@ -1,16 +1,5 @@
 "use strict";
 
-function deplacerMatrice(ordre, groupe, colonne, avant) {
-    const source = colonne === null ? ordre : ordre.find(([cle]) => cle === groupe)?.[1];
-    if (!source) return false;
-    const identifiant = element => colonne === null ? element[0] : element;
-    const position = source.findIndex(element => identifiant(element) === (colonne ?? groupe));
-    const cible = source.findIndex(element => identifiant(element) === avant);
-    if (position < 0 || cible < 0 || cible === position) return false;
-    source.splice(cible, 0, ...source.splice(position, 1));
-    return true;
-}
-
 function afficherOrdreMatrice(table, ordre) {
     const groupes = ordre.map(([id]) => id);
     const colonnes = ordre.flatMap(([, ids]) => ids);
@@ -26,6 +15,7 @@ function afficherOrdreMatrice(table, ordre) {
         for (const element of suivants) parent.insertBefore(element, borne);
     }
     ranger(table, "colgroup[data-ordre-groupe]", "ordreGroupe", groupes);
+    for (const colgroup of [...table.children].filter(element => element.matches("colgroup"))) ranger(colgroup, "col[data-ordre-colonne]", "ordreColonne", colonnes);
     for (const ligne of table.rows) {
         ranger(ligne, "[data-ordre-groupe]", "ordreGroupe", groupes);
         ranger(ligne, "[data-ordre-colonne]", "ordreColonne", colonnes);
@@ -65,21 +55,20 @@ function creerRetourGlissement(entete, categorie) {
     return {calque, apercu, repere};
 }
 
-function personnaliserMatrice(panneau, resultats) {
+function personnaliserMatrice(panneau, resultats, initial) {
+    const organisation = panneau.querySelector("details");
     const message = panneau.querySelector("[data-ordre-message]");
     const liste = panneau.querySelector("[data-ordre-choix]");
     const relire = panneau.querySelector("[data-ordre-relire]");
     const reessayer = panneau.querySelector("[data-ordre-reessayer]");
     let table;
-    let ordre = [];
-    let revision;
-    let lecture = 0;
-    let generation = 0;
-    let modifie = false;
-    let sauvegarde = false;
-    let attente = false;
-    let repriseRestauration = false;
     let glissement;
+    const preferences = creerPreferencesMatrice({
+        url: panneau.dataset.ordreMatrice,
+        jeton: () => resultats.querySelector('[name="csrfmiddlewaretoken"]')?.value,
+        signaler,
+        initial,
+    });
 
     function identifier(poignee) {
         const entete = poignee.closest("th");
@@ -91,100 +80,69 @@ function personnaliserMatrice(panneau, resultats) {
         return [...(table?.querySelectorAll("[data-poignee]") ?? [])];
     }
 
+    // Un pas franchit les colonnes masquées : le déplacement se voit toujours.
+    function poigneesVisibles() {
+        return poignees().filter(poignee => !poignee.closest("th").hidden);
+    }
+
     function appliquer() {
         nettoyerGlissement();
         table = resultats.querySelector("table");
-        if (!table) return;
         const courante = document.activeElement;
-        afficherOrdreMatrice(table, ordre);
+        afficherOrdreMatrice(table, preferences.etat().ordre);
         if (courante?.isConnected && document.activeElement !== courante) courante.focus({preventScroll: true});
         const valeur = liste.value;
-        const options = poignees().map(poignee => {
-            poignee.hidden = revision === undefined;
+        for (const poignee of poignees()) poignee.hidden = !preferences.pret() || !organisation.open;
+        const options = poigneesVisibles().map(poignee => {
             const {groupe, colonne} = identifier(poignee);
             return new Option(poignee.getAttribute("aria-label"), JSON.stringify([groupe, colonne]));
         });
         liste.replaceChildren(...options);
         if (options.some(option => option.value === valeur)) liste.value = valeur;
-        panneau.hidden = !options.length && revision !== undefined;
+        // L'affichage partage les mêmes préférences : il est recalculé après l'ordre.
+        resultats.dispatchEvent(new Event("dispo:preferences-matrice"));
     }
 
-    async function charger(explicite = false) {
-        if (sauvegarde || (modifie && !explicite)) return;
-        const numero = ++lecture;
-        const debut = generation;
-        try {
-            const reponse = await fetch(panneau.dataset.ordreMatrice, {cache: "no-store"});
-            if (!reponse.ok) throw new Error();
-            const etat = await reponse.json();
-            if (numero !== lecture || debut !== generation || sauvegarde) return;
-            ordre = etat.ordre;
-            revision = etat.revision;
-            modifie = false;
-            relire.hidden = true;
-            reessayer.hidden = true;
+    function signaler({code, ordre = true, explicite, restauration, reprise, erreur, abandons}) {
+        const quoi = ordre ? "l’ordre" : "l’affichage";
+        const disparu = " Un élément a disparu : son réglage est abandonné.";
+        if (code === "lu") {
             appliquer();
             message.textContent = explicite ? "Ordre enregistré chargé." : "";
-        } catch {
-            if (numero !== lecture || debut !== generation) return;
-            message.textContent = "Impossible de lire l’ordre enregistré.";
-            relire.hidden = false;
-            panneau.querySelector("details").open = true;
+        } else if (code === "lecture-impossible") {
+            message.textContent = "Impossible de lire les préférences enregistrées.";
+        } else if (code === "enregistrement") {
+            // Un réglage d'affichage est déjà visible : seul un échec mérite un message.
+            message.textContent = ordre ? `Enregistrement de ${quoi}…` : "";
+        } else if (code === "relu") {
+            appliquer();
+        } else if (code === "enregistre") {
+            appliquer();
+            message.textContent = (restauration ? "Ordre officiel restauré."
+                : ordre ? "Ordre enregistré." : "") + (abandons ? disparu : "");
+        } else if (code === "abandon") {
+            message.textContent = disparu.trim();
+        } else if (code === "refus") {
+            appliquer();
+            message.textContent = erreur || (ordre ? "L’ordre n’a pas pu être enregistré."
+                : "L’affichage n’a pas pu être enregistré.");
+        } else if (code === "incertain") {
+            message.textContent = `L’enregistrement de ${quoi} n’a pas pu être confirmé.`;
         }
-    }
-
-    async function enregistrer(restaurer = false) {
-        if (revision === undefined || sauvegarde) return;
-        const jeton = resultats.querySelector('[name="csrfmiddlewaretoken"]')?.value;
-        const numero = generation;
-        sauvegarde = true;
-        attente = restaurer;
-        repriseRestauration = restaurer;
-        message.textContent = "Enregistrement de l’ordre…";
-        reessayer.hidden = true;
-        try {
-            const reponse = await fetch(panneau.dataset.ordreMatrice, {
-                method: "POST", cache: "no-store",
-                headers: {"Content-Type": "application/json", "X-CSRFToken": jeton},
-                body: JSON.stringify({ordre: restaurer ? [] : ordre, revision}),
-            });
-            const etat = await reponse.json();
-            if (!reponse.ok) {
-                message.textContent = etat.erreur || "L’ordre n’a pas pu être enregistré.";
-                relire.hidden = false;
-                reessayer.hidden = reponse.status < 500;
-                return;
-            }
-            revision = etat.revision;
-            relire.hidden = true;
-            if (numero === generation) {
-                ordre = etat.ordre;
-                modifie = false;
-                appliquer();
-                message.textContent = restaurer ? "Ordre officiel restauré." : "Ordre enregistré.";
-            }
-        } catch {
-            message.textContent = "L’enregistrement de l’ordre n’a pas pu être confirmé.";
-            reessayer.hidden = false;
-            return;
-        } finally {
-            sauvegarde = false;
-            attente = false;
-        }
-        if (modifie) enregistrer();
+        if (code === "relu") return;
+        relire.hidden = !["lecture-impossible", "refus", "incertain"].includes(code);
+        reessayer.hidden = !(code === "incertain" || (code === "refus" && reprise));
+        resultats.dispatchEvent(new Event("dispo:etat-preferences"));
     }
 
     function deplacer(groupe, colonne, cible) {
-        if (attente || !deplacerMatrice(ordre, groupe, colonne, cible)) return false;
-        generation++;
-        modifie = true;
+        if (!preferences.deplacer(groupe, colonne, cible)) return false;
         appliquer();
-        enregistrer();
         return true;
     }
 
     function deplacerDUnPas(groupe, colonne, sens) {
-        const visibles = poignees().map(identifier).filter(
+        const visibles = poigneesVisibles().map(identifier).filter(
             element => colonne === null ? element.colonne === null : element.colonne !== null && element.groupe === groupe,
         ).map(element => element.colonne ?? element.groupe);
         const cible = visibles[visibles.indexOf(colonne ?? groupe) + sens];
@@ -202,7 +160,7 @@ function personnaliserMatrice(panneau, resultats) {
 
     resultats.addEventListener("pointerdown", evenement => {
         const poignee = evenement.target.closest("[data-poignee]");
-        if (!poignee || evenement.button !== 0 || !evenement.isPrimary || attente || glissement) return;
+        if (!poignee || evenement.button !== 0 || !evenement.isPrimary || preferences.restaurationEnCours() || glissement) return;
         const cadre = poignee.closest(".conteneur-matrice");
         const origine = identifier(poignee);
         const candidats = poignees().filter(element => {
@@ -294,7 +252,9 @@ function personnaliserMatrice(panneau, resultats) {
         resultats.addEventListener(type, finir);
     }
     document.addEventListener("keydown", evenement => {
-        if (glissement && evenement.key === "Escape") nettoyerGlissement();
+        if (!glissement || evenement.key !== "Escape") return;
+        evenement.preventDefault();
+        nettoyerGlissement();
     });
     resultats.addEventListener("dispo:matrice-en-attente", nettoyerGlissement);
     window.addEventListener("blur", nettoyerGlissement);
@@ -306,23 +266,30 @@ function personnaliserMatrice(panneau, resultats) {
             deplacerDUnPas(groupe, colonne, Number(commande.dataset.ordreDeplacer));
         }
     });
-    panneau.querySelector("[data-ordre-officiel]").addEventListener("click", () => {
-        if (sauvegarde || revision === undefined) return;
-        generation++;
-        modifie = true;
-        enregistrer(true);
-    });
-    relire.addEventListener("click", () => charger(true));
-    reessayer.addEventListener("click", () => enregistrer(repriseRestauration));
+    panneau.querySelector("[data-ordre-officiel]").addEventListener("click", () => preferences.restaurerOrdre());
+    relire.addEventListener("click", () => preferences.charger(true));
+    reessayer.addEventListener("click", () => preferences.reessayer());
     resultats.addEventListener("dispo:matrice-chargee", appliquer);
-    window.addEventListener("pageshow", evenement => { if (evenement.persisted) charger(); });
-    window.addEventListener("focus", () => charger());
+    window.addEventListener("pageshow", evenement => { if (evenement.persisted) preferences.charger(); });
+    window.addEventListener("focus", () => preferences.charger());
+    organisation.addEventListener("toggle", appliquer);
+    panneau.querySelector("[data-ordre-terminer]").addEventListener("click", () => { organisation.open = false; });
     panneau.hidden = false;
-    charger();
+    if (initial) appliquer();
+    else preferences.charger();
+    return preferences;
 }
+
+// Ordre et affichage partagent un seul état, une révision et une file d'écritures.
+let preferencesMatrice = null;
 
 if (typeof document !== "undefined") {
     const panneau = document.querySelector("[data-ordre-matrice]");
-    if (panneau) personnaliserMatrice(panneau, document.getElementById("resultats-matrice"));
+    const initial = document.getElementById("preference-matrice");
+    if (panneau) {
+        preferencesMatrice = personnaliserMatrice(
+            panneau, document.getElementById("resultats-matrice"), initial && JSON.parse(initial.textContent),
+        );
+    }
 }
-if (typeof module !== "undefined") module.exports = {deplacerMatrice, afficherOrdreMatrice, cibleGlissement};
+if (typeof module !== "undefined") module.exports = {afficherOrdreMatrice, cibleGlissement};

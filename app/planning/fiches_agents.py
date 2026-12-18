@@ -290,6 +290,7 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
         "formations": qualifications_detenues(profil, formulaire=formulaire_qualifications) if profil else (),
         "formulaire_qualifications": formulaire_qualifications, "empreinte_qualifications": empreinte_formulaire,
         "gerer_fonctions": gerer_fonctions, "gerer_qualifications": gerer_qualifications,
+        "gerer_identite": gerer_identite,
         "edition_telephone": edition_telephone,
         "formulaire": formulaire, "rubrique": rubrique, "empreinte": empreinte, "apercu": apercu,
     }

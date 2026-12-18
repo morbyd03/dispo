@@ -1,7 +1,4 @@
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
-    .dispo-calendrier-personnel {
-        --dispo-hauteur-entete: calc(3.125rem + env(safe-area-inset-top));
-    }
     .dispo-calendrier-personnel .dispo-entete { touch-action: pan-y pinch-zoom; }
     .dispo-calendrier-personnel .dispo-marque strong { font-size: .94rem; }
     .dispo-calendrier-personnel .dispo-marque small { font-size: .68rem; }

@@ -3,10 +3,11 @@
 <p class="compteur-matrice" data-compteur>{{ lignes|length }} agent{{ lignes|length|pluralize }} affiché{{ lignes|length|pluralize }} <output id="nombre-agents" hidden aria-live="polite"></output></p>
 <form method="post" action="{{ url_matrice }}" id="operation-qualifications">
     {% csrf_token %}
-    {{ operation.non_field_errors }}
     {% if lignes and groupes %}
     <details class="carte-interface-agents actions-qualifications"{% if operation.errors %} open{% endif %}>
         <summary>Action sur la sélection</summary>
+        <div class="panneau-matrice">
+        {{ operation.non_field_errors }}
         <p>Sélectionnez un ou plusieurs agents dans la matrice.</p>
         {% if not mode_fonctions %}<noscript><p>Pour modifier les dates, laissez un champ vide pour effacer la date correspondante.</p></noscript>{% endif %}
         <div class="champs-interface-agents">{{ operation.as_p }}</div>
@@ -16,38 +17,38 @@
         <div class="actions-interface-agents">
             <button type="submit" id="appliquer-selection" class="bouton-agents bouton-agents-principal">Prévisualiser la sélection</button>
         </div>
+        </div>
     </details>
     {% else %}
-        {{ operation.errors }}
+        {% if operation.errors %}<div class="alertes-matrice">{{ operation.errors }}</div>{% endif %}
     {% endif %}
 
     <div class="conteneur-tableau-agents conteneur-matrice" tabindex="0" role="region" aria-label="Tableau des {% if mode_fonctions %}fonctions{% else %}qualifications{% endif %}">
         <table class="tableau-agents matrice-qualifications">
-            <colgroup span="6"></colgroup>
-            {% for categorie, competences in groupes %}<colgroup span="{{ competences|length }}"{% if not mode_fonctions %} data-ordre-groupe="{{ competences.0.categorie_id|groupe_qualification }}"{% endif %}></colgroup>{% endfor %}
-            {% if not mode_fonctions %}<colgroup span="1"></colgroup>{% endif %}
+            {% include "planning/_colonnes_matrice.html" only %}
+            {% for categorie, competences in groupes %}<colgroup{% if not mode_fonctions %} data-ordre-groupe="{{ competences.0.categorie_id|groupe_qualification }}"{% endif %}>{% for competence in competences %}<col data-ordre-colonne="{{ competence.pk|unlocalize }}">{% endfor %}</colgroup>{% endfor %}
+            {% if not mode_fonctions %}<colgroup><col data-col="archives"></colgroup>{% endif %}
             <thead>
                 <tr>
-                    <th scope="col" class="selection-matrice"{% if deux_lignes %} rowspan="2"{% endif %}>
+                    <th scope="col" class="selection-matrice" data-col="selection"{% if deux_lignes %} rowspan="2"{% endif %}>
                         <span class="texte-accessible">Sélection</span>
-                        <input type="checkbox" id="selection-tous-agents" hidden aria-label="Sélectionner tous les agents affichés et modifiables">
+                        <label class="case-selection"><input type="checkbox" id="selection-tous-agents" hidden aria-label="Sélectionner tous les agents affichés et modifiables"></label>
                     </th>
-                    {% include "planning/entete_tri_agents.html" with critere="nom" libelle="Nom" classe="nom-matrice" deux_lignes=deux_lignes recherche_dynamique=True %}
-                    {% include "planning/entete_tri_agents.html" with critere="prenom" libelle="Prénom" classe="prenom-matrice" deux_lignes=deux_lignes recherche_dynamique=True %}
-                    {% include "planning/entete_tri_agents.html" with critere="matricule" libelle="Matricule" deux_lignes=deux_lignes recherche_dynamique=True %}
-                    {% include "planning/entete_tri_agents.html" with critere="grade" libelle="Grade" classe="grade-matrice" deux_lignes=deux_lignes recherche_dynamique=True %}
-                    {% include "planning/entete_tri_agents.html" with critere="statut" libelle="Statut" deux_lignes=deux_lignes recherche_dynamique=True %}
+                    {% include "planning/_entete_identite_matrice.html" %}
+                    {% include "planning/entete_tri_agents.html" with critere="matricule" colonne="matricule" libelle="Matricule" deux_lignes=deux_lignes recherche_dynamique=True %}
+                    {% include "planning/entete_tri_agents.html" with critere="grade" colonne="grade" libelle="Grade" deux_lignes=deux_lignes recherche_dynamique=True %}
+                    {% include "planning/entete_tri_agents.html" with critere="statut" colonne="statut" libelle="Statut" deux_lignes=deux_lignes recherche_dynamique=True %}
                     {% if not mode_fonctions %}
                         {% for categorie, competences in groupes %}
                         <th colspan="{{ competences|length }}" scope="colgroup" class="categorie-matrice"
                             data-ordre-groupe="{{ competences.0.categorie_id|groupe_qualification }}">
-                            {{ categorie }}{% include "planning/composants/poignee_matrice.html" with libelle_colonne=categorie only %}
+                            <span class="libelle-groupe">{{ categorie }}</span>{% include "planning/composants/poignee_matrice.html" with libelle_colonne=categorie only %}
                         </th>
                         {% endfor %}
-                        <th{% if deux_lignes %} rowspan="2"{% endif %} scope="col" class="archives-matrice">Qualifications archivées</th>
+                        <th{% if deux_lignes %} rowspan="2"{% endif %} scope="col" data-col="archives">Archives</th>
                     {% else %}
                         {% for categorie, competences in groupes %}{% for competence in competences %}
-                        <th scope="col" data-ordre-colonne="{{ competence.pk|unlocalize }}" data-groupe-colonne="fonctions">{{ competence.nom }}{% if not competence.active %}<small>Archivée</small>{% endif %}
+                        <th scope="col" data-ordre-colonne="{{ competence.pk|unlocalize }}" data-groupe-colonne="fonctions"><span class="libelle-colonne">{{ competence.nom }}</span>{% if not competence.active %}<small>Archivée</small>{% endif %}
                             {% include "planning/composants/poignee_matrice.html" with libelle_colonne=competence.nom only %}
                         </th>
                         {% endfor %}{% endfor %}
@@ -57,7 +58,7 @@
                 <tr>
                     {% for categorie, competences in groupes %}{% for competence in competences %}
                     <th scope="col" data-ordre-colonne="{{ competence.pk|unlocalize }}" data-groupe-colonne="{{ competence.categorie_id|groupe_qualification }}">
-                        {{ competence.nom }}{% include "planning/composants/poignee_matrice.html" with libelle_colonne=competence.nom only %}
+                        <span class="libelle-colonne">{{ competence.nom }}</span>{% include "planning/composants/poignee_matrice.html" with libelle_colonne=competence.nom only %}
                     </th>
                     {% endfor %}{% endfor %}
                 </tr>
@@ -66,37 +67,21 @@
             <tbody>
                 {% for ligne in lignes %}
                 <tr id="agent-{{ ligne.profil.pk }}">
-                    <td class="selection-matrice">
+                    <td class="selection-matrice" data-col="selection">
                         {% if ligne.selectionnable and groupes %}
-                        <input type="checkbox" name="agents" value="{{ ligne.profil.pk }}" aria-label="Sélectionner {{ ligne.profil }}">
+                        <label class="case-selection"><input type="checkbox" name="agents" value="{{ ligne.profil.pk }}" aria-label="Sélectionner {{ ligne.profil }} · {{ ligne.profil.utilisateur.username }}"></label>
                         {% endif %}
                     </td>
-                    <th scope="row" class="nom-matrice">
-                        {% if ligne.url_fiche %}<a href="{{ ligne.url_fiche }}" data-conserver-lot>{{ ligne.profil.utilisateur.last_name|default:"—" }}</a>
-                        {% else %}{{ ligne.profil.utilisateur.last_name|default:"—" }}{% endif %}
-                    </th>
-                    <td class="prenom-matrice">
-                        {% if ligne.url_fiche %}<a href="{{ ligne.url_fiche }}" data-conserver-lot>{{ ligne.profil.utilisateur.first_name|default:"—" }}</a>
-                        {% else %}{{ ligne.profil.utilisateur.first_name|default:"—" }}{% endif %}
-                    </td>
-                    <td>{{ ligne.profil.utilisateur.username }}</td>
-                    <td>{% include "planning/_grade.html" with grade=ligne.profil.grade grade_absent="Sans grade" only %}</td>
-                    <td>{% include "planning/statut_agent.html" with utilisateur=ligne.profil.utilisateur only %}
+                    {% include "planning/_identite_matrice.html" with identite=ligne.identite url=ligne.url_fiche conserver_lot=True only %}
+                    <td data-col="matricule">{{ ligne.profil.utilisateur.username }}</td>
+                    <td data-col="grade">{% include "planning/_grade.html" with grade=ligne.profil.grade grade_absent="Sans grade" only %}</td>
+                    <td data-col="statut">{% include "planning/statut_agent.html" with utilisateur=ligne.profil.utilisateur only %}
                         {% if not ligne.selectionnable %}<small>Compte protégé</small>{% endif %}
                     </td>
                     {% for cellule in ligne.cellules %}
                     {% include "planning/cellule_qualification.html" with cellule=cellule profil=ligne.profil mode_fonctions=mode_fonctions only %}
                     {% endfor %}
-                    {% if not mode_fonctions %}<td>
-                        {% for archive in ligne.archives %}
-                        <div class="qualification-archivee">
-                            {% include "planning/composants/etat_cellule_matrice.html" with code="archivee" libelle=archive.competence.nom|add:" · Archivée" only %}
-                            <small>{{ archive.competence.libelle_categorie }}</small>
-                            {% if archive.date_validation %}<small>Début {{ archive.date_validation|date:"d/m/Y" }}</small>{% endif %}
-                            {% if archive.date_expiration %}<small>Fin {{ archive.date_expiration|date:"d/m/Y" }}</small>{% endif %}
-                        </div>
-                        {% empty %}—{% endfor %}
-                    </td>{% endif %}
+                    {% if not mode_fonctions %}<td data-col="archives">{% include "planning/_archives_matrice.html" with archives=ligne.archives identite=ligne.identite only %}</td>{% endif %}
                 </tr>
                 {% empty %}
                 <tr><td colspan="{{ nombre_colonnes }}">Aucun agent ne correspond aux filtres.</td></tr>

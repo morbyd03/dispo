@@ -14,7 +14,6 @@
 
 .carte-statut h2 {
     margin: 0;
-    font-size: 1rem;
 }
 
 .carte-statut dl {
@@ -22,7 +21,6 @@
     grid-template-columns: auto auto;
     gap: .15rem .7rem;
     margin: 0;
-    font-size: .88rem;
 }
 
 .carte-statut dt { color: var(--text-muted); }
@@ -44,10 +42,8 @@
 }
 
 .confirmation-statut {
-    border: 1px solid var(--border);
-    border-radius: .4rem;
-    padding: .5rem .7rem;
-    background: var(--surface-alt);
+    border-block-start: 1px solid var(--border);
+    padding-block-start: var(--espace-3);
 }
 
 @media (max-width: 950px) {
@@ -59,13 +55,11 @@
 
 .choix-galons {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     gap: .4rem;
-    margin: 0;
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: .4rem;
 }
+
+.choix-galons > :is(legend, .errorlist) { grid-column: 1 / -1; }
 
 .carte-galon {
     display: flex;
@@ -73,7 +67,6 @@
     align-items: center;
     min-height: 2.75rem;
     padding: .25rem;
-    font-size: .9rem;
     overflow-wrap: anywhere;
 }
 
@@ -91,4 +84,11 @@
 
 @media (max-width: 950px) {
     .actions-referentiel .bouton-agents { min-height: 2.75rem; }
+}
+
+@media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
+    .carte-statut { grid-template-columns: minmax(0, 1fr) auto; }
+    .carte-statut dl { grid-column: 1 / -1; }
+    .carte-statut .actions-referentiel { grid-area: 1 / 2; align-self: start; }
+    .actions-referentiel > :not(.dispo-menu-secondaire) { display: none; }
 }

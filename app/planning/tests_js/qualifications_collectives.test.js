@@ -67,7 +67,7 @@ function monterMatrice(lotInitial = [], {modeFonctions = false, brouillons} = {}
         "barre-lot", "envoyer-lot", "effacer-lot", "information-lot", "nombre-agents", "cible-dates-cellule",
         "appliquer-dates-cellule", "annuler-dates-cellule", "fermer-dates-cellule", "aide-dates-cellule",
         "total-attribuer", "total-modifier", "total-retirer", "total-lot", "selection-tous-agents",
-        "appliquer-selection", "lot-masque", "montrer-lot", "resultats-matrice",
+        "appliquer-selection", "lot-masque", "montrer-lot", "montrer-colonnes-lot", "resultats-matrice",
     ];
     const elements = Object.fromEntries(noms.map(nom => [nom, new Element()]));
     let agentsAffiches = agents;
@@ -127,10 +127,21 @@ function monterMatrice(lotInitial = [], {modeFonctions = false, brouillons} = {}
             removeItem: cle => brouillons.delete(cle),
         };
     }
-    runInNewContext(script, {document, window});
+    const colonnesMasquees = new Set();
+    runInNewContext(script, {document, window, colonnesMasquees});
     return {
         elements, formulaire, formulaireLot, formulaireDates, window, dialogue, agents, changementMode, document,
         premiere, seconde, troisieme, lectureSeule,
+        masquerColonnes(...ids) {
+            colonnesMasquees.clear();
+            for (const id of ids) colonnesMasquees.add(id);
+            elements["resultats-matrice"].emettre("dispo:colonnes-modifiees");
+        },
+        detailler() {
+            const detail = [];
+            elements["resultats-matrice"].ecouteurs.get("dispo:detail-lot")({detail});
+            return detail;
+        },
         filtrer(selection, visibles) {
             agentsAffiches = selection;
             cellulesAffichees = visibles;
@@ -320,4 +331,23 @@ test("le mode fonctions prépare un lot sans dates et protège le changement de 
         profil_id: "9007199254740993", competence_id: "1", action: "attribuer",
         date_validation: "", date_expiration: "",
     }]);
+});
+
+test("une opération sur une colonne masquée reste dans le lot, signalée et envoyée", () => {
+    const matrice = monterMatrice();
+    const {formulaire, elements, premiere, seconde} = matrice;
+    formulaire.emettre("click", premiere.basculer);
+    formulaire.emettre("click", seconde.basculer);
+    matrice.masquerColonnes("2");
+    assert.match(elements["lot-masque"].textContent, /^1 sur des colonnes masquées/);
+    assert.equal(elements["montrer-colonnes-lot"].hidden, false);
+    assert.equal(elements["montrer-lot"].hidden, true);
+    assert.equal(elements["envoyer-lot"].disabled, false);
+    assert.deepEqual(lireLot(matrice).map(o => o.competence_id).sort(), ["1", "2"]);
+    assert.deepEqual(matrice.detailler().map(o => [o.colonne, o.filtree]), [["1", false], ["2", false]]);
+
+    // La même cellule absente des résultats est écartée par un filtre : l'envoi est bloqué.
+    matrice.filtrer(matrice.agents, [premiere]);
+    assert.match(elements["lot-masque"].textContent, /1 modification.*masquée.*filtres/);
+    assert.equal(elements["envoyer-lot"].disabled, true);
 });

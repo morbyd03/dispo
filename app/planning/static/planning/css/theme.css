@@ -51,6 +51,7 @@
     --bordure-controle: light-dark(#788598, #8693a4);
     --focus: light-dark(#155daf, #9acdff);
     --focus-inverse: #9acdff;
+    --bordure-bouton: var(--bordure-controle);
     --contour-focus: 2px solid var(--focus);
     --input-bg: var(--surface);
     --overlay: light-dark(#0009, #000b);
@@ -159,7 +160,7 @@ body { margin: 0; font-size: var(--taille-texte); }
     gap: var(--espace-2);
     min-block-size: var(--hauteur-controle);
     padding: var(--espace-1) var(--espace-3);
-    border: 1px solid var(--bordure-controle);
+    border: 1px solid var(--bordure-bouton);
     border-radius: var(--rayon-controle);
     background: var(--surface);
     color: var(--text);

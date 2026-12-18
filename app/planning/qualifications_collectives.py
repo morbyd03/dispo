@@ -22,7 +22,9 @@ from .autorisations import (
 )
 from .filtres_agents import FiltresMatriceForm, SANS_CATEGORIE
 from .fiches_agents import url_fiche
+from .identites_matrices import homonymes, identite_agent
 from .models import Competence, CompetenceAgent, FonctionAgent, ProfilAgent
+from .preferences_matrices import contexte_affichage, groupe_qualification
 from .qualifications import etat_affiche_qualification, LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS
 from .services import fonctions_collectives as fonctions
 from .services import qualifications_collectives as qualifications
@@ -203,12 +205,28 @@ def lier_fiches(request, lignes, droits, filtres):
     peut_consulter = peut_consulter_annuaire(request.user, droits=droits)
     peut_lire_inactifs = cat.CONSULTER in droits or cat.CONSULTER_QUALIFICATIONS in droits
     retour = {"matrice": rubrique, "retour_matrice": filtres.data.urlencode()}
+    ambigus = homonymes()
     for ligne in lignes:
         profil = ligne["profil"]
+        ligne["identite"] = identite_agent(
+            profil, ambigus, marques=() if ligne["selectionnable"] else ("Protégé",),
+        )
         if (peut_consulter and ligne["selectionnable"]
                 and (profil.utilisateur.is_active or peut_lire_inactifs)):
             ligne["url_fiche"] = url_fiche(request, profil, rubrique=rubrique, navigation=retour)
         yield ligne
+
+
+def groupes_catalogue(catalogue, en_fonctions):
+    """Catalogue actif complet, sans tenir compte des filtres de la page."""
+    if en_fonctions:
+        return [("fonctions", "Fonctions", [(f.pk, f.nom if f.active else f"{f.nom} (archivée)") for f in catalogue])]
+    groupes = {}
+    for competence in catalogue:
+        if competence.active:
+            cle = groupe_qualification(competence.categorie_id)
+            groupes.setdefault(cle, (cle, competence.libelle_categorie, []))[2].append((competence.pk, competence.nom))
+    return list(groupes.values())
 
 
 def afficher_matrice(request, *, erreur=None, reprise=None):
@@ -320,8 +338,11 @@ def afficher_matrice(request, *, erreur=None, reprise=None):
         ],
         "lot_initial": lot_initial, "url_matrice": url_matrice(request),
         "limite_operations": LIMITE_OPERATIONS,
-        "nombre_colonnes": len(colonnes) + (6 if en_fonctions else 7), "erreur": erreur,
+        "nombre_colonnes": len(colonnes) + (5 if en_fonctions else 6), "erreur": erreur,
         "cle_brouillon": cle_brouillon(request),
+        **({} if fragment else contexte_affichage(
+            request, "fonctions" if en_fonctions else "qualifications", groupes_catalogue(catalogue, en_fonctions),
+        )),
     }, status=400 if erreur or (fragment and not filtres.is_valid()) else 200)
     patch_vary_headers(reponse, ["X-Dispo-Resultats"])
     if fragment:

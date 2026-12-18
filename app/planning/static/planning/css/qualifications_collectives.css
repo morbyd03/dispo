@@ -48,154 +48,22 @@
 .etat-non_attribuee,
 .etat-archivee { color: var(--text-muted); }
 
-.zone-matrice {
-    --largeur-selection: 2.7rem;
-    --largeur-nom: clamp(4.3rem, 11vw, 9.5rem);
-    --largeur-prenom: clamp(4.3rem, 10vw, 8rem);
-    min-width: 0;
-}
-
-.onglets-matrice {
-    display: flex;
-    gap: .5rem;
-    margin-block: .5rem 1rem;
-}
-
-.onglets-matrice .bouton-agents {
-    min-height: 2.75rem;
-    font-weight: 650;
-}
-
-.onglets-matrice [aria-current="page"] {
-    background: var(--primary-soft);
-    border-color: var(--primary-text);
-    color: var(--primary-text);
-}
-
-.filtres-matrice {
-    max-width: none;
-}
-
 .compteur-matrice {
     color: var(--text-muted);
     font-size: .9rem;
     margin-block: .4rem;
 }
 
+/* Tableau de prévisualisation. Les cinq matrices ont leur propre feuille, matrices.css. */
 .conteneur-matrice {
     max-height: 60dvh;
     min-height: 6rem;
-}
-
-.zone-matrice .conteneur-matrice {
-    scroll-padding-block-start: var(--hauteur-entete, 8rem);
-    scroll-padding-inline-start: calc(var(--largeur-selection) + var(--largeur-nom) + var(--largeur-prenom));
-}
-
-@media (min-width: 801px) {
-    .zone-matrice .conteneur-matrice {
-        max-height: min(60dvh, max(15rem, calc(100dvh - 29rem)));
-    }
-}
-
-.matrice-qualifications :is(th, td) {
-    padding: .25rem .4rem;
-    border-inline-end: 1px solid var(--border);
-    background: var(--surface);
-    vertical-align: middle;
-    overflow-wrap: anywhere;
-}
-
-.matrice-qualifications {
-    min-width: 100%;
 }
 
 .qualifications-collectives thead {
     position: sticky;
     top: 0;
     z-index: 3;
-}
-
-.matrice-qualifications thead th {
-    min-width: 5.5rem;
-    font-size: .8rem;
-    text-align: center;
-    hyphens: auto;
-    text-wrap: balance;
-}
-
-.matrice-qualifications thead th,
-.matrice-qualifications thead .categorie-matrice {
-    background: var(--surface-hover);
-    font-weight: 750;
-}
-
-.matrice-qualifications :is(.selection-matrice, .nom-matrice, .prenom-matrice) {
-    position: sticky;
-    z-index: 2;
-    box-sizing: border-box;
-    background: var(--surface);
-    text-align: left;
-}
-
-.matrice-qualifications .selection-matrice {
-    inset-inline-start: 0;
-    width: var(--largeur-selection);
-    min-width: var(--largeur-selection);
-    max-width: var(--largeur-selection);
-    text-align: center;
-}
-
-.matrice-qualifications .nom-matrice {
-    inset-inline-start: var(--largeur-selection);
-    width: var(--largeur-nom);
-    min-width: var(--largeur-nom);
-    max-width: var(--largeur-nom);
-}
-
-.matrice-qualifications .prenom-matrice {
-    inset-inline-start: calc(var(--largeur-selection) + var(--largeur-nom));
-    width: var(--largeur-prenom);
-    min-width: var(--largeur-prenom);
-    max-width: var(--largeur-prenom);
-    border-inline-end: 2px solid var(--border);
-}
-
-.matrice-qualifications thead :is(.selection-matrice, .nom-matrice, .prenom-matrice) {
-    z-index: 4;
-    background: var(--surface-hover);
-}
-
-.matrice-qualifications thead :is(.nom-matrice, .prenom-matrice) a {
-    flex-wrap: wrap;
-    gap: .15rem .3rem;
-    padding-inline: .3rem;
-    white-space: nowrap;
-}
-
-.matrice-qualifications thead .grade-matrice,
-.matrice-qualifications tbody tr > td:nth-child(5) {
-    min-width: 9.5rem;
-}
-
-.matrice-qualifications tbody :is(.nom-matrice, .prenom-matrice) a {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-}
-
-.matrice-qualifications tbody tr:target > * {
-    border-bottom-color: var(--primary-text);
-}
-
-.matrice-qualifications .archives-matrice {
-    min-width: 10.5rem;
-}
-
-.selection-matrice input {
-    cursor: pointer;
-    inline-size: 1.15rem;
-    block-size: 1.15rem;
 }
 
 .qualifications-collectives :is(table small, .information-lot) {
@@ -206,19 +74,6 @@
     display: block;
 }
 
-.matrice-qualifications :is(th[data-ordre-colonne], td.cellule-qualification) {
-    min-inline-size: 8rem;
-}
-.matrice-qualifications th[data-ordre-colonne] {
-    overflow-wrap: normal;
-    hyphens: none;
-}
-.matrice-qualifications td.cellule-qualification {
-    position: relative;
-    padding: .125rem .25rem;
-    text-align: center;
-    overflow-wrap: normal;
-}
 .contenu-cellule-qualification {
     display: grid;
     justify-items: center;
@@ -438,18 +293,11 @@
 }
 
 @media (max-width: 800px), (pointer: coarse) {
-    .zone-matrice {
-        --largeur-selection: 2.4rem;
-        --largeur-nom: clamp(3.35rem, 17vw, 4.4rem);
-        --largeur-prenom: var(--largeur-nom);
-    }
-
     .qualifications-collectives :is(.basculer-cellule, .dates-cellule) {
         min-block-size: 2.75rem;
     }
 }
 
-[data-matrice-droits] .onglets-matrice { flex-wrap: wrap; }
 [data-matrice-droits][data-interactif] input[data-cle] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
 [data-matrice-droits] label:has(input[data-cle]:focus-visible) { outline: var(--contour-focus); }
 [data-matrice-droits] [data-creation] input:not([type="checkbox"]) { max-width: 100%; }
@@ -506,7 +354,6 @@
 }
 
 @media (forced-colors: active) {
-    .onglets-matrice [aria-current="page"] { text-decoration: underline; }
     .matrice-qualifications td.cellule-qualification:has([data-marqueur]:not([hidden])) {
         outline: 1px dashed CanvasText;
         outline-offset: -1px;

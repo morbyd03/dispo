@@ -4,7 +4,7 @@
         {% url 'changer_email_profil' as adresse %}
         <details class="fiche-action-compte" name="securite-personnelle"{% if compte.actif == "email" %} open{% endif %}>
             <summary class="fiche-action">
-                <span>Adresse e-mail<small>{{ courriel_visible }}</small></span>
+                <span>Adresse e-mail<small>{{ courriel_visible|default:"Non renseignée" }}</small></span>
                 <span class="fiche-action-commande">
                     {% if compte.verification %}Vérifier{% else %}Modifier{% endif %}
                     <span class="fiche-chevron" aria-hidden="true">›</span>

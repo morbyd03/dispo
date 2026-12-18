@@ -2,7 +2,11 @@
     <h2 class="fiche-titre-rubrique">Identité</h2>
     {% if edition_identite and not edition_telephone %}
         {% if rubrique != "identite" or not formulaire and not apercu %}
+        {% if personnel and compte.email %}
+        {% include "planning/composants/menu_secondaire.html" with libelle="Modifier l’identité" icone="pencil" declencheur="crayon-fiche" contenu="planning/_menu_identite.html" classe_menu="fiche-menu-identite" %}
+        {% else %}
         <a class="crayon-fiche" href="{{ edition_identite }}" aria-label="Modifier l’identité" title="Modifier l’identité">{% include "planning/_icone.html" with nom="pencil" only %}</a>
+        {% endif %}
         {% endif %}
     {% endif %}
 </div>

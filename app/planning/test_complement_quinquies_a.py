@@ -83,6 +83,23 @@ class ChangementEmailAutonomeTests(BaseHabilitations, TestCase):
         self.assertEqual(mail.outbox, [])
         self.assertFalse(JournalAction.objects.exists())
 
+    def test_adresse_absente_renseignee_par_le_parcours_existant(self):
+        auteur = self.cible.utilisateur
+        auteur.email = ""
+        auteur.save(update_fields=["email"])
+        page = self.client.get(reverse("mon_profil"), secure=True)
+        self.assertContains(page, f'href="{self.route}#compte-securite"', count=1)
+        self.assertContains(page, "<small>Non renseignée</small>", html=True)
+        demande, code = self.preparer_email()
+        self.assertEqual(mail.outbox[-1].to, [ADRESSE])
+        envois = len(mail.outbox)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.verifier(demande, code).status_code, 200)
+        auteur.refresh_from_db()
+        self.assertEqual(auteur.email, ADRESSE)
+        # Aucune ancienne adresse à prévenir.
+        self.assertEqual(len(mail.outbox), envois)
+
     def test_adresse_deja_utilisee_avec_casse_differente(self):
         reponse = self.soumettre(valeur=self.autre.utilisateur.email.upper())
         self.assertContains(reponse, "déjà utilisée")

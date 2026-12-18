@@ -1,0 +1,11 @@
+{% if modification_autorisee %}
+    <li class="dispo-entree-mobile"><a class="dispo-entree-menu" href="{% url 'modifier_referentiel_agents' catalogue objet.pk %}">{% include "planning/_icone.html" with nom="pencil" only %} Modifier</a></li>
+    {% if objet.active %}
+    <li><a class="dispo-entree-menu" data-ouvrir-dialogue="confirmation" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'archiver' %}">{% include "planning/_icone.html" with nom="archive" only %} Archiver</a></li>
+    {% else %}
+    <li><a class="dispo-entree-menu" data-ouvrir-dialogue="confirmation" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'reactiver' %}">{% include "planning/_icone.html" with nom="refresh-cw" only %} Réactiver</a></li>
+    {% endif %}
+{% endif %}
+{% if suppression_autorisee and not objet.motif_suppression %}
+    <li><a class="dispo-entree-menu dispo-entree-danger" data-ouvrir-dialogue="confirmation" href="{% url 'operation_referentiel_agents' catalogue objet.pk 'supprimer' %}">{% include "planning/_icone.html" with nom="trash-2" only %} Supprimer</a></li>
+{% endif %}

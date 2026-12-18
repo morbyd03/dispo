@@ -1,0 +1,2 @@
+{% load l10n %}{% comment %}Une colonne <col> par colonne affichée : les largeurs sont portées par matrices.css.{% endcomment %}
+<colgroup><col data-col="selection"><col data-col="identite">{% if profils %}<col data-col="titulaires">{% else %}<col data-col="matricule"><col data-col="grade"><col data-col="statut">{% endif %}</colgroup>

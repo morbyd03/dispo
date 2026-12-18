@@ -45,8 +45,9 @@ class RequetesHabilitationsTests(BaseHabilitations, TestCase):
             (self.responsable, "liste_agents", [], 13),
             (self.ordinaire, "liste_agents", [], 12),
             (self.ordinaire, "modifier_agent", [self.autre.pk], 12),
-            (self.delegue, "qualifications_collectives", [], 15),
-            (self.responsable, "liste_habilitations", [], 10),
+            # Les matrices lisent en plus la préférence d'affichage du compte : une requête constante.
+            (self.delegue, "qualifications_collectives", [], 16),
+            (self.responsable, "liste_habilitations", [], 11),
             (self.responsable, "modifier_agent", [self.cible.pk], 14),
             (self.responsable, "qualifications_agent", [self.cible.pk], 18),
             (self.delegue, "modifier_agent", [self.cible.pk], 14),

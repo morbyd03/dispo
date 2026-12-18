@@ -29,8 +29,8 @@
                         </a>
                     </td>
                     <td class="annuaire-bureau" role="cell">{% if agent.first_name %}<a href="{{ destination }}" class="annuaire-fiche">{{ agent.first_name }}</a>{% else %}—{% endif %}</td>
-                    <td class="annuaire-matricule" role="cell"><span class="annuaire-mobile">Matricule </span>{{ agent.username }}</td>
-                    <td class="annuaire-grade" role="cell">{% include "planning/_grade.html" with grade=profil.grade only %}</td>
+                    <td class="annuaire-matricule" role="cell"><span class="annuaire-mobile"><span aria-hidden="true">Mat. </span><span class="texte-accessible">Matricule </span></span>{{ agent.username }}</td>
+                    <td class="annuaire-grade{% if not profil.grade %} annuaire-bureau{% endif %}" role="cell">{% include "planning/_grade.html" with grade=profil.grade only %}</td>
                     <td class="annuaire-fonctions{% if not profil.fonctions.all %} annuaire-bureau{% endif %}" role="cell">
                         {% for fonction in profil.fonctions.all %}
                             {{ fonction.nom }}{% if not fonction.active %} (archivée){% endif %}{% if not forloop.last %}, {% endif %}
@@ -47,7 +47,7 @@
                         <td class="annuaire-bureau" role="cell">—</td><td class="annuaire-bureau" role="cell">—</td>
                     {% endif %}
                     {% if acces_administratif %}
-                    <td class="annuaire-etat" role="cell">
+                    <td class="annuaire-etat{% if profil.etat_annuaire == 1 %} annuaire-bureau{% endif %}" role="cell">
                         {% include "planning/statut_agent.html" with etat=profil.etat_annuaire only %}
                     </td>
                     {% endif %}

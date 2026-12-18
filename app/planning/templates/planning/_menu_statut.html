@@ -1,0 +1,11 @@
+<li><a class="dispo-entree-menu" href="{% url 'modifier_statut_disponibilite' statut.pk %}">{% include "planning/_icone.html" with nom="pencil" only %} {% if statut.est_systeme %}Modifier la couleur{% else %}Modifier{% endif %}</a></li>
+{% if not statut.est_systeme %}
+    {% if statut.actif %}
+    <li><a class="dispo-entree-menu" href="{% url 'operation_statut_disponibilite' statut.pk 'archiver' %}">{% include "planning/_icone.html" with nom="archive" only %} Archiver</a></li>
+    {% else %}
+    <li><a class="dispo-entree-menu" href="{% url 'operation_statut_disponibilite' statut.pk 'reactiver' %}">{% include "planning/_icone.html" with nom="refresh-cw" only %} Réactiver</a></li>
+    {% endif %}
+    {% if not statut.utilise and statut.deja_utilise == False %}
+    <li><a class="dispo-entree-menu dispo-entree-danger" href="{% url 'operation_statut_disponibilite' statut.pk 'supprimer' %}">{% include "planning/_icone.html" with nom="trash-2" only %} Supprimer</a></li>
+    {% endif %}
+{% endif %}

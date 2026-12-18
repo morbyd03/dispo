@@ -1,0 +1,2 @@
+<li><a class="dispo-entree-menu" href="{{ edition_identite }}">{% include "planning/_icone.html" with nom="smartphone" only %} {% if gerer_identite %}Identité et téléphone{% else %}Téléphone{% endif %}</a></li>
+<li><a class="dispo-entree-menu" href="{% url 'changer_email_profil' %}{{ parametres_annuaire }}#compte-securite">{% include "planning/_icone.html" with nom="mail" only %} Adresse e-mail</a></li>

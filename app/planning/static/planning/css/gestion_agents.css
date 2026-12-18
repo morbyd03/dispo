@@ -44,7 +44,7 @@
 }
 
 .champs-interface-agents label {
-    font-size: .82rem;
+    font-size: var(--taille-secondaire);
     font-weight: 600;
 }
 
@@ -95,12 +95,18 @@
     border-spacing: 0;
     text-align: left;
     width: 100%;
-    font-size: .9rem;
+    font-size: var(--taille-texte);
 }
 
 .tableau-agents :is(th, td) {
     padding: .5rem .65rem;
     border-bottom: 1px solid var(--border);
+}
+
+/* Hauteur minimale de ligne. Les matrices gardent leurs dimensions. */
+.tableau-agents:where(:not(.matrice-qualifications)) :is(th, td) {
+    block-size: 40px;
+    padding-block: .1875rem;
 }
 
 .tableau-agents thead th {
@@ -111,7 +117,7 @@
     border-bottom: 0;
 }
 
-:is(.liste-agents, .apercu-qualifications) tbody tr:hover > * {
+:is(.annuaire-agents, .apercu-qualifications) tbody tr:hover > * {
     background: var(--surface-hover);
 }
 
@@ -143,16 +149,13 @@
 }
 
 .colonne-triable[aria-sort] a {
-    background: var(--primary-soft);
+    font-weight: 750;
 }
 
-.colonne-triable[aria-sort] a span,
+.colonne-triable[aria-sort] a span { color: var(--text); }
+
 .interface-agents .inactif {
     color: var(--danger);
-}
-
-.liste-agents td:nth-child(3) {
-    font-variant-numeric: tabular-nums;
 }
 
 .actions-ligne-agent {

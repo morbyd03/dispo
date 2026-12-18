@@ -715,6 +715,8 @@ class PreferenceOrdreMatrice(models.Model):
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     matrice = models.CharField(max_length=20)
     ordre = models.JSONField(default=list, blank=True)
+    # Valeur par défaut portée aussi par la base : une image antérieure peut encore créer une préférence.
+    affichage = models.JSONField(default=dict, db_default=models.Value({}, models.JSONField()), blank=True)
     revision = models.UUIDField(default=uuid4, editable=False)
 
     class Meta:

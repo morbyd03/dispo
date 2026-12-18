@@ -11,8 +11,8 @@
         {% endif %}
         {% if c.sources %}
         <details class="sources-habilitation">
-            <summary aria-label="Hérité · Sources du droit · {{ l.nom }} · {{ c.nom }}">
-                {% include "planning/_icone.html" with nom="shield-check" only %} Hérité
+            <summary aria-label="Hérité · Sources du droit · {{ l.identite.libelle }} · {{ c.nom }}">
+                {% include "planning/_icone.html" with nom="shield-check" only %} <span>Hérité</span>
             </summary>
             <span class="provenance-habilitations">{{ c.sources|join:", " }}</span>
         </details>

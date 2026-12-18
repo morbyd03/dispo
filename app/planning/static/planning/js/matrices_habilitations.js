@@ -17,10 +17,17 @@ function presentationCellule(present, operation, revision, mode, herite = false)
     return ["–", herite ? "Sans droit direct" : "Absent", "absent"];
 }
 
+const LIBELLES_COURTS = {
+    "Modification obsolète": "Conflit", "Attribution prévue": "Ajout", "Retrait prévu": "Retrait",
+    "Droit direct": "Direct", "Attribué": "Attr.", "Sans droit direct": "Sans dir.", "Absent": "Abs.",
+};
+
 function afficherEtatCellule(conteneur, [symbole, libelle, ton]) {
     conteneur.querySelector("[data-symbole]").textContent = symbole;
     conteneur.querySelector("[data-libelle-cellule]").textContent = libelle;
     conteneur.dataset.tonCellule = ton;
+    conteneur.dataset.court = LIBELLES_COURTS[libelle];
+    conteneur.title = libelle;
     return libelle;
 }
 
@@ -42,6 +49,8 @@ function activerMatriceDroits(racine) {
     const creations = lot.creations;
     let navigation = false;
     let attente = false;
+    const colonneDe = cle => cle.split("/")[1];
+    const estMasquee = colonne => typeof colonnesMasquees !== "undefined" && colonnesMasquees.has(colonne);
     function conserver() {
         try { sessionStorage.setItem(prefixe + mode, JSON.stringify({cellules: [...cellules.values()], creations})); }
         catch { racine.querySelector("[data-etat-recherche]").textContent = "Le navigateur ne peut pas conserver le lot entre les pages."; }
@@ -74,25 +83,19 @@ function activerMatriceDroits(racine) {
         tous.indeterminate = selection > 0 && selection < lignes.length;
         table.querySelector("[data-selection]").textContent = " · " + selection + " sélectionnée(s)";
         const nombre = cellules.size + creations.length;
-        racine.querySelector("[data-barre-lot]").hidden = !nombre;
+        const barre = racine.querySelector("[data-barre-lot]");
+        barre.hidden = !nombre;
+        // Absente de la page à cause d'un filtre : bloquant. Colonne masquée par préférence : seulement signalé.
         const masquees = [...cellules.keys()].filter(c => !visibles.has(c)).length;
+        const surColonnes = [...cellules.keys()].filter(c => estMasquee(colonneDe(c))).length
+            + creations.filter(profil => profil.droits.some(estMasquee)).length;
         racine.querySelector("[data-bilan]").textContent = nombre + " modification(s) préparée(s)"
-            + (masquees ? " · " + masquees + " masquée(s). Réaffichez-les pour prévisualiser le lot." : "") + (conflits ? " · " + conflits + " obsolète(s)" : "");
+            + (masquees ? " · " + masquees + " masquée(s) par les filtres. Réaffichez-les pour vérifier le lot." : "")
+            + (surColonnes ? " · " + surColonnes + " sur des colonnes masquées dans la grille" : "")
+            + (conflits ? " · " + conflits + " obsolète(s)" : "");
+        barre.setAttribute("data-alerte", String(masquees + surColonnes + conflits > 0));
         racine.querySelector("#montrer-lot").hidden = !masquees;
-        const panneau = racine.querySelector("[data-masquees]");
-        panneau.hidden = !masquees;
-        const liste = panneau.querySelector("ul");
-        liste.replaceChildren();
-        for (const [cle, op] of cellules) {
-            if (visibles.has(cle)) continue;
-            const li = document.createElement("li");
-            const bouton = document.createElement("button");
-            bouton.type = "button";
-            bouton.textContent = "Annuler " + (op[2] ? "l’attribution" : "le retrait") + " · " + cle;
-            bouton.onclick = () => { cellules.delete(cle); enregistrer(); };
-            li.append(bouton);
-            liste.append(li);
-        }
+        racine.querySelector("#montrer-colonnes-lot").hidden = !surColonnes;
         racine.querySelector("[data-abandon]").hidden = !nombre;
         apercu.disabled = !nombre || attente || masquees > 0 || conflits > 0 || creations.some(p => !p.nom.trim());
         for (const lien of racine.querySelectorAll("[data-onglet]")) {
@@ -122,17 +125,21 @@ function activerMatriceDroits(racine) {
             retirer.className = "bouton-agents";
             retirer.textContent = "×";
             retirer.setAttribute("aria-label", "Annuler la création de " + profil.nom);
-            retirer.onclick = () => { creations.splice(index, 1); enregistrer(); lignesNouvelles(); };
+            retirer.onclick = () => { creations.splice(index, 1); creationsModifiees(); };
             ligne.insertCell().append(retirer);
             ligne.cells[0].className = "selection-matrice";
+            ligne.cells[0].dataset.col = "selection";
             const nom = document.createElement("input");
             nom.value = profil.nom;
             nom.maxLength = 150;
             nom.setAttribute("aria-label", "Nom du nouveau profil");
             nom.oninput = () => { profil.nom = nom.value; enregistrer(); };
             ligne.insertCell().append(nom);
-            ligne.cells[1].className = "nom-matrice";
-            ligne.insertCell().textContent = "0";
+            ligne.cells[1].className = "identite-matrice";
+            ligne.cells[1].dataset.col = "identite";
+            const titulaires = ligne.insertCell();
+            titulaires.textContent = "0";
+            titulaires.dataset.col = "titulaires";
             for (const option of options) {
                 const code = option.dataset.codeDroit;
                 const libelle = option.textContent.trim();
@@ -157,7 +164,7 @@ function activerMatriceDroits(racine) {
                     if (indice < 0) profil.droits.push(code);
                     else profil.droits.splice(indice, 1);
                     afficher();
-                    conserver();
+                    enregistrer();
                 };
                 afficher();
                 const cellule = ligne.insertCell();
@@ -168,6 +175,12 @@ function activerMatriceDroits(racine) {
         });
     }
     function enregistrer() { conserver(); actualiser(); }
+    // Les lignes des profils à créer sont reconstruites : leur présentation l'est aussi.
+    function creationsModifiees(active) {
+        lignesNouvelles();
+        enregistrer();
+        table.dispatchEvent(new CustomEvent("dispo:creations", {detail: active}));
+    }
     racine.querySelector("[data-ajouter]")?.removeAttribute("hidden");
     racine.addEventListener("change", e => {
         if (e.target.matches("[data-cle]")) {
@@ -193,15 +206,19 @@ function activerMatriceDroits(racine) {
         }
         if (e.target.closest("[data-ajouter]")) {
             creations.push({nom: "", droits: []});
-            lignesNouvelles(); enregistrer();
-            const nom = [...table.querySelectorAll('[data-creation] .nom-matrice input')].at(-1);
+            creationsModifiees(creations.length - 1);
+            const nom = [...table.querySelectorAll('[data-creation] .identite-matrice input')].at(-1);
             nom.scrollIntoView({block: "center", inline: "nearest"});
             nom.focus({preventScroll: true});
         }
         if (e.target.closest("[data-abandon]") && confirm("Abandonner ce lot de modifications ?")) {
-            creations.length = 0; cellules.clear(); lignesNouvelles(); enregistrer();
+            creations.length = 0; cellules.clear(); creationsModifiees();
         }
-        if (e.target.closest("[data-onglet],.nom-matrice a,.prenom-matrice a")) {
+        if (e.target.closest("#montrer-colonnes-lot")) {
+            const concernees = [...[...cellules.keys()].map(colonneDe), ...creations.flatMap(profil => profil.droits)];
+            table.dispatchEvent(new CustomEvent("dispo:afficher-colonnes", {detail: concernees.filter(estMasquee)}));
+        }
+        if (e.target.closest("[data-onglet],.identite-matrice a")) {
             try { navigation = sessionStorage.getItem(prefixe + mode) !== null; } catch { navigation = false; }
         }
     });
@@ -268,6 +285,26 @@ function activerMatriceDroits(racine) {
             }
         });
     }
+    // Le détail est demandé par la page : le lot reste tenu par ce script.
+    table.addEventListener("dispo:detail-lot", e => {
+        const champs = new Map([...table.querySelectorAll("[data-cle]")].map(champ => [champ.dataset.cle, champ]));
+        for (const [cle, op] of cellules) {
+            const champ = champs.get(cle);
+            e.detail.push({
+                ligne: cle.split("/")[0], colonne: colonneDe(cle),
+                libelle: op[2] ? "Attribution prévue" : "Retrait prévu",
+                filtree: !champ, obsolete: Boolean(champ) && champ.dataset.revision !== op[1],
+                annuler: () => { cellules.delete(cle); enregistrer(); },
+            });
+        }
+        for (const profil of creations) {
+            e.detail.push({
+                nom: profil.nom.trim() || "Profil sans nom", libelle: "Création prévue", droits: [...profil.droits],
+                annuler: () => { creations.splice(creations.indexOf(profil), 1); creationsModifiees(); },
+            });
+        }
+    });
+    table.addEventListener("dispo:colonnes-modifiees", actualiser);
     table.addEventListener("dispo:matrice-en-attente", () => { attente = true; apercu.disabled = true; });
     table.addEventListener("dispo:matrice-chargee", () => { attente = false; lignesNouvelles(); actualiser(); });
     window.addEventListener("beforeunload", e => {

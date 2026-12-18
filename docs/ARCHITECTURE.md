@@ -113,14 +113,67 @@ Le réglage de mouvement laisse utilisables le défilement et le recalage
 fonctionnel des roues.
 
 Les dimensions validées sont consignées avec leur premier consommateur.
-C6.3b appliquera G9/G11/G12 aux composants administratifs et portera G10/G15
-dans la navigation générale, avec un en-tête de 64 px sur PC et de 56 px
-sur mobile plus la zone de sécurité. C6.4a portera les valeurs 52/42/5/4 px
+C6.3b applique G9/G11/G12 aux composants administratifs et G10/G15 à la
+navigation générale, avec un en-tête de 64 px sur PC et de 56 px sur mobile
+plus la zone de sécurité (voir ci-dessous). C6.4a portera les valeurs 52/42/5/4 px
 et la colonne de 100 px dans la frise PC, le cadre G11 et le fond non déclaré
 uni G2. C6.4b reprendra les commandes PC et vérifiera D3. Ce complément C6
 s’appuie sur le registre pour la consolidation DEC-02.
 [Arbitrages](audits/mission-05-c6/ARBITRAGES.md) ·
 [Synthèse C6.2](design/mission-05-c6/SYNTHESE_C6_2.md)
+
+### Évolution Mission 05 · C6.3b
+
+**Navigation générale.** `navigation.css` porte G10. `--dispo-hauteur-entete`
+vaut 4 rem sur PC et 3,5 rem plus la zone de sécurité sur mobile ; le
+calendrier mobile n’a plus de surcharge propre. Sans choix manuel mémorisé
+(`dispo-navigation-compacte`), `navigation_init.js` replie la barre sous
+1 100 px avant le premier affichage. `navigation.js` la déploie en
+superposition au survol d’un pointeur fin ou au focus, et la referme après
+350 ms. Un appareil tactile ne la déploie jamais au survol.
+
+**Portée administrative.** `composants.css` redéfinit `--taille-texte`,
+`--taille-titre`, `--taille-section` (14 / 20 / 16 px) et `--bordure-bouton`
+sur `.interface-agents` et `.dispo-administratif`. Les écrans opérationnels
+gardent les valeurs de `theme.css` jusqu’à C6.4. La sélection neutre utilise
+`--selection-fond` et `--selection-barre`. Le menu secondaire « … »
+(`composants/menu_secondaire.html`, `menus_secondaires.js`) repose sur
+`<details>` et reste utilisable sans JavaScript.
+
+**Matrices.** Les cinq matrices partagent une présentation ; les lots restent
+propres à chaque famille.
+
+| Élément | Rôle |
+|---|---|
+| `matrices.css` | Grille sur la hauteur disponible, mode étendu, colonnes et largeurs, vue par ligne en cartes par catégorie. Les feuilles de famille gardent les états métier des cellules. |
+| `matrices_affichage.js` | Hauteur, en-tête figé, panneaux et archives (C6.3b-5). |
+| `matrices_colonnes.js` | Colonnes visibles à trois états, largeurs, compactage, commandes adaptatives, mode étendu, vue Par agent / Par profil (C6.3b-6). |
+| `matrices_reglages.js` | Règles sans DOM : bornes de largeur, compact et développé selon le support. |
+| `preferences_matrices.js` | Client sans DOM de l’API de préférences : état, révision, file d’écritures, reprise unique après 409. |
+| `identites_matrices.py`, gabarits `_identite_matrice.html`, `_colonnes_matrice.html`, `_archives_matrice.html`, `composants/*_matrice.html` | Colonne « Agent » commune, `<colgroup>` par catégorie, archives en compteur, dialogues et commandes. |
+
+- **Masquer n’est pas retirer** : une colonne masquée par préférence reste
+  dans le DOM (`hidden`) ; ses opérations restent dans le lot, signalées et
+  envoyables. Une ligne écartée par un filtre reste bloquante. Un
+  `<colgroup>` sans colonne visible est lui-même masqué, sinon il compterait
+  comme une colonne et décalerait les largeurs.
+- **Préférences** : `PreferenceOrdreMatrice.affichage` (migration `0038`,
+  JSON, `db_default` à `{}`) contient `visibilite`, `largeurs` (40 à 380 px,
+  `"compacte"` ou `"developpee"`), `commandes` et `presentation`. L’API
+  fusionne les changements partiels et refuse les identifiants non autorisés
+  (400), les droits retirés (403) et les révisions périmées (409). Une
+  largeur non enregistrée vaut l’affichage compact.
+- **Vue par ligne** : les cellules restent dans leur ligne ; la ligne devient
+  une grille à pistes de 1 px, et `disposerFiche()` y place les cartes de
+  catégorie selon leur hauteur mesurée. Deux à quatre cartes par rangée sur
+  PC (requêtes de conteneur), une sur mobile.
+
+**Protection des saisies.** `protection_saisie.js` ne compte pas comme une
+saisie une valeur placée par le navigateur (`:autofill`). Il relit l’état
+juste après les événements, car Firefox pose cet état après eux.
+
+[Rapport C6.3b](LIVRAISON_MISSION_05_C6_3B.md) ·
+[Arbitrages](audits/mission-05-c6/ARBITRAGES.md#livraison-c63b)
 
 ## Configuration
 

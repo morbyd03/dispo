@@ -82,8 +82,10 @@ function monterMatrice(donnees, mode = "profils") {
     }));
     const envoyer = {};
     const bilan = {};
-    const barre = {};
+    const barre = element();
     const afficher = {};
+    const colonnes = {};
+    const colonnesMasquees = new Set();
     const onglets = ["profils", "individuelles", "gestion"].map(onglet => {
         const compteur = {};
         return {dataset: {onglet}, compteur, querySelector: () => compteur};
@@ -108,7 +110,7 @@ function monterMatrice(donnees, mode = "profils") {
             "[data-bilan]": bilan,
             "[data-barre-lot]": barre,
             "#montrer-lot": afficher,
-            "[data-masquees]": {querySelector: () => element({replaceChildren() {}})},
+            "#montrer-colonnes-lot": colonnes,
             "[data-abandon]": {},
         })[selecteur],
     });
@@ -121,10 +123,20 @@ function monterMatrice(donnees, mode = "profils") {
         getItem: cle => donnees.get(cle), setItem: (cle, val) => donnees.set(cle, val),
         removeItem: cle => donnees.delete(cle),
     };
-    vm.runInNewContext(code + "\nactiverMatriceDroits(racine);", {document, racine, sessionStorage, window: element()});
+    vm.runInNewContext(code + "\nactiverMatriceDroits(racine);", {document, racine, sessionStorage, colonnesMasquees, window: element()});
     const formulaire = {id: "lot-droits", append(champ) { this.lot = JSON.parse(champ.value); }, querySelectorAll: () => []};
     return {
-        lignes, onglets, envoyer, bilan, barre, afficher, formulaire,
+        lignes, onglets, envoyer, bilan, barre, afficher, colonnes, formulaire,
+        masquerColonnes(...ids) {
+            colonnesMasquees.clear();
+            for (const id of ids) colonnesMasquees.add(id);
+            table.emettre("dispo:colonnes-modifiees");
+        },
+        detailler() {
+            const detail = [];
+            table.emettre("dispo:detail-lot", null, {detail});
+            return detail;
+        },
         clic: champ => racine.emettre("change", champ),
         collectif: index => racine.emettre("click", boutons[index]),
         soumettre: () => racine.emettre("submit", formulaire),
@@ -186,4 +198,28 @@ test("une action collective ne touche que la colonne choisie des lignes visibles
     matrice.collectif(1);
     matrice.soumettre();
     assert.deepEqual(matrice.formulaire.lot.cellules, [["2/4", "r1", false]]);
+});
+
+test("une colonne masquée par préférence est signalée sans bloquer, une ligne filtrée bloque", () => {
+    const matrice = monterMatrice(new Map());
+    const [premiere] = matrice.lignes;
+    matrice.clic(premiere.champs[0]);
+    matrice.masquerColonnes("4");
+    assert.match(matrice.bilan.textContent, /1 sur des colonnes masquées/);
+    assert.doesNotMatch(matrice.bilan.textContent, /filtres/);
+    assert.equal(matrice.colonnes.hidden, false);
+    assert.equal(matrice.afficher.hidden, true);
+    assert.equal(matrice.envoyer.disabled, false);
+    matrice.soumettre();
+    assert.deepEqual(matrice.formulaire.lot.cellules, [["1/4", "r1", true]]);
+
+    matrice.masquerColonnes();
+    matrice.filtrer([]);
+    assert.match(matrice.bilan.textContent, /1 masquée\(s\) par les filtres/);
+    assert.equal(matrice.colonnes.hidden, true);
+    assert.equal(matrice.envoyer.disabled, true);
+    const [operation] = matrice.detailler();
+    assert.deepEqual([operation.ligne, operation.colonne, operation.filtree], ["1", "4", true]);
+    operation.annuler();
+    assert.equal(matrice.detailler().length, 0);
 });

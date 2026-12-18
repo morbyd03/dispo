@@ -118,7 +118,14 @@ class QualificationsCollectivesTests(TestCase):
                 self.assertEqual([ligne["profil"] for ligne in reponse.context["lignes"]], attendus)
         reponse = self.get(self.url, {"categorie": self.atelier.pk})
         self.assertEqual(list(dict(reponse.context["groupes"])), ["Atelier"])
-        self.assertNotContains(reponse, "Conduite fictive")
+        # Le panneau « Colonnes visibles » liste tout le catalogue ; la grille et ses filtres restent filtrés.
+        resultats = self.client.get(
+            self.url, {"categorie": self.atelier.pk}, secure=True, HTTP_X_DISPO_RESULTATS="1",
+        )
+        self.assertNotContains(resultats, "Conduite fictive")
+        self.assertIn("Conduite fictive", [
+            nom for _, _, colonnes in reponse.context["catalogue_colonnes"] for _, nom in colonnes
+        ])
         self.assertIn("competence", self.previsualiser(
             competence=self.autre_competence.pk, filtres=f"?categorie={self.atelier.pk}",
         ).context["operation"].errors)

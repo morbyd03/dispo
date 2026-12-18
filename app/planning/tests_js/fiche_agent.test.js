@@ -11,6 +11,8 @@ const script = readFileSync(path.join(__dirname, "../static/planning/js/protecti
 function monterFiche(...formulaires) {
     const fenetre = new EventTarget();
     fenetre.confirm = () => false;
+    const differes = [];
+    fenetre.setTimeout = tache => differes.push(tache);
     const document = new EventTarget();
     document.querySelector = () => null;
     document.querySelectorAll = () => [];
@@ -36,6 +38,7 @@ function monterFiche(...formulaires) {
             return evenement.defaultPrevented;
         },
         changer() { support.dispatchEvent(new Event("input")); },
+        attendre() { for (const tache of differes.splice(0)) tache(); },
         revenir() { fenetre.dispatchEvent(new Event("pageshow")); },
     };
 }
@@ -58,6 +61,31 @@ test("la protection suit les changements et s’efface si la valeur initiale est
     edition.donnees.set("telephone", "06");
     fiche.changer();
     assert.equal(fiche.avertissement(), false);
+});
+
+test("un remplissage par le navigateur n’arme pas la protection, une saisie ensuite si", () => {
+    const edition = formulaire();
+    const champ = {name: "mot_de_passe", remplissage: true, matches: etat => etat === ":autofill" && champ.remplissage};
+    const autre = {name: "telephone", matches: () => false};
+    edition.elements = [autre, champ];
+    edition.donnees.set("mot_de_passe", "");
+    const fiche = monterFiche(edition);
+    // Firefox émet input avant de poser l'état :autofill.
+    champ.remplissage = false;
+    edition.donnees.set("mot_de_passe", "enregistre");
+    fiche.changer();
+    champ.remplissage = true;
+    fiche.attendre();
+    assert.equal(fiche.avertissement(), false);
+    champ.remplissage = false;
+    edition.donnees.set("mot_de_passe", "saisi");
+    fiche.changer();
+    assert.equal(fiche.avertissement(), true);
+    champ.remplissage = true;
+    edition.donnees.set("mot_de_passe", "");
+    edition.donnees.set("telephone", "07");
+    fiche.changer();
+    assert.equal(fiche.avertissement(), true);
 });
 
 test("une saisie reprise ou un aperçu reste protégé si un autre formulaire est envoyé", () => {

@@ -1,0 +1,8 @@
+<th scope="col" class="identite-matrice" data-col="identite"{% if deux_lignes %} rowspan="2"{% endif %}{% if filtres.critere_tri == "nom" or filtres.critere_tri == "prenom" %}
+    aria-sort="{% if filtres.ordre_tri == 'desc' %}descending{% else %}ascending{% endif %}"{% endif %}>
+    <div class="colonne-triable tris-identite">
+        <span class="texte-accessible">{% if profils %}Profil{% else %}Agent{% endif %}</span>
+        {% include "planning/_lien_tri_agents.html" with critere="nom" libelle="Nom" recherche_dynamique=True %}
+        {% if not profils %}{% include "planning/_lien_tri_agents.html" with critere="prenom" libelle="Prénom" recherche_dynamique=True %}{% endif %}
+    </div>
+</th>

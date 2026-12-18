@@ -1,16 +1,19 @@
 {% url 'preference_matrice' type_matrice as url_preference %}
 <div data-ordre-matrice="{{ url_preference }}" hidden>
     <details>
-        <summary class="dispo-bouton dispo-bouton-neutre">Réorganiser</summary>
+        <summary class="dispo-bouton dispo-bouton-neutre" title="Réorganiser">{% include "planning/_icone.html" with nom="grip-horizontal" only %} <span>Réorganiser</span></summary>
         <p>Déplacez les groupes ou les colonnes d’un même groupe. Vous pouvez aussi utiliser les flèches sur les poignées.</p>
         <div class="dispo-actions">
             <label>Élément <select data-ordre-choix></select></label>
             <button type="button" class="dispo-bouton" data-ordre-deplacer="-1">Vers la gauche</button>
             <button type="button" class="dispo-bouton" data-ordre-deplacer="1">Vers la droite</button>
             <button type="button" class="dispo-bouton" data-ordre-officiel>Restaurer l’ordre officiel</button>
-            <button type="button" class="dispo-bouton" data-ordre-relire hidden>Relire l’ordre enregistré</button>
-            <button type="button" class="dispo-bouton" data-ordre-reessayer hidden>Réessayer l’enregistrement</button>
+            <button type="button" class="dispo-bouton" data-ordre-terminer>Terminer</button>
         </div>
     </details>
     <p role="status" data-ordre-message></p>
+    <div class="dispo-actions">
+        <button type="button" class="dispo-bouton" data-ordre-relire hidden>Relire les préférences enregistrées</button>
+        <button type="button" class="dispo-bouton" data-ordre-reessayer hidden>Réessayer l’enregistrement</button>
+    </div>
 </div>

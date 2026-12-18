@@ -1,0 +1,7 @@
+{# Vue Par agent ou Par profil : choix de la ligne affichée. #}
+<div class="entete-fiche-matrice" data-entete-fiche hidden>
+    <label>{% if type_matrice == "gestion" %}Profil affiché{% else %}Agent affiché{% endif %} <select data-choix-fiche></select></label>
+    <button type="button" class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" data-fiche-pas="-1" aria-label="Ligne précédente" title="Ligne précédente">{% include "planning/_icone.html" with nom="chevron-left" only %}</button>
+    <button type="button" class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" data-fiche-pas="1" aria-label="Ligne suivante" title="Ligne suivante">{% include "planning/_icone.html" with nom="chevron-right" only %}</button>
+    <label class="case-interface-agents"><input type="checkbox" data-selection-resultats> Sélectionner les résultats</label>
+</div>

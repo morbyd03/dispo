@@ -3,7 +3,7 @@
 {% block title %}Ajouter un agent · {{ dispo_name }}{% endblock %}
 {% block extra_head %}<script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>{% endblock %}
 {% block content %}
-<main class="dispo-page dispo-formulaire">
+<main class="dispo-page dispo-formulaire dispo-administratif">
     <h1>Ajouter un agent</h1>
     {% url 'ajouter_agent' as url_ajout %}
     {% url 'liste_agents' as url_annuaire %}

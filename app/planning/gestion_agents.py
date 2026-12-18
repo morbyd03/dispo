@@ -90,6 +90,8 @@ def liste_agents(request):
         "filtres": filtres,
         "acces_administratif": acces_administratif,
         "peut_ajouter": cat.CREER in droits,
+        "peut_exporter": cat.EXPORT in droits,
+        "commandes_annuaire": bool({cat.CREER, cat.EXPORT}.intersection(droits)),
         "retour_annuaire": retour,
     }
     if request.headers.get("X-Dispo-Resultats") == "1":

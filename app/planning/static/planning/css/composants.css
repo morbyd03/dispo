@@ -1,3 +1,14 @@
+/* Portée administrative. Les écrans opérationnels gardent les valeurs de theme.css. */
+:where(.interface-agents, .dispo-administratif) {
+    --taille-texte: .875rem;
+    --taille-titre: 1.25rem;
+    --taille-section: 1rem;
+    --bordure-bouton: var(--border);
+    --selection-fond: color-mix(in srgb, var(--text) 8%, var(--surface));
+    --selection-barre: inset 4px 0 var(--text);
+    font-size: var(--taille-texte);
+}
+
 .dispo-panneau { padding: clamp(var(--espace-4), 4vw, var(--espace-6)); }
 .dispo-actions {
     display: flex;
@@ -7,6 +18,27 @@
 }
 .dispo-formulaire-vertical { display: grid; gap: var(--espace-4); }
 .dispo-groupe-champs { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); }
+
+/* Une carte par bloc : les groupes qu'elle contient sont délimités par un séparateur. */
+:is(.interface-agents, .dispo-administratif) :is(.dispo-groupe-champs, .fiche-groupe, .demande-actions-collectives, .choix-galons) {
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--espace-3) 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+}
+:is(.interface-agents, .dispo-administratif) :is(.dispo-groupe-champs, .fiche-groupe, .demande-actions-collectives, .choix-galons) > legend {
+    float: left;
+    inline-size: 100%;
+    margin-block-end: var(--espace-2);
+    padding: 0;
+}
+:is(.interface-agents, .dispo-administratif) :is(.dispo-groupe-champs, .fiche-groupe, .demande-actions-collectives, .choix-galons) > legend ~ * { clear: both; }
+/* Un résumé repliable porte déjà sa propre marge. */
+:is(.interface-agents, .dispo-administratif) details.fiche-groupe { padding-block-start: 0; }
+
 .dispo-champ > :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; }
 .dispo-dialogue {
     padding: var(--espace-4);
@@ -34,12 +66,53 @@
 }
 .dispo-dialogue-entete h2 { margin: 0; }
 .dispo-dialogue .dispo-surface { box-shadow: none; }
-.dispo-actions-secondaires { position: relative; }
-.dispo-actions-secondaires summary { list-style: none; }
-.dispo-actions-secondaires summary::-webkit-details-marker { display: none; }
-.dispo-actions-secondaires > div { display: grid; gap: var(--espace-1); padding-block-start: var(--espace-1); }
+
+/* Menu secondaire « … » : liste compacte ancrée à son bouton. */
+.dispo-menu-secondaire { position: relative; }
+.dispo-menu-secondaire > summary { list-style: none; }
+.dispo-menu-secondaire > summary::-webkit-details-marker { display: none; }
+.dispo-menu-secondaire > ul {
+    position: absolute;
+    z-index: 20;
+    inset: calc(100% + 4px) 0 auto auto;
+    min-inline-size: min(15rem, calc(100vw - 2 * var(--espace-4)));
+    margin: 0;
+    padding: var(--espace-1) 0;
+    list-style: none;
+    box-shadow: var(--shadow), 0 8px 24px #0002;
+    scroll-margin-block: calc(var(--dispo-hauteur-entete) + var(--espace-2)) calc(var(--dispo-reserve-bas, 0px) + var(--espace-2));
+}
+.dispo-menu-secondaire .dispo-entree-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-2);
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0 var(--espace-3);
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+    text-align: start;
+    text-decoration: none;
+}
+.dispo-menu-secondaire .dispo-entree-menu:hover { background: var(--surface-hover); }
+.dispo-menu-secondaire .dispo-entree-menu:focus-visible { outline-offset: -2px; }
+.dispo-entree-menu .dispo-icone { color: var(--text-muted); }
+.dispo-menu-secondaire .dispo-entree-danger, .dispo-entree-danger .dispo-icone { color: var(--danger); }
+.dispo-compte-menu { margin-inline-start: auto; color: var(--text-muted); font-size: var(--taille-secondaire); }
+.dispo-separateur-menu { margin-block-start: var(--espace-1); border-block-start: 1px solid var(--border); padding-block-start: var(--espace-1); }
+.dispo-menu-mobile, .dispo-entree-mobile, .dispo-criteres-mobile { display: none; }
+
+/* Feuille ouverte depuis le menu : elle accueille les champs du formulaire de recherche. */
+.dispo-feuille-liste [data-champs-feuille] > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espace-3); padding: 0; }
+.dispo-feuille-liste .texte-accessible { position: static; inline-size: auto; block-size: auto; clip-path: none; }
+.dispo-feuille-liste > .dispo-actions { margin-block-start: var(--espace-4); }
 
 @media (max-width: 800px), (pointer: coarse) {
+    /* Les cellules des matrices gardent leurs propres cibles. */
+    :where(.interface-agents:not(.qualifications-collectives)) :where(summary) { min-block-size: var(--hauteur-controle); align-content: center; }
     .dispo-dialogue[data-variante="panneau"] { inline-size: 100%; max-inline-size: 100%; }
     .dispo-entete-creation { align-items: flex-start; flex-direction: column; }
 }
@@ -47,6 +120,37 @@
 .dispo-onglets, .dispo-criteres { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
 .dispo-criteres { flex-basis: 100%; }
 .dispo-onglets [aria-current] { background: var(--primary-soft); color: var(--primary-text); }
+
+/* Onglets administratifs. Le repère actif reste distinct de la sélection d'une ligne et du focus. */
+.interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--espace-1);
+    border-block-end: 1px solid var(--border);
+}
+.interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--hauteur-controle);
+    padding: .6rem clamp(.35rem, .9vw, .75rem);
+    color: var(--text-muted);
+    text-decoration: none;
+}
+.interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a:hover { background: var(--surface-hover); color: var(--text); }
+.interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a:focus-visible { outline-offset: -2px; }
+.interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a:is([aria-selected="true"], [aria-current]) {
+    background: none;
+    color: var(--text);
+    font-weight: 650;
+}
+.interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a:is([aria-selected="true"], [aria-current])::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 3px;
+    background: var(--accent);
+}
 .dispo-etat-liste { color: var(--text-muted); padding: var(--espace-2); }
 [data-toast] { position: relative; margin-block: var(--espace-2); padding-inline-end: calc(var(--hauteur-controle) + var(--espace-3)); }
 [data-fermer-toast] { position: absolute; inset: 0 0 auto auto; }
@@ -105,9 +209,19 @@
     outline-offset: 4px;
 }
 
+@media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
+    .dispo-menu-mobile, .dispo-entree-mobile { display: block; }
+    .dispo-criteres-mobile { display: flex; }
+    .dispo-entete-liste { flex-flow: row nowrap; align-items: center; }
+    .dispo-entete-liste > .actions-interface-agents { display: none; }
+    .dispo-entete-liste > .dispo-menu-secondaire { margin-inline-start: auto; }
+    [data-menu-actif] > :is([data-panneau], [data-reinitialiser]) { display: none; }
+}
+
 @media (forced-colors: active) {
     :is(.editeur-choix-statut, .dispo-tuile-statut) { border-color: ButtonText; }
     .editeur-choix-statut[aria-pressed="true"],
     .declaration-statut input:checked + .dispo-tuile-statut { --selection-statut: CanvasText; }
     .dispo-onglets [aria-current] { text-decoration: underline; }
+    .interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a:is([aria-selected="true"], [aria-current]) { text-decoration: underline 3px; }
 }

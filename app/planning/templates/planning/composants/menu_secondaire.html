@@ -1,0 +1,4 @@
+<details class="dispo-menu-secondaire{% if classe_menu %} {{ classe_menu }}{% endif %}" data-menu-secondaire{% if identifiant %} id="{{ identifiant }}"{% endif %}{% if masque %} hidden{% endif %}>
+    <summary class="{{ declencheur|default:'dispo-bouton dispo-bouton-neutre dispo-bouton-icone' }}" aria-label="{{ libelle }}" title="{{ libelle }}">{% include "planning/_icone.html" with nom=icone|default:"ellipsis" only %}</summary>
+    <ul class="dispo-surface">{% include contenu %}</ul>
+</details>

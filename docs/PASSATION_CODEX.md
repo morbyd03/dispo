@@ -58,9 +58,16 @@ Le bilan du 13 décembre 2026 fixe l’ordre des priorités exprimées par
 les agents pour les évolutions après la v0.2. Les versions de livraison
 restent à fixer. [Priorités après la v0.2](#priorités-après-la-v02)
 
-La PWA reste la solution mobile privilégiée.
-Des applications natives ne seront étudiées que si
-les limites de la PWA le justifient.
+La PWA est la solution mobile pérenne de diSPo (décision de pilotage du
+17 décembre 2026). Aucune application native Android ou iOS n’est
+planifiée et aucune publication sur les stores n’est prévue. Une solution
+hybride ou native ne sera étudiée que si un besoin métier concret justifie
+de dépasser les capacités de la PWA. Tous les futurs modules intègrent
+l’ergonomie mobile dès leur conception. La v0.2 comprend une aide à
+l’installation de la PWA depuis la page de connexion, adaptée au système
+utilisé ; un générateur de QR code d’accès à l’instance (affichage en
+caserne) y est facultatif selon le temps disponible. Ces décisions sont
+documentaires à ce stade.
 
 Une instance correspond toujours à un centre de secours.
 
@@ -161,11 +168,24 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    reproduit sur les deux glissières et les deux navigateurs. Son traitement
    relève de C6.4a.
    [Rapport C6.3a et reprise](LIVRAISON_MISSION_05_C6_3A.md)
-4. Après validation du point de reprise, cadrer C6.3b. Il couvre les
-   composants communs et administratifs, C6-O01 et C6-O02 pour les
-   matrices, et G10/G15 pour la navigation générale. Les commandes PC et
-   D3 relèvent de C6.4b. Terminer la recette physique détaillée de D
-   après les corrections concernées.
+4. **C6.3b est livré** sur `fonctionnalite/profils-agents` (base
+   `e1a0c32`) : navigation générale G10/G15, composants administratifs
+   G9/G11/G12, menus « … », annuaire mobile, crayon d’Identité (C6-O05),
+   matrices C6-O01/C6-O02 avec migration `0038`. C6.3b-1 à C6.3b-6 sont
+   validées ; la clôture C6.3b-7 est validée le 18 décembre 2026. Image
+   finale `dispo-local-web:mission-05-c6-3b-final`. Les
+   commandes PC et D3 relèvent de C6.4b. Terminer la recette physique
+   détaillée de D après les corrections concernées.
+   [Rapport C6.3b](LIVRAISON_MISSION_05_C6_3B.md)
+   - **C6.4a** est le prochain lot : frises PC et C6.3a-O01 (focus
+     clavier des glissières de l’éditeur hebdomadaire PC).
+   - **C6.6** reçoit la mutualisation des cartes par catégorie entre les
+     matrices, Mon profil et les fiches agents, ainsi que le traitement
+     compact des demandes administratives (C6-O06). Obligatoires avant la
+     clôture de C6, vérifiés en C6.7.
+     [Décisions de pilotage](audits/mission-05-c6/ARBITRAGES.md#décisions-de-pilotage-du-17-décembre-2026)
+   - Vérifications ouvertes : VER-06, VER-07, VER-21 (recette physique
+     des matrices) et recette transversale de VER-08, en C6.6 et C6.7.
    [Découpage C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 5. Réaliser E, puis F, et clôturer la mission 05 après C6.
 6. Commencer la mission 06.

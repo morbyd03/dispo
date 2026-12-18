@@ -1,0 +1,17 @@
+{% if archives %}
+<details class="archives-agent" data-archives>
+    <summary class="bouton-archives" title="Consulter les qualifications archivées"
+             aria-label="{{ archives|length }} qualification{{ archives|length|pluralize }} archivée{{ archives|length|pluralize }} · {{ identite.libelle }}">
+        {% include "planning/_icone.html" with nom="archive" only %} {{ archives|length }}
+    </summary>
+    <div class="detail-archives" data-agent="{{ identite.libelle }}">
+        {% for archive in archives %}
+        <div class="qualification-archivee">
+            {% include "planning/composants/etat_cellule_matrice.html" with code="archivee" libelle=archive.competence.nom|add:" · Archivée" only %}
+            <small>{{ archive.competence.libelle_categorie }}</small>
+            <small>Début {{ archive.date_validation|date:"d/m/Y"|default:"—" }} · Fin {{ archive.date_expiration|date:"d/m/Y"|default:"—" }}</small>
+        </div>
+        {% endfor %}
+    </div>
+</details>
+{% else %}—{% endif %}
