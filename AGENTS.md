@@ -81,6 +81,26 @@ nouvel arbitrage explicite du responsable peut les faire évoluer.
   chaque chantier d’interface. Mettre à jour les conventions après
   chaque nouvel arbitrage ergonomique validé.
 
+## Bibliothèque commune et réutilisation
+
+diSPo dispose d’une bibliothèque graphique et fonctionnelle commune,
+unique, documentée et évolutive. Principe validé par le pilotage :
+[Architecture](docs/ARCHITECTURE.md#bibliothèque-commune-et-réutilisation).
+
+- Réutiliser en priorité les fondations, composants, gabarits et
+  services existants : réutiliser avant de créer, étendre avant de
+  dupliquer.
+- Différencier uniquement lorsque le besoin métier le justifie.
+- Mutualiser progressivement les fonctionnalités réellement communes.
+- Préserver les particularités métier et les habilitations spécifiques
+  de chaque module.
+- Vérifier les composants existants avant toute création.
+- Documenter les nouveaux composants réutilisables.
+- Vérifier leurs consommateurs existants lors d’une évolution.
+- Maintenir la cohérence graphique et ergonomique entre tous les
+  modules, sur PC et smartphone.
+- Éviter la généralisation prématurée et la surarchitecture.
+
 ## Principes fonctionnels
 
 Dispo doit être générique et configurable.
@@ -141,6 +161,13 @@ Ne jamais consulter ou divulguer les secrets des autres
 applications, les clés SSH ou les jetons d'authentification.
 
 Ne jamais afficher le contenu complet du fichier .env.
+
+Le dépôt est public. Appliquer les
+[règles des documents destinés au dépôt public](CONTRIBUTING.md#documents-destinés-au-dépôt-public)
+à tout fichier suivi, capture et message de commit : aucune adresse du
+réseau local, aucun détail d’infrastructure d’hébergement, aucun chemin
+personnel, aucun emplacement ni nom précis de sauvegarde. Numéros fictifs
+dans les plages Arcep réservées à la fiction.
 
 ## Environnement de développement
 

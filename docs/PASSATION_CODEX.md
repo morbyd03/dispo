@@ -2,6 +2,13 @@
 
 ## Orientation stratégique applicable depuis le 11 décembre 2026
 
+> **Historique neutralisé le 18 décembre 2026.** Avant la première
+> publication, les commits non publiés postérieurs à `9ce47cc` ont été
+> réécrits pour retirer des informations d’exploitation privées. Les
+> références courantes de reprise ci-dessous utilisent les nouveaux SHA.
+> Les sections historiques gardent les anciens : utiliser la
+> [table de correspondance](CORRESPONDANCE_SHA_2026-12-18.md).
+
 Cette section prévaut sur les orientations historiques
 contradictoires présentes dans cette passation.
 
@@ -134,7 +141,7 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    à vérifier en recette applicative avant la v0.2) ; cette évolution
    attend sa validation humaine. C6.3 mutualisera les
    styles communs dupliqués par les maquettes. C6.2-F est clôturé : le
-   responsable retient la proposition C6 de Codex (`884b43f`) avec les
+   responsable retient la proposition C6 de Codex (`326201f`) avec les
    corrections O01 à O03 comme référence des cinq matrices, avec les
    intitulés horizontaux. La contre-proposition ergonomique de Claude Code
    n’est pas retenue et a été retirée de la galerie. Les 12 tests
@@ -169,11 +176,13 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    relève de C6.4a.
    [Rapport C6.3a et reprise](LIVRAISON_MISSION_05_C6_3A.md)
 4. **C6.3b est livré** sur `fonctionnalite/profils-agents` (base
-   `e1a0c32`) : navigation générale G10/G15, composants administratifs
+   `b96d996`, commit de clôture `5018053`) : navigation générale G10/G15, composants administratifs
    G9/G11/G12, menus « … », annuaire mobile, crayon d’Identité (C6-O05),
    matrices C6-O01/C6-O02 avec migration `0038`. C6.3b-1 à C6.3b-6 sont
    validées ; la clôture C6.3b-7 est validée le 18 décembre 2026. Image
-   finale `dispo-local-web:mission-05-c6-3b-final`. Les
+   finale `dispo-local-web:mission-05-c6-3b-final`, construite avant la
+   neutralisation sur l’ancien `342a8a4`, dont l’arbre `app/` est identique
+   à `5018053`. Les
    commandes PC et D3 relèvent de C6.4b. Terminer la recette physique
    détaillée de D après les corrections concernées.
    [Rapport C6.3b](LIVRAISON_MISSION_05_C6_3B.md)
@@ -191,12 +200,12 @@ présenter le planning collectif aux agents. La présentation V6 destinée
 6. Commencer la mission 06.
 
 La consolidation C6.1 du 13 décembre 2026 part du HEAD
-`19e09990d8e8e310d6d570ca2d5c5fe92eda3c36` sur
+`07da949b032340fa011d1a09dbeb412fd370a948` (ancien `19e0999`) sur
 `fonctionnalite/profils-agents`. Les sept fichiers non suivis
 préexistants sont conservés.
 
 Le dernier commit applicatif est
-`fc26ec45e7b0eeb0b7e67ea3e9251ec88b982abc`. Conserver la préproduction D
+`e07c3b706a570229b8c331f33fbecee7ff26ce04` (ancien `fc26ec4`). Conserver la préproduction D
 actuellement déployée sur Morbox dans son état actuel.
 
 ### Jalon obligatoire avant publication de la v0.2

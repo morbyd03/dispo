@@ -60,6 +60,41 @@ ses limites de charge sont détaillées dans le guide.
 Les calculs de couverture ne modifient pas les référentiels
 et ne déterminent pas la structure des agents.
 
+## Bibliothèque commune et réutilisation
+
+Principe validé par le pilotage le 18 décembre 2026.
+
+diSPo doit disposer d’une bibliothèque graphique et fonctionnelle
+commune, unique, documentée et évolutive. Tous les modules réutilisent
+prioritairement les fondations, composants, gabarits et services
+existants.
+
+- Réutiliser avant de créer.
+- Étendre avant de dupliquer.
+- Différencier uniquement lorsque le besoin métier le justifie.
+- Mutualiser progressivement les fonctionnalités réellement communes.
+- Préserver les particularités métier et les habilitations spécifiques
+  de chaque module.
+- Vérifier les composants existants avant toute création.
+- Documenter les nouveaux composants réutilisables.
+- Vérifier leurs consommateurs existants lors d’une évolution.
+- Maintenir une cohérence graphique et ergonomique entre tous les
+  modules, sur PC et smartphone.
+- Éviter la généralisation prématurée et la surarchitecture.
+
+Exemple : les modules Inventaire et Pharmacie doivent pouvoir partager
+les mêmes gabarits, composants et services de gestion des stocks, sauf
+différence métier justifiée.
+
+Les fondations actuelles sont décrites ci-dessous
+([Fondations des interfaces](#fondations-des-interfaces)) et dans les
+travaux de C6. Un catalogue des composants applicatifs est prévu à
+terme, en s’appuyant notamment sur ces travaux. Ce principe est une
+règle de conception : il n’engage aucun développement de bibliothèque
+à ce stade.
+[Galerie C6](design/mission-05-c6/README.md) ·
+[Conventions ergonomiques](design/mission-04-sexies-b/CONVENTIONS.md)
+
 ## Fondations des interfaces
 
 Les gabarits diSPo partagent la feuille `planning/css/theme.css`, le

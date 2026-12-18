@@ -2,6 +2,17 @@
 
 ## En développement — Unreleased
 
+- Préparation de la publication, 18 décembre 2026. L’historique non
+  publié de `fonctionnalite/profils-agents` est neutralisé : adresses du
+  réseau local, détails d’infrastructure, chemins personnels et noms des
+  sauvegardes locales sont retirés de 17 fichiers documentaires, et les
+  numéros de la galerie C6.2-E passent dans la plage Arcep réservée à la
+  fiction. Les sources applicatives sont inchangées. Ajout de la
+  [table de correspondance des SHA](docs/CORRESPONDANCE_SHA_2026-12-18.md),
+  des règles de confidentialité des documents publics et du principe de
+  bibliothèque commune (`docs/ARCHITECTURE.md`, `AGENTS.md`). Réalisé
+  avec la collaboration de ChatGPT (OpenAI), Codex et Claude Code.
+
 - Correctif de recette 04 quinquies C4-bis. Les demandes de fonctions et
   de qualifications utilisent une liste compacte dépliable. Les actions
   collectives de décision sont regroupées et plus faciles à distinguer.

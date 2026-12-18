@@ -149,12 +149,12 @@ Références :
 
 - [x] C5.1-A : audit technique.
 - [x] C5.1-B01 : statut système IND, migration 0036
-      et protections. Commit `c6dad7f`.
+      et protections. Commit `935ef6a`.
 - [x] C5.1-B02 : composition du brouillon hebdomadaire.
-      Commit `acfd43f`.
+      Commit `26b795f`.
 - [x] C5.1-B03 : confirmation transactionnelle,
       contexte signé, conflits, cycles et reçus.
-      Commit `903a44f`.
+      Commit `91de123`.
 
 Socle serveur C5.1 intégralement validé le 11 décembre 2026.
 
@@ -170,7 +170,7 @@ et test complémentaire Docker isolé réussi.
   - [x] C5.2-B : structure graphique et sélection terminées.
         Recette humaine favorable et C52B-O08 validée le
         11 décembre 2026. Migration 0037 appliquée en recette.
-        Clôture committée dans `48a6951`.
+        Clôture committée dans `6374f27`.
   - [x] C5.2-C : interactions et composition du brouillon.
         Clôture fonctionnelle validée le 12 décembre 2026. Recette
         humaine générale favorable et recette ciblée finale **7/7 OK**.
@@ -733,6 +733,17 @@ et mobiles, complétées lorsque nécessaire par des
 sources HTML/CSS/JS autonomes.
 
 Comparer le rendu réel aux références avant livraison.
+
+diSPo dispose d’une bibliothèque graphique et fonctionnelle commune,
+unique, documentée et évolutive. Chaque module réutilise d’abord les
+fondations, composants, gabarits et services existants.
+[Principe de réutilisation](docs/ARCHITECTURE.md#bibliothèque-commune-et-réutilisation)
+Un catalogue des composants applicatifs est prévu à terme, en s’appuyant
+notamment sur les travaux de C6. Son calendrier reste à fixer par le
+pilotage.
+
+Les SHA cités avant le 18 décembre 2026 se lisent avec la
+[table de correspondance](docs/CORRESPONDANCE_SHA_2026-12-18.md).
 
 La priorité de la v0.2 est de fournir un outil fiable
 et utile aux agents, sans étendre continuellement

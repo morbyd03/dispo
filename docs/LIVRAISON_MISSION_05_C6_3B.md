@@ -5,6 +5,11 @@ Rapport de livraison, issu du journal de développement progressif. Base :
 toute la livraison est préparée pour un commit de clôture unique.
 Réalisé avec la collaboration de ChatGPT (OpenAI), Codex et Claude Code.
 
+> **Références après neutralisation (18 décembre 2026).** Base `b96d996`
+> (ancien `e1a0c32`), commit de clôture `5018053` (ancien `342a8a4`). Les
+> autres SHA de ce rapport sont les anciens :
+> [table de correspondance](CORRESPONDANCE_SHA_2026-12-18.md).
+
 ## Avancement
 
 | Étape | Contenu | État |
