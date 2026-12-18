@@ -134,13 +134,18 @@ def projeter_mini_frise(jour, portions, fuseau):
     }
 
 
-def projeter_frise(jour, fuseau):
+def projeter_frise(jour, fuseau, *, reference=None):
     """Positions civiles, niveaux et détails issus des seules portions C1."""
     civil = date.fromisoformat(jour["date"])
     if jour.get("inexistante") or not jour["lecture_autorisee"]:
         return {"date": civil, "segments": [], "details": [], "zone": None, "axe_indisponible": False}
     minuit = datetime.combine(civil, time.min)
     bandes, zone = _bandes(jour, minuit, fuseau)
+    maintenant = next((
+        {"position": _position(gauche + (reference - debut).total_seconds()), "occurrence": niveau}
+        for debut, fin, gauche, niveau, _ in bandes
+        if reference is not None and debut <= reference < fin
+    ), None)
     segments, details = [], []
     for portion in jour["portions"]:
         debut, fin = (datetime.fromisoformat(portion[cle]["utc"]) for cle in ("debut", "fin"))
@@ -160,4 +165,7 @@ def projeter_frise(jour, fuseau):
         suivant["frontiere"] = (precedent["fin_utc"] == suivant["debut_utc"]
                                 and precedent["niveau"] == suivant["niveau"]
                                 and precedent["portion"]["creneau_id"] != suivant["portion"]["creneau_id"])
-    return {"date": civil, "segments": segments, "details": details, "zone": zone, "axe_indisponible": not bandes}
+    return {
+        "date": civil, "segments": segments, "details": details, "zone": zone,
+        "axe_indisponible": not bandes, "maintenant": maintenant,
+    }

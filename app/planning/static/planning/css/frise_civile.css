@@ -1,0 +1,286 @@
+.calendrier-personnel, .apercu-comparaisons, .frise-horizontale {
+    --repere-heure-inexistante: var(--warning);
+    --repere-heure-repetee: var(--info);
+}
+
+.frise-interdite { background: var(--surface-hover); }
+.frise-saut {
+    background: repeating-linear-gradient(135deg, var(--warning-bg) 0 6px,
+        color-mix(in srgb, var(--warning-bg) 82%, var(--repere-heure-inexistante)) 6px 8px);
+}
+.frise-zone, .frise-segment {
+    position: absolute;
+    inset-inline-start: var(--gauche);
+    inline-size: var(--largeur);
+}
+.frise-disponibilites { position: absolute; inset: 0; pointer-events: none; }
+.frise-disponibilites .frise-segment { pointer-events: auto; }
+.frise-zone { inset-block: 0; }
+.frise-repetition {
+    background: color-mix(in srgb, var(--info-bg) 78%, transparent);
+    border-inline: 1px dashed var(--repere-heure-repetee);
+}
+.frise-repetition::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    border-block-start: 1px dashed var(--repere-heure-repetee);
+}
+.frise-etat {
+    position: relative;
+    justify-self: center;
+    padding: 0 var(--espace-2);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: var(--rayon-controle);
+    text-align: center;
+    font-size: var(--taille-secondaire);
+}
+.frise-segment {
+    inset-block: 24%;
+    background: var(--couleur-statut);
+    color: var(--texte-statut);
+    overflow: hidden;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+.frise-occurrence-1 { inset-block: 8% 58%; }
+.frise-occurrence-2 { inset-block: 58% 8%; }
+.frise-frontiere::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: min(1px, 30%);
+    background: color-mix(in srgb, var(--texte-statut) 42%, transparent);
+}
+.frise-segment:hover:not(:focus-visible, [data-editeur-selectionne]) {
+    z-index: 1;
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+}
+.frise-segment:focus-visible {
+    z-index: 1;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 3px var(--surface);
+}
+.frise-texte {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .125rem .3rem;
+    line-height: 1.15;
+    inline-size: max-content;
+    visibility: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.frise-texte strong { font-size: .875rem; font-weight: 700; }
+.frise-texte span { font-size: .8rem; }
+[data-affichage="empile"] .frise-texte,
+[data-affichage="ligne"] .frise-texte,
+[data-affichage="code"] .frise-texte { visibility: visible; }
+[data-affichage="ligne"] .frise-texte { flex-direction: row; }
+[data-affichage="code"] .frise-texte span { position: absolute; visibility: hidden; }
+
+.frise-infobulle {
+    position: fixed;
+    z-index: calc(var(--niveau-barre-mobile) + 1);
+    inline-size: max-content;
+    max-inline-size: min(26rem, calc(100vw - 1rem));
+    overflow-wrap: anywhere;
+    padding: var(--espace-2) var(--espace-3);
+    border-color: var(--bordure-controle);
+    background: var(--surface);
+    box-shadow: var(--ombre-menu);
+    font-size: var(--taille-secondaire);
+}
+
+@media (forced-colors: active) {
+    .calendrier-personnel, .apercu-comparaisons, .frise-horizontale {
+        --repere-heure-inexistante: CanvasText;
+        --repere-heure-repetee: CanvasText;
+    }
+    :where(.frise-segment, .mini-frise-segment):not(:focus-visible) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
+    :where(.frise-piste, .frise-mobile-piste, .frise-zone, .mini-frise-zone).frise-saut {
+        outline: 2px dotted var(--repere-heure-inexistante);
+        outline-offset: -2px;
+    }
+}
+
+/* Axe horizontal commun aux vues de consultation et d’édition sur PC. */
+.frise-horizontale {
+    --frise-date: 100px;
+    --frise-ligne: 52px;
+    --frise-creneau: 42px;
+    --frise-espace-creneau: 5px;
+    --frise-arrondi: 4px;
+    --frise-marge: var(--espace-2);
+    --frise-axe-hauteur: 21px;
+    --repere-heure-courante: var(--primary-text);
+    --repere-jour-selectionne: var(--signal-attention);
+    display: grid;
+    grid-template-rows: auto auto;
+    align-self: start;
+    min-inline-size: 0;
+    padding: 0;
+    overflow: hidden;
+    container-type: inline-size;
+}
+.frise-horizontale :where(.frise-axe, .frise-jour) {
+    display: grid;
+    grid-template-columns: var(--frise-date) minmax(0, 1fr);
+}
+.frise-horizontale .frise-axe {
+    align-items: center;
+    min-block-size: var(--frise-axe-hauteur);
+    color: var(--text-muted);
+    font-size: .69rem;
+}
+.frise-horizontale :where(.frise-axe > span, .frise-date) {
+    padding-inline: var(--frise-marge) var(--espace-1);
+}
+.frise-heures {
+    position: relative;
+    min-block-size: 1.15em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+.frise-heures span {
+    display: none;
+    position: absolute;
+    inset-inline-start: calc(var(--heure) * 100% / 24);
+    translate: -50% 0;
+}
+.frise-heures :first-child { translate: 0; padding-inline-start: var(--espace-1); }
+.frise-heures :last-child { translate: -100% 0; padding-inline-end: var(--espace-1); }
+.frise-heures .frise-heure-repere { display: block; }
+@container (min-width: 39rem) {
+    .frise-heures .frise-heure-paire { display: block; }
+}
+.frise-horizontale .frise-jours { display: grid; }
+.frise-horizontale .frise-jour {
+    position: relative;
+    isolation: isolate;
+    min-block-size: var(--frise-ligne);
+    background: var(--surface);
+    box-shadow: inset 0 1px var(--border);
+}
+.frise-horizontale .frise-jour:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.frise-horizontale .frise-jour.frise-passee {
+    background: var(--surface-alt);
+}
+.frise-horizontale .frise-jour.frise-weekend {
+    background: color-mix(in srgb, var(--surface-alt), var(--text-muted) 5%);
+}
+.frise-horizontale .frise-passee .frise-date { color: var(--text-muted); }
+.frise-horizontale .frise-jour-repetition {
+    min-block-size: max(var(--frise-ligne), calc(2 * (var(--frise-creneau) + 2 * var(--frise-espace-creneau))));
+}
+.frise-horizontale .frise-date {
+    position: relative;
+    margin: 0;
+    padding-block: 3px;
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    font-size: .8125rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.frise-date-civile { display: grid; gap: 2px; }
+.frise-date-mois, .frise-date > small:not(.frise-duree) {
+    color: var(--text-muted);
+    font-size: .7rem;
+    font-weight: 500;
+}
+.frise-duree { font-size: .68rem; }
+.frise-duree span { display: block; font-weight: 400; }
+
+.frise-horizontale .frise-piste {
+    position: relative;
+    min-inline-size: 0;
+    display: grid;
+    align-items: center;
+    box-shadow: inset 1px 0 var(--border);
+}
+.frise-horizontale .frise-piste.frise-vide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 72%, transparent) 1px, transparent 1px),
+        linear-gradient(to right, color-mix(in srgb, var(--border) 43%, transparent) 1px, transparent 1px);
+    background-size: calc(100% / 6) 100%, calc(100% / 24) 100%;
+}
+.frise-horizontale .frise-zone { pointer-events: none; }
+.frise-horizontale .frise-segment {
+    inset-block: 50% auto;
+    block-size: var(--frise-creneau);
+    translate: 0 -50%;
+    border-radius: var(--frise-arrondi);
+}
+/* Le tracé de la bordure ne doit pas élargir les créneaux d’une minute. */
+.frise-horizontale .frise-segment::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inline-size: auto;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: inherit;
+    background: none;
+    pointer-events: none;
+}
+.frise-horizontale .frise-frontiere::after {
+    border-inline-start-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.frise-horizontale .frise-occurrence-1 { inset-block-start: 25%; }
+.frise-horizontale .frise-occurrence-2 { inset-block-start: 75%; }
+.frise-horizontale .frise-texte strong { font-size: .8rem; }
+.frise-horizontale .frise-texte span { font-size: .72rem; }
+
+.frise-horizontale .frise-aujourdhui .frise-date::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: 3px solid var(--repere-heure-courante);
+    pointer-events: none;
+}
+.frise-horizontale .frise-aujourdhui.frise-selectionnee .frise-date::before {
+    inset-inline-start: 3px;
+}
+.frise-horizontale .frise-heure-actuelle {
+    position: absolute;
+    inset-inline-start: var(--position-maintenant);
+    inset-block: 0;
+    z-index: 3;
+    border-inline-start: 2px solid var(--repere-heure-courante);
+    pointer-events: none;
+}
+.frise-heure-actuelle[data-occurrence="1"] { inset-block-end: 50%; }
+.frise-heure-actuelle[data-occurrence="2"] { inset-block-start: 50%; }
+.frise-horizontale .frise-selectionnee::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border: 2px solid var(--repere-jour-selectionne);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+@media (forced-colors: active) {
+    .frise-horizontale {
+        --repere-heure-courante: CanvasText;
+        --repere-jour-selectionne: CanvasText;
+    }
+    .frise-horizontale .frise-date[aria-current="date"] { text-decoration: underline; }
+}

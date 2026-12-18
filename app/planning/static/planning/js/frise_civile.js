@@ -1,8 +1,9 @@
 "use strict";
 
-const frisesPersonnelles = document.querySelectorAll(".calendrier-semaine, .frise-mobile-grille");
-if (frisesPersonnelles.length) {
-    const segments = () => document.querySelectorAll(".calendrier-personnel .frise-segment:not([data-editeur-visualise])");
+const selecteurFrise = ".frise-horizontale, .frise-mobile-grille";
+const frises = document.querySelectorAll(selecteurFrise);
+if (frises.length) {
+    const segments = () => document.querySelectorAll(`:is(${selecteurFrise}) .frise-segment:not([data-editeur-visualise])`);
 
     function ajusterEtiquettes() {
         for (const segment of segments()) {
@@ -28,7 +29,7 @@ if (frisesPersonnelles.length) {
     }
 
     const observateur = new ResizeObserver(ajusterEtiquettes);
-    for (const frise of frisesPersonnelles) observateur.observe(frise);
+    for (const frise of frises) observateur.observe(frise);
     document.fonts.ready.then(ajusterEtiquettes);
 
     const infobulle = document.createElement("div");

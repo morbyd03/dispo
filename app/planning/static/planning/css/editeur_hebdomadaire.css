@@ -1,25 +1,13 @@
 .calendrier-espace-editeur { display: contents; }
 .calendrier-disposition-editeur {
     --repere-conflit: var(--signal-attention);
-    --repere-heure-courante: var(--primary-text);
     --selection-creneau: var(--signal-attention);
 }
 .editeur-actions, .editeur-declaration { display: none; }
 .editeur-vues-declaration { display: contents; }
 .editeur-hebdomadaire[hidden], .editeur-hebdomadaire [hidden] { display: none; }
-.calendrier-semaine[hidden] { display: none; }
-.frise-date [hidden] { display: none; }
-.frise-jour[data-editeur-conflit] .frise-date { box-shadow: inset 3px 0 var(--repere-conflit); }
-.frise-heure-actuelle {
-    position: absolute;
-    inset-inline-start: var(--position-maintenant);
-    inset-block: 0;
-    z-index: 1;
-    border-inline-start: 2px solid var(--repere-heure-courante);
-    pointer-events: none;
-}
-.frise-heure-actuelle[data-occurrence="1"] { inset-block-end: 50%; }
-.frise-heure-actuelle[data-occurrence="2"] { inset-block-start: 50%; }
+.frise-jour[data-editeur-conflit] .frise-date { box-shadow: inset -3px 0 var(--repere-conflit); }
+.frise-date > small[data-editeur-conflit-jour] { color: var(--warning); font-weight: 700; }
 
 .frise-choix-jour {
     display: grid;
@@ -56,40 +44,11 @@
     .calendrier-espace-editeur:has(.editeur-hebdomadaire:not([hidden])) + .editeur-actions {
         display: flex;
     }
-    .calendrier-espace-editeur:has(.editeur-hebdomadaire:not([hidden])) .frise-jours {
-        grid-template-rows: repeat(7, minmax(clamp(2.8rem, 5.7dvh, 3.55rem), auto));
-    }
-    .calendrier-espace-editeur:has(.editeur-hebdomadaire:not([hidden])) .frise-date {
-        min-block-size: 0;
-    }
-    .calendrier-espace-editeur:has(.editeur-hebdomadaire:not([hidden])) .frise-ancre {
-        display: none;
-    }
-    .calendrier-semaine:has([data-editeur-choix-jour]:enabled) {
-        --frise-date: 6.5rem;
-    }
-    .calendrier-semaine:has([data-editeur-choix-jour]:enabled) .frise-selectionnee {
-        background: color-mix(in srgb, var(--surface) 93%, var(--accent));
-        border-radius: 4px;
-        outline-color: color-mix(in srgb, var(--accent) 74%, var(--border));
-    }
     .calendrier-semaine:has([data-editeur-choix-jour]:enabled) .frise-piste.frise-vide {
         cursor: crosshair;
     }
-    .calendrier-semaine:has([data-editeur-choix-jour]:enabled) .frise-piste.frise-vide::before {
-        background-image:
-            linear-gradient(to right, color-mix(in srgb, var(--border) 72%, transparent) 1px, transparent 1px),
-            linear-gradient(to right, color-mix(in srgb, var(--border) 43%, transparent) 1px, transparent 1px);
-        background-size: calc(100% / 6) 100%, calc(100% / 24) 100%;
-    }
     .calendrier-semaine:has([data-editeur-choix-jour]:enabled) .frise-segment {
-        border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-        border-radius: 3px;
         cursor: pointer;
-    }
-    .calendrier-semaine:has([data-editeur-choix-jour]:enabled)
-    .frise-segment:not(.frise-occurrence-1, .frise-occurrence-2) {
-        block-size: min(1.75rem, 66%);
     }
 }
 
@@ -304,10 +263,11 @@
     .editeur-declaration { display: block; }
 }
 
-.frise-segment[data-editeur-provisoire] { border-style: dashed; }
+.frise-horizontale .frise-segment[data-editeur-provisoire]::after { border-style: dashed; }
 .frise-segment[data-editeur-visualise] { opacity: .8; pointer-events: none; }
-.frise-segment[data-editeur-joint-debut] { border-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
-.frise-segment[data-editeur-joint-fin] { border-inline-end: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+.frise-segment[data-editeur-joint-debut] { border-start-start-radius: 0; border-end-start-radius: 0; }
+.frise-segment[data-editeur-joint-fin] { border-start-end-radius: 0; border-end-end-radius: 0; }
+.frise-horizontale .frise-segment[data-editeur-joint-fin]::after { border-inline-end-width: 0; }
 .editeur-choix-statut:enabled { cursor: pointer; }
 .editeur-borne [aria-invalid="true"] { border-color: var(--danger); }
 .editeur-borne select { max-inline-size: 100%; }
@@ -332,9 +292,9 @@
     .editeur-borne input[type="range"]:is(:disabled, [aria-disabled="true"]) { color: GrayText; }
     .calendrier-disposition-editeur {
         --repere-conflit: CanvasText;
-        --repere-heure-courante: CanvasText;
         --selection-creneau: CanvasText;
     }
+    .frise-segment[data-editeur-provisoire]:not(:focus-visible) { outline-style: dashed; }
     .frise-jour[data-editeur-conflit] .frise-date {
         outline: 1px dashed var(--repere-conflit);
         outline-offset: -2px;

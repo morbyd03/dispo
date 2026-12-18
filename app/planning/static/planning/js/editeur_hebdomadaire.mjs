@@ -923,12 +923,17 @@ function monterEditeur(panneau) {
             bloc.href = url.href;
         } else if (!segment) bloc.type = "button";
         else bloc.setAttribute("role", "button");
-        bloc.setAttribute("aria-pressed", "false");
+        if (!classique) bloc.setAttribute("aria-pressed", "false");
         const horaires = `${libelleBorne(axe, positionInstant(fragment.debut))} – ${libelleBorne(axe, positionInstant(fragment.fin))}`;
+        const horaireSegment = segment &&
+            `${afficherHeure(Math.floor(segment.gauche))}–${afficherHeure(Math.floor(segment.droite))}`;
+        const occurrence = segment?.occurrence;
         const libelle = [
             tuile?.getAttribute("aria-label") ?? "Statut indisponible",
             tuile?.dataset.mobilisable === "true" ? "Disponibilité déclarée" : "Indisponibilité déclarée",
-            formatJour.format(jourUTC(fragment.jour)), horaires, provisoire && "Brouillon provisoire",
+            formatJour.format(jourUTC(fragment.jour)), `Portion ${horaires}`,
+            segment && axe.multiple && `Segment ${horaireSegment}${occurrence ? ` (${occurrence}ᵉ occurrence)` : ""}`,
+            provisoire && "Brouillon provisoire",
             etatFragment(fragment, referenceCourante()) === "passe" && "Lecture seule",
         ].filter(Boolean).join(" · ");
         bloc.setAttribute("aria-label", libelle);
@@ -957,7 +962,7 @@ function monterEditeur(panneau) {
         texte.setAttribute("aria-hidden", "true");
         const etiquette = document.createElement("strong"), plage = document.createElement("span");
         etiquette.textContent = code;
-        plage.textContent = horaires;
+        plage.textContent = horaireSegment;
         texte.append(etiquette, plage);
         bloc.append(texte);
         for (const classe of ["editeur-poignee editeur-poignee-debut", "editeur-zone-deplacement", "editeur-poignee editeur-poignee-fin"]) {
@@ -993,16 +998,20 @@ function monterEditeur(panneau) {
             const axe = axes.get(jour);
             const fragmentInitial = f => instantane.fragments.has(cleFragment(f)) ||
                 !proteges.has(jour) && distant?.fragments.has(cleFragment(f));
-            cadre.fragments = different ? vue.fragments.flatMap((f, index) => {
+            let precedent;
+            cadre.fragments = different ? vue.fragments.flatMap(f => {
                 if (!cadre.conteneur) return [creerSegment(f, null, axe, !fragmentInitial(f))];
-                const joint = autre => autre?.statut === f.statut;
-                const avant = vue.fragments[index - 1], apres = vue.fragments[index + 1];
                 return axe.segments(f).map(segment => {
                     const bloc = creerSegment(f, segment, axe, !fragmentInitial(f));
-                    bloc.toggleAttribute("data-editeur-joint-debut", segment.debut && joint(avant) &&
-                        comparerInstantsUtc(avant.fin, f.debut) === 0);
-                    bloc.toggleAttribute("data-editeur-joint-fin", segment.fin && joint(apres) &&
-                        comparerInstantsUtc(apres.debut, f.fin) === 0);
+                    if (segment.debut && precedent?.segment.fin && precedent.segment.occurrence === segment.occurrence &&
+                        comparerInstantsUtc(precedent.fragment.fin, f.debut) === 0) {
+                        bloc.classList.toggle("frise-frontiere", precedent.fragment.source !== f.source);
+                        if (precedent.fragment.statut === f.statut) {
+                            precedent.bloc.setAttribute("data-editeur-joint-fin", "");
+                            bloc.setAttribute("data-editeur-joint-debut", "");
+                        }
+                    }
+                    precedent = {fragment: f, segment, bloc};
                     return bloc;
                 });
             }) : cadre.fragmentsInitiaux;
@@ -1017,10 +1026,9 @@ function monterEditeur(panneau) {
                 if (!info) {
                     info = document.createElement("p");
                     info.className = "frise-etat";
-                    info.textContent = "Non renseigné";
                     cadre.piste.prepend(info);
                 }
-                info.textContent = vue.visible ? (vue.intervalle ? "Non renseigné" : "Date civile inexistante")
+                info.textContent = vue.visible ? (vue.intervalle ? "Non déclaré" : "Date civile inexistante")
                     : "Consultation non autorisée";
                 info.hidden = vue.fragments.length > 0;
             }

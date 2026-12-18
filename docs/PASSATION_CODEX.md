@@ -29,9 +29,13 @@ contradictoires présentes dans cette passation.
 - Méthode de travail :
   [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
 
-**Point de reprise** : C6.4a, à partir de `developpement` à jour
-(`git pull --ff-only`). Une branche `fonctionnalite/<lot>` n’est créée
-que si le lot le justifie.
+**Point de reprise** · La recette et les suites complètes de C6.4a sont
+validées. La branche
+`fonctionnalite/c6-4a` est à `36990c8`, dernier commit publié, avec la
+consolidation finale dans l’arbre de travail. La reprise porte sur la
+validation du commit de clôture et, séparément, de l’intégration dans
+`developpement`. C6.4b est le prochain lot prévu.
+[Journal C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
 
 ### Documents de référence
 
@@ -193,8 +197,8 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    D essayé sont validés. La rotation n’a pas été confirmée. Restent ouverts
    le zoom au focus sur iPhone et le contraste forcé sous Windows réel,
    ainsi que les contrôles détaillés des lots concernés. C6.3a-O01 a été
-   reproduit sur les deux glissières et les deux navigateurs. Son traitement
-   relève de C6.4a.
+   reproduit sur les deux glissières et les deux navigateurs, puis corrigé
+   et validé en C6.4a.
    [Rapport C6.3a et reprise](LIVRAISON_MISSION_05_C6_3A.md)
 4. **C6.3b est livré** sur `fonctionnalite/profils-agents` (base
    `b96d996`, commit de clôture `5018053`) : navigation générale G10/G15, composants administratifs
@@ -207,8 +211,13 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    commandes PC et D3 relèvent de C6.4b. Terminer la recette physique
    détaillée de D après les corrections concernées.
    [Rapport C6.3b](LIVRAISON_MISSION_05_C6_3B.md)
-   - **C6.4a** est le prochain lot : frises PC et C6.3a-O01 (focus
-     clavier des glissières de l’éditeur hebdomadaire PC).
+   - **C6.4a** est validé en lecture et en édition. La frise horizontale
+     commune est documentée pour la mission 06. C6.3a-O01 est résolue et
+     le contrôle de l’annonce des glissières avec un lecteur d’écran
+     réel reste ouvert (C52C-O02). Le contraste forcé sous Windows réel
+     reste suivi en C6.7. Le prochain lot, C6.4b, porte sur les commandes
+     PC et D3.
+     [Rapport C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
    - **C6.6** reçoit la mutualisation des cartes par catégorie entre les
      matrices, Mon profil et les fiches agents, ainsi que le traitement
      compact des demandes administratives (C6-O06). Obligatoires avant la
@@ -528,7 +537,7 @@ déconnexion reste une orientation à arbitrer.
 | OBS-002 et OBS-019 | Volet déclaration traité techniquement en D. Recette sur smartphone physique commencée, résultats à confirmer en C6. La copie relève de E. |
 | OBS-022 | Mission 06, planning collectif. |
 | OBS-033 | PWA et notifications push obligatoires pour la v0.2. |
-| OBS-032 et écart ARIA C52C-O02 | Accessibilité, lot F et audit final. |
+| OBS-032 et écart ARIA C52C-O02 | Audit d’accessibilité avant v0.2. L’annonce de C52C-O02 a été corrigée en C6.4a. La restitution avec un lecteur d’écran réel reste à vérifier. |
 | OBS-036 | Audit des pertes de réponse et doubles soumissions dans les parcours administratifs. |
 | OBS-026 | Hors périmètre v0.2. |
 | R10 de C4 | Annulation administrative d’une décision, après v0.2. |

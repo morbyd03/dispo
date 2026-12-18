@@ -254,7 +254,7 @@ Les observations et vérifications ouvertes restent suivies au registre
 **C6.3a est techniquement validé.** La recette couvre H01 à H08 sur PC
 sous Firefox et Chromium et les parcours essayés sur OnePlus 15 physique.
 Les contrôles sur iPhone et en contraste forcé sous Windows réel restent
-ouverts. C6.3a-O01 est affecté à C6.4a.
+ouverts. C6.4a a corrigé C6.3a-O01.
 [Rapport C6.3a](docs/LIVRAISON_MISSION_05_C6_3A.md)
 
 **C6.3b est clôturé** (recette finale validée le 18 décembre 2026). Navigation
@@ -262,8 +262,18 @@ générale (G10, G15), composants administratifs (G9, G11, G12), menus « … »
 annuaire mobile, crayon d’Identité (C6-O05) et matrices (C6-O01, C6-O02,
 C6.2-F-O01 à O03) sont intégrés. Les sous-étapes C6.3b-1 à C6.3b-6 sont
 validées ; l’affichage compact par défaut et la vue par ligne en cartes par
-catégorie ont été arbitrés en recette. Le prochain lot est C6.4a.
+catégorie ont été arbitrés en recette.
 [Rapport C6.3b](docs/LIVRAISON_MISSION_05_C6_3B.md)
+
+**C6.4a est validé en recette humaine et consolidé techniquement** sur
+`fonctionnalite/c6-4a`. La frise horizontale est commune à la lecture PC
+et à l’éditeur hebdomadaire.
+G1 à G5, G11 et les deux niveaux de l’heure répétée (VER-04) ont été
+vérifiés. Le focus des glissières est corrigé et le contrôle avec un
+lecteur d’écran réel reste ouvert. Le commit de clôture et l’intégration
+dans `developpement` restent soumis à validation. Le prochain lot prévu
+est C6.4b.
+[Rapport C6.4a](docs/LIVRAISON_MISSION_05_C6_4A.md)
 
 | Sous-lot | Objet |
 |---|---|
@@ -271,7 +281,7 @@ catégorie ont été arbitrés en recette. Le prochain lot est C6.4a.
 | C6.2 | Maquettes comparatives et arbitrages |
 | C6.3a | Variables graphiques et accessibilité |
 | C6.3b | Composants communs, interfaces administratives et navigation générale (G10, G15) |
-| C6.4a | Frises PC et traitement de C6.3a-O01 |
+| C6.4a | Frises PC communes et correction validée de C6.3a-O01 |
 | C6.4b | Commandes des calendriers PC et contrôle D3 |
 | C6.4c | Calendriers mobiles, mini-frises et aperçus |
 | C6.5 | Identité visuelle |

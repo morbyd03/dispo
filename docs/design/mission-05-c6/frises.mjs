@@ -24,7 +24,7 @@ let glissement;
 
 const calendrierCSS = '../../../app/planning/static/planning/css/';
 const feuilles = b08 ? ['../mission-04-sexies-b/galerie.css'] :
-    ['theme.css', 'navigation.css', 'composants.css', 'calendrier_personnel.css', 'editeur_hebdomadaire.css'].map((nom) => calendrierCSS + nom);
+    ['theme.css', 'navigation.css', 'composants.css', 'frise_civile.css', 'calendrier_personnel.css', 'editeur_hebdomadaire.css'].map((nom) => calendrierCSS + nom);
 const chargement = Promise.all([...feuilles, 'frises.css', ...(espaceCommandes ? ['commandes.css'] : [])].map((href) => new Promise((ok, echec) => {
     const lien = document.createElement('link');
     lien.rel = 'stylesheet';
@@ -107,7 +107,7 @@ function ligne(jour, index) {
             ${estCourant || jourPasse ? `<i class="partie-passee" style="--passe:${estCourant ? pct(donnees.maintenant) : '100%'}" aria-hidden="true"></i>` : ''}
             ${attribution}${zone}${segmentsJour}</div></section>`;
     }
-    return `<section class="frise-jour${estCourant ? ' frise-aujourdhui' : jourPasse ? ' frise-passee' : ''}${index > 4 ? ' frise-weekend' : ''}${jour.zone ? ' jour-transition' : ''}"
+    return `<section class="frise-jour${estCourant ? ' frise-aujourdhui' : jourPasse ? ' frise-passee' : ''}${index > 4 ? ' frise-weekend' : ''}${jour.zone ? ' jour-transition' : ''}${jour.zone?.type === 'repetition' ? ' frise-jour-repetition' : ''}"
         data-jour="${jour.date}" data-heures="${jour.heures}" aria-labelledby="date-${index}" ${jour.conflit ? 'data-editeur-conflit' : ''}>
         ${repereDate(jour, index)}<div class="frise-piste frise-vide" data-piste="${index}">${attribution}${zone}
         ${variante === 'proposition' ? '<div class="intervalles-non-declares" aria-hidden="true"></div>' : ''}<div class="frise-disponibilites">${segmentsJour}</div>
@@ -154,7 +154,7 @@ function panneau() {
 }
 
 const semaineHTML = b08 ? `<section class="personal-week" aria-label="Semaine fictive">${axe()}${donnees.jours.map(ligne).join('')}</section>` :
-    `<section class="dispo-surface calendrier-semaine" aria-label="Semaine fictive du ${periode}">${axe()}
+    `<section class="dispo-surface calendrier-semaine frise-horizontale" aria-label="Semaine fictive du ${periode}">${axe()}
         <div class="frise-jours">${donnees.jours.map(ligne).join('')}</div></section>`;
 const actionsHTML = edition ? `<div class="dispo-surface editeur-actions" role="group" aria-label="Actions de démonstration">
         <button type="button" class="dispo-bouton" disabled>Annuler l’action</button><button type="button" class="dispo-bouton" disabled>Rétablir</button>
@@ -333,8 +333,9 @@ function libelleRepere({minute, occurrence}) {
 function appliquerReglages(source) {
     const valeurs = lireValeurs(source);
     const racineCSS = document.documentElement;
+    const frise = racine.querySelector('.frise-horizontale');
     const dimensions = {ligne: 'ligne', creneau: 'creneau', marge: 'espace-creneau', arrondi: 'arrondi'};
-    for (const [cle, nom] of Object.entries(dimensions)) racineCSS.style.setProperty(`--frise-${nom}`, `${valeurs[cle]}px`);
+    for (const [cle, nom] of Object.entries(dimensions)) frise.style.setProperty(`--frise-${nom}`, `${valeurs[cle]}px`);
     for (const cle of ['hauteur', 'fond', 'grille', 'courant', 'contour']) racineCSS.dataset[cle] = valeurs[cle];
     racineCSS.dataset.formatJour = valeurs.jour;
     avertirProjection();

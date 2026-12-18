@@ -558,6 +558,26 @@ et **vérifiées en C6.7** :
 
 Ces décisions PWA sont documentaires : aucun développement n’est engagé.
 
+## Livraison C6.4a
+
+Le responsable valide la frise PC commune en lecture et en édition et
+les libellés reprojetés. G1 à G5 et G11 sont intégrés dans la vue Semaine.
+Le cadre continu et l’axe compact validés en C6.2-B sont repris dans
+l’application. Les deux occurrences gardent chacune un créneau de 42 px
+dans une ligne de 104 px (VER-04).
+
+**C6.3a-O01 est résolue.** Les glissières gardent le focus pendant la
+projection et restent quittables par Tab. Les bornes réellement en
+lecture seule gardent leur désactivation native. Pour C52C-O02, l’annonce
+distingue la position de la glissière et la borne exacte, avec
+l’occurrence si nécessaire. La restitution avec un lecteur d’écran réel
+reste à vérifier. Le contraste forcé a été contrôlé en émulation
+Chromium. L’essai Windows réel reste ouvert (VER-07).
+
+Les commandes PC, la légende et D3 restent en C6.4b. Les adaptations
+mobiles et les autres observations conservent leurs affectations.
+[Rapport de livraison C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md)
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -605,15 +625,15 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-01 | Rendu à 1 024 × 800 avec panneau ouvert (D3) | C6.4b, C6.7 | T02 §6 ; T04 |
 | VER-02 | Barre mobile compactée à 320 px, gestes et cibles | C6.2, C6.4c | T02 §6 |
 | VER-03 | Rendu sombre de la piste teintée et des hachures | C6.2, C6.7 | T02 §9 ; T03 §7 |
-| VER-04 | Deux niveaux de l'heure répétée dans la hauteur de ligne retenue | C6.2, C6.4a | T02 §5 |
+| VER-04 | Deux niveaux de l’heure répétée, 42 px par créneau sur une ligne de 104 px, vérifiés en lecture et en édition | C6.4a (fait) | [Recette C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#vérifications-ciblées-c64a-2-et-c64a-3) · T02 §5 |
 | VER-05 | Hauteurs et rendus estimés marqués [H] dans T02 | C6.2 | T02 |
 | VER-06 | Plancher de 16 px vérifié sur les champs mesurés en C6.3a. Lisibilité et clavier virtuel validés sur OnePlus 15. Le zoom au focus reste à vérifier sur iPhone physique. | C6.3a, suivi physique ouvert | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T02 §5 · T03 I10 |
-| VER-07 | Contraste forcé vérifié en émulation Chromium sur le périmètre C6.3a. Essai sous Windows réel et revue transversale à réaliser. | C6.3a, C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 I10 |
+| VER-07 | Contraste forcé vérifié en émulation Chromium sur le périmètre C6.3a et les frises PC de C6.4a. Essai sous Windows réel et revue transversale à réaliser. | C6.7 (suivi ouvert) | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · [Recette C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#vérifications-ciblées-c64a-2-et-c64a-3) |
 | VER-08 | Seuil de 3:1 atteint sur les bordures de champ et les contours de sélection et de focus mesurés en C6.3a. En C6.3b, calcul sur les couleurs des composants modifiés, clair et sombre : texte secondaire sur fond de sélection 5,34:1 et 6,20:1, focus sur fond de sélection 5,63:1 et 6,75:1, bordure de champ 3,75:1 et 4,56:1. Bordures discrètes des boutons et cadres de cartes décoratifs (G12). Reste la recette transversale. | C6.3b (fait), C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 §4 |
 | VER-09 | Styles présumés inutilisés (I9) avant tout retrait | facultatif | T03 §2 |
 | VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile | C6.7 | T01 A2 à A4 |
 | VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
-| VER-12 | Suites complètes Django (deux configurations) et JavaScript | C6.7 | T01 A13 |
+| VER-12 | Suites complètes Django (deux configurations) et JavaScript. Réussies à la consolidation de C6.4a et à rejouer à la clôture de C6. | C6.7 | [Validation C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#validation-technique-finale) · T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
 | VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (fait : mesures aux formats cités, recette humaine PC à 100 %), C6.7 | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
 | VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol. Contrôlé sur OnePlus 15 physique en C6.3b-3 (M05). | C6.3b (fait) | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |

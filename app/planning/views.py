@@ -126,11 +126,11 @@ def _evenements_transitoires(calendrier, profil, contexte):
     return evenements
 
 
-def _frise_personnelle(calendrier, evenements, fuseau, agent):
+def _frise_personnelle(calendrier, evenements, fuseau, agent, *, reference=None):
     liens = {evenement["id"]: evenement["url"] for evenement in evenements}
     jours, statuts = [], {}
     for jour in calendrier["jours"]:
-        frise = {**jour, **projeter_frise(jour, fuseau)}
+        frise = {**jour, **projeter_frise(jour, fuseau, reference=reference if jour["aujourd_hui"] else None)}
         if not jour.get("inexistante"):
             frise["url_jour"] = _url_calendrier(ContexteCalendrier(frise["date"], "jour"), agent)
         for element in (*frise["segments"], *frise["details"]):
@@ -247,7 +247,9 @@ def mes_disponibilites(request):
     ] if calendrier else []
     semaine = ancre.isocalendar()
     evenements = _evenements_transitoires(calendrier, profil, contexte) if calendrier else []
-    frise = _frise_personnelle(calendrier, evenements, fuseau, agent) if calendrier else None
+    frise = _frise_personnelle(
+        calendrier, evenements, fuseau, agent, reference=reference if vue == "semaine" else None,
+    ) if calendrier else None
     semaine_horizontale = frise if vue == "semaine" else None
     editeur_hebdomadaire = None
     if semaine_horizontale and peut_modifier and peut_consulter_planning(request.user, droits=droits):

@@ -45,7 +45,6 @@
 }
 .frise-jour .jour-long:first-letter, .frise-jour .jour-court:first-letter { text-transform: uppercase; }
 .frise-jour .jour-court { display: none; }
-[data-variante="actuel"] .calendrier-personnel:not(:has(.editeur-hebdomadaire)) .frise-heure-actuelle { display: none; }
 .calendrier-personnel .editeur-actions { flex-wrap: wrap; }
 .calendrier-personnel .editeur-repli { min-block-size: 1.5rem; }
 #frises .temoin-legende { min-block-size: 1.5rem; padding: 0 var(--espace-2); }
@@ -93,9 +92,7 @@
 }
 [data-variante="proposition"] #frises .calendrier-semaine .frise-segment {
     border-radius: var(--frise-arrondi);
-    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
 }
-[data-variante="proposition"] #frises .calendrier-semaine .frise-segment[data-editeur-provisoire] { border-style: dashed; }
 [data-variante="proposition"] #frises .calendrier-semaine .frise-segment:not(.frise-occurrence-1, .frise-occurrence-2) {
     block-size: min(var(--frise-creneau), calc(100% - 2 * var(--frise-espace-creneau)));
 }
@@ -152,16 +149,16 @@
     background: transparent;
     box-shadow: none;
 }
-[data-courant="barre"] .frise-aujourdhui .frise-date::before {
+[data-variante="proposition"]:not([data-courant="barre"]) .frise-aujourdhui .frise-date::before { content: none; }
+[data-courant="barre"] .frise-horizontale .frise-aujourdhui .frise-date::before {
     content: '';
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    inline-size: 3px;
-    background: var(--primary-text);
+    border-inline-start: 3px solid var(--primary-text);
     pointer-events: none;
 }
-[data-courant="barre"] .frise-aujourdhui[data-jour-selectionne] .frise-date::before { inset-inline-start: 3px; }
+[data-courant="barre"] .frise-horizontale .frise-aujourdhui[data-jour-selectionne] .frise-date::before { inset-inline-start: 3px; }
 [data-contour="rouge"] #frises .calendrier-semaine { --contour-editeur: var(--primary-text); }
 [data-contour="neutre"] #frises .calendrier-semaine { --contour-editeur: var(--text); }
 [data-variante="proposition"] .frise-jour[data-jour-selectionne] {

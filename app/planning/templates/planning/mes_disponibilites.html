@@ -5,6 +5,7 @@
 {% block body_classes %}{% if calendrier %} dispo-calendrier-personnel{% endif %}{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/frise_civile.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
 {% if selecteur %}<script defer src="{% static 'planning/js/selecteur_agent_calendrier.js' %}"></script>{% endif %}
 <link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel_mobile.css' %}">

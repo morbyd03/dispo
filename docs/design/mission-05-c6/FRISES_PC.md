@@ -10,6 +10,12 @@ modifiables dans la galerie.
 
 ## Rendus et fidélité
 
+Les comparaisons chiffrées ci-dessous datent de la validation de C6.2.
+Le rendu « Application actuelle » charge les feuilles applicatives
+courantes. Les captures applicatives prises de part et d’autre de
+l’intégration sont consignées dans le
+[rapport C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md).
+
 | Rendu | Référence chargée | Adaptations de la maquette |
 |---|---|---|
 | Application actuelle | Styles du thème, de la navigation, du calendrier personnel et de l’éditeur. Gabarits et classes de semaine PC repris. Script original `frise_civile.js` pour l’ajustement des libellés et les infobulles. | En-tête et menu témoins. Commandes de calendrier figurées, mini-calendrier replié. Panneau et barre d’actions reconstitués. Le moteur de C5, ses requêtes et ses brouillons ne sont pas chargés. |

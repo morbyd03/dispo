@@ -135,8 +135,8 @@ reprennent `--cible-tactile` (44 px à la taille racine usuelle).
 | Feuille | Rôle et consommateur |
 |---|---|
 | `composants.css` | `--selection-statut` dessine le trait persistant d’une tuile de D ou de l’éditeur. Le focus est un contour distinct. |
-| `calendrier_personnel.css` | `--repere-heure-inexistante` et `--repere-heure-repetee` alimentent les pistes, mini-frises et aperçus. Les contours pointillés du saut et la séparation en tirets des occurrences restent visibles en contraste forcé. |
-| `editeur_hebdomadaire.css` | `--selection-creneau`, `--repere-conflit` et `--repere-heure-courante` portent les repères affichés par l’éditeur. Le trait de sélection reste visible en même temps que le focus. |
+| Frises civiles | `--repere-heure-inexistante` et `--repere-heure-repetee` alimentent les pistes, mini-frises et aperçus. Les contours pointillés du saut et la séparation en tirets des occurrences restent visibles en contraste forcé. |
+| Éditeur hebdomadaire | `--selection-creneau`, `--repere-conflit` et `--repere-heure-courante` portent les repères affichés par l’éditeur. Le trait de sélection reste visible en même temps que le focus. |
 | Feuilles de parcours | Les corrections de focus, de bordures ou de contraste forcé sont placées auprès des contrôles ou repères concernés. Les gabarits continuent de fournir les libellés, états et détails horaires. |
 
 Les segments gardent les couleurs configurées au centre, via
@@ -150,12 +150,44 @@ fonctionnel des roues.
 Les dimensions validées sont consignées avec leur premier consommateur.
 C6.3b applique G9/G11/G12 aux composants administratifs et G10/G15 à la
 navigation générale, avec un en-tête de 64 px sur PC et de 56 px sur mobile
-plus la zone de sécurité (voir ci-dessous). C6.4a portera les valeurs 52/42/5/4 px
-et la colonne de 100 px dans la frise PC, le cadre G11 et le fond non déclaré
-uni G2. C6.4b reprendra les commandes PC et vérifiera D3. Ce complément C6
-s’appuie sur le registre pour la consolidation DEC-02.
+plus la zone de sécurité (voir ci-dessous). C6.4a intègre les valeurs
+52/42/5/4 px et la colonne de 100 px dans la frise PC, avec le cadre G11
+et le fond uni G2. C6.4b reprendra les commandes PC et vérifiera D3.
+Ce complément C6 s’appuie sur le registre pour la consolidation DEC-02.
 [Arbitrages](audits/mission-05-c6/ARBITRAGES.md) ·
 [Synthèse C6.2](design/mission-05-c6/SYNTHESE_C6_2.md)
+
+### Évolution Mission 05 · C6.4a
+
+`frise_civile.css` porte la présentation commune des segments, des
+anomalies civiles et des infobulles. Le calendrier personnel, le
+formulaire de déclaration et ses aperçus chargent cette feuille.
+La variante `.frise-horizontale` fournit l’axe, la grille des jours,
+le quadrillage des pistes et les repères de la frise PC. La vue
+Semaine partage `_semaine_personnelle.html` entre lecture et édition.
+Le panneau, les poignées, les commandes et les états de brouillon
+relèvent de l’éditeur hebdomadaire.
+
+Le conteneur expose les dimensions `--frise-date`, `--frise-ligne`,
+`--frise-creneau`, `--frise-espace-creneau`, `--frise-arrondi` et
+`--frise-axe-hauteur`. La hauteur des lignes suit le contenu et l’heure
+répétée laisse deux niveaux distincts dans la piste. Chaque segment
+utilise les positions civiles `--gauche` et `--largeur`, les couleurs
+`--couleur-statut` et `--texte-statut` et, si nécessaire, sa classe
+d’occurrence. Sa bordure n’intervient pas dans le calcul de sa largeur.
+`frise_civile.js` adapte les libellés à la place disponible, les remesure
+après une projection et affiche le détail accessible au survol ou au
+focus. Le serveur positionne le repère courant à partir de sa référence
+temporelle. L’horloge existante de l’éditeur prend ensuite le relais.
+
+En mission 06, le planning collectif pourra charger cette feuille,
+réutiliser les classes d’axe, de piste et de segment, ainsi que la mesure
+des libellés, et composer ses propres lignes et couches d’événements.
+La frise civile rend les portions déjà autorisées. La disposition par
+agent, les habilitations, la sélection et les actions seront celles du
+planning collectif. Les dimensions du calendrier personnel servent de
+référence et peuvent être adaptées aux contraintes de la vue collective.
+[Livraison C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
 
 ### Évolution Mission 05 · C6.3b
 

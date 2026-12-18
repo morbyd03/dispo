@@ -55,7 +55,7 @@ function script(src) {
     });
 }
 
-const feuillesApp = ['theme.css', 'navigation.css', 'composants.css', 'calendrier_personnel.css', 'calendrier_personnel_mobile.css',
+const feuillesApp = ['theme.css', 'navigation.css', 'composants.css', 'frise_civile.css', 'calendrier_personnel.css', 'calendrier_personnel_mobile.css',
     'mini_calendrier.css', 'declaration_disponibilite.css'].map((nom) => `${app}css/${nom}`);
 document.documentElement.dataset.theme = sombre ? 'dark' : 'light';
 document.documentElement.dataset.variante = variante;

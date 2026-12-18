@@ -97,6 +97,18 @@ class FriseCivileTests(SimpleTestCase):
         self.assertEqual(premier["largeur"], second["largeur"])
         self.assertEqual((premier["niveau"], second["niveau"]), (1, 2))
 
+    def test_repere_actuel_partage_la_position_civile_des_deux_occurrences(self):
+        jour = jour_civil("2026-10-25")
+        for heure_utc, occurrence in (("00:17", 1), ("01:17", 2)):
+            with self.subTest(occurrence=occurrence):
+                repere = projeter_frise(jour, PARIS, reference=utc(f"2026-10-25T{heure_utc}"))["maintenant"]
+                self.assertAlmostEqual(pourcentage(repere["position"]), 137 / 14.4)
+                self.assertEqual(repere["occurrence"], occurrence)
+        hors_jour = projeter_frise(jour, PARIS, reference=utc("2026-10-26T00:00"))
+        self.assertIsNone(hors_jour["maintenant"])
+        restreint = projeter_frise({**jour, "lecture_autorisee": False}, PARIS, reference=utc("2026-10-25T01:17"))
+        self.assertIsNone(restreint.get("maintenant"))
+
     def test_multijour_printemps_et_automne_conservent_durees_reelles(self):
         for iso, total, compte in (("2026-03-29", 23, 2), ("2026-10-25", 25, 4)):
             with self.subTest(iso=iso):
@@ -190,6 +202,8 @@ class SemainePersonnelleTests(TestCase):
         self.assertContains(page, "Consultation d’autrui")
         self.assertNotContains(page, 'role="combobox"')
         self.assertNotContains(page, 'class="dispo-bouton dispo-bouton-principal calendrier-plus"')
+        self.assertContains(page, 'class="frise-heure-actuelle"', count=1)
+        self.assertNotContains(page, "data-editeur-maintenant")
         self.assertIsNone(page.context["semaine_horizontale"]["jours"][0]["segments"][0]["url"])
 
     def test_ancre_du_plus_et_retour_conservent_la_cible(self):
