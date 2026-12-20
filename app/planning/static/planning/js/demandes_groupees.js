@@ -87,50 +87,76 @@ function activerElementsDemande(zone) {
     actualiser();
 }
 
-function activerDecisionsDemande(zone) {
-    for (const formulaire of zone.querySelectorAll("[data-decisions-demande]")) {
-        const compteur = formulaire.querySelector("[data-compteurs-decision]");
-        const choix = [...formulaire.querySelectorAll("[data-decision-element]")];
-        const preparer = formulaire.querySelector("[data-preparer-decision]");
-        const personnel = formulaire.elements.confirmer_personnel;
+for (const zone of document.querySelectorAll("[data-champs-demande]")) activerElementsDemande(zone);
+// C6-O06 (C6.6) : la décision se prend élément par élément, sur sa ligne ; aucun script collectif.
+// Le focus est placé sur la confirmation ouverte (motif ou bouton de confirmation).
+document.querySelector(".demande-ligne-confirmation [data-focus-initial]")?.focus();
 
-        function actualiser() {
-            let acceptes = 0;
-            let refuses = 0;
-            let complets = true;
-            for (const decision of choix) {
-                const motif = decision.closest("[data-ligne-decision]").querySelector("[data-motif-element]");
-                motif.required = decision.value === "refuse";
-                if (decision.value === "accepte") acceptes++;
-                if (decision.value === "refuse") refuses++;
-                if (!decision.value || (motif.required && !motif.value.trim())) complets = false;
-            }
-            compteur.textContent = `${acceptes} accepté(s) · ${refuses} refusé(s) · ${choix.length - acceptes - refuses} sans décision`;
-            preparer.disabled = !complets || Boolean(personnel && !personnel.checked);
-        }
-
-        for (const bouton of formulaire.querySelectorAll("[data-decider-tout]")) {
-            const decision = bouton.dataset.deciderTout;
-            const cibles = choix.filter(champ => [...champ.options].some(option => option.value === decision));
-            bouton.disabled = cibles.length === 0;
-            bouton.addEventListener("click", () => {
-                for (const champ of cibles) {
-                    champ.value = decision;
-                    champ.dispatchEvent(new Event("change", {bubbles: true}));
-                }
-            });
-        }
-        const actions = formulaire.querySelector("[data-actions-collectives]");
-        if (actions) actions.hidden = false;
-        formulaire.addEventListener("change", actualiser);
-        formulaire.addEventListener("input", actualiser);
-        compteur.hidden = false;
-        actualiser();
+// C6.6-O02 : depuis la liste, préparer, annuler et confirmer actualisent seulement la zone des résultats
+// (cartes, compteurs, historique), sans changer de page ni de position. Sans script, le serveur réaffiche
+// la liste filtrée à l'ancre de la ligne. Tous les contrôles restent côté serveur.
+function retirerPastilleDemandes() {
+    for (const indicateur of document.querySelectorAll(".dispo-indicateur-attente")) {
+        const lien = indicateur.closest(".dispo-nav-lien");
+        if (lien) lien.title = lien.title.replace(" · Demandes en attente", "");
+        indicateur.remove();
     }
+    document.querySelector(".dispo-attention")?.remove();
 }
 
-for (const zone of document.querySelectorAll("[data-champs-demande]")) activerElementsDemande(zone);
-for (const zone of document.querySelectorAll("#resultats-demandes")) {
-    activerDecisionsDemande(zone);
-    zone.addEventListener("dispo:resultats-charges", () => activerDecisionsDemande(zone));
+function activerDecisionsListe(resultats) {
+    if (!resultats || typeof fetch === "undefined") return;
+    let enCours = false;
+
+    async function charger(url, options = {}) {
+        if (enCours) return;
+        enCours = true;
+        const position = window.scrollY;
+        resultats.setAttribute("aria-busy", "true");
+        try {
+            const reponse = await fetch(url, {
+                ...options, credentials: "same-origin", headers: {"X-Dispo-Resultats": "1"},
+            });
+            if (reponse.headers.get("X-Dispo-Resultats") !== "1") {
+                // Session expirée ou réponse complète : la page entière prend le relais.
+                window.location.assign(reponse.url || url);
+                return;
+            }
+            resultats.innerHTML = await reponse.text();
+            if (typeof protectionsSaisie !== "undefined") protectionsSaisie.get(resultats)?.actualiser?.();
+            window.scrollTo(0, position);
+            const total = resultats.querySelector("[data-total-demandes]")?.dataset.totalDemandes;
+            if (total === "0") retirerPastilleDemandes();
+            const focus = resultats.querySelector(".demande-ligne-confirmation [data-focus-initial]")
+                ?? resultats.querySelector("[role=alert], [data-annonce-decision]");
+            focus?.focus({preventScroll: true});
+        } catch {
+            const alerte = document.createElement("p");
+            alerte.className = "profil-message dispo-ton-erreur";
+            alerte.setAttribute("role", "alert");
+            alerte.textContent = "La liste n’a pas pu être actualisée. Rechargez la page pour vérifier l’état des demandes.";
+            resultats.prepend(alerte);
+        } finally {
+            enCours = false;
+            resultats.removeAttribute("aria-busy");
+        }
+    }
+
+    resultats.addEventListener("submit", evenement => {
+        const formulaire = evenement.target.closest?.("form.demande-decision");
+        if (!formulaire || !formulaire.querySelector('input[name="demande"]')) return;
+        evenement.preventDefault();
+        if (!formulaire.reportValidity()) return;
+        charger(formulaire.getAttribute("action"), {method: "POST", body: new FormData(formulaire, evenement.submitter)});
+    });
+    resultats.addEventListener("click", evenement => {
+        const lien = evenement.target.closest?.("a[data-annuler-decision]");
+        if (!lien || !resultats.querySelector('form.demande-decision input[name="demande"]')) return;
+        evenement.preventDefault();
+        charger(lien.getAttribute("href"));
+    });
+}
+
+if (typeof document !== "undefined" && document.querySelector?.("#resultats-demandes")) {
+    activerDecisionsListe(document.getElementById("resultats-demandes"));
 }

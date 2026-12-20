@@ -62,17 +62,50 @@ même parcours que la saisie. Comparer les états Avant et Après sur un
 axe civil commun, avec les horaires exacts disponibles dans le détail.
 [Livraison D](../../LIVRAISON_MISSION_05_D.md)
 
+Décisions sur les demandes administratives (C6-O06, C6.6). Le dépôt
+groupé reste une page dédiée (F3), avec une justification facultative
+par élément. Le traitement présente une carte par agent, ses dossiers
+distincts à l’intérieur et une ligne par élément indépendant.
+**Accepter**, **Refuser** et, si la demande est devenue sans objet,
+**Classer sans suite** ouvrent une confirmation sur la ligne, sans page
+intermédiaire. Depuis la liste, la préparation, l’annulation et la
+confirmation restent dans la liste, avec les filtres et la position de
+défilement ; la page de détail sert aux accès directs. Un refus et un
+classement demandent un motif ; celui du classement est prérempli avec
+la cause connue. Aucune décision groupée, aucun commentaire global.
+[Livraison C6.6](../../LIVRAISON_MISSION_05_C6_6.md#c66-d--c6-o06-demandes-administratives)
+
+### Confirmations et prévisualisations · règle transversale (C6.6)
+
+Arbitrage du responsable, applicable à toutes les fonctionnalités
+actuelles et futures de diSPo :
+
+1. Privilégier la confirmation intégrée dans la carte ou la ligne
+   concernée.
+2. Utiliser une modale pour les confirmations complexes, les
+   prévisualisations et les opérations par lot.
+3. Éviter les changements de page pour les confirmations et les
+   prévisualisations.
+4. Mutualiser les composants et harmoniser les interactions.
+5. Préserver les contrôles métier et de sécurité côté serveur.
+
+Les parcours existants qui confirment ou prévisualisent sur une page
+dédiée (lots des fiches, matrices, habilitations, import) seront revus et
+harmonisés dans un futur lot ergonomique. Cette règle prévaut sur la
+mention « page dédiée » du tableau ci-dessus pour les nouveaux parcours.
+
 ## B05 · Listes, tableaux et matrices
 
 - T01. Listes enrichies pour l’annuaire et les demandes. Le téléphone et l’adresse électronique accessibles apparaissent dans chaque résultat d’annuaire sous forme de liens directs. La fiche reste une destination distincte (B-R02).
 - T02 et T02-B. Tableaux administratifs sur PC, cartes adaptées sur smartphone avec les informations et actions pertinentes, journal détaillable.
+- Cartes par catégorie (O07, C6.6). La vue par ligne des matrices, et les onglets Fonctions, Qualifications et Habilitations de Mon profil et des fiches agents, utilisent le même composant : une carte par catégorie et des lignes compactes. Les colonnes suivent la largeur disponible, sans espace vide entre les cartes. Les cartes repliables portent un chevron explicite. États, couleurs, icônes et date (la fin, sinon le début) sont ceux des matrices. Il n’y a pas de recherche par carte hors des matrices collectives. Les traitements et les habilitations de chaque écran restent distincts. [Architecture](../../ARCHITECTURE.md#cartes-par-catégorie-c66)
 - T03. Matrices tabulaires sur tous les formats, avec identification et en-têtes figés, défilement interne sur les deux axes et légende accessible. La barre de préparation apparaît avec un lot et reste au-dessus de la navigation mobile. États de qualification et validités, droits directs et hérités et protections restent visibles. Les symboles restent accompagnés de leurs libellés, sur PC et smartphone. Optimiser les espacements et la présentation des dates en conservant la commande Dates, les poignées, les protections et les cibles tactiles (B-R04). Les calendriers conservent leurs représentations graphiques.
 
 ## B06 · États et couleurs métier
 
 - Succès, information, avertissement et erreur. Un succès simple utilise une notification temporaire refermable. Les conflits, erreurs importantes et avertissements qui demandent une action restent visibles.
 - États de référence. Liste vide, aucun résultat, chargement, erreur de champ, conflit, accès interdit, page introuvable, erreur serveur, connexion indisponible.
-- Codes, libellés, couleurs, ordre et caractère mobilisable des statuts relèvent de la configuration du centre. A1, A2, D1, D2, CONV et INDISPO sont des exemples fictifs. L’absence de déclaration a une surface hachurée et un libellé accessible. L’ordre visuel n’indique aucune priorité opérationnelle. Le formulaire propose une sélection unique par rectangles colorés configurés et repère de sélection indépendant de la couleur, avec code visible et libellé complet accessible (B-R06).
+- Codes, libellés, couleurs, ordre et caractère mobilisable des statuts relèvent de la configuration du centre. A1, A2, D1, D2, CONV et INDISPO sont des exemples fictifs. L’absence de déclaration a une surface unie, distincte de l’indisponibilité explicite, et un libellé accessible (G2, appliqué aux aperçus D en C6.6). L’ordre visuel n’indique aucune priorité opérationnelle. Le formulaire propose une sélection unique par rectangles colorés configurés et repère de sélection indépendant de la couleur, avec code visible et libellé complet accessible (B-R06).
 - Le catalogue identifie le statut système `IND` — Indisponible. Sa commande **Modifier la couleur** ouvre le formulaire de couleur réservé aux personnes habilitées. Une déclaration IND conserve son propre repère dans les calendriers.
 - Dans le panneau de l’éditeur hebdomadaire PC, les tuiles de statut ont des dimensions identiques et centrent les codes de six caractères au plus. Un contour chaud signale la sélection. Le nom accessible, l’infobulle et le détail identifient le statut et son éventuel archivage.
 - Couverture illustrative. Satisfaisante, fragile, insuffisante ou non évaluée, chacune porte un libellé et un repère distinct. Les missions 08 et 09 définissent l’évaluation et la présentation détaillée. Aucun classement d’agent, seuil d’effectif ou calcul de couverture dans la galerie.
@@ -91,7 +124,7 @@ Consulter d’abord, agir directement sur les informations, afficher les command
 
 L’accueil, les calendriers et la couverture donnent la priorité aux informations. Sur smartphone, les deux calendriers ouvrent directement sur leur zone de données. L’en-tête contextuel tient lieu de titre principal, la navigation temporelle occupe peu de place et la hauteur disponible entre les deux barres est réservée au calendrier. Le défilement interne reste nécessaire pour certaines heures ou lignes. Les commandes secondaires, la légende et les horaires détaillés se consultent à la demande.
 
-Les surfaces non déclarées gardent un fond neutre et des hachures discrètes. Le jour courant est signalé dans ses repères. Le passé est atténué sans changer la couleur des créneaux.
+Les surfaces non déclarées gardent un fond neutre uni avec graduations, sans hachures (G2). Les hachures sont réservées aux anomalies temporelles, comme l’heure inexistante, dans les calendriers comme dans les aperçus D. Le jour courant est signalé dans ses repères. Le passé est atténué sans changer la couleur des créneaux.
 
 Sur PC, sexies C et D appliquent la largeur adaptative par défaut à toutes les interfaces. La page exploite la largeur disponible hors navigation latérale, y compris menu réduit. Juxtaposer les blocs autonomes quand la largeur le permet, et contenir les textes, les champs ou les groupes qui perdraient en lisibilité s’ils s’étiraient. Les fiches et formulaires individuels, fenêtres modales et autres parcours qui demandent une lecture centrée peuvent garder un plafond de largeur adapté.
 

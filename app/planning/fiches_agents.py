@@ -27,7 +27,7 @@ from .preferences_calendrier import reglages_profil
 from .qualifications import LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS, etat_affiche_qualification
 from .services.agents import verifier_gestion_statut
 from .services.competences import empreinte_qualifications
-from .services.demandes_profil import demandes_avec_elements, droits_demandes
+from .services.demandes_profil import demandes_avec_elements
 
 
 def lire_fiche(request, pk, *, droits):
@@ -195,47 +195,6 @@ def actions_compte(auteur, agent, droits, cible_protegee, recuperation):
     }
 
 
-def responsabilites(auteur, droits):
-    demandes = droits_demandes(auteur, droits=droits)
-    domaines_demandes = {
-        cat.DEMANDE_GRADE: {Nature.GRADE},
-        cat.DEMANDE_FONCTION: {Nature.FONCTION},
-        cat.DEMANDE_QUALIFICATION: {Nature.QUALIFICATION},
-    }
-    outils = {
-        cat.CONSULTER: "liste_agents", cat.CONSULTER_QUALIFICATIONS: "liste_agents",
-        cat.CREER: "ajouter_agent", cat.MODIFIER: "liste_agents", cat.STATUT: "liste_agents",
-        cat.FONCTION_AJOUT: "fonctions_collectives", cat.FONCTION_RETRAIT: "fonctions_collectives",
-        cat.ACTIVATION: "liste_agents", cat.RECUPERATION: "liste_agents",
-        cat.MOT_DE_PASSE: "liste_agents", cat.REVOCATION: "liste_agents",
-        cat.IMPORT: "import_agents", cat.EXPORT: "export_agents",
-        cat.DISPONIBILITES_AUTRUI: "planning_hebdomadaire",
-        cat.HISTORIQUE_DISPONIBILITES: "planning_hebdomadaire",
-        cat.JOURNAL: "journal_actions",
-    }
-    outils.update(dict.fromkeys(cat.PERMISSIONS_QUALIFICATIONS, "qualifications_collectives"))
-    references = {
-        cat.REFERENTIELS[modele]: reverse("liste_referentiel_agents", args=[catalogue])
-        for modele, catalogue in (
-            ("grade", "grades"), ("fonctionagent", "fonctions"), ("competence", "qualifications"),
-            ("categoriequalification", "categories-qualifications"),
-        )
-    }
-    references[cat.REFERENTIELS["statutdisponibilite"]] = reverse("liste_statuts_disponibilite")
-    groupes = {}
-    for cle, droit in cat.CATALOGUE.items():
-        if cle not in droits or cle in domaines_demandes and not (demandes.keys() & domaines_demandes[cle]):
-            continue
-        if cle in references:
-            url = references[cle]
-        else:
-            url = reverse("demandes_a_traiter" if cle in domaines_demandes else outils[cle])
-        groupes.setdefault(droit.domaine, []).append((droit.libelle, url))
-    if ADMINISTRATION in droits:
-        groupes["Habilitations"] = [("Administrer les habilitations Dispo", reverse("liste_habilitations"))]
-    return groupes
-
-
 def habilitations_fiche(agent, attributions):
     groupes = {}
     effectifs = attributions.provenance(agent, inclure_inactifs=True)
@@ -339,7 +298,6 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
             "natures_historiques": Nature.choices, "etats_historiques": Etat.choices,
             "nature_historique": nature_historique, "etat_historique": etat_historique,
             "retour_compte": url_profil(request, rubrique="compte-securite"),
-            "responsabilites": responsabilites(auteur, droits) if droits else {},
             "photo_form": photo if photo is not None else PhotoPersonnelleForm(),
             "edition_demandes": profil is not None,
             "types_demande": TYPES_DEMANDE,
@@ -403,7 +361,6 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
         **({"fonctions": "Fonctions"} if fonctions or gerer_fonctions else {}),
         **({"qualifications": "Qualifications"} if profil else {}),
         **({"habilitations": "Habilitations"} if administration_habilitations else {}),
-        **({"responsabilites": "Mes responsabilités"} if donnees.get("responsabilites") else {}),
         **({"mes-demandes": "Mes demandes"} if personnel and (profil or donnees["demandes"]) else {}),
         **({"compte-securite": "Compte et sécurité"} if personnel or administratif else {}),
         **({"preferences": "Préférences"} if personnel else {}),

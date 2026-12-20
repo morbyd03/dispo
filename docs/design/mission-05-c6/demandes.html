@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>C6-O06 · Demandes administratives · maquette diSPo</title>
+  <!-- Maquette C6.6 : jetons, boutons et cartes par catégorie de l'application réelle. Données fictives. -->
+  <link rel="stylesheet" href="../../../app/planning/static/planning/css/theme.css">
+  <link rel="stylesheet" href="../../../app/planning/static/planning/css/composants.css">
+  <link rel="stylesheet" href="demandes.css">
+</head>
+<body>
+<main class="interface-agents maquette-demandes">
+  <p class="maquette-bandeau">Maquette C6-O06 · données fictives · thème
+    <button type="button" class="dispo-bouton" data-basculer-theme>clair / sombre</button></p>
+
+  <header class="maquette-entete">
+    <h1>Demandes à traiter</h1>
+    <div class="maquette-recherche">
+      <input type="search" placeholder="Rechercher un agent ou un élément" aria-label="Rechercher un agent ou un élément">
+      <button type="button" class="dispo-bouton">Filtres</button>
+    </div>
+  </header>
+
+  <!-- A-4 : le compteur porte sur les éléments restant à traiter. -->
+  <p class="demandes-compteur" role="status"><strong>4 éléments à traiter</strong> · 2 agents</p>
+
+  <!-- A-1 et A-2 : une carte par dossier d'agent, une ligne par élément indépendant, décision par ligne. -->
+  <div class="cartes-categories"><div class="cartes-categories-grille demandes-grille">
+
+    <section class="carte-categorie" aria-label="Hugo BERNARD · 2 éléments">
+      <h2 class="carte-categorie-titre demande-dossier">
+        <span>Hugo BERNARD <small>00042</small></span>
+        <small>Fonctions · déposé le 20/12 à 19:21</small>
+      </h2>
+      <ul class="carte-categorie-lignes">
+        <!-- État : confirmation de l'acceptation (vérification conservée, en ligne). -->
+        <li class="ligne-carte demande-ligne demande-ligne-confirmation">
+          <span class="ligne-carte-intitule">Référent matériel fictif</span>
+          <span class="ligne-carte-details"><span class="demande-operation">Attribution</span></span>
+          <p class="ligne-carte-complement demande-situation">Sans attribution <span aria-hidden="true">→</span><span class="texte-accessible">devient</span> <strong>Attribuée</strong></p>
+          <div class="ligne-carte-complement demande-confirmation" role="group" aria-label="Confirmer l’acceptation">
+            <p>Attribuer <strong>Référent matériel fictif</strong> à Hugo BERNARD ?</p>
+            <div class="dispo-actions">
+              <button type="button" class="dispo-bouton dispo-bouton-positif">Confirmer l’acceptation</button>
+              <button type="button" class="dispo-bouton">Annuler</button>
+            </div>
+          </div>
+        </li>
+        <!-- État : refus, motif obligatoire sur la ligne. -->
+        <li class="ligne-carte demande-ligne">
+          <span class="ligne-carte-intitule">Responsable des plannings fictif</span>
+          <span class="ligne-carte-details"><span class="demande-operation">Retrait</span></span>
+          <p class="ligne-carte-complement demande-situation">Attribuée <span aria-hidden="true">→</span><span class="texte-accessible">devient</span> <strong>Sans attribution</strong></p>
+          <p class="ligne-carte-complement demande-justification"><span>Justification de l’agent</span> Changement d’affectation fictif.</p>
+          <div class="ligne-carte-complement demande-refus">
+            <label>Motif du refus (obligatoire)
+              <textarea rows="2">Fonction encore nécessaire jusqu’à la fin du trimestre fictif.</textarea></label>
+            <div class="dispo-actions">
+              <button type="button" class="dispo-bouton dispo-bouton-danger">Confirmer le refus</button>
+              <button type="button" class="dispo-bouton">Annuler</button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="carte-categorie" aria-label="Karim ROUX-DELACROIX-MONTAGNE · 2 éléments">
+      <h2 class="carte-categorie-titre demande-dossier">
+        <span>Karim ROUX-DELACROIX-MONTAGNE <small>00777</small></span>
+        <small>Qualifications · déposé le 20/12 à 19:21</small>
+      </h2>
+      <ul class="carte-categorie-lignes">
+        <!-- État initial : deux commandes, aucune présélection. -->
+        <li class="ligne-carte demande-ligne">
+          <span class="ligne-carte-intitule">Équipier SAP <small>Secours à personne</small></span>
+          <span class="ligne-carte-details"><span class="demande-operation">Attribution</span></span>
+          <p class="ligne-carte-complement demande-situation">Sans attribution <span aria-hidden="true">→</span><span class="texte-accessible">devient</span> <strong>Début 10/12/2026</strong></p>
+          <div class="ligne-carte-complement dispo-actions demande-commandes">
+            <button type="button" class="dispo-bouton dispo-bouton-positif">Accepter</button>
+            <button type="button" class="dispo-bouton">Refuser</button>
+          </div>
+        </li>
+        <!-- État : situation modifiée depuis le dépôt, acceptation impossible. -->
+        <li class="ligne-carte demande-ligne">
+          <span class="ligne-carte-intitule">Équipier INC <small>Incendie</small></span>
+          <span class="ligne-carte-details"><span class="demande-operation">Attribution</span></span>
+          <p class="ligne-carte-complement demande-situation">Sans attribution <span aria-hidden="true">→</span><span class="texte-accessible">devient</span> <strong>Début 15/12/2026 · Fin 19/11/2028</strong></p>
+          <p class="ligne-carte-complement dispo-message dispo-ton-alerte demande-alerte">Situation modifiée depuis le dépôt : qualification déjà attribuée le 18/12/2026. Acceptation impossible.</p>
+          <div class="ligne-carte-complement dispo-actions demande-commandes">
+            <button type="button" class="dispo-bouton dispo-bouton-positif" disabled>Accepter</button>
+            <button type="button" class="dispo-bouton">Refuser</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div></div>
+
+  <!-- Historique : une ligne par élément décidé, rattachée à sa demande d'origine. -->
+  <details class="demandes-historique" open>
+    <summary><h2>Historique</h2></summary>
+    <ul class="carte-categorie-lignes carte-categorie">
+      <li class="ligne-carte">
+        <span class="ligne-carte-intitule">Chef d’agrès SAP <small>Hugo BERNARD · demande du 02/12</small></span>
+        <span class="ligne-carte-details"><span class="etat-demande-maquette accepte">Acceptée</span> 03/12 · Léa MARTIN</span>
+      </li>
+      <li class="ligne-carte">
+        <span class="ligne-carte-intitule">Grade fictif de recette <small>Karim ROUX-DELACROIX-MONTAGNE · demande du 28/11</small></span>
+        <span class="ligne-carte-details"><span class="etat-demande-maquette refuse">Refusée</span> 29/11 · Léa MARTIN</span>
+        <p class="ligne-carte-complement demande-justification"><span>Motif</span> Ancienneté insuffisante (exemple fictif).</p>
+      </li>
+      <li class="ligne-carte">
+        <span class="ligne-carte-intitule">Équipier DIV <small>Hugo BERNARD · demande du 14/11</small></span>
+        <span class="ligne-carte-details"><span class="etat-demande-maquette">Commentaire historique conservé</span></span>
+        <p class="ligne-carte-complement demande-justification"><span>Commentaire de l’agent (ancien dossier)</span> Recyclage effectué (exemple fictif).</p>
+      </li>
+    </ul>
+  </details>
+
+  <!-- Côté agent : envoi de plusieurs modifications, justification facultative par ligne (arbitrage J). -->
+  <section class="maquette-agent" aria-labelledby="titre-agent">
+    <h2 id="titre-agent">Côté agent · Demander des qualifications</h2>
+    <div class="carte-categorie">
+      <h3 class="carte-categorie-titre">Secours à personne</h3>
+      <div class="ligne-carte demande-saisie">
+        <label class="ligne-carte-intitule"><input type="checkbox" checked> Équipier SAP</label>
+        <span class="ligne-carte-details">Sans attribution</span>
+        <div class="ligne-carte-complement demande-saisie-champs">
+          <label>Début <input type="date" value="2026-12-10"></label>
+          <label>Fin <input type="date"></label>
+          <label class="demande-saisie-justification">Justification (facultatif)
+            <input type="text" value="Formation suivie du 1er au 10/12 (exemple fictif)."></label>
+        </div>
+      </div>
+      <div class="ligne-carte demande-saisie">
+        <label class="ligne-carte-intitule"><input type="checkbox"> Chef d’agrès SAP</label>
+        <span class="ligne-carte-details">Sans attribution</span>
+      </div>
+    </div>
+    <div class="dispo-actions demande-envoi">
+      <button type="button" class="dispo-bouton dispo-bouton-principal">Envoyer 1 demande</button>
+    </div>
+  </section>
+</main>
+<script>
+  document.querySelector('[data-basculer-theme]').addEventListener('click', () => {
+    const racine = document.documentElement;
+    racine.dataset.theme = racine.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme) document.documentElement.dataset.theme = theme;
+</script>
+</body>
+</html>

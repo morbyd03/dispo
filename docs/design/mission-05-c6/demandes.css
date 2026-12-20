@@ -1,0 +1,52 @@
+/* Maquette C6-O06. Seuls les ajouts propres aux demandes figurent ici ; le reste vient de l'application. */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--police, system-ui, sans-serif); }
+.maquette-demandes { display: grid; gap: var(--espace-3); padding: var(--espace-4); max-inline-size: 90rem; }
+.maquette-bandeau { margin: 0; color: var(--text-muted); font-size: var(--taille-secondaire); }
+.maquette-entete h1 { margin: 0 0 var(--espace-2); font-size: var(--taille-titre); }
+.maquette-recherche { display: flex; gap: var(--espace-2); }
+.maquette-recherche input { flex: 1; min-inline-size: 0; min-block-size: 2.75rem; }
+.demandes-compteur { margin: 0; }
+
+/* Au plus deux dossiers par rangée : chaque ligne porte une décision. */
+@container cartes-categories (min-width: 58rem) { .demandes-grille { --cartes-categories: 2; } }
+.demande-dossier { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--espace-2); }
+.demande-dossier small, .ligne-carte-intitule small { color: var(--text-muted); font-weight: 400; font-size: var(--taille-secondaire); }
+.ligne-carte-intitule small { flex-basis: 100%; }
+.ligne-carte-intitule { flex-wrap: wrap; }
+.demande-ligne { padding-block: var(--espace-2); row-gap: var(--espace-1); }
+.demande-operation { padding: .05rem .45rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); }
+.demande-situation { margin: 0; color: var(--text-muted); }
+.demande-situation strong { color: var(--text); }
+.demande-justification { margin: 0; font-size: var(--taille-secondaire); }
+.demande-justification > span { display: block; color: var(--text-muted); }
+.demande-alerte { margin: 0; font-size: var(--taille-secondaire); }
+.demande-commandes > .dispo-bouton { flex: 1 1 8rem; min-block-size: 2.75rem; }
+.demande-confirmation, .demande-refus {
+    display: grid;
+    gap: var(--espace-2);
+    padding: var(--espace-2);
+    border-radius: var(--rayon-controle);
+    background: var(--surface-alt);
+}
+.demande-confirmation p { margin: 0; }
+.demande-refus label { display: grid; gap: var(--espace-1); font-weight: 600; }
+.demande-refus textarea { inline-size: 100%; box-sizing: border-box; }
+.demande-confirmation .dispo-bouton, .demande-refus .dispo-bouton { min-block-size: 2.75rem; }
+
+.demandes-historique > summary { list-style: none; cursor: pointer; }
+.demandes-historique > summary h2 { display: inline; font-size: var(--taille-section); }
+.demandes-historique .carte-categorie { margin-block-start: var(--espace-2); }
+.etat-demande-maquette { font-weight: 600; color: var(--text); }
+.etat-demande-maquette.accepte { color: var(--success); }
+.etat-demande-maquette.refuse { color: var(--danger); }
+
+.maquette-agent { display: grid; gap: var(--espace-2); max-inline-size: 44rem; }
+.maquette-agent h2 { margin: var(--espace-3) 0 0; font-size: var(--taille-section); }
+.demande-saisie label.ligne-carte-intitule { min-block-size: 2.75rem; }
+.demande-saisie-champs { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
+.demande-saisie-champs label { display: grid; gap: .15rem; font-size: var(--taille-secondaire); }
+.demande-saisie-champs input { min-block-size: 2.75rem; }
+.demande-saisie-justification { flex: 1 1 100%; }
+.demande-envoi .dispo-bouton { min-block-size: 2.75rem; }
+/* Repris de l'application (texte réservé aux lecteurs d'écran). */
+.texte-accessible { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

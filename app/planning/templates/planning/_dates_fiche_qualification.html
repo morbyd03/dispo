@@ -1,4 +1,3 @@
-<dl>
-    <div><dt>Début de validité</dt><dd>{{ attribution.date_validation|date:"d/m/Y"|default:"Non renseigné" }}</dd></div>
-    <div><dt>Fin de validité</dt><dd>{{ attribution.date_expiration|date:"d/m/Y"|default:"Non renseigné" }}</dd></div>
-</dl>
+{# Date de validité au format des matrices (cellule_qualification.html) : la fin si elle existe, sinon le début. #}
+{% if attribution.date_expiration %}<small class="date-qualification">Fin {{ attribution.date_expiration|date:"d/m/Y" }}</small>
+{% elif attribution.date_validation %}<small class="date-qualification">Début {{ attribution.date_validation|date:"d/m/Y" }}</small>{% endif %}

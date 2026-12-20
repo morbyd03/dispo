@@ -225,3 +225,116 @@
     .dispo-onglets [aria-current] { text-decoration: underline; }
     .interface-agents :is(.fiche-onglets, .dispo-onglets-referentiels, .onglets-matrice) a:is([aria-selected="true"], [aria-current]) { text-decoration: underline 3px; }
 }
+
+/* Cartes par catégorie (C6.3b-6-O07, mutualisées en C6.6, arbitrage A-1).
+   Une carte par catégorie, ses éléments en lignes compactes : intitulé complet à gauche,
+   état, dates et commandes à droite, séparateur fin entre deux lignes.
+   Deux à quatre cartes par rangée selon la largeur du conteneur (38, 58 et 80 rem), une sur smartphone.
+   Consommateurs : vue par ligne des matrices (par ses jetons, voir matrices.css),
+   onglets Fonctions, Qualifications et Habilitations de Mon profil et des fiches agents.
+   Seule la présentation est commune : formulaires, demandes et habilitations restent propres à chaque écran. */
+:root {
+    --carte-categorie-bordure: 1px solid var(--border);
+    --carte-categorie-rayon: .75rem;
+    --carte-categorie-titre-marge: var(--espace-2) var(--espace-3) .25rem;
+    --ligne-carte-marge: .25rem var(--espace-3);
+    --ligne-carte-separateur: 1px solid var(--border);
+    --cartes-categories-ecart: var(--espace-3);
+    /* Largeur minimale d'une colonne de cartes, selon la longueur habituelle des lignes (C6.6-O01). */
+    --cartes-categories-largeur: 20rem;
+}
+.cartes-categories { container: cartes-categories / inline-size; margin-block: var(--espace-2) var(--espace-3); }
+/* Colonnes en flux (C6.6-O01) : le nombre de colonnes suit la largeur disponible et chaque carte se place
+   sous la précédente, sans rangée imposée, donc sans espace vide sous les cartes courtes. */
+.cartes-categories-grille {
+    columns: auto var(--cartes-categories-largeur);
+    column-gap: var(--cartes-categories-ecart);
+}
+.cartes-categories-grille > * { break-inside: avoid; margin-block-end: var(--cartes-categories-ecart); }
+.cartes-categories-grille > :last-child { margin-block-end: 0; }
+.cartes-categories-etroites { --cartes-categories-largeur: 15rem; }
+.cartes-categories-larges { --cartes-categories-largeur: 26rem; }
+.carte-categorie {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 0 .15rem;
+    border: var(--carte-categorie-bordure);
+    border-radius: var(--carte-categorie-rayon);
+    background: var(--surface);
+}
+.carte-categorie-titre {
+    display: block;
+    float: none;
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--carte-categorie-titre-marge);
+    font-size: var(--taille-texte);
+    font-weight: 600;
+}
+summary.carte-categorie-titre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-2);
+    min-block-size: 2.75rem;
+    list-style: none;
+    cursor: pointer;
+}
+summary.carte-categorie-titre::-webkit-details-marker { display: none; }
+/* Chevron explicite des cartes repliables : vers le bas fermée, vers le haut ouverte. */
+summary.carte-categorie-titre::after {
+    content: "";
+    flex: none;
+    inline-size: .5rem;
+    block-size: .5rem;
+    margin-inline-end: .2rem;
+    border-block-end: 2px solid var(--text-muted);
+    border-inline-end: 2px solid var(--text-muted);
+    transform: translateY(-.15rem) rotate(45deg);
+}
+details[open] > summary.carte-categorie-titre::after { transform: translateY(.1rem) rotate(-135deg); }
+summary.carte-categorie-titre:hover::after { border-color: var(--text); }
+/* Légende d'une carte de formulaire : sortie de la bordure du fieldset, comme un titre de carte. */
+fieldset.carte-categorie > legend.carte-categorie-titre { float: left; }
+fieldset.carte-categorie > legend.carte-categorie-titre + * { clear: both; }
+.carte-categorie-lignes { margin: 0; padding: 0; list-style: none; }
+.ligne-carte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .1rem var(--espace-2);
+    margin: 0;
+    padding: var(--ligne-carte-marge);
+    border-block-start: var(--ligne-carte-separateur);
+}
+/* Base « auto » (C6.6-O01) : un intitulé trop long fait passer l'état et les dates sous lui, au lieu d'être
+   comprimé sur plusieurs lignes à côté d'eux. */
+.ligne-carte-intitule {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--espace-1);
+    min-inline-size: 0;
+    font-weight: 600;
+    overflow-wrap: break-word;
+}
+.ligne-carte-details {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .1rem var(--espace-2);
+    min-inline-size: 0;
+    color: var(--text-muted);
+    font-size: var(--taille-secondaire);
+}
+.ligne-carte-details :is(dl, dd) { margin: 0; }
+.ligne-carte-details dl { display: flex; flex-wrap: wrap; gap: 0 var(--espace-2); }
+.ligne-carte-details dl > div { display: flex; align-items: baseline; gap: .25rem; }
+.ligne-carte-details dt { font-weight: 400; }
+.ligne-carte-details dd { color: var(--text); }
+/* Élément pleine largeur sous la ligne (dates éditables, provenance détaillée). */
+.ligne-carte-complement { flex: 1 0 100%; min-inline-size: 0; }
+.carte-categorie-vide { margin: 0; padding: var(--ligne-carte-marge); color: var(--text-muted); }

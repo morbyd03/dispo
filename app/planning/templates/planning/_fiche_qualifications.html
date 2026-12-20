@@ -6,31 +6,30 @@
         {% csrf_token %}
         <input type="hidden" name="empreinte" value="{{ empreinte_qualifications }}">
         {{ formulaire_qualifications.non_field_errors }}
+        {# Cartes par catégorie (composant commun) ; chaque carte reste repliable en édition. #}
+        <div class="cartes-categories"><div class="cartes-categories-grille">
         {% for groupe in formulaire_qualifications.groupes_competences %}
-        <details class="fiche-groupe"{% if groupe.ouvert %} open{% endif %}>
-            <summary>{{ groupe.titre }}</summary>
-            <label hidden>Rechercher dans cette catégorie <input type="search" data-filtrer-choix="choix-qualifications-{{ forloop.counter }}"></label>
-            <div id="choix-qualifications-{{ forloop.counter }}" data-choix=".fiche-qualification-edit">
+        <details class="carte-categorie"{% if groupe.ouvert %} open{% endif %}>
+            <summary class="carte-categorie-titre">{{ groupe.titre }}</summary>
+            <div class="carte-categorie-lignes">
                 {% for ligne in groupe.lignes %}
-                <div class="fiche-qualification-edit etat-fiche-{{ ligne.code_etat }}" data-qualification-fiche
+                <div class="ligne-carte fiche-qualification-edit" data-qualification-fiche
                      data-attribuee="{{ ligne.attribution|yesno:'oui,non' }}"
                      data-debut="{{ ligne.attribution.date_validation|date:'Y-m-d' }}"
                      data-fin="{{ ligne.attribution.date_expiration|date:'Y-m-d' }}">
                     {% if ligne.choix and not ligne.choix.field.disabled %}
-                    <label class="fiche-case fiche-choix-qualification">
+                    <label class="ligne-carte-intitule fiche-case fiche-choix-qualification">
                         {{ ligne.choix }}
-                        {% include "planning/_etat_qualification.html" with code=ligne.code_etat symbole=ligne.symbole etat=ligne.etat only %}
                         <span>{{ ligne.competence.nom }}</span>
                     </label>
                     {{ ligne.choix.errors }}
                     {% else %}
-                    <div class="fiche-choix-qualification">
-                        {% include "planning/_etat_qualification.html" with code=ligne.code_etat symbole=ligne.symbole etat=ligne.etat only %}
+                    <div class="ligne-carte-intitule fiche-choix-qualification">
                         <span>{{ ligne.competence.nom }}</span>
                     </div>
                     {% endif %}
-                    <div class="fiche-infos-qualification">
-                        <span class="etat-{{ ligne.code_etat }}">{{ ligne.etat }}</span>
+                    <div class="ligne-carte-details fiche-infos-qualification">
+                        {% include "planning/composants/etat_cellule_matrice.html" with code=ligne.code_etat libelle=ligne.etat symbole=ligne.symbole only %}
                         {% if ligne.attribution %}{% include "planning/_dates_fiche_qualification.html" with attribution=ligne.attribution only %}{% endif %}
                         <span class="fiche-operation-qualification" hidden data-operation>
                             <b data-marqueur aria-hidden="true"></b>
@@ -38,7 +37,7 @@
                         </span>
                     </div>
                     {% if ligne.debut and not ligne.debut.field.disabled %}
-                    <details class="fiche-dates-qualification" data-dates-fiche{% if ligne.debut.errors or ligne.fin.errors %} open{% endif %}>
+                    <details class="ligne-carte-complement fiche-dates-qualification" data-dates-fiche{% if ligne.debut.errors or ligne.fin.errors %} open{% endif %}>
                         <summary>Modifier les dates</summary>
                         <div class="fiche-grille champs-fiche">
                             <div>{{ ligne.debut.as_field_group }}</div>
@@ -51,6 +50,7 @@
             </div>
         </details>
         {% empty %}<p>Aucune qualification dans le référentiel.</p>{% endfor %}
+        </div></div>
         <div class="profil-actions fiche-commandes barre-qualifications-fiche">
             <output data-total-qualifications aria-live="polite" hidden></output>
             <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser le lot</button>

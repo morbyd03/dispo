@@ -4,6 +4,7 @@
 {% if demande.nature.value == "grade" %}
     <dl class="identite-bloc"><dt>Grade officiel</dt><dd>{{ demande.actuelle|default:"Non renseigné" }}</dd></dl>
     <div>{{ demande.formulaire.valeur.as_field_group }}</div>
+    <div class="champ-parcours-fiche">{{ demande.formulaire.justification.as_field_group }}</div>
 {% else %}
     <div class="champs-interface-agents demande-filtres" data-filtres-elements>
         <label>Rechercher <input type="search" name="recherche_elements" value="{{ demande.selection.recherche }}" maxlength="150" data-recherche-elements data-hors-saisie></label>
@@ -47,6 +48,7 @@
                                         {{ ligne.fin.as_field_group }}
                                     </div>
                                 {% endif %}
+                                <div class="demande-justification-champ">{{ ligne.justification.as_field_group }}</div>
                             </div>
                         </details>
                     {% endif %}
@@ -70,7 +72,6 @@
         </ul>
     </section>
 {% endif %}
-<div class="champ-parcours-fiche">{{ demande.formulaire.commentaire.as_field_group }}</div>
 <div class="profil-actions fiche-commandes" data-envoi-demande>
     <span data-compteur-preparation role="status"{% if not demande.selection.preparees %} hidden{% endif %}>{{ demande.selection.preparees|length }} modification(s)</span>
     <button class="bouton-agents bouton-agents-principal" type="submit" name="action" value="deposer">Envoyer la demande</button>

@@ -29,15 +29,23 @@ contradictoires présentes dans cette passation.
 - Méthode de travail :
   [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
 
-**Point de reprise** · C6.5 est clôturé : identité visuelle intégrée
-(G13 b, G14 b ; D1 objet des courriels « diSPo · Nom du centre », D2
-gamme des trois emblèmes, D3 forme du logo déduite des proportions,
-D4 favicons SVG et ICO). Recette graphique validée le 20 décembre 2026,
-suites complètes réussies, lot intégré dans `developpement`. VER-22
-reste ouvert pour C6.7 et le jalon PWA ; VER-17 et VER-20 restent
-suivis. Le prochain lot est C6.6 (corrections résiduelles, ergonomie
-tactile, aperçus D et hachures, cartes par catégorie mutualisées,
-C6-O06), sur demande explicite du responsable.
+**Point de reprise** · C6.6 est clôturé.
+- Aperçus D et hachures (G2).
+- Cartes par catégorie communes, en colonnes adaptées à la largeur, avec
+  les états des matrices (O01).
+- C6-O06 : décision par élément, classement sans suite, migration `0040`.
+  Décisions depuis la liste, une carte par agent (O02).
+- Retrait de l'onglet « Mes responsabilités » (O03).
+- Règle transversale des confirmations consignée.
+- Recette et contre-recette validées le 20 décembre 2026, suites
+  complètes réussies, lot intégré dans `developpement`.
+
+Restent pour C6.7 : VER-21 (appareils réels, zoom à 200 %, lecteurs
+d'écran), VER-17, VER-20 et VER-22. Reportés à un futur lot ergonomique :
+revue des parcours au regard de la règle des confirmations ; refonte de
+Mes demandes et du dépôt côté agent. Le prochain lot est C6.7
+(consolidation et recette), sur demande explicite du responsable.
+[Journal C6.6](LIVRAISON_MISSION_05_C6_6.md) ·
 [Journal C6.5](LIVRAISON_MISSION_05_C6_5.md) ·
 [Journal C6.4c](LIVRAISON_MISSION_05_C6_4C.md) ·
 [Journal C6.4b](LIVRAISON_MISSION_05_C6_4B.md) ·
@@ -3040,6 +3048,10 @@ les modules administratifs indisponibles ni les menus inaccessibles.
 Un agent disposant de responsabilités supplémentaires peut consulter
 une présentation compréhensible de ses responsabilités effectives,
 sans exposition inutile du catalogue technique.
+
+Note C6.6 (C6.6-O03) : l’onglet « Mes responsabilités » est retiré de
+Mon profil. Chaque outil qu’il listait reste accessible par la navigation,
+qui n’affiche que les rubriques permises par les droits effectifs.
 
 Les administrateurs conservent la consultation détaillée
 des habilitations et de leur provenance.

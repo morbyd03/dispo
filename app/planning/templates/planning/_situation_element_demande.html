@@ -1,0 +1,12 @@
+{% comment %}Situation compacte « actuelle → demandée » pour un élément en attente ; « au dépôt → demandée » une fois
+décidé (la situation actuelle intègre alors la décision). La situation au dépôt n'apparaît que si elle a changé.{% endcomment %}
+<p class="ligne-carte-complement demande-situation">
+    {% if element.situation and not element.decision %}{{ element.libelle_actuelle }}{% else %}{{ element.libelle_officielle }}{% endif %}
+    <span aria-hidden="true">→</span><span class="texte-accessible">devient</span>
+    <strong>{{ element.libelle_proposee }}</strong>
+    {% if element.situation and not element.decision and element.libelle_actuelle != element.libelle_officielle %}
+        <small class="demande-depot">Au dépôt : {{ element.libelle_officielle }}</small>
+    {% endif %}
+    {% if element.categorie_actuelle and not element.decision %}<small class="demande-depot">Catégorie actuelle · {{ element.categorie_actuelle }}</small>{% endif %}
+</p>
+{% if element.justification %}<p class="ligne-carte-complement demande-justification"><span>Justification de l’agent</span> {{ element.justification|linebreaksbr }}</p>{% endif %}

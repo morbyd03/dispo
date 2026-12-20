@@ -1,14 +1,16 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from unittest import skipUnless
 
 from django.contrib.auth import get_user_model
-from django.db import connection
+from django.db import connection, connections, transaction
 from django.test import TransactionTestCase
 
 from .models import DemandeProfil, FonctionAgent, Grade, JournalAction, ProfilAgent
 from .services import fonctions_collectives
 from .services.demandes_profil import (
-    annuler_demande, charger_situations_demandes, contexte_decision, creer_demande, creer_demande_groupee,
-    decider_demande, demandes_avec_elements, droits_demandes,
+    annuler_demande, charger_situations_demandes, contexte_element, creer_demande, creer_demande_groupee,
+    decider_element, demandes_avec_elements, droits_demandes,
 )
 from .test_concurrence_qualifications_collectives import CoursesSQLite
 
@@ -27,15 +29,16 @@ class ConcurrenceDemandesProfilTests(CoursesSQLite, TransactionTestCase):
             auteur_id=self.agent.pk, nature="grade", operation="modifier", valeur=self.grade.pk,
         )
         self.demande = demandes_avec_elements(DemandeProfil.objects).get(pk=demande.pk)
-        self.revision = contexte_decision(
-            self.demande, droits_demandes(self.auteur), charger_situations_demandes([self.demande]),
+        self.element = self.demande.elements.all()[0]
+        self.revision = contexte_element(
+            self.demande, self.element, droits_demandes(self.auteur),
+            charger_situations_demandes([self.demande])[self.element.pk],
         )
-        self.decisions = {self.demande.elements.all()[0].pk: ("accepte", "")}
 
     def confirmer(self, auteur=None):
-        return decider_demande(
-            auteur_id=(auteur or self.auteur).pk, identifiant=self.demande.pk,
-            decisions=self.decisions, revision=self.revision,
+        return decider_element(
+            auteur_id=(auteur or self.auteur).pk, identifiant=self.demande.pk, element_id=self.element.pk,
+            decision="accepte", revision=self.revision,
         )
 
     def test_deux_decisions(self):
@@ -47,6 +50,59 @@ class ConcurrenceDemandesProfilTests(CoursesSQLite, TransactionTestCase):
         self.assertEqual(self.demande.etat, DemandeProfil.Etat.ACCEPTEE)
         self.assertEqual(self.demande.validateur, self.auteur)
         self.assertEqual(JournalAction.objects.filter(action="demande_profil.acceptee").count(), 1)
+
+    def test_elements_distincts_decides_en_parallele_cloture_unique(self):
+        """C6-O06 : deux gestionnaires décident chacun un élément ; une seule clôture, cohérente."""
+        fonctions = [FonctionAgent.objects.create(nom=f"Fonction parallèle {index}") for index in range(2)]
+        groupee = creer_demande_groupee(
+            auteur_id=self.agent.pk, nature="fonction",
+            propositions=[{"operation": "attribuer", "valeur": f.pk} for f in fonctions],
+        )
+        seconde = get_user_model().objects.create(username="second-validateur", is_superuser=True)
+        demande = demandes_avec_elements(DemandeProfil.objects).get(pk=groupee.pk)
+        premier, second = sorted(demande.elements.all(), key=lambda e: e.pk)
+        situations = charger_situations_demandes([demande])
+        revisions = {e.pk: contexte_element(demande, e, droits_demandes(self.auteur), situations[e.pk])
+                     for e in (premier, second)}
+        verrou, seconde_prete = Event(), Event()
+
+        def decider(auteur, element, decision, motif=""):
+            return decider_element(auteur_id=auteur.pk, identifiant=demande.pk, element_id=element.pk,
+                                   decision=decision, motif=motif, revision=revisions[element.pk])
+
+        def premiere_connexion():
+            try:
+                with transaction.atomic():
+                    verrou.set()
+                    self.assertTrue(seconde_prete.wait(5))
+                    return decider(self.auteur, premier, "accepte")
+            finally:
+                connections.close_all()
+
+        def signaler_begin(execute, sql, params, many, context):
+            if sql.startswith("BEGIN"):
+                seconde_prete.set()
+            return execute(sql, params, many, context)
+
+        def seconde_connexion():
+            try:
+                self.assertTrue(verrou.wait(5))
+                with connection.execute_wrapper(signaler_begin):
+                    return decider(seconde, second, "refuse", "Motif fictif")
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            taches = [pool.submit(premiere_connexion), pool.submit(seconde_connexion)]
+            for tache in taches:
+                tache.result(timeout=30)
+        groupee.refresh_from_db()
+        self.assertEqual(groupee.etat, DemandeProfil.Etat.PARTIELLE)
+        self.assertEqual(groupee.validateur, seconde)
+        self.assertEqual(dict(groupee.elements.values_list("pk", "validateur")),
+                         {premier.pk: self.auteur.pk, second.pk: seconde.pk})
+        self.assertEqual(JournalAction.objects.filter(action="demande_profil.partielle").count(), 1)
+        self.assertEqual(list(self.profil.fonctions.all()), [fonctions[0]])
 
     def test_changement_officiel_concurrent(self):
         self.courses(lambda: ProfilAgent.objects.filter(pk=self.profil.pk).update(grade=self.autre_grade))

@@ -32,11 +32,15 @@ class PhotoPersonnelleForm(forms.Form):
         return photo
 
 
-class DemandeProfilForm(forms.Form):
-    commentaire = forms.CharField(
-        label="Commentaire (facultatif)", max_length=1000, required=False,
-        widget=forms.Textarea(attrs={"rows": 3}),
+def champ_justification():
+    return forms.CharField(
+        label="Justification (facultatif)", max_length=1000, required=False,
+        widget=forms.TextInput(attrs={"data-justification-demande": ""}),
     )
+
+
+class DemandeProfilForm(forms.Form):
+    """Demande de l'agent. A-3 (C6.6) : une justification facultative par élément, plus de commentaire global."""
 
     def __init__(self, *args, nature, profil, filtrage=False, **kwargs):
         super().__init__(*args, **kwargs)
@@ -47,7 +51,7 @@ class DemandeProfilForm(forms.Form):
             self.fields["valeur"] = forms.ModelChoiceField(
                 label="Grade proposé", queryset=Grade.objects.filter(active=True),
             )
-            self.order_fields(["valeur", "commentaire"])
+            self.fields["justification"] = champ_justification()
             return
         reservees = set(ElementDemandeProfil.objects.filter(
             reserve_pour=profil.utilisateur_id, nature=nature,
@@ -88,6 +92,8 @@ class DemandeProfilForm(forms.Form):
                 widget=forms.Select(attrs={"data-operation-demande": ""}),
             )
             ligne["operation"] = self[nom]
+            self.fields[f"justification_{cible.pk}"] = champ_justification()
+            ligne["justification"] = self[f"justification_{cible.pk}"]
             if nature == Nature.QUALIFICATION and cible.active:
                 for champ, libelle, attribut in (
                     ("debut", "Date de validation", "date_validation"),
@@ -140,11 +146,12 @@ class DemandeProfilForm(forms.Form):
         if self.nature == Nature.GRADE:
             valeur = donnees.get("valeur")
             if valeur:
-                donnees["propositions"] = [{"valeur": valeur.pk, "operation": Operation.MODIFIER}]
+                donnees["propositions"] = [{"valeur": valeur.pk, "operation": Operation.MODIFIER,
+                                            "justification": donnees.get("justification", "")}]
             return donnees
 
         for nom in self.data:
-            if nom.startswith(("operation_", "debut_", "fin_")) and (
+            if nom.startswith(("operation_", "debut_", "fin_", "justification_")) and (
                 nom not in self.fields or len(self.data.getlist(nom)) != 1
             ):
                 raise forms.ValidationError("Une modification en double ou indisponible a été transmise.")
@@ -153,7 +160,8 @@ class DemandeProfilForm(forms.Form):
             cible = ligne["cible"]
             operation = donnees.get(f"operation_{cible.pk}")
             if operation:
-                proposition = {"valeur": cible.pk, "operation": operation}
+                proposition = {"valeur": cible.pk, "operation": operation,
+                               "justification": donnees.get(f"justification_{cible.pk}", "")}
                 if operation != Operation.RETIRER:
                     for date in ("debut", "fin"):
                         champ = f"{date}_{cible.pk}"
@@ -180,52 +188,3 @@ class VerificationEmailForm(forms.Form):
         r"\A[A-Za-z0-9_-]{43}\Z", label="Code reçu par e-mail",
         min_length=43, max_length=43, widget=forms.PasswordInput(attrs={"autocomplete": "one-time-code"}),
     )
-
-
-class DecisionProfilForm(forms.Form):
-    commentaire = forms.CharField(
-        label="Commentaire général (facultatif)", max_length=1000, required=False,
-        widget=forms.Textarea(attrs={"rows": 3}),
-    )
-    confirmer_personnel = forms.BooleanField(
-        label="Je confirme la décision sur ma propre demande", required=False,
-    )
-
-    def __init__(self, *args, elements, situations, personnel, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.lignes = []
-        self.fields["confirmer_personnel"].required = personnel
-        decision = ElementDemandeProfil.Decision
-        for element in elements:
-            situation = situations[element.pk]
-            nom_decision, nom_motif = f"decision_{element.pk}", f"motif_{element.pk}"
-            choix = [("", "Choisir une décision")]
-            if not situation.blocage:
-                choix.append((decision.ACCEPTE, "Accepter"))
-            choix.append((decision.REFUSE, "Refuser"))
-            self.fields[nom_decision] = forms.ChoiceField(
-                label="Décision", choices=choix,
-                widget=forms.Select(attrs={"data-decision-element": ""}),
-            )
-            self.fields[nom_motif] = forms.CharField(
-                label="Motif du refus", required=False, max_length=1000,
-                widget=forms.Textarea(attrs={"rows": 2, "data-motif-element": ""}),
-            )
-            self.lignes.append((element, self[nom_decision], self[nom_motif]))
-
-    def clean(self):
-        donnees = super().clean()
-        for nom in self.data:
-            if nom.startswith(("decision_", "motif_")) and (
-                nom not in self.fields or len(self.data.getlist(nom)) != 1
-            ):
-                raise forms.ValidationError("Une décision en double ou étrangère à ce dossier a été transmise.")
-        decisions = {}
-        for element, choix, motif in self.lignes:
-            decision = donnees.get(choix.name)
-            raison = donnees.get(motif.name, "")
-            if decision == ElementDemandeProfil.Decision.REFUSE and not raison:
-                self.add_error(motif.name, "Indiquez le motif du refus.")
-            decisions[element.pk] = (decision, raison)
-        donnees["decisions"] = decisions
-        return donnees

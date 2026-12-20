@@ -328,7 +328,8 @@ class QualificationsAgentForm(forms.Form):
             yield {
                 "titre": lignes[0]["competence"].libelle_categorie,
                 "lignes": lignes,
-                "ouvert": any(
+                # Cartes par catégorie (C6.6) : les catégories détenues ou modifiées s'ouvrent d'emblée.
+                "ouvert": any(ligne.get("attribution") for ligne in lignes) or any(
                     champ.name in modifiees for ligne in lignes
                     for nom in ("choix", "debut", "fin") if (champ := ligne.get(nom)) is not None
                 ),

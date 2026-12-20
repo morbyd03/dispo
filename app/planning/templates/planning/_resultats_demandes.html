@@ -1,20 +1,41 @@
-    <h2>En attente</h2>
-    <p data-compteur>{{ page_attente.paginator.count }} demande(s) · {{ nombre_elements_attente }} élément(s) pour ces filtres.</p>
-    {% for demande in demandes %}
-        <article class="profil-card demande-attente" id="demande-{{ demande.pk }}">
-            <h3>{% include "planning/_resume_demande.html" %}</h3>
-            <p>{{ demande.cree_le|date:"d/m/Y à H:i" }}{% if demande.libelle_categorie %} · {{ demande.libelle_categorie }}{% endif %}</p>
-            <a class="dispo-bouton" href="#decision-{{ demande.pk }}">{% include "planning/_icone.html" with nom="arrow-down" only %} Aller à la décision</a>
-            {% include "planning/_detail_demande.html" %}
-            {% include "planning/_decision_demande.html" %}
-        </article>
-    {% empty %}{% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucune demande en attente pour ces filtres." only %}{% endfor %}
+{% comment %}C6-O06 et C6.6-O02 : une carte par agent, ses dossiers distincts à l'intérieur, une ligne par élément.
+Cette zone est aussi la réponse partielle des décisions prises depuis la liste (demandes_groupees.js).{% endcomment %}
+    {% if erreur_decision %}<p class="profil-message dispo-ton-erreur" role="alert">{{ erreur_decision }}</p>{% endif %}
+    {% if annonce_decision %}<p class="profil-message dispo-ton-succes" role="status" tabindex="-1" data-annonce-decision>{{ annonce_decision }}</p>{% endif %}
+    <h2 id="en-attente">En attente</h2>
+    <p data-compteur data-total-demandes="{{ dispo_compteur_demandes }}" role="status"><strong>{{ nombre_elements_attente }} élément{{ nombre_elements_attente|pluralize }} à traiter</strong> · {{ nombre_agents_attente }} agent{{ nombre_agents_attente|pluralize }}</p>
+    {% if cartes_agents %}
+    <div class="cartes-categories"><div class="cartes-categories-grille demandes-grille">
+    {% for carte in cartes_agents %}
+        {% with agent=carte.agent dossiers=carte.dossiers %}
+        <section class="carte-categorie demande-attente" id="agent-{{ agent.pk }}" aria-labelledby="titre-agent-{{ agent.pk }}">
+            <h3 class="carte-categorie-titre demande-dossier" id="titre-agent-{{ agent.pk }}">
+                <span>{{ agent.get_full_name|default:agent.username }} <small>{{ agent.username }}</small></span>
+                {% if dossiers|length == 1 %}{% with demande=dossiers.0 %}<small>{{ demande.get_nature_display }} · déposé le {{ demande.cree_le|date:"d/m à H:i" }}</small>{% endwith %}{% endif %}
+            </h3>
+            {% for demande in dossiers %}
+            <div class="demande-dossier-bloc" id="demande-{{ demande.pk }}">
+                {% if dossiers|length > 1 %}<p class="demande-dossier-entete">{{ demande.get_nature_display }} · déposé le {{ demande.cree_le|date:"d/m à H:i" }}</p>{% endif %}
+                <ul class="carte-categorie-lignes">
+                    {% for element in demande.elements_presentes %}
+                        {% include "planning/_ligne_demande.html" %}
+                    {% endfor %}
+                </ul>
+                {% include "planning/_commentaires_historiques.html" %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endwith %}
+    {% endfor %}
+    </div></div>
+    {% else %}{% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucune demande en attente pour ces filtres." only %}{% endif %}
     {% include "planning/_pagination.html" with page=page_attente filtres=filtres_attente cle_page="attente" libelle="Pagination des demandes en attente" %}
     <h2>Historique</h2>
-    {% for demande in historique %}
-        <details class="profil-demande" id="demande-{{ demande.pk }}"{% if demande_selectionnee == demande.pk %} open{% endif %}>
-            <summary>{{ demande.cree_le|date:"d/m/Y" }} · {% include "planning/_resume_demande.html" %} · {% include "planning/_etat_demande.html" %}</summary>
-            {% include "planning/_detail_demande.html" %}
-        </details>
-    {% empty %}{% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucune décision dans l’historique pour ces filtres." only %}{% endfor %}
+    {% if historique %}
+    <ul class="carte-categorie carte-categorie-lignes demandes-historique">
+        {% for demande in historique %}
+            {% include "planning/_historique_demande.html" %}
+        {% endfor %}
+    </ul>
+    {% else %}{% include "planning/composants/etat_liste.html" with filtre=True sans_resultat="Aucune décision dans l’historique pour ces filtres." only %}{% endif %}
     {% include "planning/_pagination.html" with cle_page="page" libelle="Pagination de l’historique" %}

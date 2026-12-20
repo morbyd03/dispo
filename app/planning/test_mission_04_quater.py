@@ -264,11 +264,14 @@ class DemandesProfilTests(BaseMissionQuater, TestCase):
         reponse = self.ouvrir("demandes_a_traiter")
         self.assertContains(reponse, self.grade_propose.nom)
         self.assertEqual(reponse.context["dispo_compteur_demandes"], 1)
-        carte = self.ouvrir("traiter_demande_profil", demande.pk).context["demandes"][0]
+        element = demande.elements.get()
+        ligne = self.ouvrir("traiter_demande_profil", demande.pk).context["cartes_agents"][0]["dossiers"][0].elements_presentes[0]
         apercu = self.poster("traiter_demande_profil", demande.pk, donnees={
-            "action": "preparer", "preuve": carte.preuve, f"decision_{demande.elements.get().pk}": "accepte",
+            "action": "preparer", "element": element.pk, "decision": "accepte", "preuve": ligne.preuve,
         })
-        confirmation = {"action": "confirmer", "confirmation": "oui", "preuve": apercu.context["preuve"]}
+        preparee = apercu.context["cartes_agents"][0]["dossiers"][0].elements_presentes[0]
+        confirmation = {"action": "confirmer", "element": element.pk, "confirmation": "oui",
+                        "preuve": preparee.confirmation["preuve"]}
         self.assertEqual(self.poster("traiter_demande_profil", demande.pk, donnees=confirmation).status_code, 302)
         self.assertEqual(self.poster("traiter_demande_profil", demande.pk, donnees=confirmation).status_code, 409)
         self.profil.refresh_from_db()

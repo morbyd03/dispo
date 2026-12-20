@@ -641,6 +641,68 @@ et la convention commune des hachures de T04 sont reportés à C6.6, sans
 perte d’exigence.
 [Rapport de livraison C6.4c](../../LIVRAISON_MISSION_05_C6_4C.md)
 
+## Arbitrages et livraison C6.6
+
+Plan validé le 20 décembre 2026, avec les décisions suivantes :
+- **A-1** : O07 est la référence définitive des cartes par catégorie, soit
+  une carte par catégorie avec des lignes compactes, commune aux matrices,
+  à Mon profil et aux fiches agents ;
+- **A-2** : une ligne par élément de demande indépendant ; les éléments
+  indissociables restent ensemble ;
+- **A-3** : plus de commentaire global dans les nouvelles demandes et
+  décisions. Les commentaires historiques restent lisibles et les motifs
+  sont donnés par élément ;
+- **A-4** : les compteurs portent sur les éléments à traiter. Le journal
+  enregistre chaque élément, rattaché à sa demande. Les notifications
+  restent regroupées.
+
+Maquette [C6-O06](#c6-o06--demandes-administratives-individuelles)
+validée le même jour, avec compléments :
+- **J2** : justification facultative par élément ; migration additive
+  autorisée ; commentaires historiques conservés sans recopie ;
+- **traitement indépendant** : acceptation, refus avec motif obligatoire,
+  ou classement sans suite. La demande reste en attente jusqu'au dernier
+  élément ;
+- **Classer sans suite** : réservé aux demandes devenues sans objet ou
+  dont la situation a changé depuis le dépôt. Confirmation explicite et
+  motif obligatoire, prérempli avec la cause connue. Jamais automatique,
+  sans modification des données métier, sorti du compteur, tracé et
+  visible dans Mes demandes. Il n'est assimilé ni à un refus ni à une
+  acceptation (états « Classée sans suite » et « Clôturée ») ;
+- **garanties** : contrôle des habilitations côté serveur, atomicité,
+  protection contre la concurrence et la double soumission, journal par
+  élément, traçabilité des anciennes demandes.
+
+Réalisés en C6.6 : aperçus D sous G2, T04 étant reporté de C6.4c ;
+composant commun des cartes ; fiches agents et Mon profil ; C6-O06
+(migration 0040) ; résidus tactiles. Part C6.6 de VER-21 : émulation
+tactile Chromium sans écart.
+
+Recette humaine du 20 décembre 2026 : satisfaisante. Le responsable valide :
+- le style d'action principale de « Confirmer le classement » ;
+- « Partiellement acceptée » pour un mélange d'acceptations et de
+  classements ;
+- la conservation des justifications et des motifs ;
+- les hachures et les aperçus D.
+
+Corrections demandées puis validées en contre-recette le même jour :
+- **C6.6-O01** : cartes en colonnes adaptées à la largeur, avec un
+  chevron, les états et dates des matrices, et sans recherche par carte
+  hors des matrices ;
+- **C6.6-O02** : décisions depuis la liste, sans page intermédiaire, et
+  une carte par agent ;
+- **C6.6-O03** : retrait de l'onglet « Mes responsabilités ».
+
+O01 à O03 sont clos.
+
+Règle transversale des confirmations, applicable à toutes les
+fonctionnalités : confirmation dans la carte ou la ligne ; modale pour les
+cas complexes, les prévisualisations et les lots ; aucun changement de
+page. Les parcours existants seront revus dans un futur lot ergonomique.
+La refonte de Mes demandes et du dépôt côté agent est reportée.
+[Conventions](../../design/mission-04-sexies-b/CONVENTIONS.md#confirmations-et-prévisualisations--règle-transversale-c66)
+[Rapport de livraison C6.6](../../LIVRAISON_MISSION_05_C6_6.md)
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -705,7 +767,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 | VER-18 | Vérification humaine des destinations Jour et Semaine depuis le mois (C6-O03). Destinations réglables par vue, vérifiées en C6.4c par tests et parcours ; recette humaine validée. | C6.4c (fait) | [C6-O03](#c6-o03--navigation-depuis-le-mois-sur-mobile) · [Recette C6.4c](../../LIVRAISON_MISSION_05_C6_4C.md#vérifications-ciblées) |
 | VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle. Résolu en C6.4c : nouveau menu en liste, borné par l'espace au-dessus de la barre, jamais hors de l'écran, 320 × 568 et paysage compris. | C6.4c (fait) | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |
 | VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : exigence d'intégration à examiner. En C6.4c, le sélecteur G17 annonce que la seconde occurrence est retenue, sans changement de règle (R-08). Toujours ouvert : la transmission de l'occurrence demande un arbitrage. | C6.4, VER-11 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
-| VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. Recette C6.3b faite sur PC et en mode adaptatif ; appareil tactile réel non utilisé pour les matrices. | C6.6, C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
+| VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. Recette C6.3b faite sur PC et en mode adaptatif ; appareil tactile réel non utilisé pour les matrices. Part C6.6 : émulation tactile Chromium, vue par ligne identique au pixel près et cibles de 44 px en pointeur tactile. | C6.6 (émulation faite), C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
 | VER-22 | Identité visuelle sur appareils et navigateurs réels : favicons (16, 32, SVG et ICO) dans plusieurs navigateurs, masques réels d'Android et d'iOS à l'installation, DPR 2 et 3, lisibilité des logos de centre réels dans les deux thèmes | C6.5, jalon PWA, C6.7 | [IDENTITE_VISUELLE](../../design/mission-05-c6/IDENTITE_VISUELLE.md#vérifications-réalisées-firefox-headless-dpr-1) |
 
 ## Corrections et errata

@@ -8,7 +8,6 @@
 {% if administration_habilitations %}<link rel="stylesheet" href="{% static 'planning/css/habilitations.css' %}">{% endif %}
 {% if profil %}<link rel="stylesheet" href="{% static 'planning/css/qualifications_collectives.css' %}">{% endif %}
 <script defer src="{% static 'planning/js/fiche_agent.js' %}"></script>
-<script defer src="{% static 'planning/js/filtres_choix.js' %}"></script>
 {% if formulaire_qualifications %}<script defer src="{% static 'planning/js/qualifications_collectives.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content %}
@@ -49,15 +48,6 @@
                     {% include "planning/_fiche_qualifications.html" %}
                 {% elif cle == "habilitations" %}
                     {% include "planning/_fiche_habilitations.html" %}
-                {% elif cle == "responsabilites" %}
-                    {% for domaine, droits in responsabilites.items %}
-                    <details class="fiche-groupe">
-                        <summary>{{ domaine }}</summary>
-                        <div class="fiche-actions">
-                            {% for libelle, url in droits %}{% include "planning/_action_fiche.html" with libelle=libelle url=url only %}{% endfor %}
-                        </div>
-                    </details>
-                    {% endfor %}
                 {% elif cle == "mes-demandes" %}
                     {% include "planning/_fiche_demandes.html" %}
                 {% elif cle == "compte-securite" %}

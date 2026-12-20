@@ -94,7 +94,10 @@ class MigrationDemandesGroupeesTests(TransactionTestCase):
         self.assertEqual(DemandeProfil.objects.get(pk=verification.pk).preuve_email, "preuve")
         self.assertEqual(JournalAction.objects.get(pk=trace.pk).objet_id, historique[0].pk)
         self.assertEqual(ProfilAgent.objects.get(pk=self.profil.pk).telephone, "0102030405")
-        elements = list(ElementDemandeProfil.objects.order_by("demande_id"))
+        # Colonnes de 0032 seulement : 0040 (C6.6) n'est pas encore appliquée à ce stade.
+        elements = list(ElementDemandeProfil.objects.only(
+            "demande_id", "decision", "bilan", "reserve_pour", "motif",
+        ).order_by("demande_id"))
         self.assertEqual([e.demande_id for e in elements], [d.pk for d in historique[-3:]])
         self.assertEqual([e.decision for e in elements], ["accepte", "refuse", ""])
         self.assertTrue(all(e.bilan is None and e.reserve_pour is None for e in elements))

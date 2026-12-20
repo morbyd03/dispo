@@ -1,19 +1,23 @@
+{# Cartes par catégorie (composant commun, composants.css) : une carte par catégorie de qualifications. #}
+{% if formations %}
+<div class="cartes-categories"><div class="cartes-categories-grille">
 {% for categorie, attributions in formations %}
-    <details class="fiche-groupe">
-        <summary>{{ categorie }}</summary>
-        <ul class="fiche-liste fiche-qualifications">
+    <section class="carte-categorie" aria-label="{{ categorie }}">
+        <h3 class="carte-categorie-titre">{{ categorie }}</h3>
+        <ul class="carte-categorie-lignes fiche-qualifications">
             {% for attribution in attributions %}
-            <li class="fiche-qualification">
-                {% include "planning/_etat_qualification.html" with code=attribution.code_etat symbole=attribution.symbole_validite etat=attribution.etat_validite only %}
-                <strong>{{ attribution.competence.nom }}</strong>
-                <span class="fiche-etat-qualification etat-{{ attribution.code_etat }}">
-                    {{ attribution.etat_validite }}
+            <li class="ligne-carte fiche-qualification">
+                <strong class="ligne-carte-intitule">{{ attribution.competence.nom }}</strong>
+                <span class="ligne-carte-details">
+                    {% include "planning/composants/etat_cellule_matrice.html" with code=attribution.code_etat libelle=attribution.etat_validite symbole=attribution.symbole_validite only %}
+                    {% include "planning/_dates_fiche_qualification.html" %}
                 </span>
-                {% include "planning/_dates_fiche_qualification.html" %}
             </li>
             {% endfor %}
         </ul>
-    </details>
-{% empty %}
-    <p>Aucune qualification attribuée.</p>
+    </section>
 {% endfor %}
+</div></div>
+{% else %}
+    <p>Aucune qualification attribuée.</p>
+{% endif %}

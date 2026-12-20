@@ -88,11 +88,13 @@ def demandes_visibles(droits):
 def compter_demandes(droits):
     if not droits:
         return 0
-    return demandes_visibles(droits).filter(
+    # A-4 (C6.6) : le compteur porte sur les éléments restant à traiter.
+    demandes = demandes_visibles(droits).filter(
         etat=Etat.ATTENTE, demandeur__is_active=True,
     ).filter(Exists(ProfilAgent.objects.filter(
         pk=OuterRef("profil_origine"), utilisateur_id=OuterRef("demandeur_id"),
-    ))).count()
+    )))
+    return ElementDemandeProfil.objects.filter(demande__in=demandes.values("pk"), decision="").count()
 
 
 def lire_attribution(profil, reference):
@@ -143,7 +145,7 @@ def preparer_element(profil, nature, proposition):
     return ElementDemandeProfil(
         nature=nature, operation=operation, reference=reference, officielle=officielle, proposee=proposee,
         libelle_reference=cible.nom, libelle_categorie=categorie, libelle_officielle_origine=libelle_officielle,
-        reserve_pour=profil.utilisateur_id,
+        reserve_pour=profil.utilisateur_id, justification=valider_commentaire(proposition.get("justification") or ""),
     )
 
 
@@ -197,7 +199,9 @@ def terminer(demande, etat, *, auteur, commentaire="", details=None):
     demande.etat = etat
     demande.traite_le = timezone.now()
     demande.validateur = auteur if etat != Etat.ANNULEE and demande.nature != Nature.EMAIL else None
-    demande.commentaire_decision = commentaire
+    if commentaire:
+        # Les décisions C6-O06 n'ont plus de commentaire global : celui des anciens dossiers est conservé.
+        demande.commentaire_decision = commentaire
     demande.preuve_email = demande.contexte_email = ""
     demande.preuve_expire_le = None
     demande.save(update_fields=[
@@ -299,32 +303,62 @@ def demandes_avec_elements(demandes):
     ).prefetch_related("elements")
 
 
-def contexte_decision(demande, droits, situations):
+def contexte_element(demande, element, droits, situation):
+    """Empreinte de ce qu'a vu le gestionnaire pour un élément : demande, droits et situation officielle."""
     profil = getattr(demande.demandeur, "profil_agent", None)
     return empreinte([
         demande.pk, demande.etat, demande.demandeur_id, demande.demandeur.is_active,
         profil.pk if profil else None, droits.get(demande.nature),
-        [(e.pk, e.operation, e.reference, e.officielle, e.proposee,
-          s.actuelle, s.avant, s.revision, s.reference, s.blocage, s.satisfaite)
-         for e in demande.elements.all() for s in (situations[e.pk],)],
+        element.pk, element.operation, element.reference, element.officielle, element.proposee, element.decision,
+        situation.actuelle, situation.avant, situation.revision, situation.reference, situation.blocage,
+        situation.satisfaite,
     ])
 
 
-def verifier_decisions(demande, situations, decisions, commentaire, confirmer_personnel, auteur):
-    elements = list(demande.elements.all())
-    if not elements or set(decisions) != {element.pk for element in elements}:
-        raise ValidationError("Décidez chaque élément de la demande.")
+def cause_classement(situation):
+    """Cause connue d'un classement sans suite ; vide si l'élément est toujours d'actualité."""
+    if situation.satisfaite:
+        return situation.raison or "La situation demandée est déjà officielle."
+    return situation.blocage or situation.raison
+
+
+DECISIONS_MOTIVEES = (Decision.REFUSE, Decision.CLASSE)
+DEJA_DECIDE = "Cet élément a déjà été traité. La liste a été actualisée."
+
+
+def verifier_decision_element(demande, situation, decision, motif, confirmer_personnel, auteur):
+    """Contrôle une décision sur un élément et renvoie le motif retenu."""
+    if decision not in Decision.values:
+        raise ValidationError("Choisissez une décision explicite.")
     if auteur.pk == demande.demandeur_id and confirmer_personnel is not True:
         raise ValidationError("Confirmez explicitement la décision sur votre propre demande.")
-    valider_commentaire(commentaire)
-    for element in elements:
-        decision, motif = decisions[element.pk]
-        if decision not in Decision.values:
-            raise ValidationError("Choisissez une décision explicite pour chaque élément.")
-        if decision == Decision.REFUSE and not valider_commentaire(motif):
-            raise ValidationError("Indiquez un motif pour chaque refus.")
-        if decision == Decision.ACCEPTE and situations[element.pk].blocage:
-            raise ValidationError(f"{element.libelle_reference} : {situations[element.pk].blocage}")
+    motif = valider_commentaire(motif or "")
+    if decision == Decision.ACCEPTE:
+        if situation.blocage:
+            raise ValidationError(f"Acceptation impossible. {situation.blocage}")
+        return ""
+    if decision == Decision.CLASSE and not cause_classement(situation):
+        raise ValidationError("Le classement sans suite est réservé aux demandes devenues sans objet "
+                              "ou dont la situation a changé depuis le dépôt.")
+    if not motif:
+        raise ValidationError("Indiquez le motif du refus." if decision == Decision.REFUSE
+                              else "Indiquez le motif du classement sans suite.")
+    return motif
+
+
+def etat_cloture(decisions):
+    """État d'un dossier dont tous les éléments sont décidés. Un classement n'est ni un refus ni une acceptation."""
+    total = len(decisions)
+    acceptes = decisions.count(Decision.ACCEPTE)
+    if acceptes == total:
+        return Etat.ACCEPTEE
+    if acceptes:
+        return Etat.PARTIELLE
+    if decisions.count(Decision.REFUSE) == total:
+        return Etat.REFUSEE
+    if decisions.count(Decision.CLASSE) == total:
+        return Etat.CLASSEE
+    return Etat.CLOTUREE
 
 
 def appliquer_proposition(auteur, element, profil, *, confirmer_personnel):
@@ -350,7 +384,12 @@ def appliquer_proposition(auteur, element, profil, *, confirmer_personnel):
 
 
 @transaction.atomic
-def decider_demande(*, auteur_id, identifiant, decisions, revision, commentaire="", confirmer_personnel=False):
+def decider_element(*, auteur_id, identifiant, element_id, decision, revision, motif="", confirmer_personnel=False):
+    """Décide un élément d'une demande (C6-O06). La demande reste en attente jusqu'au dernier élément.
+
+    Accepter applique la modification ; refuser et classer sans suite n'écrivent aucune donnée métier.
+    La mise à jour conditionnelle de l'élément arbitre les doubles soumissions et les traitements concurrents.
+    """
     auteur = charger_auteur(auteur_id)
     droits = droits_demandes(auteur)
     demande = demandes_avec_elements(demandes_visibles(droits)).filter(pk=identifiant).first()
@@ -360,43 +399,47 @@ def decider_demande(*, auteur_id, identifiant, decisions, revision, commentaire=
         raise ValidationError("Cette demande n’est plus en attente.")
     if _declencheurs_demandes_0032.anomalies(connection):
         raise ValidationError("La protection des révisions est indisponible. Contactez l’administrateur.")
+    element = next((e for e in demande.elements.all() if e.pk == element_id), None)
+    if element is None:
+        raise PermissionDenied("Cet élément n’appartient pas à la demande.")
+    if element.decision:
+        raise ValidationError(DEJA_DECIDE)
 
-    situations = charger_situations_demandes([demande])
-    if contexte_decision(demande, droits, situations) != revision:
+    situation = charger_situations_demandes([demande])[element.pk]
+    if contexte_element(demande, element, droits, situation) != revision:
         raise ValidationError(CONFLIT_APERCU)
-    verifier_decisions(demande, situations, decisions, commentaire, confirmer_personnel, auteur)
+    motif = verifier_decision_element(demande, situation, decision, motif, confirmer_personnel, auteur)
 
-    elements = list(demande.elements.all())
     profil = getattr(demande.demandeur, "profil_agent", None)
-    appliques = set()
-    for element in elements:
-        decision, motif = decisions[element.pk]
-        element.decision = decision
-        element.motif = valider_commentaire(motif) if decision == Decision.REFUSE else ""
-        if decision == Decision.ACCEPTE and not situations[element.pk].satisfaite:
-            appliquer_proposition(auteur, element, profil, confirmer_personnel=confirmer_personnel)
-            appliques.add(element.pk)
+    applique = decision == Decision.ACCEPTE and not situation.satisfaite
+    if applique:
+        appliquer_proposition(auteur, element, profil, confirmer_personnel=confirmer_personnel)
+        if demande.nature == Nature.GRADE:
+            profil.refresh_from_db(fields=["grade"])
+    apres = charger_situations_demandes([demande])[element.pk] if applique else situation
+    bilan = {
+        "avant": situation.avant, "apres": apres.avant,
+        "valeur_au_traitement": situation.actuelle, "valeur_a_la_cloture": apres.actuelle,
+        "reference_au_traitement": situation.reference[:3],
+        "applique": applique, "deja_satisfait": situation.satisfaite,
+        "revision_avant": situation.revision, "revision_apres": apres.revision,
+    }
+    maintenant = timezone.now()
+    mis_a_jour = ElementDemandeProfil.objects.filter(
+        pk=element.pk, decision="", demande__etat=Etat.ATTENTE,
+    ).update(decision=decision, motif=motif, bilan=bilan, traite_le=maintenant, validateur=auteur, reserve_pour=None)
+    if not mis_a_jour:
+        raise ValidationError(DEJA_DECIDE)
+    details = {"applique": applique, "deja_satisfait": situation.satisfaite}
+    if auteur.pk == demande.demandeur_id:
+        details["auto_traitement"] = True
+    journaliser(auteur=auteur, action=f"demande_profil.element.{decision}", objet=demande,
+                details=details, element_demande_id=element.pk)
 
-    # Recharger le grade en mémoire et relire le lot après les opérations.
-    if profil and demande.nature == Nature.GRADE:
-        profil.refresh_from_db(fields=["grade"])
-    apres = charger_situations_demandes([demande]) if appliques else situations
-    for element in elements:
-        situation = situations[element.pk]
-        element.bilan = {
-            "avant": situation.avant, "apres": apres[element.pk].avant,
-            "valeur_au_traitement": situation.actuelle,
-            "valeur_a_la_cloture": apres[element.pk].actuelle,
-            "reference_au_traitement": situation.reference[:3],
-            "applique": element.pk in appliques, "deja_satisfait": situation.satisfaite,
-            "revision_avant": situation.revision, "revision_apres": apres[element.pk].revision,
-        }
-    ElementDemandeProfil.objects.bulk_update(elements, ["decision", "motif", "bilan"])
-    nombre_acceptes = sum(element.decision == Decision.ACCEPTE for element in elements)
-    etat = Etat.REFUSEE if not nombre_acceptes else Etat.ACCEPTEE if nombre_acceptes == len(elements) else Etat.PARTIELLE
-    terminer(demande, etat, auteur=auteur, commentaire=valider_commentaire(commentaire), details={
-        "elements": [{"id": element.pk, "decision": element.decision,
-                      "applique": element.pk in appliques, "deja_satisfait": situations[element.pk].satisfaite}
-                     for element in elements],
-    })
-    return demande
+    decisions = list(ElementDemandeProfil.objects.filter(demande=demande).values_list("decision", flat=True))
+    if all(decisions):
+        terminer(demande, etat_cloture(decisions), auteur=auteur, details={
+            "elements": list(ElementDemandeProfil.objects.filter(demande=demande).values("id", "decision")),
+        })
+    element.refresh_from_db()
+    return demande, element

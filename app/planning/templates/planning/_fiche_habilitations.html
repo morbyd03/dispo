@@ -1,31 +1,37 @@
-<details class="fiche-groupe">
-    <summary>Profils attribués</summary>
-    <ul class="fiche-liste">
-        {% if statut_administrateur %}<li>Administration Dispo</li>{% endif %}
-        {% for attribution in profils_habilitations %}
-        <li>{{ attribution.nom }}{% if attribution.archive %} (archivé){% endif %}</li>
-        {% empty %}{% if not statut_administrateur %}<li>Aucun profil attribué.</li>{% endif %}{% endfor %}
-    </ul>
-</details>
-<details class="fiche-groupe">
-    <summary>Droits effectifs actuels</summary>
+{# Cartes par catégorie (composant commun) : profils attribués, puis une carte par domaine de droits effectifs. #}
+<div class="cartes-categories"><div class="cartes-categories-grille">
+    <section class="carte-categorie" aria-label="Profils attribués">
+        <h3 class="carte-categorie-titre">Profils attribués</h3>
+        <ul class="carte-categorie-lignes">
+            {% if statut_administrateur %}<li class="ligne-carte"><span class="ligne-carte-intitule">Administration Dispo</span></li>{% endif %}
+            {% for attribution in profils_habilitations %}
+            <li class="ligne-carte"><span class="ligne-carte-intitule">{{ attribution.nom }}</span>{% if attribution.archive %}<span class="ligne-carte-details">Archivé</span>{% endif %}</li>
+            {% empty %}{% if not statut_administrateur %}<li class="ligne-carte carte-categorie-vide">Aucun profil attribué.</li>{% endif %}{% endfor %}
+        </ul>
+    </section>
+</div></div>
+<h3>Droits effectifs actuels</h3>
+{% if habilitations %}
+<div class="cartes-categories"><div class="cartes-categories-grille cartes-categories-larges">
 {% for domaine, droits in habilitations.items %}
-    <details class="fiche-groupe">
-        <summary>{{ domaine }}</summary>
-        <dl class="fiche-droits">
+    <section class="carte-categorie" aria-label="{{ domaine }}">
+        <h4 class="carte-categorie-titre">{{ domaine }}</h4>
+        <dl class="carte-categorie-lignes fiche-droits">
             {% for droit in droits %}
-            <div>
-                <dt>{{ droit.libelle }}</dt>
-                {% if droit.individuelle %}<dd>Attribution individuelle{% if not droit.origines %} sans effet (prérequis manquant){% endif %}</dd>{% endif %}
-                {% if droit.origines %}<dd>Effective · {{ droit.origines|join:", " }}</dd>{% endif %}
+            <div class="ligne-carte">
+                <dt class="ligne-carte-intitule">{{ droit.libelle }}</dt>
+                {# États des matrices d'habilitations ; les origines restent affichées sous le libellé. #}
+                <dd class="ligne-carte-details">{% if droit.origines %}{% include "planning/composants/etat_cellule_matrice.html" with code="present" libelle="Effective" symbole="✓" only %}{% else %}{% include "planning/composants/etat_cellule_matrice.html" with code="absent" libelle="Sans effet" symbole="–" only %}{% endif %}</dd>
+                <dd class="ligne-carte-complement provenance-habilitations">{% if droit.origines %}{{ droit.origines|join:", " }}{% if droit.individuelle %} · attribution individuelle{% endif %}{% else %}Attribution individuelle sans effet (prérequis manquant){% endif %}</dd>
             </div>
             {% endfor %}
         </dl>
-    </details>
-{% empty %}
-    {% if not statut_administrateur %}<p>Aucune habilitation supplémentaire.</p>{% endif %}
+    </section>
 {% endfor %}
-</details>
+</div></div>
+{% elif not statut_administrateur %}
+<p>Aucune habilitation supplémentaire.</p>
+{% endif %}
 {% with formulaire=form_droits %}
     <h3>Modifier les profils et les habilitations individuelles</h3>
     <form action="{{ edition_habilitations }}" method="post" class="fiche-edition habilitations-fiche" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
@@ -34,24 +40,28 @@
         {{ formulaire.non_field_errors }}
         <label class="fiche-case">{{ formulaire.administrateur_dispo }} {{ formulaire.administrateur_dispo.label }}</label>
         {{ formulaire.administrateur_dispo.errors }}
-        <details class="fiche-groupe"{% if formulaire.profils.errors %} open{% endif %}>
-            <summary>Profils d’habilitations</summary>
+        <div class="cartes-categories"><div class="cartes-categories-grille">
+        <details class="carte-categorie" open>
+            <summary class="carte-categorie-titre">Profils d’habilitations</summary>
             {{ formulaire.profils.errors }}
-            {% for choix in formulaire.profils %}<label class="fiche-case" for="{{ choix.id_for_label }}">{{ choix.tag }} {{ choix.choice_label }}</label>{% empty %}<p>Aucun profil disponible.</p>{% endfor %}
+            {% for choix in formulaire.profils %}<label class="ligne-carte fiche-case" for="{{ choix.id_for_label }}"><span class="ligne-carte-intitule">{{ choix.tag }} {{ choix.choice_label }}</span></label>{% empty %}<p class="carte-categorie-vide">Aucun profil disponible.</p>{% endfor %}
         </details>
+        </div></div>
         <h4>Habilitations individuelles</h4>
         {{ formulaire.delegations.errors }}
+        <div class="cartes-categories"><div class="cartes-categories-grille">
         {% for domaine, widgets in formulaire.groupes_delegations %}
-        <details class="fiche-groupe">
-            <summary>{{ domaine }}</summary>
+        <details class="carte-categorie">
+            <summary class="carte-categorie-titre">{{ domaine }}</summary>
             <div class="choix-habilitations">
-                {% for widget, sources in widgets %}<div>
-                    <label class="fiche-case" for="{{ widget.id_for_label }}">{{ widget.tag }} {{ widget.choice_label }}</label>
-                    {% if sources %}<span class="provenance-habilitations">Hérité · {{ sources|join:", " }}</span>{% endif %}
+                {% for widget, sources in widgets %}<div class="ligne-carte">
+                    <label class="ligne-carte-intitule fiche-case" for="{{ widget.id_for_label }}">{{ widget.tag }} {{ widget.choice_label }}</label>
+                    {% if sources %}<span class="ligne-carte-details provenance-habilitations">Hérité · {{ sources|join:", " }}</span>{% endif %}
                 </div>{% endfor %}
             </div>
         </details>
         {% endfor %}
+        </div></div>
         {{ projection|json_script:"projection-habilitations" }}
         <details class="fiche-groupe" data-projection hidden><summary>Droits effectifs projetés</summary>
         <p>Après confirmation des choix ci-dessus</p><ul class="liste-habilitations-compacte" aria-live="polite"></ul></details>

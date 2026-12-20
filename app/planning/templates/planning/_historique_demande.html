@@ -1,0 +1,19 @@
+{# Historique : une ligne par élément décidé, rattachée à la demande d'origine. #}
+{% for element in demande.elements_presentes %}
+    <li class="ligne-carte" id="{% if forloop.first %}demande-{{ demande.pk }}{% else %}element-{{ element.pk }}{% endif %}">
+        <span class="ligne-carte-intitule">{{ element.libelle_reference }} · {{ element.get_operation_display }}
+            <small>{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · {{ demande.get_nature_display }} · demande du {{ demande.cree_le|date:"d/m/Y" }}</small></span>
+        {% if element.decision %}{% include "planning/_decision_element_demande.html" %}
+        {% else %}<span class="ligne-carte-details">{% include "planning/_etat_demande.html" %}</span>{% endif %}
+        {% if element.justification %}<p class="ligne-carte-complement demande-justification"><span>Justification de l’agent</span> {{ element.justification|linebreaksbr }}</p>{% endif %}
+        {% include "planning/_motif_element_demande.html" %}
+        {% if forloop.first %}{% include "planning/_commentaires_historiques.html" %}{% endif %}
+    </li>
+{% empty %}
+    <li class="ligne-carte" id="demande-{{ demande.pk }}">
+        <span class="ligne-carte-intitule">{{ demande.get_nature_display }}
+            <small>{{ demande.demandeur.get_full_name|default:demande.demandeur.username }} · demande du {{ demande.cree_le|date:"d/m/Y" }}</small></span>
+        <span class="ligne-carte-details">{% include "planning/_etat_demande.html" %}</span>
+        <div class="ligne-carte-complement">{% include "planning/_valeurs_demande.html" %}</div>
+    </li>
+{% endfor %}

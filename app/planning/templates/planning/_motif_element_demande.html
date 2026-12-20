@@ -1,0 +1,2 @@
+{# Motif de la décision (refus ou classement sans suite), après la situation et la justification de l'agent. #}
+{% if element.motif %}<p class="ligne-carte-complement demande-justification"><span>{% if element.decision == "classe" %}Motif du classement{% else %}Motif du refus{% endif %}</span> {{ element.motif|linebreaksbr }}</p>{% endif %}

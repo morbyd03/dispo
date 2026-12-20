@@ -1,0 +1,6 @@
+{# Décision enregistrée d'un élément : état, date et gestionnaire. Le motif suit la situation et la justification. #}
+<span class="ligne-carte-details">
+    <span class="etat-element-demande etat-element-{{ element.decision }}">{{ element.get_decision_display }}</span>
+    {% if element.traite_le %}{{ element.traite_le|date:"d/m/Y à H:i" }}{% elif demande.traite_le %}{{ demande.traite_le|date:"d/m/Y à H:i" }}{% endif %}
+    {% with validateur=element.validateur|default:demande.validateur %}{% if validateur %} · {{ validateur.get_full_name|default:validateur.username }}{% endif %}{% endwith %}
+</span>

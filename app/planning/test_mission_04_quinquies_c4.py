@@ -36,43 +36,51 @@ class DemandesC4Tests(TestCase):
     def creer(self, **kwargs):
         return creer_demande(auteur_id=self.agent.pk, nature="grade", operation="modifier", valeur=self.grade.pk, **kwargs)
 
-    def preparer(self, demande, choix, *, motif="", commentaire="", personnelle=False):
-        url = reverse("traiter_demande_profil", args=[demande.pk])
-        preuve = self.client.get(url, secure=True).context["demandes"][0].preuve
+    @staticmethod
+    def ligne(reponse):
+        return reponse.context["cartes_agents"][0]["dossiers"][0].elements_presentes[0]
+
+    def preparer(self, demande, choix):
+        """Préparation depuis la liste (C6.6-O02) : la réponse reste la liste."""
         element = demande.elements.get()
-        return self.client.post(url, {
-            "action": "preparer", "preuve": preuve, f"decision_{element.pk}": choix,
-            f"motif_{element.pk}": motif, "commentaire": commentaire,
-            "confirmer_personnel": "on" if personnelle else "",
+        preuve = self.ligne(self.client.get(reverse("demandes_a_traiter"), secure=True)).preuve
+        return self.client.post(reverse("demandes_a_traiter"), {
+            "action": "preparer", "demande": demande.pk, "element": element.pk, "decision": choix, "preuve": preuve,
         }, secure=True)
 
-    def confirmer(self, demande, apercu, **options):
-        return self.client.post(reverse("traiter_demande_profil", args=[demande.pk]), {
-            "action": "confirmer", "confirmation": "oui", "preuve": apercu.context["preuve"],
+    def confirmer(self, demande, apercu, *, motif="", personnelle=False, **options):
+        return self.client.post(reverse("demandes_a_traiter"), {
+            "action": "confirmer", "demande": demande.pk, "element": demande.elements.get().pk,
+            "confirmation": "oui", "preuve": self.ligne(apercu).confirmation["preuve"], "motif": motif,
+            **({"confirmer_personnel": "on"} if personnelle else {}),
         }, secure=True, **options)
 
     def test_decision_dans_la_liste_erreur_reprise_et_compteur(self):
         demande = self.creer(commentaire="Rectification fictive")
+        element = demande.elements.get()
         self.client.force_login(self.responsable)
         liste = reverse("demandes_a_traiter")
-        decision = reverse("traiter_demande_profil", args=[demande.pk])
         page = self.client.get(liste, secure=True)
-        self.assertContains(page, f'action="{decision}#demande-{demande.pk}"')
+        self.assertContains(page, f'action="{liste}#element-{element.pk}"')
         self.assertContains(page, "Des demandes sont en attente de traitement")
-        refus = self.preparer(demande, "refuse", motif=" ")
-        self.assertContains(refus, "Indiquez le motif du refus")
-        apercu = self.preparer(demande, "accepte", commentaire="Saisie à conserver")
+        refus = self.preparer(demande, "refuse")
+        self.assertTemplateUsed(refus, "planning/demandes_a_traiter.html")
+        self.assertIsNone(refus.context["demande_selectionnee"])
+        self.assertContains(self.confirmer(demande, refus, motif=" "), "Indiquez le motif du refus", status_code=409)
+        apercu = self.preparer(demande, "refuse")
         with patch("planning.services.demandes_profil.journaliser", side_effect=OperationalError):
-            erreur = self.confirmer(demande, apercu)
+            erreur = self.confirmer(demande, apercu, motif="Saisie à conserver")
         self.assertContains(erreur, "Saisie à conserver", status_code=409)
         demande.refresh_from_db()
         self.agent.refresh_from_db()
         self.assertEqual(demande.etat, DemandeProfil.Etat.ATTENTE)
         self.assertEqual(self.agent.last_name, "Fictive")
-        succes = self.confirmer(demande, self.preparer(demande, "refuse", motif="Motif fictif"), follow=True)
+        succes = self.confirmer(demande, self.preparer(demande, "refuse"), motif="Motif fictif")
+        self.assertRedirects(succes, f"{liste}#en-attente", fetch_redirect_response=False)
+        succes = self.client.get(liste, secure=True)
         self.assertContains(succes, "Motif fictif")
         self.assertNotContains(succes, "Des demandes sont en attente de traitement")
-        self.assertEqual(self.confirmer(demande, apercu).status_code, 409)
+        self.assertEqual(self.confirmer(demande, apercu, motif="Rejeu").status_code, 409)
 
     def test_fragment_demande_filtre_et_reste_prive(self):
         demande = self.creer(commentaire="Saisie fictive autorisée")
@@ -101,7 +109,7 @@ class DemandesC4Tests(TestCase):
         self.assertContains(fragment, "Grade proposé")
         self.assertContains(fragment, 'name="csrfmiddlewaretoken"')
         self.assertNotContains(fragment, "<form ")
-        incomplet = self.client.post(url, {"commentaire": "À conserver"}, secure=True,
+        incomplet = self.client.post(url, {"justification": "À conserver"}, secure=True,
                                       HTTP_X_DISPO_FORMULAIRE_DEMANDE="1")
         self.assertTemplateUsed(incomplet, "planning/fiche_agent.html")
         self.assertContains(incomplet, "À conserver")
@@ -117,8 +125,10 @@ class DemandesC4Tests(TestCase):
                              ("annulee", 'etat-demande-annulee">Annulée')):
             with self.subTest(etat=etat):
                 DemandeProfil.objects.filter(pk=demande.pk).update(etat=etat)
+                # C6-O06 : l'historique du gestionnaire présente la décision de chaque élément.
                 self.client.force_login(self.responsable)
-                self.assertContains(self.client.get(reverse("demandes_a_traiter"), secure=True), attendu)
+                self.assertContains(self.client.get(reverse("demandes_a_traiter"), secure=True),
+                                    'etat-element-accepte">Accepté')
                 self.client.force_login(self.agent)
                 self.assertContains(self.client.get(reverse("mon_profil"), secure=True), attendu)
 
@@ -130,14 +140,15 @@ class DemandesC4Tests(TestCase):
         self.permettre(self.agent, cat.CONSULTER, cat.MODIFIER)
         self.assertEqual(self.client.get(liste, secure=True).status_code, 403)
         self.permettre(self.agent, cat.DEMANDE_GRADE)
-        self.assertContains(self.client.get(liste, secure=True), "Je confirme la décision sur ma propre demande")
-        self.assertContains(self.preparer(demande, "accepte"),
-                            "La décision n’a pas été enregistrée.")
+        self.assertEqual(self.client.get(liste, secure=True).status_code, 200)
+        apercu = self.preparer(demande, "accepte")
+        self.assertContains(apercu, "Je confirme la décision sur ma propre demande")
+        self.assertContains(self.confirmer(demande, apercu), "La décision n’a pas été enregistrée.", status_code=409)
         client_csrf = Client(enforce_csrf_checks=True)
         client_csrf.force_login(self.agent)
         self.assertEqual(client_csrf.post(decision, {"decision": "acceptee", "confirmer_personnel": "on"},
                                           secure=True).status_code, 403)
-        self.assertEqual(self.confirmer(demande, self.preparer(demande, "accepte", personnelle=True)).status_code, 302)
+        self.assertEqual(self.confirmer(demande, self.preparer(demande, "accepte"), personnelle=True).status_code, 302)
         self.assertTrue(JournalAction.objects.get(action="demande_profil.acceptee").details["auto_traitement"])
 
     def test_trois_formulaires_integres(self):
@@ -160,7 +171,8 @@ class DemandesC4Tests(TestCase):
                               ["grade", "fonction", "qualification"])
         self.client.force_login(self.technique)
         liste = self.client.get(reverse("demandes_a_traiter"), secure=True)
-        self.assertEqual(len(liste.context["demandes"]), 3)
+        self.assertEqual(sum(len(carte["dossiers"]) for carte in liste.context["cartes_agents"]), 3)
+        self.assertEqual(len(liste.context["cartes_agents"]), 1)
         self.assertContains(liste, "Radio fictive")
         self.assertContains(liste, "Fonction fictive")
 

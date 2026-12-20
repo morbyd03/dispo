@@ -5,11 +5,11 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, OperationalError, transaction
-from django.db.models import Count, Exists, OuterRef, Q, Value
+from django.db.models import Count, Exists, Min, OuterRef, Q, Value
 from django.db.models.functions import Concat
 from django.utils import formats
 from django.utils.dateparse import parse_date
-from django.http import Http404, QueryDict
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -20,14 +20,14 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .filtres_agents import CleAlphabetique
-from .formulaires_profil import ChangementEmailForm, DecisionProfilForm, DemandeProfilForm, VerificationEmailForm
+from .formulaires_profil import ChangementEmailForm, DemandeProfilForm, VerificationEmailForm
 from .autorisations import exiger_cible_operationnelle, habilitations_requete
 from .securite_sessions import actualiser_utilisateur_session
 from .models import DemandeProfil, ElementDemandeProfil, Grade, SecuriteCompte
 from .services.demandes_profil import (
-    CONFLIT_APERCU, NATURES_ADMINISTRATIVES, Decision, Etat, Nature, annuler_demande, charger_situations_demandes,
-    contexte_decision, creer_demande_groupee, decider_demande, demandes_avec_elements, demandes_visibles,
-    droits_demandes, verifier_decisions,
+    CONFLIT_APERCU, NATURES_ADMINISTRATIVES, Decision, Etat, Nature, annuler_demande,
+    cause_classement, charger_situations_demandes, contexte_element, creer_demande_groupee, decider_element,
+    demandes_avec_elements, demandes_visibles, droits_demandes, verifier_decision_element,
 )
 from .services.qualifications_collectives import DUREE_PREVISUALISATION
 from .services.profil import charger_profil_personnel
@@ -48,9 +48,10 @@ def libelle_valeur(demande, valeur, grades):
         grade = grades.get(valeur)
         return str(grade) if grade else "Grade supprimé"
     if demande.nature == Nature.QUALIFICATION:
-        debut, fin = (formats.date_format(parse_date(date), "d/m/Y") if date else "non renseignée"
-                      for date in valeur)
-        return f"Validation : {debut} · Expiration : {fin}"
+        # Format compact des cartes par catégorie (C6.6) : seules les dates renseignées sont citées.
+        dates = [f"{libelle} {formats.date_format(parse_date(date), 'd/m/Y')}"
+                 for libelle, date in zip(("Début", "Fin"), valeur) if date]
+        return " · ".join(dates) or "Attribuée, sans date"
     return valeur
 
 
@@ -142,8 +143,7 @@ def demander_modification(request, nature):
     formulaire = DemandeProfilForm(donnees, nature=nature, profil=profil, filtrage=filtrage)
     if not filtrage and formulaire.is_valid():
         try:
-            creer_demande_groupee(auteur_id=auteur.pk, nature=nature, propositions=formulaire.cleaned_data["propositions"],
-                                  commentaire=formulaire.cleaned_data["commentaire"])
+            creer_demande_groupee(auteur_id=auteur.pk, nature=nature, propositions=formulaire.cleaned_data["propositions"])
         except ValidationError as erreur:
             formulaire.add_error(None, erreur)
         except (OperationalError, IntegrityError):
@@ -304,30 +304,43 @@ def lire_preuve(request, demande, sel):
     return contenu[3:]
 
 
-def formulaire_decision(request, demande, situations, donnees=None):
-    return DecisionProfilForm(
-        donnees, elements=demande.elements.all(), situations=situations,
-        personnel=demande.demandeur_id == request.user.pk, auto_id=f"decision-{demande.pk}-%s",
-    )
+def preparer_cartes(request, demandes, *, confirmation=None):
+    """Prépare chaque élément en attente : commandes disponibles, cause de classement et preuve de préparation.
 
-
-def preparer_cartes(request, demandes, *, formulaire_erreur=None, identifiant=None):
+    confirmation : état de la ligne en cours de confirmation (élément, décision, preuve, motif saisi, erreur).
+    """
     situations = charger_situations_demandes(demandes)
     droits = droits_demandes(request.user, droits=habilitations_requete(request))
+    confirmation = confirmation or {}
     for demande in demandes:
         demande.personnelle = demande.demandeur_id == request.user.pk
-        demande.formulaire = (
-            formulaire_erreur if formulaire_erreur is not None and demande.pk == identifiant
-            else formulaire_decision(request, demande, situations)
-        )
-        demande.decision_ouverte = demande.pk == identifiant
-        revision = contexte_decision(demande, droits, situations)
-        demande.preuve = signing.dumps([*cle_preuve(request, demande), revision], salt=SEL_PREPARATION)
+        for element in demande.elements.all():
+            if element.decision:
+                continue
+            situation = situations[element.pk]
+            element.cause_classement = cause_classement(situation)
+            element.acceptable = not situation.blocage
+            revision = contexte_element(demande, element, droits, situation)
+            element.preuve = signing.dumps([*cle_preuve(request, demande), element.pk, revision], salt=SEL_PREPARATION)
+            if confirmation.get("element") == element.pk:
+                element.confirmation = confirmation
     return presenter_demandes(demandes, situations=situations)
 
 
-def afficher_demandes(request, *, formulaire_erreur=None, identifiant=None, erreur="", status=200,
-                      selection=None):
+def regrouper_par_agent(demandes):
+    """C6.6-O02 : une carte par agent ; ses dossiers (natures distinctes) restent distincts dans la carte."""
+    cartes = {}
+    for demande in demandes:
+        cartes.setdefault(demande.demandeur_id, {"agent": demande.demandeur, "dossiers": []})["dossiers"].append(demande)
+    return list(cartes.values())
+
+
+def reponse_partielle(request):
+    """Requête du script de la liste : seule la zone des résultats est renvoyée."""
+    return request.headers.get("X-Dispo-Resultats") == "1"
+
+
+def afficher_demandes(request, *, confirmation=None, erreur="", status=200, selection=None, annonce=""):
     demandes = liste_autorisee(request)
     if selection is not None:
         demandes = demandes.filter(pk=selection)
@@ -354,30 +367,37 @@ def afficher_demandes(request, *, formulaire_erreur=None, identifiant=None, erre
         demandes = demandes.filter(etat=etat)
     attente = demandes.filter(etat=Etat.ATTENTE).order_by("cree_le", "pk")
     historique = demandes.exclude(etat=Etat.ATTENTE)
-    totaux = attente.aggregate(demandes=Count("pk", distinct=True), elements=Count("elements"))
-    pagination_attente = Paginator(attente, 25)
-    pagination_attente.count = totaux["demandes"]
+    # A-4 : le compteur porte sur les éléments restant à traiter.
+    totaux = attente.aggregate(
+        demandes=Count("pk", distinct=True), agents=Count("demandeur", distinct=True),
+        elements=Count("elements", filter=Q(elements__decision="")),
+    )
+    # Pagination par agent : tous les dossiers en attente d'un agent restent sur la même page et dans la même carte.
+    agents = attente.order_by().values("demandeur").annotate(premier=Min("cree_le")).order_by("premier", "demandeur")
+    pagination_attente = Paginator(agents, 25)
+    pagination_attente.count = totaux["agents"]
     page_attente = pagination_attente.get_page(request.GET.get("attente"))
+    dossiers = list(attente.filter(demandeur__in=[ligne["demandeur"] for ligne in page_attente.object_list]))
+    rang = {ligne["demandeur"]: index for index, ligne in enumerate(page_attente.object_list)}
+    dossiers.sort(key=lambda demande: rang[demande.demandeur_id])
     page = Paginator(historique, 25).get_page(request.GET.get("page"))
     query = request.GET.copy()
     query.pop("page", None)
     requete_historique = query.urlencode()
     query = request.GET.copy()
     query.pop("attente", None)
-    fragment = (request.method == "GET" and selection is None
-                and request.headers.get("X-Dispo-Resultats") == "1")
+    fragment = selection is None and reponse_partielle(request)
     reponse = render(
         request, "planning/_resultats_demandes.html" if fragment else "planning/demandes_a_traiter.html", {
         "page": page, "page_attente": page_attente,
-        "nombre_elements_attente": totaux["elements"],
-        "demandes": preparer_cartes(request, list(page_attente.object_list),
-                                    formulaire_erreur=formulaire_erreur, identifiant=identifiant),
+        "nombre_elements_attente": totaux["elements"], "nombre_agents_attente": totaux["agents"],
+        "cartes_agents": regrouper_par_agent(preparer_cartes(request, dossiers, confirmation=confirmation)),
         "historique": presenter_demandes(page.object_list), "filtres": requete_historique,
         "filtres_attente": query.urlencode(), "requete": request.GET.urlencode(),
         "natures": [(code, nom) for code, nom in Nature.choices if code != Nature.EMAIL],
         "etats": [(code, nom) for code, nom in Etat.choices if code != Etat.VERIFICATION],
         "agent_filtre": agent, "nature_filtre": nature, "etat_filtre": etat,
-        "erreur_decision": erreur, "demande_selectionnee": selection,
+        "erreur_decision": erreur, "demande_selectionnee": selection, "annonce_decision": annonce,
     }, status=status)
 
     patch_vary_headers(reponse, ["X-Dispo-Resultats"])
@@ -388,9 +408,17 @@ def afficher_demandes(request, *, formulaire_erreur=None, identifiant=None, erre
 
 @login_required
 @never_cache
-@require_http_methods(["GET"])
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
 def demandes_a_traiter(request):
-    return afficher_demandes(request)
+    """Liste des demandes. C6.6-O02 : les décisions prises depuis la liste y restent, filtres et position compris."""
+    if request.method == "GET":
+        return afficher_demandes(request)
+    identifiant = request.POST.get("demande", "")
+    if not (identifiant.isascii() and identifiant.isdecimal()):
+        return afficher_demandes(request, erreur="Demande introuvable.", status=409)
+    demande = get_object_or_404(liste_autorisee(request), pk=int(identifiant))
+    return decider_sur_ligne(request, demande, depuis_liste=True)
 
 
 @login_required
@@ -398,85 +426,95 @@ def demandes_a_traiter(request):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def traiter_demande(request, identifiant):
+    """Page de détail d'une demande, conservée pour les accès directs."""
     demande = get_object_or_404(liste_autorisee(request), pk=identifiant)
-    retour = reverse("demandes_a_traiter")
+    if request.method == "GET":
+        return afficher_demandes(request, selection=identifiant)
+    return decider_sur_ligne(request, demande, depuis_liste=False)
+
+
+def decider_sur_ligne(request, demande, *, depuis_liste):
+    """Décision sur un élément (C6-O06) : préparation, puis confirmation explicite sur la ligne.
+
+    Depuis la liste, chaque réponse réaffiche la liste filtrée ; depuis la page de détail, la page de détail.
+    """
+    selection = None if depuis_liste else demande.pk
     requete = request.GET.urlencode()
+    retour = reverse("demandes_a_traiter") if depuis_liste else reverse("traiter_demande_profil", args=[demande.pk])
     if requete:
         retour += "?" + requete
-    if request.method == "GET":
-        return afficher_demandes(request, identifiant=identifiant, selection=identifiant)
     if demande.etat != Etat.ATTENTE:
-        return afficher_demandes(request, erreur="Cette demande a déjà été traitée.", status=409)
+        return afficher_demandes(request, erreur="Cette demande a déjà été traitée.", status=409, selection=selection)
 
-    situations = charger_situations_demandes([demande])
-    droits = droits_demandes(request.user, droits=habilitations_requete(request))
-    revision = contexte_decision(demande, droits, situations)
+    element_id = request.POST.get("element", "")
+    element = next((e for e in demande.elements.all() if element_id.isascii() and element_id.isdecimal()
+                    and e.pk == int(element_id)), None)
+    if element is None:
+        return afficher_demandes(request, erreur="Élément introuvable dans cette demande.", status=409,
+                                 selection=selection)
     action = request.POST.get("action")
-    formulaire = formulaire_decision(request, demande, situations, request.POST)
-    status = 200
+    decision = request.POST.get("decision", "")
+    motif = request.POST.get("motif", "")
+    confirmation = {"element": element.pk, "decision": decision, "motif": motif}
     try:
-        if action in {"confirmer", "corriger"}:
-            ancienne_revision, lignes, commentaire, personnelle, generation = lire_preuve(
-                request, demande, SEL_CONFIRMATION,
-            )
-            decisions = {identifiant: (decision, motif) for identifiant, decision, motif in lignes}
-            saisie = QueryDict(mutable=True)
-            saisie["commentaire"] = commentaire
-            if personnelle:
-                saisie["confirmer_personnel"] = "on"
-            for identifiant_element, (decision, motif) in decisions.items():
-                saisie[f"decision_{identifiant_element}"] = decision
-                saisie[f"motif_{identifiant_element}"] = motif
-            formulaire = formulaire_decision(request, demande, situations, saisie)
-            if action == "confirmer":
-                if request.POST.get("confirmation") != "oui":
-                    raise ValidationError("Confirmez explicitement la décision.")
-                with transaction.atomic():
-                    if not actualiser_utilisateur_session(request):
-                        return redirect("login")
-                    lire_preuve(request, demande, SEL_CONFIRMATION)
-                    if not SecuriteCompte.objects.filter(utilisateur=request.user, generation_import=generation).exists():
-                        raise ValidationError(CONFLIT_APERCU)
-                    resultat = decider_demande(
-                        auteur_id=request.user.pk, identifiant=demande.pk, decisions=decisions,
-                        revision=ancienne_revision, commentaire=commentaire, confirmer_personnel=personnelle,
-                    )
-                messages.success(request, f"Décision enregistrée. {resultat.get_etat_display()}.")
-                return redirect(retour)
-        elif action == "preparer":
-            ancienne_revision, = lire_preuve(request, demande, SEL_PREPARATION)
-            if ancienne_revision != revision:
+        if element.decision:
+            raise ValidationError("Cet élément a déjà été traité.")
+        situation = charger_situations_demandes([demande])[element.pk]
+        droits = droits_demandes(request.user, droits=habilitations_requete(request))
+        revision = contexte_element(demande, element, droits, situation)
+        if action == "preparer":
+            if decision not in Decision.values:
+                raise ValidationError("Choisissez une décision explicite.")
+            element_preuve, ancienne_revision = lire_preuve(request, demande, SEL_PREPARATION)
+            if element_preuve != element.pk or ancienne_revision != revision:
                 raise ValidationError(CONFLIT_APERCU)
-            if formulaire.is_valid():
-                donnees = formulaire.cleaned_data
-                verifier_decisions(
-                    demande, situations, decisions=donnees["decisions"], commentaire=donnees["commentaire"],
-                    confirmer_personnel=donnees["confirmer_personnel"], auteur=request.user,
+            # Contrôles anticipés, sans le motif qui se saisit à l'étape suivante.
+            if decision == Decision.ACCEPTE and situation.blocage:
+                raise ValidationError(f"Acceptation impossible. {situation.blocage}")
+            if decision == Decision.CLASSE and not cause_classement(situation):
+                raise ValidationError("Le classement sans suite est réservé aux demandes devenues sans objet "
+                                      "ou dont la situation a changé depuis le dépôt.")
+            securite, _ = SecuriteCompte.objects.get_or_create(utilisateur=request.user)
+            confirmation.update({
+                "preuve": signing.dumps([*cle_preuve(request, demande), element.pk, revision, decision,
+                                         str(securite.generation_import)], salt=SEL_CONFIRMATION),
+                "motif": cause_classement(situation) if decision == Decision.CLASSE else "",
+            })
+            return afficher_demandes(request, confirmation=confirmation, selection=selection)
+        if action == "confirmer":
+            element_preuve, ancienne_revision, decision, generation = lire_preuve(request, demande, SEL_CONFIRMATION)
+            confirmation.update({"decision": decision, "preuve": request.POST["preuve"]})
+            if element_preuve != element.pk or ancienne_revision != revision:
+                raise ValidationError(CONFLIT_APERCU)
+            if request.POST.get("confirmation") != "oui":
+                raise ValidationError("Confirmez explicitement la décision.")
+            personnelle = request.POST.get("confirmer_personnel") == "on"
+            verifier_decision_element(demande, situation, decision, motif, personnelle, request.user)
+            with transaction.atomic():
+                if not actualiser_utilisateur_session(request):
+                    return redirect("login")
+                if not SecuriteCompte.objects.filter(utilisateur=request.user, generation_import=generation).exists():
+                    raise ValidationError(CONFLIT_APERCU)
+                demande, element = decider_element(
+                    auteur_id=request.user.pk, identifiant=demande.pk, element_id=element.pk, decision=decision,
+                    revision=ancienne_revision, motif=motif, confirmer_personnel=personnelle,
                 )
-                lignes = [(pk, decision, motif) for pk, (decision, motif) in donnees["decisions"].items()]
-                securite, _ = SecuriteCompte.objects.get_or_create(utilisateur=request.user)
-                preuve = signing.dumps(
-                    [*cle_preuve(request, demande), revision, lignes, donnees["commentaire"],
-                     donnees["confirmer_personnel"], str(securite.generation_import)],
-                    salt=SEL_CONFIRMATION, compress=True,
-                )
-                presenter_demandes([demande], situations=situations)
-                for element in demande.elements_presentes:
-                    decision, element.motif_prepare = donnees["decisions"][element.pk]
-                    element.decision_preparee = Decision(decision)
-                return render(request, "planning/confirmation_demande.html", {
-                    "demande": demande, "preuve": preuve, "commentaire": donnees["commentaire"],
-                    "requete": requete, "retour": retour,
-                })
-        else:
-            raise ValidationError("Préparez un aperçu avant de confirmer la décision.")
+            annonce = f"{element.libelle_reference} · {element.get_decision_display()}."
+            if depuis_liste and reponse_partielle(request):
+                # Zone des résultats actualisée sur place (compteurs, cartes, historique) ; pas de redirection.
+                return afficher_demandes(request, annonce=annonce)
+            messages.success(request, annonce)
+            if depuis_liste:
+                encore = demande.etat == Etat.ATTENTE or liste_autorisee(request).filter(
+                    etat=Etat.ATTENTE, demandeur_id=demande.demandeur_id).exists()
+                retour += f"#agent-{demande.demandeur_id}" if encore else "#en-attente"
+            return redirect(retour)
+        raise ValidationError("Préparez la décision avant de la confirmer.")
     except ValidationError as erreur:
-        formulaire.add_error(None, erreur)
-        status = 409
+        confirmation["erreur"] = " ".join(erreur.messages)
     except (OperationalError, IntegrityError):
-        formulaire.add_error(None, CONFLIT)
-        status = 409
-
-    return afficher_demandes(request, formulaire_erreur=formulaire, identifiant=identifiant,
-                             erreur="La décision n’a pas été enregistrée." if action != "corriger" else "",
-                             status=status, selection=identifiant)
+        confirmation["erreur"] = CONFLIT
+    if not confirmation.get("preuve") or CONFLIT_APERCU in confirmation["erreur"]:
+        confirmation = {"element": element.pk, "erreur": confirmation["erreur"]}
+    return afficher_demandes(request, confirmation=confirmation, erreur="La décision n’a pas été enregistrée.",
+                             status=409, selection=selection)

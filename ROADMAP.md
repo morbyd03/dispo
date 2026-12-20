@@ -312,6 +312,19 @@ VER-22 reste ouvert pour C6.7 et le jalon PWA. Le prochain lot prévu
 est C6.6.
 [Rapport C6.5](docs/LIVRAISON_MISSION_05_C6_5.md)
 
+**C6.6 est validé en recette et consolidé techniquement.** Contenu :
+- aperçus D sous G2 ;
+- cartes par catégorie communes, dans Mon profil et les fiches agents ;
+- C6-O06, traitement par élément avec classement sans suite (migration
+  `0040`) ;
+- corrections C6.6-O01 à O03 issues de la recette humaine, validées en
+  contre-recette.
+
+Les vérifications restantes, VER-21 (appareils réels, zoom à 200 %,
+lecteurs d'écran), VER-17, VER-20 et VER-22, relèvent de C6.7. Le
+prochain lot prévu est C6.7.
+[Rapport C6.6](docs/LIVRAISON_MISSION_05_C6_6.md)
+
 | Sous-lot | Objet |
 |---|---|
 | C6.1 | Cadrage et consolidation |
@@ -322,7 +335,7 @@ est C6.6.
 | C6.4b | Commandes des calendriers PC (G6, G8) et contrôle D3, validés |
 | C6.4c | Calendriers mobiles, commandes, navigation et préférences (G7, G8, G16, G17, C6-O03, C6-O04), validés |
 | C6.5 | Identité visuelle (G13 b, G14 b, D1 à D4), validée |
-| C6.6 | Corrections résiduelles et ergonomie tactile ; aperçus D et convention commune des hachures (reportés de C6.4c) ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06) |
+| C6.6 | Corrections résiduelles et ergonomie tactile ; aperçus D et convention commune des hachures (reportés de C6.4c) ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06), validés |
 | C6.7 | Consolidation et recette |
 
 **Identité visuelle.** Réalisée en C6.5 : emblème, gamme des petites
@@ -385,6 +398,25 @@ présentation est partagée : traitements métier, demandes et contrôles
 d’habilitation restent distincts. Obligatoire avant la clôture de C6,
 vérifié en C6.7.
 [Travail restant](docs/LIVRAISON_MISSION_05_C6_3B.md#étude--cartes-par-catégorie-dans-la-fiche-agent-et-mon-profil)
+
+**Règle transversale des confirmations (arbitrage C6.6).** Pour toutes
+les fonctionnalités actuelles et futures :
+- confirmation intégrée dans la carte ou la ligne concernée ;
+- modale pour les confirmations complexes, les prévisualisations et les
+  opérations par lot ;
+- aucun changement de page pour confirmer ou prévisualiser ;
+- composants mutualisés et interactions harmonisées ;
+- contrôles métier et de sécurité maintenus côté serveur.
+
+Un futur lot ergonomique passera en revue les parcours existants et les
+harmonisera ; C6.6 ne l'applique qu'aux demandes administratives.
+[Conventions](docs/design/mission-04-sexies-b/CONVENTIONS.md#confirmations-et-prévisualisations--règle-transversale-c66)
+
+**Mes demandes et dépôt côté agent (reporté).** La refonte ergonomique
+générale de la rubrique Mes demandes et du formulaire de dépôt est
+reportée à un lot ultérieur, décidé par le responsable. C6.6 n'y apporte
+que les adaptations nécessaires à C6-O06 (justification par élément,
+décision et motif par élément).
 
 **Demandes administratives individuelles (C6-O06).** Affecté à C6.6,
 obligatoire avant la clôture de C6 et vérifié en C6.7. Simplifier et

@@ -1,9 +1,17 @@
 {% if fonctions %}
-<ul class="fiche-fonctions">
-    {% for fonction in fonctions %}
-        <li>{{ fonction.nom }}{% if not fonction.active %} (archivée){% endif %}</li>
-    {% endfor %}
-</ul>
+<div class="cartes-categories"><div class="cartes-categories-grille cartes-categories-etroites">
+    <section class="carte-categorie" aria-label="Fonctions attribuées">
+        <h3 class="carte-categorie-titre">Fonctions attribuées</h3>
+        <ul class="carte-categorie-lignes fiche-fonctions">
+            {% for fonction in fonctions %}
+            <li class="ligne-carte">
+                <span class="ligne-carte-intitule">{{ fonction.nom }}</span>
+                <span class="ligne-carte-details">{% if fonction.active %}{% include "planning/composants/etat_cellule_matrice.html" with code="valide" libelle="Attribuée" only %}{% else %}{% include "planning/composants/etat_cellule_matrice.html" with code="archivee" libelle="Attribuée (archivée)" only %}{% endif %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+</div></div>
 {% else %}<p class="texte-secondaire-agents">Aucune fonction attribuée.</p>{% endif %}
 {% if gerer_fonctions %}
     {% if rubrique == "fonctions" and apercu %}
@@ -13,18 +21,19 @@
         <form method="post" class="fiche-edition" data-modifications="{{ formulaire.is_bound|yesno:'en-cours,' }}">
             {% csrf_token %}
             {{ formulaire.non_field_errors }}
-            <div class="fiche-grille">
+            <div class="cartes-categories"><div class="cartes-categories-grille cartes-categories-etroites">
                 {% for champ in formulaire %}
-                <fieldset class="fiche-groupe">
-                    <legend>{{ champ.label }}</legend>
+                <fieldset class="carte-categorie">
+                    <legend class="carte-categorie-titre">{{ champ.label }}</legend>
                     {{ champ.errors }}
                     {% if champ.field.queryset %}
-                    <label hidden>Rechercher une fonction <input type="search" data-filtrer-choix="{{ champ.auto_id }}"></label>
-                    {{ champ }}
-                    {% else %}<p>Aucune fonction disponible.</p>{% endif %}
+                    <div id="{{ champ.auto_id }}">
+                        {% for choix in champ %}<label class="ligne-carte fiche-case" for="{{ choix.id_for_label }}"><span class="ligne-carte-intitule">{{ choix.tag }} {{ choix.choice_label }}</span></label>{% endfor %}
+                    </div>
+                    {% else %}<p class="carte-categorie-vide">Aucune fonction disponible.</p>{% endif %}
                 </fieldset>
                 {% endfor %}
-            </div>
+            </div></div>
             <button class="bouton-agents bouton-agents-principal" type="submit">Prévisualiser les modifications</button>
         </form>
     {% endif %}

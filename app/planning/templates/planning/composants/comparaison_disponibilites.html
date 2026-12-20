@@ -7,7 +7,7 @@
         {% for titre, frise in jour.frises %}
         <div class="apercu-frise">
             <h3>{{ titre }}</h3>
-            <div class="frise-piste frise-vide{% if frise.axe_indisponible %} frise-saut{% endif %}" aria-label="{{ titre }} · {{ jour.date|date:'l j F Y' }}">
+            <div class="frise-piste{% if frise.axe_indisponible %} frise-saut{% else %} frise-vide{% endif %}" aria-label="{{ titre }} · {{ jour.date|date:'l j F Y' }}">
                 {% if frise.zone %}
                 <span class="frise-zone frise-{{ frise.zone.type }}" style="--gauche:{{ frise.zone.gauche }};--largeur:{{ frise.zone.largeur }}"
                       role="img" aria-label="{{ frise.zone.libelle }}" title="{{ frise.zone.libelle }}"></span>

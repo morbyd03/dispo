@@ -95,6 +95,53 @@ règle de conception : il n’engage aucun développement de bibliothèque
 [Galerie C6](design/mission-05-c6/README.md) ·
 [Conventions ergonomiques](design/mission-04-sexies-b/CONVENTIONS.md)
 
+### Cartes par catégorie (C6.6)
+
+Composant commun de `planning/css/composants.css` (arbitrage A-1, référence
+C6.3b-6-O07) : une carte par catégorie, ses éléments en lignes compactes,
+intitulé complet à gauche, état, dates et commandes à droite.
+
+- **Disposition (C6.6-O01)** : colonnes en flux (`columns`). Leur nombre
+  suit la largeur réellement disponible. Chaque carte se place sous la
+  précédente sans rangée imposée, donc sans espace vide sous les cartes
+  courtes ; une seule colonne sur smartphone. La largeur minimale d'une
+  colonne suit la longueur habituelle des lignes : `--cartes-categories-largeur`
+  (20 rem), `cartes-categories-etroites` (15 rem, fonctions) et
+  `cartes-categories-larges` (26 rem, droits effectifs). Un intitulé trop
+  long fait passer l'état et les dates sous lui au lieu d'être comprimé.
+- **Cartes repliables** : `details` avec un chevron explicite, vers le bas
+  quand la carte est fermée, vers le haut quand elle est ouverte. Les
+  catégories qui contiennent un élément détenu s'ouvrent d'emblée.
+- **États et dates** : ceux des matrices (`composants/etat_cellule_matrice.html`),
+  en lecture comme en édition : icône, libellé et couleur identiques.
+  Une seule date au format des cellules, la fin si elle existe, sinon le
+  début (`_dates_fiche_qualification.html`). Les droits effectifs
+  reprennent les états des matrices d'habilitations (« ✓ Effective »,
+  « – Sans effet »), avec leurs origines sous le libellé.
+- Pas de recherche par carte dans Mon profil ni dans les fiches agents ;
+  les recherches restent dans les matrices collectives.
+- Classes : `cartes-categories` (conteneur), `cartes-categories-grille`,
+  `carte-categorie` (`section`, `details` ou `fieldset`),
+  `carte-categorie-titre` (`h3`, `summary` ou `legend`),
+  `carte-categorie-lignes`, `ligne-carte`, `ligne-carte-intitule`,
+  `ligne-carte-details`, `ligne-carte-complement` (pleine largeur sous la
+  ligne) et `carte-categorie-vide`.
+- Jetons : `--carte-categorie-bordure`, `--carte-categorie-rayon`,
+  `--carte-categorie-titre-marge`, `--ligne-carte-marge`,
+  `--ligne-carte-separateur`, `--cartes-categories-ecart`,
+  `--cartes-categories-largeur`.
+- Consommateurs :
+  - la vue par ligne des cinq matrices, qui reprend les jetons mais garde
+    sa grille, car ses cellules de tableau sont replacées par
+    `disposerFiche` ;
+  - les onglets Fonctions, Qualifications et Habilitations de Mon profil
+    et des fiches agents, en lecture comme en édition ;
+  - les demandes administratives, qui gardent des rangées (`demandes-grille`)
+    pour qu'une confirmation ouverte ne déplace pas les autres cartes.
+- Seule la présentation est commune. Formulaires, jetons de révision et
+  d'empreinte, demandes et contrôles d'habilitation restent propres à
+  chaque écran.
+
 ## Fondations des interfaces
 
 Les gabarits diSPo partagent la feuille `planning/css/theme.css`, le

@@ -200,11 +200,14 @@ class AnnuaireFichesTests(TestCase):
         self.assertTrue(reponse.context["retour_annuaire"].endswith(f"#agent-{self.collegue.pk}"))
         self.assertTrue(self.get(self.fiche, {"retour": "//exemple.test"}).context["retour_annuaire"].startswith(self.annuaire))
 
-    def test_responsabilites_effectives_et_habilitations_reservees(self):
+    def test_actions_deleguees_par_la_navigation_et_habilitations_reservees(self):
+        # C6.6-O03 : plus d'onglet « Mes responsabilités » ; les outils délégués restent dans la navigation.
         self.autoriser("consulter_agents", "attribuer_fonction", "traiter_demande_qualification")
         reponse = self.get(self.profil)
-        self.assertContains(reponse, 'id="responsabilites"')
-        self.assertContains(reponse, "Attribuer une fonction")
+        self.assertNotContains(reponse, 'id="responsabilites"')
+        self.assertNotContains(reponse, "Mes responsabilités")
+        self.assertContains(reponse, f'href="{reverse("fonctions_collectives")}"')
+        self.assertContains(reponse, f'href="{reverse("liste_agents")}"')
         self.assertContains(reponse, 'id="fonctions"')
         self.assertNotContains(reponse, "Traiter les demandes de qualifications")
         self.assertNotContains(reponse, "Administrer les fonctions")

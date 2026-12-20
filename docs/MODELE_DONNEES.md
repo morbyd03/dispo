@@ -247,6 +247,18 @@ aux éléments dans les traces métier relient les effets enregistrés au
 dossier et à sa décision. L’annulation administrative des décisions
 traitées est reportée.
 
+La migration 0040 (C6.6, C6-O06) rend la décision indépendante par
+élément. `ElementDemandeProfil` reçoit une `justification` facultative de
+l’agent, ainsi que `traite_le` et `validateur` pour sa propre décision.
+La décision « classe » (classé sans suite) s’ajoute à « accepte » et
+« refuse » ; elle n’écrit aucune donnée métier. Un dossier reste en
+attente jusqu’à la décision de son dernier élément, puis prend l’état
+acceptée, partiellement acceptée, refusée, classée sans suite ou clôturée
+(refus et classements sans acceptation). Les éléments antérieurs gardent
+ces nouveaux champs vides ; leur date et leur validateur restent ceux du
+dossier. Les commentaires globaux ne sont plus saisis mais restent
+conservés et lisibles.
+
 Les brouillons de fonctions conservent la sélection, l’empreinte,
 l’échéance et l’auteur, avec un identifiant à usage unique. L’attribution
 reste portée par la relation ManyToMany existante. Les deux nouveaux

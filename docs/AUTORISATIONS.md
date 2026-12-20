@@ -27,8 +27,10 @@ gérés comme profils actifs contribuent aux habilitations. Un groupe peut
 Les droits sont l’union des sources actives. Un droit dont un prérequis
 manque reste attribué mais sans effet. Un prérequis peut provenir d’un autre
 profil ou d’une attribution individuelle. Le retrait d’une source conserve
-les droits couverts par les autres sources. **Mes responsabilités** présente
-les opérations effectives par domaine avec des liens vers les outils.
+les droits couverts par les autres sources. Les outils correspondant aux
+droits effectifs sont proposés par la navigation, sur PC comme dans le menu
+mobile ; l’onglet « Mes responsabilités » de Mon profil a été retiré en
+C6.6 (C6.6-O03), sans modification des droits.
 La fiche administrative d’habilitations présente les profils attribués,
 les droits individuels et la provenance des droits effectifs.
 

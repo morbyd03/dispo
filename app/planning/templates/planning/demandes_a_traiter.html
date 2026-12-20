@@ -16,7 +16,6 @@
         {% if not demande_selectionnee %}{% include "planning/composants/menu_secondaire.html" with identifiant="menu-demandes" libelle="Options des demandes" contenu="planning/_menu_demandes.html" classe_menu="dispo-menu-mobile" masque=True %}{% endif %}
     </header>
     {% include "planning/_messages_profil.html" %}
-    {% if erreur_decision %}<p class="profil-message dispo-ton-erreur" role="alert">{{ erreur_decision }}</p>{% endif %}
     {% if demande_selectionnee %}
         <p><a class="bouton-agents" href="{% url 'demandes_a_traiter' %}">Voir toutes les demandes</a></p>
     {% else %}

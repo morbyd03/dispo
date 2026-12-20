@@ -49,8 +49,9 @@ la recherche ou la catégorie et réaffiche le récapitulatif sans
 enregistrer de demande. On peut associer attributions, corrections et retraits
 applicables de la même nature. Chaque qualification garde ses propres
 dates. Une référence archivée déjà attribuée peut faire l’objet d’un
-retrait. Les valeurs au dépôt et souhaitées apparaissent dans le
-dossier. Sur téléphone, dès que plusieurs modifications sont préparées,
+retrait. Chaque ligne, comme le grade, accepte une justification
+facultative destinée au gestionnaire ; il n’y a plus de commentaire global.
+Les valeurs au dépôt et souhaitées apparaissent dans le dossier. Sur téléphone, dès que plusieurs modifications sont préparées,
 une barre fixe garde le compteur et l’envoi à portée du doigt. Les filtres
 de préparation conservent les valeurs des éléments qu’ils masquent.
 
@@ -66,35 +67,51 @@ par un autre canal. Les justificatifs suivent le canal du SDIS.
 
 **Gestion du personnel → Demandes à traiter** affiche les dossiers
 accessibles à la session. La liste en attente est ordonnée du plus ancien
-au plus récent. Les compteurs distinguent les dossiers et les éléments
-pour les filtres affichés. La pastille du menu se rapporte à l’ensemble
-des demandes en attente traitables. Les filtres portent sur l’agent,
+au plus récent. Le compteur indique les éléments restant à traiter et
+le nombre d’agents concernés, pour les filtres affichés. La pastille du
+menu se rapporte à l’ensemble des éléments en attente traitables. Les filtres portent sur l’agent,
 le matricule, les éléments, la nature et l’état. Avec JavaScript, une
 saisie en cours protège la carte du remplacement des résultats.
 
-Choisir **Accepter** ou **Refuser** pour chaque élément. Les boutons
-**Tout accepter** et **Tout refuser** se trouvent dans le groupe
-**Décisions pour le dossier entier**. Chaque choix reste modifiable.
-Un refus exige un motif individuel. **Voir l’aperçu** présente l’ensemble
-des décisions et de leurs conséquences. **Corriger** reprend les choix
-et commentaires. **Confirmer la décision** enregistre l’ensemble dans
-une transaction. Une demande partiellement acceptée est clôturée. Pour
-sa propre demande, le responsable confirme explicitement ce traitement
-et dispose des habilitations requises.
+Chaque agent forme une carte. Ses dossiers en attente, de natures
+différentes, y restent distincts, et chacun présente une ligne par
+élément. Chaque élément se traite séparément : **Accepter**, **Refuser** ou, si la
+demande est devenue sans objet, **Classer sans suite**. La confirmation
+s’ouvre sur la ligne ; **Annuler** la referme sans rien enregistrer.
+Depuis la liste, ces étapes restent dans la liste : filtres, position,
+compteurs, pastille et historique sont actualisés sur place. La page de
+détail d’une demande reste disponible pour les accès directs.
+Un refus exige un motif. Un classement sans suite exige aussi un motif,
+prérempli avec la cause constatée (situation déjà officielle, référence
+archivée, situation modifiée depuis le dépôt) et modifiable. Il n’est
+jamais automatique et ne modifie aucune donnée de l’agent. Chaque
+décision est enregistrée dans sa propre transaction. Un élément déjà
+traité, par exemple depuis un autre onglet, ne peut pas l’être une
+seconde fois. Pour sa propre demande, le responsable confirme
+explicitement ce traitement et dispose des habilitations requises.
 
-Une modification officielle survenue depuis le dépôt apparaît dans la
-comparaison. La demande peut être examinée à partir des valeurs actuelles.
+Le dossier reste en attente jusqu’à la décision de son dernier élément.
+Il devient alors **Acceptée**, **Partiellement acceptée** (au moins une
+acceptation), **Refusée**, **Classée sans suite** ou **Clôturée** (refus
+et classements, sans acceptation). Un classement sans suite ne compte
+ni comme une acceptation ni comme un refus.
+
+Une modification officielle survenue depuis le dépôt apparaît sur la
+ligne, sous la forme « actuelle → demandée », avec la valeur au dépôt.
 Une proposition déjà satisfaite exige aussi une décision explicite et son
-acceptation ne réécrit pas la donnée officielle. Une modification qui
-rend l’aperçu périmé impose un nouvel aperçu. Une interruption réseau
+acceptation ne réécrit pas la donnée officielle. Une modification survenue
+pendant la confirmation impose un nouvel aperçu. Une interruption réseau
 peut empêcher de recevoir le résultat. Rouvrir la demande pour retrouver
 son état avant toute nouvelle tentative. Fermer l’onglet ou perdre la
 connexion peut faire perdre une saisie non enregistrée.
 
-L’historique conserve les décisions individuelles, les motifs et les
-libellés connus. Les écritures et les traces du journal sont liées à la
-décision. Les commentaires et les propositions restent dans les dossiers
-protégés et figurent donc dans les sauvegardes. [Autorisations](AUTORISATIONS.md)
+L’historique conserve, pour chaque élément, la décision, sa date, le
+gestionnaire, le motif, la justification et les libellés connus. L’agent
+retrouve ces informations dans **Mes demandes**. Le journal enregistre
+chaque décision d’élément, rattachée à sa demande ; les écritures métier
+y sont liées. Les commentaires globaux des anciens dossiers restent
+lisibles. Justifications, commentaires et propositions restent dans les
+dossiers protégés et figurent donc dans les sauvegardes. [Autorisations](AUTORISATIONS.md)
 · [Sauvegardes](SAUVEGARDES.md)
 
 ## Modification de l’adresse e-mail

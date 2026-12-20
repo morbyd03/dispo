@@ -426,7 +426,8 @@ a.identite-ligne .nom-ligne { text-decoration: underline; text-decoration-color:
 .entete-fiche-matrice > label:first-child { display: flex; flex: 0 1 28rem; max-inline-size: 100%; flex-wrap: wrap; align-items: center; gap: .15rem var(--espace-2); min-inline-size: 0; font-weight: 600; }
 .entete-fiche-matrice select { flex: 1 1 11rem; inline-size: 0; min-inline-size: 0; }
 /* Vue Par agent / Par profil (C6.3b-6-O07) : une carte par catégorie, ses éléments en lignes compactes.
-   Commune aux cinq matrices. Les cellules restent celles de la grille : lot, sélection et contrôles ne changent pas.
+   Commune aux cinq matrices. Présentation du composant commun « cartes par catégorie » (composants.css) :
+   les cellules de tableau, replacées par disposerFiche, en reprennent les jetons et les seuils de largeur. Les cellules restent celles de la grille : lot, sélection et contrôles ne changent pas.
    matrices_colonnes.js place chaque cellule dans la grille de la ligne (disposerFiche). */
 .matrice-travail[data-presentation="fiche"] {
     .conteneur-matrice { container: fiche / inline-size; }
@@ -438,7 +439,7 @@ a.identite-ligne .nom-ligne { text-decoration: underline; text-decoration-color:
         grid-template-columns: repeat(var(--cartes-fiche), minmax(0, 1fr));
         grid-auto-rows: 1px;
         align-items: start;
-        column-gap: var(--espace-3);
+        column-gap: var(--cartes-categories-ecart);
         row-gap: 0;
         padding: var(--espace-2) var(--espace-3) var(--espace-3);
     }
@@ -462,11 +463,11 @@ a.identite-ligne .nom-ligne { text-decoration: underline; text-decoration-color:
     /* Cadre de carte, sous son titre et ses lignes. */
     .matrice-qualifications tr[data-ligne-fiche] > .cadre-carte-fiche {
         align-self: stretch;
-        border: 1px solid var(--border);
-        border-radius: .75rem;
+        border: var(--carte-categorie-bordure);
+        border-radius: var(--carte-categorie-rayon);
         background: var(--surface);
     }
-    .matrice-qualifications tr[data-ligne-fiche] > .titre-carte-fiche { padding: var(--espace-2) var(--espace-3) .25rem; }
+    .matrice-qualifications tr[data-ligne-fiche] > .titre-carte-fiche { padding: var(--carte-categorie-titre-marge); }
     .matrice-qualifications tr[data-ligne-fiche] > .titre-carte-fiche h3 { margin: 0; font-size: var(--taille-texte); }
     /* Une ligne compacte par élément : intitulé complet, puis état, dates et commandes. */
     .matrice-qualifications tr[data-ligne-fiche] > td.cellule-qualification {
@@ -476,8 +477,8 @@ a.identite-ligne .nom-ligne { text-decoration: underline; text-decoration-color:
         justify-content: space-between;
         gap: .1rem var(--espace-2);
         margin-inline: 1px;
-        padding: .25rem var(--espace-3);
-        border-block-start: 1px solid var(--border);
+        padding: var(--ligne-carte-marge);
+        border-block-start: var(--ligne-carte-separateur);
     }
     .matrice-qualifications tr[data-ligne-fiche] .intitule-fiche { flex: 1 1 8rem; min-inline-size: 0; font-weight: 600; overflow-wrap: break-word; }
     .matrice-qualifications tr[data-ligne-fiche] :is(.contenu-cellule-qualification, .symboles-habilitations) { flex: 0 1 auto; container: none; justify-content: flex-end; min-block-size: 0; }

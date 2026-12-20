@@ -219,3 +219,56 @@ details[open] > summary .demande-cible-commande::after { content: " ▾"; }
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
     .journal-actions [data-menu-actif] > .profil-actions { display: none; }
 }
+
+/* C6-O06 (C6.6) : demandes administratives en cartes par dossier, une ligne par élément (maquette validée). */
+.demandes-administratives .cartes-categories { margin-block-start: 0; }
+/* Les demandes gardent des rangées : une confirmation ouverte ne doit pas déplacer les autres cartes. */
+.demandes-grille { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--cartes-categories-ecart); }
+.demandes-grille > * { margin-block-end: 0; }
+@container cartes-categories (min-width: 58rem) { .demandes-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.demandes-administratives .demande-attente { padding: 0 0 .15rem; border-inline-start: var(--carte-categorie-bordure); }
+.demande-dossier { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--espace-2); }
+/* C6.6-O02 : plusieurs dossiers d'un même agent dans sa carte, chacun introduit par sa nature et sa date. */
+.demande-dossier-entete {
+    margin: 0;
+    padding: .35rem var(--espace-3) .15rem;
+    border-block-start: var(--ligne-carte-separateur);
+    color: var(--text-muted);
+    font-size: var(--taille-secondaire);
+    font-weight: 600;
+}
+.demande-dossier small, .demandes-administratives .ligne-carte-intitule small, .demande-elements .ligne-carte-intitule small {
+    color: var(--text-muted); font-weight: 400; font-size: var(--taille-secondaire);
+}
+.demandes-administratives .ligne-carte-intitule, .demande-elements .ligne-carte-intitule { flex: 1 1 8rem; flex-wrap: wrap; }
+.demandes-administratives .ligne-carte-intitule small { flex-basis: 100%; }
+.demande-ligne { padding-block: var(--espace-2); row-gap: var(--espace-1); scroll-margin-block-start: calc(var(--dispo-hauteur-entete, 4rem) + var(--espace-2)); }
+.demande-operation { padding: .05rem .45rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); }
+.demande-situation, .demande-bilan { margin: 0; color: var(--text-muted); }
+.demande-situation strong { color: var(--text); }
+.demande-depot { display: block; }
+.demande-justification { margin: 0; font-size: var(--taille-secondaire); overflow-wrap: anywhere; }
+.demande-justification > span { display: block; color: var(--text-muted); }
+.demande-alerte { margin: 0; font-size: var(--taille-secondaire); }
+.demande-decision { margin: 0; }
+.demande-commandes > .dispo-bouton { flex: 1 1 8rem; min-block-size: 2.75rem; }
+.demande-confirmation {
+    display: grid;
+    gap: var(--espace-2);
+    padding: var(--espace-2);
+    border-radius: var(--rayon-controle);
+    background: var(--surface-alt);
+}
+.demande-confirmation p { margin: 0; }
+.demande-confirmation label:not(.fiche-case) { font-weight: 600; }
+.demande-confirmation textarea { inline-size: 100%; box-sizing: border-box; min-block-size: 2.75rem; }
+.demande-confirmation .dispo-bouton, .demande-confirmation .fiche-case { min-block-size: 2.75rem; }
+.demandes-historique { margin: var(--espace-2) 0; }
+.etat-element-demande { font-weight: 600; color: var(--text); }
+.etat-element-accepte { color: var(--success); }
+.etat-element-refuse { color: var(--danger); }
+.etat-element-classe { color: var(--text-muted); }
+.etat-demande-classee, .etat-demande-cloturee { color: var(--text-muted); background: var(--surface); }
+.demande-elements { margin-block: var(--espace-2); border: var(--carte-categorie-bordure); border-radius: var(--carte-categorie-rayon); }
+.demande-elements > .ligne-carte:first-child { border-block-start: 0; }
+.demande-justification-champ input { inline-size: 100%; min-block-size: 2.75rem; }

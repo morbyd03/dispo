@@ -43,6 +43,7 @@ def verifier_source(chemin):
 MIGRATIONS_AVEC_IND = (
     "0036_statut_systeme_ind", "0037_longueur_code_statut_disponibilite",
     "0038_affichage_matrices", "0039_preference_calendrier_mobile",
+    "0040_demandes_par_element",
 )
 
 
@@ -52,7 +53,7 @@ def inventaire(db):
     ).fetchone()
     ancienne = migration == ("0035_ecritures_disponibilites",)
     if not ancienne and migration not in {(nom,) for nom in MIGRATIONS_AVEC_IND}:
-        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036, 0037, 0038 ou 0039.")
+        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036, 0037, 0038, 0039 ou 0040.")
     if not ancienne:
         noms = {nom for nom, in db.execute(
             "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?",

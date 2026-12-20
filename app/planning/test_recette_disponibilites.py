@@ -116,15 +116,16 @@ class GenerateurDisponibilitesTests(SimpleTestCase):
                 inventaire(db)
             return str(erreur.exception)
 
-        # 0036 à 0039 franchissent le contrôle de version et vérifient ensuite le statut IND protégé.
+        # 0036 à 0040 franchissent le contrôle de version et vérifient ensuite le statut IND protégé.
         for migration in ("0036_statut_systeme_ind", "0037_longueur_code_statut_disponibilite",
-                          "0038_affichage_matrices", "0039_preference_calendrier_mobile"):
+                          "0038_affichage_matrices", "0039_preference_calendrier_mobile",
+                          "0040_demandes_par_element"):
             with self.subTest(migration=migration):
                 self.assertIn("statut système IND", verifier(migration))
-        for migration in ("0034_journal_index", "0040_inconnue"):
+        for migration in ("0034_journal_index", "0041_inconnue"):
             with self.subTest(migration=migration):
                 self.assertEqual(verifier(migration),
-                                 "La sauvegarde doit être à la migration planning 0035, 0036, 0037, 0038 ou 0039.")
+                                 "La sauvegarde doit être à la migration planning 0035, 0036, 0037, 0038, 0039 ou 0040.")
 
     def test_c0_preserve_la_source_et_invalide_les_anciennes_confirmations(self):
         with TemporaryDirectory() as espace:

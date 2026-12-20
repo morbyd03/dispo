@@ -588,6 +588,9 @@ class DemandeProfil(models.Model):
         ANNULEE = "annulee", "Annulée"
         OBSOLETE = "obsolete", "Obsolète"
         SATISFAITE = "satisfaite", "Déjà satisfaite"
+        # C6-O06 (C6.6) : clôtures des dossiers décidés élément par élément.
+        CLASSEE = "classee", "Classée sans suite"
+        CLOTUREE = "cloturee", "Clôturée"
 
     class Operation(models.TextChoices):
         MODIFIER = "modifier", "Correction"
@@ -638,6 +641,8 @@ class ElementDemandeProfil(models.Model):
     class Decision(models.TextChoices):
         ACCEPTE = "accepte", "Accepté"
         REFUSE = "refuse", "Refusé"
+        # Sans objet ou situation changée depuis le dépôt : aucune écriture métier (C6-O06).
+        CLASSE = "classe", "Classé sans suite"
 
     demande = models.ForeignKey(DemandeProfil, on_delete=models.CASCADE, related_name="elements")
     nature = models.CharField(max_length=16, choices=DemandeProfil.Nature.choices)
@@ -653,6 +658,14 @@ class ElementDemandeProfil(models.Model):
     decision = models.CharField(max_length=8, choices=Decision.choices, blank=True)
     motif = models.CharField(max_length=1000, blank=True)
     bilan = models.JSONField(null=True)
+    # C6-O06 (C6.6) : justification facultative de l'agent, décision datée et signée par élément.
+    # Vides pour les dossiers antérieurs, dont le commentaire global reste lisible sur la demande.
+    justification = models.CharField(max_length=1000, blank=True, default="")
+    traite_le = models.DateTimeField(null=True, blank=True)
+    validateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="decisions_elements_profil",
+    )
 
     class Meta:
         ordering = ["pk"]

@@ -1,0 +1,3 @@
+{# Commentaires globaux des dossiers antérieurs à C6.6 : conservés en lecture, jamais recopiés. #}
+{% if demande.commentaire %}<p class="ligne-carte-complement demande-justification"><span>Commentaire de l’agent (ancien dossier)</span> {{ demande.commentaire|linebreaksbr }}</p>{% endif %}
+{% if demande.commentaire_decision %}<p class="ligne-carte-complement demande-justification"><span>Commentaire du responsable (ancien dossier)</span> {{ demande.commentaire_decision|linebreaksbr }}</p>{% endif %}

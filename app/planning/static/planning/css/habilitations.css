@@ -60,7 +60,7 @@
 .habilitations-proposees p { margin-inline-start: 1.5rem; }
 .habilitations-proposees .actions-interface-agents { margin-block-start: .65rem; }
 .habilitations-fiche .profil-actions { margin-block-start: .55rem; }
-.habilitations-fiche .provenance-habilitations { display: block; padding-inline-start: 1.4rem; }
+.habilitations-fiche .provenance-habilitations:not(.ligne-carte-details) { display: block; padding-inline-start: 1.4rem; }
 .habilitations-collectif .champs-interface-agents { margin-block: .5rem; }
 .habilitations-collectif .actions-interface-agents { margin-block-start: .5rem; }
 .habilitations-creation { margin-block: .65rem; }

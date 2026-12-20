@@ -17,16 +17,7 @@
 }
 .fiche-groupe summary { font-weight: 600; }
 .fiche-groupe form { margin-block-end: .65rem; }
-.fiche-droits > div + div { margin-block-start: .65rem; }
-.fiche-droits dt { color: var(--text); font-weight: 650; }
 .fiche-liste { margin-block: .5rem; padding-inline-start: 1.35rem; }
-.fiche-qualification { padding-block: .35rem; }
-.fiche-qualification dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .3rem 1rem;
-    margin-block: .2rem .5rem;
-}
 .fiche-etat-qualification {
     display: inline-block;
     font-size: var(--taille-secondaire);
@@ -43,7 +34,6 @@
     min-height: 2.75rem;
     cursor: pointer;
 }
-.fiche-qualification-edit { padding-block: .35rem; border-top: 1px solid var(--border); }
 .fiche-qualification-edit input { min-width: 0; }
 .fiche-edition .bouton-agents { margin-block-start: .35rem; }
 .fiche-agent { max-width: var(--largeur-fiche); }
@@ -75,52 +65,29 @@
 .fiche-panneau { max-width: 73rem; }
 .fiche-panneau .fiche-titre-rubrique { margin-bottom: .75rem; }
 .fiche-rubrique { margin-block: .5rem; }
-.fiche-qualification { padding: .65rem 0; }
-.fiche-qualification + .fiche-qualification { border-top: 1px solid var(--border); }
-.fiche-qualifications, .fiche-fonctions { padding: 0; list-style: none; }
-.fiche-fonctions { display: flex; gap: .35rem; flex-wrap: wrap; margin-block: .5rem; }
-.fiche-fonctions > li {
-    padding: .25rem .55rem;
-    border: 1px solid var(--border);
-    border-radius: .6rem;
-    background: var(--surface-alt);
-}
 .fiche-etat-qualification {
     padding: .15rem .42rem;
     border-radius: .35rem;
     margin-inline-start: .2rem;
 }
-.fiche-qualification dl { margin-bottom: 0; }
-.fiche-qualification dd { margin: .1rem 0 0; }
 
 .fiche-qualification-edit .fiche-choix-qualification {
-    display: flex;
-    align-items: center;
     gap: .55rem;
     min-height: 2.75rem;
-    font-weight: 650;
 }
-.fiche-infos-qualification {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: .15rem 1rem;
-    padding-inline-start: 1.65rem;
-}
-.fiche-infos-qualification dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .25rem .75rem;
-    margin: 0;
-}
-.fiche-infos-qualification dl div { display: flex; flex-wrap: wrap; gap: .25rem; }
-.fiche-infos-qualification dd { margin: 0; }
-.etat-fiche-non_attribuee, .fiche-operation-qualification { color: var(--text-muted); }
+/* Cartes par catégorie des fiches (C6.6) : cibles tactiles de 44 px sur les lignes à cocher,
+   erreurs et dates éditables sous la ligne. */
+.fiche-agent .ligne-carte > .errorlist { flex: 1 0 100%; margin: 0; }
+.fiche-agent label.ligne-carte, .fiche-agent .ligne-carte > label.ligne-carte-intitule { min-block-size: 2.75rem; cursor: pointer; }
+.fiche-agent .carte-categorie .choix-habilitations { padding: 0; }
+.fiche-operation-qualification { color: var(--text-muted); }
+/* Droits effectifs : état des matrices à droite, origines sous le libellé (C6.6-O01). */
+.fiche-droits dd { margin: 0; }
+.profil-container .fiche-droits dt { color: var(--text); }
+.fiche-droits .provenance-habilitations { color: var(--text-muted); font-size: var(--taille-secondaire); }
 .fiche-operation-qualification { font-weight: 650; }
-.fiche-dates-qualification { padding-inline-start: 1.65rem; }
 .fiche-dates-qualification summary { color: var(--primary-text); }
 .fiche-dates-qualification:not([open]) summary { width: fit-content; }
-.fiche-choix-qualification .symbole-qualification { width: 1.1rem; text-align: center; flex: none; }
 [data-qualification-active] .fiche-choix-qualification input {
     position: absolute;
     opacity: 0;

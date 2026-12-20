@@ -1,0 +1,65 @@
+{% comment %}Une ligne par élément en attente : situation, puis Accepter, Refuser et, si la demande est devenue
+sans objet, Classer sans suite. La confirmation (et le motif) se fait sur la ligne.{% endcomment %}
+<li class="ligne-carte demande-ligne{% if element.confirmation.preuve %} demande-ligne-confirmation{% endif %}" id="element-{{ element.pk }}">
+    <span class="ligne-carte-intitule">{{ element.libelle_reference }}{% if element.libelle_categorie %} <small>{{ element.libelle_categorie }}</small>{% endif %}</span>
+    {% if element.decision %}
+        {% include "planning/_decision_element_demande.html" %}
+        {% include "planning/_situation_element_demande.html" %}
+        {% include "planning/_motif_element_demande.html" %}
+    {% else %}
+        <span class="ligne-carte-details"><span class="demande-operation">{{ element.get_operation_display }}</span></span>
+        {% include "planning/_situation_element_demande.html" %}
+        {% if element.situation.blocage %}
+            <p class="ligne-carte-complement dispo-message dispo-ton-alerte demande-alerte">{% if element.situation.raison %}{{ element.situation.raison }} {% endif %}Acceptation impossible. {{ element.situation.blocage }}</p>
+        {% elif element.cause_classement %}
+            <p class="ligne-carte-complement dispo-message dispo-ton-alerte demande-alerte">{{ element.cause_classement }}</p>
+        {% endif %}
+        {% if element.confirmation.erreur %}<p class="ligne-carte-complement dispo-message dispo-ton-erreur demande-alerte" role="alert">{{ element.confirmation.erreur }}</p>{% endif %}
+        {# Depuis la liste, le formulaire revient à la liste (filtres et ancre conservés) ; sinon à la page de détail. #}
+        <form method="post" class="ligne-carte-complement demande-decision" data-soumission-unique
+              action="{% if demande_selectionnee %}{% url 'traiter_demande_profil' demande.pk %}{% else %}{% url 'demandes_a_traiter' %}{% endif %}{% if requete %}?{{ requete }}{% endif %}#element-{{ element.pk }}">
+            {% csrf_token %}
+            {% if not demande_selectionnee %}<input type="hidden" name="demande" value="{{ demande.pk }}">{% endif %}
+            <input type="hidden" name="element" value="{{ element.pk }}">
+            {% if element.confirmation.preuve %}
+                {% with decision=element.confirmation.decision %}
+                <div class="demande-confirmation demande-confirmation-{{ decision }}" role="group" aria-labelledby="question-{{ element.pk }}">
+                    <input type="hidden" name="preuve" value="{{ element.confirmation.preuve }}">
+                    <input type="hidden" name="action" value="confirmer">
+                    <p id="question-{{ element.pk }}">
+                        {% if decision == "accepte" %}{{ element.get_operation_display }} de <strong>{{ element.libelle_reference }}</strong> pour {{ demande.demandeur.get_full_name|default:demande.demandeur.username }} ?
+                        {% elif decision == "refuse" %}Refuser <strong>{{ element.libelle_reference }}</strong> ?
+                        {% else %}Classer sans suite <strong>{{ element.libelle_reference }}</strong> ? Aucune donnée de l’agent ne sera modifiée.{% endif %}
+                    </p>
+                    {% if decision != "accepte" %}
+                        <label for="motif-{{ element.pk }}">{% if decision == "refuse" %}Motif du refus{% else %}Motif du classement{% endif %} (obligatoire)</label>
+                        <textarea id="motif-{{ element.pk }}" name="motif" rows="2" maxlength="1000" required data-focus-initial>{{ element.confirmation.motif }}</textarea>
+                    {% endif %}
+                    {% if demande.personnelle %}
+                        <label class="fiche-case"><input type="checkbox" name="confirmer_personnel" required> Je confirme la décision sur ma propre demande</label>
+                    {% endif %}
+                    <div class="dispo-actions">
+                        <button type="submit" name="confirmation" value="oui" class="dispo-bouton {% if decision == 'accepte' %}dispo-bouton-positif{% elif decision == 'refuse' %}dispo-bouton-danger{% else %}dispo-bouton-principal{% endif %}"{% if decision == "accepte" %} data-focus-initial{% endif %}>
+                            {% if decision == "accepte" %}Confirmer l’acceptation{% elif decision == "refuse" %}Confirmer le refus{% else %}Confirmer le classement{% endif %}
+                        </button>
+                        <a class="dispo-bouton" data-annuler-decision href="{% if demande_selectionnee %}{% url 'traiter_demande_profil' demande.pk %}{% else %}{% url 'demandes_a_traiter' %}{% endif %}{% if requete %}?{{ requete }}{% endif %}#element-{{ element.pk }}">Annuler</a>
+                    </div>
+                </div>
+                {% endwith %}
+            {% else %}
+                <input type="hidden" name="preuve" value="{{ element.preuve }}">
+                <input type="hidden" name="action" value="preparer">
+                <div class="dispo-actions demande-commandes">
+                    <button type="submit" name="decision" value="accepte" class="dispo-bouton dispo-bouton-positif"{% if not element.acceptable %} disabled{% endif %}
+                            aria-label="Accepter · {{ element.libelle_reference }}">Accepter</button>
+                    <button type="submit" name="decision" value="refuse" class="dispo-bouton"
+                            aria-label="Refuser · {{ element.libelle_reference }}">Refuser</button>
+                    {% if element.cause_classement %}
+                    <button type="submit" name="decision" value="classe" class="dispo-bouton"
+                            aria-label="Classer sans suite · {{ element.libelle_reference }}">Classer sans suite</button>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </form>
+    {% endif %}
+</li>

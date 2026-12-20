@@ -33,7 +33,8 @@ class SelectionCompacteTests(TestCase):
         return {
             f"operation_{self.a.pk}": "attribuer", f"debut_{self.a.pk}": "2026-03-08",
             f"operation_{self.b.pk}": "modifier", f"fin_{self.b.pk}": "2028-01-19",
-            "commentaire": "Brouillon fictif",
+            # A-3 (C6.6) : justification par élément à la place du commentaire global.
+            f"justification_{self.a.pk}": "Brouillon fictif",
         }
 
     def test_groupes_fermes_et_reservation_sans_commande(self):
