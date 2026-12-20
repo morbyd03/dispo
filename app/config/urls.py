@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from django.contrib.auth import views as auth_views
+from django.shortcuts import redirect
+from django.templatetags.static import static
 from planning.securite_vues import (
     ConnexionSecurisee,
     DemandeRecuperationSecurisee,
@@ -56,6 +58,10 @@ urlpatterns = [
     ),
 
 
+
+    # Favicon demandé à la racine par les navigateurs : toujours celui de diSPo (G13 b).
+    # URL résolue à la requête : le manifeste des fichiers statiques peut manquer à l'import.
+    path("favicon.ico", lambda request: redirect(static("planning/identite/favicon.ico"))),
 
     path("admin/", admin.site.urls),
     path(

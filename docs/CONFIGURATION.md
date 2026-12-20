@@ -115,14 +115,23 @@ fréquences. [Sécurité des comptes](SECURITE_COMPTES.md)
 
 | Variable | Description |
 |---|---|
-| DISPO_NAME | Nom de l'application |
-| DISPO_CENTRE | Nom du centre de secours |
-| DISPO_LOGO | Nom du fichier image personnalisé |
+| DISPO_CENTRE | Nom du centre de secours, affiché sous « diSPo » et dans l'objet des courriels |
+| DISPO_LOGO | Nom du fichier image personnalisé (logo du centre) |
+| DISPO_NAME | **Obsolète** depuis C6.5 : encore accepté, sans effet. La graphie « diSPo » est fixe |
 | TZ | Fuseau horaire |
 
 ## Logo personnalisé
 
+Le logo du centre remplace l'emblème diSPo dans le menu, l'en-tête
+mobile et la page de connexion. La mention « diSPo » reste affichée à
+côté. Le favicon et les icônes restent toujours ceux de diSPo.
+
 Placer une image PNG, JPEG ou WebP dans le dossier branding.
+Format conseillé : fond transparent, au moins 256 px sur le petit côté,
+proportions de 1:1 à 4:1. Au-delà de 3:2, le logo est traité comme
+horizontal (une rangée entière dans le menu ; l'emblème diSPo le
+remplace dans le menu réduit). Les proportions d'origine sont toujours
+conservées. En thème sombre, le logo repose sur une pastille claire.
 
 Exemple :
 
@@ -143,7 +152,7 @@ Recréer le conteneur :
 
 Aucune reconstruction de l'image Docker n'est nécessaire.
 
-Pour revenir au logo générique :
+Pour revenir à l'emblème diSPo :
 
     DISPO_LOGO=
 

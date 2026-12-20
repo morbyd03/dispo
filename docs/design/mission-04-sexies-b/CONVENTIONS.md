@@ -4,9 +4,8 @@ Ces conventions reprennent les arbitrages validés du cahier des charges du 8 d�
 
 Le responsable retient la galerie B08 comme référence graphique
 prioritaire pour la consolidation C6. L’analyse comparative portera sur
-les sources de la galerie et de l’application. Les décisions
-structurantes, dont l’emblème et les variantes du logo, restent à valider
-avec le responsable. [Galerie locale B08](index.html) ·
+les sources de la galerie et de l’application. L’emblème et
+ses variantes sont validés et intégrés en C6.5 (G13 b, G14 b, D1 à D4). [Galerie locale B08](index.html) ·
 [Cadrage de C6](../../../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 
 Pour les prochains lots d’interface, privilégier la validation préalable
@@ -15,6 +14,8 @@ captures et, lorsque pertinent, de sources HTML/CSS/JS autonomes.
 Comparer le rendu réel aux références avant livraison.
 
 ## B01 · Identité et lisibilité
+
+- Identité diSPo (C6.5). Graphie « diSPo » fixe. Emblème selon la taille réelle : bouclier plein à 16 px, traits épaissis de 24 à 32 px, emblème B08 à partir de 40 px, sans variante sombre. Le logo du centre remplace l’emblème principal avec la mention « diSPo » et son emblème de 16 px, garde ses proportions et repose sur une pastille claire en thème sombre. Favicons et icônes toujours diSPo. [Ressources de référence](../../ARCHITECTURE.md#évolution-mission-05--c65)
 
 - C2. Identité opérationnelle moderne, composition sobre et densité équilibrée. Tableaux et matrices peuvent être plus denses que les écrans de consultation.
 - P2. Rouge identitaire `#c52e3e`, anthracite `#252b34`, fond clair `#f4f5f7` et surfaces claires `#ffffff`, fond sombre `#181c22`, surfaces sombres `#252b34` et accent rouge clair `#fb7180`.

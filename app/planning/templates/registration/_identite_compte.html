@@ -1,0 +1,16 @@
+{% load static %}
+{% comment %}
+Identité des pages de compte (G13 b, G14 b). Avec un logo de centre : logo, nom du centre,
+puis logotype diSPo réduit. Sans logo : logotype diSPo, puis nom du centre.
+« titre » fait du logotype le titre de la page (connexion).
+{% endcomment %}
+<header class="dispo-identite-compte">
+    {% if dispo_logo %}
+        <img class="dispo-logo-centre" data-forme="{{ dispo_logo_forme }}" src="{% static dispo_logo %}" alt="Logo{% if dispo_centre %} · {{ dispo_centre }}{% endif %}">
+        {% if dispo_centre %}<p class="dispo-centre">{{ dispo_centre }}</p>{% endif %}
+    {% endif %}
+    <{{ titre|yesno:"h1,p" }} class="dispo-logotype{% if dispo_logo %} dispo-logotype-secondaire{% endif %}">
+        {% if dispo_logo %}<img src="{% static 'planning/identite/embleme-petit.svg' %}" width="28" height="28" alt="">{% else %}<img src="{% static 'planning/identite/embleme.svg' %}" width="56" height="56" alt="">{% endif %}{{ dispo_name }}
+    </{{ titre|yesno:"h1,p" }}>
+    {% if not dispo_logo and dispo_centre %}<p class="dispo-centre">{{ dispo_centre }}</p>{% endif %}
+</header>

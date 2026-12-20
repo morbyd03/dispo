@@ -33,11 +33,34 @@
     color: var(--text);
     text-decoration: none;
 }
-.dispo-sidebar .dispo-marque { padding: var(--espace-4); }
-.dispo-marque img { flex: none; inline-size: 2.5rem; block-size: 2.5rem; object-fit: contain; }
-.dispo-marque-texte { display: grid; min-inline-size: 0; line-height: 1.25; }
-.dispo-marque-texte strong { font-size: 1.125rem; }
-.dispo-marque-texte small { overflow-wrap: anywhere; }
+.dispo-sidebar .dispo-marque { flex-wrap: wrap; row-gap: var(--espace-2); padding: var(--espace-4); }
+/* Identité (G13 b, G14 b) : emblème diSPo ou logo du centre, jamais déformé. */
+.dispo-marque img { display: block; flex: none; }
+.dispo-marque-embleme { flex: none; }
+.dispo-marque-embleme img { inline-size: 2.5rem; block-size: 2.5rem; }
+.dispo-marque-repli { display: none; }
+.dispo-marque[data-forme="carre"] .dispo-marque-logo { inline-size: 2.5rem; block-size: 2.5rem; }
+.dispo-marque[data-forme="horizontal"] .dispo-marque-logo { inline-size: auto; max-inline-size: 100%; block-size: 2.75rem; object-position: left center; }
+/* Menu latéral : le logo horizontal occupe sa rangée, la mention diSPo passe dessous. */
+.dispo-sidebar .dispo-marque[data-forme="horizontal"] .dispo-marque-texte { flex-basis: 100%; }
+.dispo-marque-texte { flex: 1 1 0; display: grid; min-inline-size: 0; line-height: 1.25; }
+.dispo-marque-texte strong { display: inline-flex; align-items: center; gap: .3125rem; font-size: 1.25rem; font-weight: 780; letter-spacing: -.04em; line-height: 1.1; }
+.dispo-marque-mention { inline-size: 1rem; block-size: 1rem; }
+.dispo-marque-texte small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    color: var(--text-muted);
+    font-size: .6875rem;
+    font-weight: 590;
+}
+
+/* Page Menu : nom complet du centre et logo facultatif. */
+.dispo-menu-centre { display: flex; align-items: center; gap: var(--espace-3); margin: 0 0 var(--espace-3); color: var(--text-muted); overflow-wrap: anywhere; }
+.dispo-menu-centre .dispo-logo-centre { flex: none; block-size: 3rem; inline-size: 3rem; }
+.dispo-menu-centre .dispo-logo-centre[data-forme="horizontal"] { inline-size: auto; max-inline-size: 50%; }
 
 .dispo-nav-groupe { margin-block: 0 var(--espace-4); }
 .dispo-nav-groupe h2 {
@@ -104,7 +127,9 @@
 
 @media (min-width: 801px) {
     [data-navigation-compacte="true"] .dispo-sidebar { --dispo-largeur-laterale: var(--dispo-largeur-laterale-compacte); }
-    [data-navigation-compacte="true"] .dispo-sidebar .dispo-marque { padding-inline: var(--espace-2); justify-content: center; }
+    [data-navigation-compacte="true"] .dispo-sidebar .dispo-marque { flex-wrap: nowrap; padding-inline: var(--espace-2); justify-content: center; }
+    [data-navigation-compacte="true"] .dispo-sidebar .dispo-marque[data-forme="horizontal"] .dispo-marque-logo { display: none; }
+    [data-navigation-compacte="true"] .dispo-sidebar .dispo-marque-repli { display: block; }
     [data-navigation-compacte="true"] .dispo-sidebar :is(.dispo-marque-texte, .dispo-nav-texte, h2) {
         position: absolute;
         inline-size: 1px;
@@ -214,8 +239,11 @@
         overflow-wrap: anywhere;
         font-weight: 650;
     }
-    .dispo-titre-mobile .dispo-marque img { inline-size: 2rem; block-size: 2rem; }
-    .dispo-titre-mobile .dispo-marque small { font-size: .75rem; }
+    .dispo-titre-mobile .dispo-marque { flex: 1; }
+    .dispo-titre-mobile .dispo-marque :is(.dispo-marque-embleme img, .dispo-marque-logo) { inline-size: 2rem; block-size: 2rem; }
+    .dispo-titre-mobile .dispo-marque[data-forme="horizontal"] .dispo-marque-logo { inline-size: auto; max-inline-size: 40%; }
+    .dispo-titre-mobile .dispo-marque strong { font-size: 1.0625rem; }
+    .dispo-titre-mobile .dispo-marque small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; }
     .dispo-barre-mobile {
         position: fixed;
         inset: auto 0 0;

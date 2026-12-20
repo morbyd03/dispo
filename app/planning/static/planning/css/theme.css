@@ -263,6 +263,16 @@ body { margin: 0; font-size: var(--taille-texte); }
 .dispo-theme-repli { font-size: var(--taille-secondaire); }
 
 /* Personnalisation du centre */
+/* Un logo de centre n'est pas conçu pour les deux thèmes : pastille claire en sombre
+   (G13 b). Proportions d'origine conservées. */
+.dispo-logo-centre, .dispo-marque-logo {
+    box-sizing: border-box;
+    padding: 3px;
+    border-radius: 8px;
+    background: light-dark(transparent, #fff);
+    object-fit: contain;
+}
+
 .dispo-centre {
     font-size: 0.85rem;
     font-weight: 400;

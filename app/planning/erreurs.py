@@ -10,7 +10,7 @@ def afficher_erreur(code, titre, description, *, authentifie=False, compte=None,
     # Le rendu fonctionne sans requête, session ni processeur de contexte.
     reponse = render(None, "planning/erreur.html", {
         "code": code, "titre": titre, "description": description,
-        "dispo_name": settings.DISPO_NAME,
+        "dispo_name": settings.DISPO_MARQUE,
         "retour": reverse("mon_profil" if authentifie else "login"),
         "libelle_retour": "Retour à mon profil" if authentifie else "Revenir à la connexion",
         "compte": compte, "cible_brouillon": cible_brouillon,

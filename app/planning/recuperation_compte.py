@@ -77,7 +77,8 @@ def prendre_prochaine_demande():
         "token": generateur_jetons_compte.make_token(compte),
         "protocol": settings.DISPO_SCHEME,
         "domain": settings.DISPO_DOMAIN,
-        "dispo_name": settings.DISPO_NAME,
+        "dispo_name": settings.DISPO_MARQUE,
+        "dispo_objet_courriel": settings.DISPO_OBJET_COURRIEL,
     }
 
 

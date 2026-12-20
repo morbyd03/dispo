@@ -1,10 +1,18 @@
 {% extends "planning/base.html" %}
+{% load static %}
 
 {% block title %}Menu · {{ dispo_name }}{% endblock %}
 
 {% block content %}
 <main class="dispo-page dispo-page-menu">
     <h1>Menu</h1>
+    {% if dispo_logo or dispo_centre %}
+        {# Nom complet du centre, tronqué dans l'en-tête mobile, et logo facultatif (G13 b). #}
+        <p class="dispo-menu-centre">
+            {% if dispo_logo %}<img class="dispo-logo-centre" data-forme="{{ dispo_logo_forme }}" src="{% static dispo_logo %}" alt="Logo{% if dispo_centre %} · {{ dispo_centre }}{% endif %}">{% endif %}
+            {% if dispo_centre %}<span>{{ dispo_centre }}</span>{% endif %}
+        </p>
+    {% endif %}
     <nav class="dispo-surface" aria-label="Rubriques du centre">
         {% include "planning/_navigation.html" with page_menu=True %}
     </nav>

@@ -18,6 +18,9 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.http.request import split_domain_port, validate_host
 from django.utils.log import DEFAULT_LOGGING
+
+from config.identite import forme_logo, objet_courriel
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -281,8 +284,12 @@ SERVER_EMAIL = os.environ.get(
 # Personnalisation de l'application
 DISPO_PREPRODUCTION = env_bool("DISPO_PREPRODUCTION", False)
 
-DISPO_NAME = os.environ.get("DISPO_NAME", "Dispo")
-DISPO_CENTRE = os.environ.get("DISPO_CENTRE", "Centre de secours")
+# Graphie officielle fixe (G14 b). DISPO_NAME est obsolète : encore lu pour
+# qu'une configuration existante démarre, il n'a plus d'effet sur l'identité.
+DISPO_MARQUE = "diSPo"
+DISPO_NAME = os.environ.get("DISPO_NAME", DISPO_MARQUE)
+DISPO_CENTRE = os.environ.get("DISPO_CENTRE", "Centre de secours").strip()
+DISPO_OBJET_COURRIEL = objet_courriel(DISPO_MARQUE, DISPO_CENTRE)
 
 # Logo personnalise
 
@@ -314,5 +321,9 @@ if DISPO_LOGO:
     ]
 
     DISPO_LOGO_STATIC = f"branding/{DISPO_LOGO}"
+
+    # Forme déduite des proportions de l'image, sans réglage (G13 b).
+    DISPO_LOGO_FORME = forme_logo(logo)
 else:
-    DISPO_LOGO_STATIC = "planning/logo_dispo.svg"
+    DISPO_LOGO_STATIC = ""
+    DISPO_LOGO_FORME = ""

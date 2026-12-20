@@ -32,7 +32,8 @@ def personnalisation(request):
         **acces,
         "dispo_navigation": navigation(request, habilitations, acces, compteur) if utilisateur_actif(utilisateur) else {},
         "dispo_preproduction": settings.DISPO_PREPRODUCTION,
-        "dispo_name": settings.DISPO_NAME,
+        "dispo_name": settings.DISPO_MARQUE,
         "dispo_centre": settings.DISPO_CENTRE,
         "dispo_logo": settings.DISPO_LOGO_STATIC,
+        "dispo_logo_forme": settings.DISPO_LOGO_FORME,
     }

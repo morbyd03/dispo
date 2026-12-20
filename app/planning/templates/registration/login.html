@@ -1,8 +1,8 @@
 {% extends "registration/base_compte.html" %}
 
+{% block identite %}{% include "registration/_identite_compte.html" with titre=True %}{% endblock %}
+
 {% block parcours_compte %}
-        <h1>{{ dispo_name }}</h1>
-        <p class="dispo-centre">{{ dispo_centre }}</p>
         <p class="subtitle dispo-texte-secondaire">Connexion des agents</p>
 
         {% if form.errors %}

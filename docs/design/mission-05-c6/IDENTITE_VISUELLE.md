@@ -46,6 +46,13 @@ options restent consultables pour mémoire.
 
 [Synthèse des décisions C6.2](SYNTHESE_C6_2.md)
 
+**Intégration C6.5 (20 décembre 2026).** G13 b et G14 b sont intégrés
+dans l'application. La gamme des trois emblèmes est validée
+définitivement (D2). L'objet des courriels est « diSPo · Nom du centre »
+(D1), la forme du logo est déduite de ses proportions (D3) et les
+favicons SVG et ICO sont conservés (D4).
+[Livraison C6.5](../../LIVRAISON_MISSION_05_C6_5.md)
+
 ## Fonctionnement actuel (lecture des sources, sans modification)
 
 | Réglage | Comportement à `ff849b7` |

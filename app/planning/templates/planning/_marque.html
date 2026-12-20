@@ -1,11 +1,24 @@
 {% load static %}
+{% comment %}
+Identité affichée (G13 b, G14 b) : « diSPo » fixe. Sans logo de centre, emblème diSPo
+(B08 à 40 px, version épaissie à 32 px sur mobile). Avec un logo, celui-ci prend la place
+de l'emblème et « diSPo » garde son repère de 16 px. Forme déduite des proportions.
+{% endcomment %}
 {% with accueil=dispo_navigation.destinations.mes_disponibilites %}
-    {% if accueil %}<a class="dispo-marque" href="{{ accueil.url }}" aria-label="{{ dispo_name }} · {{ dispo_centre }} · {{ accueil.titre }}" title="{{ dispo_centre }}">
-    {% else %}<div class="dispo-marque">{% endif %}
-        <img src="{% static dispo_logo %}" width="40" height="40" alt="">
+    {% if accueil %}<a class="dispo-marque" data-forme="{{ dispo_logo_forme|default:'embleme' }}" href="{{ accueil.url }}" aria-label="{{ dispo_name }}{% if dispo_centre %} · {{ dispo_centre }}{% endif %} · {{ accueil.titre }}"{% if dispo_centre %} title="{{ dispo_centre }}"{% endif %}>
+    {% else %}<div class="dispo-marque" data-forme="{{ dispo_logo_forme|default:'embleme' }}">{% endif %}
+        {% if dispo_logo %}
+            <img class="dispo-marque-logo" src="{% static dispo_logo %}" alt="">
+        {% endif %}
+        {% if not dispo_logo or dispo_logo_forme == "horizontal" %}
+            <picture class="dispo-marque-embleme{% if dispo_logo %} dispo-marque-repli{% endif %}">
+                <source media="(max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape)" srcset="{% static 'planning/identite/embleme-petit.svg' %}">
+                <img src="{% static 'planning/identite/embleme.svg' %}" width="40" height="40" alt="">
+            </picture>
+        {% endif %}
         <span class="dispo-marque-texte">
-            <strong>{{ dispo_name }}</strong>
-            <small>{{ dispo_centre }}</small>
+            <strong>{% if dispo_logo %}<img class="dispo-marque-mention" src="{% static 'planning/identite/embleme-16.svg' %}" width="16" height="16" alt="">{% endif %}{{ dispo_name }}</strong>
+            {% if dispo_centre %}<small>{{ dispo_centre }}</small>{% endif %}
         </span>
     {% if accueil %}</a>{% else %}</div>{% endif %}
 {% endwith %}

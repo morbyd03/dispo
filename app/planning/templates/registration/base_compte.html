@@ -22,13 +22,27 @@
             overflow-wrap: anywhere;
         }
         .login-card h1, .subtitle, .login-aide { text-align: center; }
-        .logo {
-            display: block;
-            width: clamp(5rem, 24vw, 8rem);
-            aspect-ratio: 1;
-            object-fit: contain;
-            margin: 0 auto var(--espace-4);
+        .dispo-identite-compte {
+            display: grid;
+            justify-items: center;
+            gap: var(--espace-2);
+            margin-block-end: var(--espace-4);
+            text-align: center;
         }
+        .dispo-identite-compte .dispo-centre { margin: 0; color: var(--text-muted); opacity: 1; }
+        .dispo-logo-centre[data-forme="carre"] { inline-size: 6rem; block-size: 6rem; }
+        .dispo-logo-centre[data-forme="horizontal"] { inline-size: auto; max-inline-size: min(100%, 18rem); block-size: 5rem; }
+        .dispo-logotype {
+            display: inline-flex;
+            align-items: center;
+            gap: .625rem;
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 780;
+            letter-spacing: -.045em;
+            line-height: 1;
+        }
+        .dispo-logotype-secondaire { gap: .4375rem; font-size: 1.375rem; }
         .login-card label:has(input[type="checkbox"]) {
             display: flex;
             align-items: center;
@@ -44,9 +58,7 @@
     {% include "planning/_bandeau_preproduction.html" %}
     <main class="login-card dispo-surface dispo-panneau">
         {% include "planning/_bouton_theme.html" %}
-        <img class="logo"
-             src="{% static dispo_logo %}"
-             alt="Logo du centre">
+        {% block identite %}{% include "registration/_identite_compte.html" %}{% endblock %}
 
         {% block parcours_compte %}{% endblock %}
     </main>

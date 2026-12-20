@@ -244,6 +244,43 @@ Le PC est inchangé, à l’exception du « … » du Mois PC, retiré avec la
 légende (G8).
 [Livraison C6.4c](LIVRAISON_MISSION_05_C6_4C.md)
 
+### Évolution Mission 05 · C6.5
+
+Identité visuelle de diSPo et du centre (G13 b, G14 b, D1, D3).
+Ressources graphiques de référence, dans `static/planning/identite/` :
+
+| Ressource | Taille d’emploi | Usage |
+|---|---|---|
+| `embleme.svg` | 40 px et plus | Emblème B08 : marque du menu latéral, menu réduit, connexion sans logo (56 px), future icône PWA standard |
+| `embleme-petit.svg` | 24 à 32 px | Traits épaissis : en-tête mobile (32 px), logotype secondaire de la connexion (28 px), favicon 32 px |
+| `embleme-16.svg` | 16 px | Bouclier plein : mention « diSPo » à côté d’un logo de centre, favicon SVG et 16 px |
+| `favicon.ico` | 16, 32, 48 | `/favicon.ico` (redirection) et `<link rel="icon">` ; produit à partir des trois SVG |
+
+Règles de réutilisation :
+- l’emblème n’a pas de variante sombre (aplat rouge lisible sur les
+  deux thèmes) ; choisir la ressource selon la taille réelle affichée ;
+- graphie fixe « diSPo » (`DISPO_MARQUE`, exposé en `dispo_name` aux
+  gabarits) ; `DISPO_NAME` est obsolète et sans effet ;
+- un logo de centre remplace l’emblème principal, jamais le favicon ni
+  les icônes ; il porte la classe `dispo-logo-centre` (ou
+  `dispo-marque-logo` dans la marque) : pastille claire en thème sombre,
+  `object-fit: contain`, proportions d’origine conservées ;
+- sa forme (`carre` ou `horizontal`, au-delà de 3:2) est déduite des
+  proportions au démarrage (`config/identite.py`), sans réglage. Les
+  gabarits la lisent dans `dispo_logo_forme` (`data-forme`) ;
+- le nom du centre est tronqué (deux lignes dans le menu, une ligne
+  dans l’en-tête mobile) et reste complet dans l’`aria-label`,
+  l’infobulle et la page Menu.
+
+Gabarits : `_marque.html` (menu latéral et en-tête mobile, `<picture>`
+pour l’emblème mobile), `registration/_identite_compte.html` (en-tête
+des pages de compte ; logotype en titre sur la connexion),
+`menu_mobile.html` (nom complet et logo facultatif), `_theme_head.html`
+(favicons). Styles : `navigation.css` (marque, page Menu) et
+`theme.css` (pastille commune des logos).
+[Livraison C6.5](LIVRAISON_MISSION_05_C6_5.md) ·
+[Décisions C6.2-G](design/mission-05-c6/IDENTITE_VISUELLE.md)
+
 ### Évolution Mission 05 · C6.3b
 
 **Navigation générale.** `navigation.css` porte G10. `--dispo-hauteur-entete`

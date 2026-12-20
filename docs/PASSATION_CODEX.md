@@ -29,16 +29,16 @@ contradictoires présentes dans cette passation.
 - Méthode de travail :
   [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
 
-**Point de reprise** · C6.4c est clôturé : calendriers mobiles,
-commandes, navigation et préférences (G7, G8 mobile, G16, G17, C6-O03,
-C6-O04, VER-02, VER-18, VER-19). Sa recette humaine, R-04, R-06 et R-08
-sont validés. Les suites complètes sont réussies, après les corrections
-C-01 (migration 0039 acceptée par `regenerer_disponibilites_fictives`)
-et C-02 (préférences lues avec le profil, plafonds de requêtes
-inchangés). Le lot est intégré dans `developpement`. VER-17 est reporté
-à C6.7 et VER-20 reste ouvert. Les aperçus D et les hachures passent en
-C6.6. Le prochain lot est C6.5, identité visuelle, sur demande explicite
-du responsable.
+**Point de reprise** · C6.5 est clôturé : identité visuelle intégrée
+(G13 b, G14 b ; D1 objet des courriels « diSPo · Nom du centre », D2
+gamme des trois emblèmes, D3 forme du logo déduite des proportions,
+D4 favicons SVG et ICO). Recette graphique validée le 20 décembre 2026,
+suites complètes réussies, lot intégré dans `developpement`. VER-22
+reste ouvert pour C6.7 et le jalon PWA ; VER-17 et VER-20 restent
+suivis. Le prochain lot est C6.6 (corrections résiduelles, ergonomie
+tactile, aperçus D et hachures, cartes par catégorie mutualisées,
+C6-O06), sur demande explicite du responsable.
+[Journal C6.5](LIVRAISON_MISSION_05_C6_5.md) ·
 [Journal C6.4c](LIVRAISON_MISSION_05_C6_4C.md) ·
 [Journal C6.4b](LIVRAISON_MISSION_05_C6_4B.md) ·
 [Journal C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
@@ -229,6 +229,11 @@ présenter le planning collectif aux agents. La présentation V6 destinée
      mini-calendrier. Le mobile (légende, « Copier une journée », `+`
      flottant) reste en C6.4c.
      [Rapport C6.4b](LIVRAISON_MISSION_05_C6_4B.md)
+   - **C6.5** est validé : identité visuelle G13 b et G14 b, D1 à D4.
+     Ressources dans `static/planning/identite/`, documentées dans
+     l'architecture ; `DISPO_NAME` obsolète et sans effet. VER-22 reste
+     ouvert (C6.7, jalon PWA).
+     [Rapport C6.5](LIVRAISON_MISSION_05_C6_5.md)
    - **C6.6** reçoit la mutualisation des cartes par catégorie entre les
      matrices, Mon profil et les fiches agents, ainsi que le traitement
      compact des demandes administratives (C6-O06). Obligatoires avant la

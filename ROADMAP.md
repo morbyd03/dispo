@@ -299,6 +299,19 @@ et la convention des hachures passent en C6.6. Le prochain lot prévu est
 C6.5.
 [Rapport C6.4c](docs/LIVRAISON_MISSION_05_C6_4C.md)
 
+**C6.5 est validé en recette graphique et consolidé techniquement.**
+L'identité visuelle G13 b et G14 b est intégrée :
+- emblème B08 et gamme 16 / 24-32 / 40 px validée (D2) ;
+- logo du centre à la place de l'emblème, avec la mention « diSPo » ;
+  forme déduite des proportions (D3), pastille claire en sombre ;
+- graphie « diSPo » fixe, `DISPO_NAME` obsolète et sans effet ;
+- objet des courriels « diSPo · Nom du centre » (D1) ;
+- favicons SVG et ICO (D4), page Menu avec le nom complet du centre.
+
+VER-22 reste ouvert pour C6.7 et le jalon PWA. Le prochain lot prévu
+est C6.6.
+[Rapport C6.5](docs/LIVRAISON_MISSION_05_C6_5.md)
+
 | Sous-lot | Objet |
 |---|---|
 | C6.1 | Cadrage et consolidation |
@@ -308,15 +321,13 @@ C6.5.
 | C6.4a | Frises PC communes et correction validée de C6.3a-O01 |
 | C6.4b | Commandes des calendriers PC (G6, G8) et contrôle D3, validés |
 | C6.4c | Calendriers mobiles, commandes, navigation et préférences (G7, G8, G16, G17, C6-O03, C6-O04), validés |
-| C6.5 | Identité visuelle |
+| C6.5 | Identité visuelle (G13 b, G14 b, D1 à D4), validée |
 | C6.6 | Corrections résiduelles et ergonomie tactile ; aperçus D et convention commune des hachures (reportés de C6.4c) ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06) |
 | C6.7 | Consolidation et recette |
 
-**Identité visuelle.** Examiner avec le responsable le nouvel emblème
-diSPo, les variantes du logo et leurs usages avant leur intégration
-définitive. Harmoniser les éléments d’identité, réaliser le favicon en C6
-et préparer la cohérence des futures icônes PWA. La validation des choix
-de logo reste ouverte.
+**Identité visuelle.** Réalisée en C6.5 : emblème, gamme des petites
+tailles, logo du centre, graphie « diSPo » et favicons validés et
+intégrés. Les icônes PWA reprendront les mêmes ressources au jalon PWA.
 
 **Harmonisation avec B08.** Le responsable retient le rendu de B08
 comme référence graphique prioritaire. L’expertise C6.1 a comparé les
@@ -558,7 +569,9 @@ conception.
   à l’instance, notamment pour l’affichage en caserne.
 
 - [ ] Installation guidée sur Android et iOS.
-- [ ] Icônes d'installation et favicon. Le favicon est prévu en C6.5.
+- [ ] Icônes d'installation et favicon. Favicons SVG et ICO livrés en
+  C6.5 ; icônes d'installation à produire au jalon PWA depuis les mêmes
+  ressources.
 - [ ] Navigation adaptée au mode autonome.
 - [ ] Connexion persistante, sécurisée et révocable.
 - [ ] Expiration après 30 jours d'inactivité.

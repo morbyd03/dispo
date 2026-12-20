@@ -469,6 +469,23 @@ Ce sont les valeurs de référence de la galerie.
 **Galerie.** La consultation de B08 depuis le comparateur ne modifie plus
 durablement les préférences locales de la galerie B08 originale.
 
+### Intégration C6.5 du 20 décembre 2026
+
+Le responsable valide la recette graphique de C6.5. G13 b et G14 b sont
+intégrés dans l'application.
+[Livraison C6.5](../../LIVRAISON_MISSION_05_C6_5.md)
+
+| Réf. | Décision validée |
+|---|---|
+| D1 | Objet des courriels : « diSPo · Nom du centre », ou « diSPo » seul sans nom de centre. |
+| D2 | Gamme des trois emblèmes G13 validée définitivement sur la planche comparative (16, 24-32, 40 px et plus ; clair et sombre). |
+| D3 | Forme du logo du centre déduite automatiquement de ses proportions (horizontal au-delà de 3:2), sans nouveau réglage ni migration. Proportions d'origine préservées. |
+| D4 | Favicons SVG et ICO (16, 32, 48) conservés. |
+
+VER-22 reste ouvert pour C6.7 (navigateurs et appareils réels, DPR 2
+et 3, logos de centre réels) et pour le jalon PWA (masques Android et
+iOS).
+
 ## Clôture de C6.2
 
 C6.2-G est clôturé, et avec lui l'ensemble de C6.2 (lots A à G), le
@@ -646,8 +663,8 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px sur PC ; en-tête mobile de 56 px (C6.2-G) |
 | G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 ; composants administratifs (C6.2-E) : fond neutre et barre latérale foncée |
 | G12 | Bordures | oui (C6.2-E) | validé (C6.2-E), variante a, séparateurs fins, lignes d'au moins 40 px |
-| G13 | Identité : emblème, variantes, usages | oui (C6.2-G) | validé (C6.2-G), variante b : logo du centre à la place de l'emblème avec mention diSPo ; emblème B08 et gamme 16 / 24-32 / 40 px ; favicon et icônes toujours diSPo |
-| G14 | Graphie et `DISPO_NAME` | oui (C6.2-G) | validé (C6.2-G), variante b : « diSPo » fixe, `DISPO_NAME` hors de l'identité affichée (devenir en C6.5) |
+| G13 | Identité : emblème, variantes, usages | oui (C6.2-G) | validé (C6.2-G), variante b : logo du centre à la place de l'emblème avec mention diSPo ; emblème B08 et gamme 16 / 24-32 / 40 px ; favicon et icônes toujours diSPo ; intégré en C6.5 |
+| G14 | Graphie et `DISPO_NAME` | oui (C6.2-G) | validé (C6.2-G), variante b : « diSPo » fixe, `DISPO_NAME` hors de l'identité affichée (devenir en C6.5) ; intégré en C6.5 |
 | G15 | 1 024 px : repli de la barre latérale | oui | validé (C6.2-C), repli automatique sous 1 100 px et déploiement superposé au survol (350 ms) ; voir E-01 |
 | G16 | Créneaux mobiles | oui (avec G7) | validé (C6.2-D), retrait et arrondi de 4 px, bord à bord, piste de 24 h |
 | G17 | D-O07 : détection et saisie libre | oui (C6.2-D) | validé (C6.2-D), sélecteur à trois roues intégré en C6.4c ; saisie au clavier mobile conservée derrière un bouton (R-06), retrait conditionné à VER-17 |
