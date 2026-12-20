@@ -1,0 +1,23 @@
+<li class="calendrier-menu-titre" role="presentation">{{ contexte.vue|capfirst }} · {% include "planning/_libelle_periode_mobile.html" %}</li>
+<li><a class="dispo-entree-menu" href="{{ url_aujourd_hui }}">{% include "planning/_icone.html" with nom="calendar" only %} Aujourd’hui</a></li>
+<li><button type="button" class="dispo-entree-menu" data-commande-mini="mini-calendrier-personnel"
+        aria-expanded="false" aria-controls="mini-calendrier-personnel" hidden>{% include "planning/_icone.html" with nom="calendar-days" only %} Aller à une date</button></li>
+{% if selecteur_vues_masque %}
+<li class="dispo-separateur-menu calendrier-menu-groupe" role="presentation" id="calendrier-menu-vues">Vue</li>
+{% for cle, libelle, url in vues %}
+<li><a class="dispo-entree-menu" href="{{ url }}" data-lien-vue="{{ cle }}" aria-describedby="calendrier-menu-vues"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{% include "planning/_icone_coche_menu.html" only %} {{ libelle }}</a></li>
+{% endfor %}
+{% endif %}
+{% if frise_mobile %}
+<li class="dispo-separateur-menu" data-entree-densite hidden><button type="button" class="dispo-entree-menu" data-basculer-densite aria-pressed="false" hidden>{% include "planning/_icone_coche_menu.html" only %} Affichage détaillé</button></li>
+{% endif %}
+<li class="dispo-separateur-menu calendrier-menu-reglage"><button type="submit" form="preference-calendrier-mobile" class="dispo-entree-menu" name="reglage"
+        value="selecteur_vues:{% if selecteur_vues_masque %}visible{% else %}masque{% endif %}" data-retour-calendrier>{% include "planning/_icone_coche_menu.html" only %} {% if selecteur_vues_masque %}Afficher{% else %}Masquer{% endif %} le sélecteur de vues</button></li>
+<li class="dispo-separateur-menu calendrier-menu-groupe" role="presentation" id="calendrier-menu-destination">Toucher une journée ouvre</li>
+{% for valeur, libelle, active in destinations_journee %}
+<li><button type="submit" form="preference-calendrier-mobile" class="dispo-entree-menu" name="reglage" value="destination_{{ contexte.vue }}:{{ valeur }}"
+        aria-pressed="{% if active %}true{% else %}false{% endif %}" aria-describedby="calendrier-menu-destination" data-retour-calendrier>{% include "planning/_icone_coche_menu.html" only %} {{ libelle }}</button></li>
+{% endfor %}
+{% if url_copier %}
+<li class="dispo-separateur-menu"><a class="dispo-entree-menu" href="{{ url_copier }}" data-retour-calendrier>{% include "planning/_icone.html" with nom="copy" only %} Copie dates</a></li>
+{% endif %}

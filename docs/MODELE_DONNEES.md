@@ -323,3 +323,21 @@ n’ajoute aucune ligne dans les associations avec les groupes et les
 utilisateurs. Elle ne modifie ni les données du journal, ni ses index,
 ni les déclencheurs SQLite existants. Un octroi ou un retrait ultérieur
 utilise les services d’habilitation et leurs protections de sécurité.
+
+## Préférences du calendrier mobile
+
+La migration `0039_preference_calendrier_mobile` (C6.4c) crée
+`PreferenceCalendrierMobile` : une ligne au plus par compte
+(`OneToOneField`, suppression en cascade avec le compte), un champ JSON
+`reglages` (`db_default` à `{}`) et une `revision` UUID renouvelée à
+chaque écriture. Les clés et valeurs admises sont fixées par
+`preferences_calendrier.CHOIX` : destination du toucher d’une journée
+depuis Jour, Semaine et Mois (C6-O03), et affichage du sélecteur de vues.
+Toute clé ou valeur inconnue est refusée à l’écriture (400) et ignorée
+à la lecture, qui complète par les valeurs par défaut. Les pages qui
+chargent le profil du compte joignent la préférence
+(`utilisateur__preference_calendrier_mobile`) au lieu de la relire. La
+commande `regenerer_disponibilites_fictives` accepte les sauvegardes à
+cette migration. Ces préférences
+ne concernent que le mobile. La densité Jour et Semaine reste mémorisée
+localement par le navigateur.

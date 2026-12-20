@@ -23,6 +23,7 @@ from .formulaires_agents import QualificationsAgentForm
 from .models import (
     DemandeProfil, FonctionAgent, ProfilHabilitation, ordre_categories_qualifications,
 )
+from .preferences_calendrier import reglages_profil
 from .qualifications import LIBELLES_ETATS_QUALIFICATION, SYMBOLES_QUALIFICATIONS, etat_affiche_qualification
 from .services.agents import verifier_gestion_statut
 from .services.competences import empreinte_qualifications
@@ -408,6 +409,9 @@ def afficher_fiche(request, profil, *, personnel=False, droits=None, rubrique="i
         **({"preferences": "Préférences"} if personnel else {}),
     }
     donnees["rubriques"] = rubriques
+    if personnel:
+        # Le profil personnel est chargé avec les préférences du compte (profil.afficher_profil).
+        donnees["reglages_calendrier"] = reglages_profil(profil.utilisateur if profil is not None else auteur)
     donnees["voir_disponibilites"] = (
         cat.HISTORIQUE_DISPONIBILITES in droits
         or (agent.is_active and cat.DISPONIBILITES_AUTRUI in droits)

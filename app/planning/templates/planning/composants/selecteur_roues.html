@@ -1,0 +1,35 @@
+{# Sélecteur intégré Date / Heure / Minute (G17), feuille basse du formulaire de déclaration sur mobile. #}
+<dialog class="dispo-dialogue selecteur-roues" aria-labelledby="selecteur-roues-titre" data-selecteur-roues>
+    <div class="dispo-dialogue-entete">
+        <h2 id="selecteur-roues-titre" data-titre-roues>Début</h2>
+        <button type="button" class="dispo-bouton dispo-bouton-neutre dispo-bouton-icone" data-annuler-roues
+                aria-label="Fermer sans modifier" title="Fermer sans modifier">{% include "planning/_icone.html" with nom="x" only %}</button>
+    </div>
+    <div class="s-recapitulatif">
+        <output aria-live="polite" data-valeur-roues></output>
+        <button type="button" class="dispo-bouton s-mois" id="selecteur-roues-calendrier-bouton"
+                aria-controls="selecteur-roues-calendrier" aria-expanded="false">
+            <span data-mois-roues></span>{% include "planning/_icone.html" with nom="calendar-days" only %}<span class="calendrier-lecteur"> · Choisir une date éloignée</span>
+        </button>
+    </div>
+    <p class="s-note" data-note-roues hidden></p>
+    <div class="s-zone">
+        <div class="s-roues" role="group" aria-labelledby="selecteur-roues-titre">
+            <div class="s-colonne s-colonne-date">
+                <span class="s-titre" id="selecteur-roues-date">Date</span>
+                <div class="s-roue" data-roue-selecteur="date" tabindex="0" role="spinbutton" aria-labelledby="selecteur-roues-date"><div class="s-liste"></div></div>
+            </div>
+            <div class="s-colonne s-colonne-heure">
+                <span class="s-titre" id="selecteur-roues-heure">Heure</span>
+                <div class="s-roue" data-roue-selecteur="heure" tabindex="0" role="spinbutton" aria-labelledby="selecteur-roues-heure"><div class="s-liste"></div></div>
+            </div>
+            <div class="s-colonne s-colonne-minute">
+                <span class="s-titre" id="selecteur-roues-minute">Minute</span>
+                <div class="s-roue" data-roue-selecteur="minute" tabindex="0" role="spinbutton" aria-labelledby="selecteur-roues-minute"><div class="s-liste"></div></div>
+            </div>
+            <span class="s-bandeau" aria-hidden="true"></span>
+        </div>
+        {% include "planning/composants/mini_calendrier.html" with identifiant="selecteur-roues-calendrier" ancre=aujourd_hui aujourd_hui=aujourd_hui saisie=True only %}
+    </div>
+    <div class="s-pied"><button type="button" class="dispo-bouton dispo-bouton-principal" data-valider-roues>Valider l’heure</button></div>
+</dialog>

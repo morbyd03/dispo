@@ -723,3 +723,16 @@ class PreferenceOrdreMatrice(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["utilisateur", "matrice"], name="ordre_matrice_utilisateur_unique"),
         ]
+
+
+class PreferenceCalendrierMobile(models.Model):
+    """Préférences C6-O03 du calendrier personnel sur mobile, rattachées au compte.
+
+    Seules les clés et valeurs connues de ``preferences_calendrier`` sont enregistrées ;
+    la densité d'affichage reste mémorisée par l'appareil.
+    """
+    utilisateur = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preference_calendrier_mobile",
+    )
+    reglages = models.JSONField(default=dict, db_default=models.Value({}, models.JSONField()), blank=True)
+    revision = models.UUIDField(default=uuid4, editable=False)

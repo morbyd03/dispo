@@ -41,18 +41,7 @@
                 {% elif not jour.lecture_autorisee %}
                 <p class="frise-etat">Consultation non autorisée</p>
                 {% elif jour.axe_indisponible %}
-                <details class="frise-etat">
-                    <summary>Transition atypique · horaires détaillés</summary>
-                    {% for element in jour.details %}
-                    <p>
-                        {% if element.url %}
-                        <a href="{{ element.url }}"{% if editeur_hebdomadaire %} {% include "planning/_reference_editeur_hebdomadaire.html" with element=element only %}{% endif %}>{{ element.portion.statut.code }} · {{ element.horaires }}</a>
-                        {% elif editeur_hebdomadaire %}
-                        <span tabindex="0" {% include "planning/_reference_editeur_hebdomadaire.html" with element=element only %}>{{ element.portion.statut.code }} · {{ element.horaires }}</span>
-                        {% else %}{{ element.portion.statut.code }} · {{ element.horaires }}{% endif %}
-                    </p>
-                    {% empty %}<p>Aucune déclaration</p>{% endfor %}
-                </details>
+                {% include "planning/_details_transition_atypique.html" %}
                 {% else %}
                     {% if jour.zone %}
                     <span class="frise-zone frise-{{ jour.zone.type }}" style="--gauche: {{ jour.zone.gauche }}; --largeur: {{ jour.zone.largeur }}"

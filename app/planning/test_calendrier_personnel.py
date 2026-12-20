@@ -91,7 +91,8 @@ class CalendrierPersonnelTests(TestCase):
         self.assertContains(page, 'class="calendrier-disposition calendrier-disposition-editeur"')
         # G6 · « Copie dates » et « Déclarer » libellé dans la barre, édition comprise ; G8 · sans légende.
         self.assertContains(page, 'calendrier-actions-secondaires')
-        self.assertContains(page, "Copie dates", count=1)
+        # Barre PC et menu « … » mobile (G7 : même libellé sur mobile depuis C6.4c).
+        self.assertContains(page, "Copie dates", count=2)
         self.assertContains(page, 'class="dispo-bouton dispo-bouton-principal calendrier-declarer"', count=1)
         self.assertNotContains(page, "calendrier-legende")
         self.assertContains(page, 'data-editeur-abandonner-saisie')
@@ -109,7 +110,7 @@ class CalendrierPersonnelTests(TestCase):
             self.assertNotContains(autre_vue, 'data-editeur-hebdomadaire')
             self.assertNotContains(autre_vue, "calendrier-legende")
             if vue == "mois":
-                self.assertContains(autre_vue, "Copie dates", count=1)
+                self.assertContains(autre_vue, "Copie dates", count=2)
                 self.assertContains(autre_vue, 'calendrier-declarer', count=1)
         self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
         self.assertNotContains(self.ouvrir(vue="semaine", agent=self.autre.pk, **params), 'data-editeur-hebdomadaire')
@@ -216,7 +217,12 @@ class CalendrierPersonnelTests(TestCase):
         self.autoriser(cat.HISTORIQUE_DISPONIBILITES)
         historique = self.ouvrir(vue="mois", date="2027-01-04", agent=self.autre.pk)
         self.assertContains(historique, f"{self.archive.code}, {self.archive.libelle}, archivé")
-        self.assertContains(historique, "08:08 (UTC+01:00)")
+        # G8 et C6-O04 : plus de détail général des créneaux dans le Mois ; chaque créneau garde
+        # son détail individuel (horaires et décalage) dans les vues Jour et Semaine.
+        self.assertNotContains(historique, "Détail des créneaux")
+        self.assertNotContains(historique, "08:08 (UTC+01:00)")
+        jour = self.ouvrir(vue="jour", date="2026-12-28", agent=self.autre.pk)
+        self.assertContains(jour, "08:08 (UTC+01:00)")
         formulaire = self.client.get(historique.context["url_declarer"], secure=True)
         self.assertContains(formulaire, "Agent concerné")
         self.assertEqual(formulaire.context["formulaire"].initial["debut"], [date(2027, 1, 4), ""])
@@ -236,8 +242,8 @@ class CalendrierPersonnelTests(TestCase):
                 if type_zone == "repetition":
                     self.assertEqual([s["niveau"] for s in mini["segments"]], [1, 1, 2])
                     self.assertTrue(mini["segments"][1]["frontiere"])
-                    self.assertContains(page, "2ᵉ occurrence, UTC+01:00")
                     self.assertContains(page, "mini-frise-frontiere")
+                    self.assertContains(self.ouvrir(vue="jour", date=jour), "2ᵉ occurrence, UTC+01:00")
                 else:
                     self.assertEqual(donnees["etat"], "Entièrement renseigné")
                     self.assertEqual(len(mini["segments"]), 2)

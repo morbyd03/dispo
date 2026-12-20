@@ -20,8 +20,7 @@
     max-inline-size: 100%;
 }
 
-.calendrier-personnel a[aria-current],
-.calendrier-options-navigation a[aria-current] {
+.calendrier-personnel a[aria-current] {
     background: var(--primary-soft);
     color: var(--primary-text);
 }
@@ -287,8 +286,7 @@
     }
 }
 
-.calendrier-commande-mobile, .calendrier-options, .calendrier-options-navigation,
-.calendrier-options-legende, .calendrier-barre-temporelle, .calendrier-mois-lien-mobile,
+.calendrier-commande-mobile, .calendrier-puce-agent, .calendrier-barre-temporelle, .calendrier-mois-lien-mobile,
 .calendrier-mobile, .calendrier-declaration-mobile { display: none; }
 
 .calendrier-avec-mois {
@@ -439,24 +437,6 @@
 }
 .mini-frise-occurrence-1 { inset-block-end: 50%; }
 .mini-frise-occurrence-2 { inset-block-start: 50%; }
-
-.dispo-calendrier-personnel:has(.calendrier-avec-mois) .calendrier-options { display: block; }
-.calendrier-options .calendrier-options-copie { display: none; }
-.calendrier-options > summary { list-style: none; }
-.calendrier-options > summary::-webkit-details-marker { display: none; }
-.calendrier-menu-mobile {
-    inset-inline: auto var(--espace-2);
-    display: grid;
-    gap: var(--espace-2);
-    inline-size: min(20rem, calc(100% - var(--espace-4)));
-    max-block-size: calc(100dvh - var(--dispo-hauteur-entete) - var(--dispo-hauteur-bandeau) - var(--dispo-reserve-bas) - var(--espace-4));
-    overflow: auto;
-}
-.calendrier-menu-mobile li, .calendrier-menu-mobile p { font-size: var(--taille-secondaire); }
-.calendrier-menu-mobile ul { padding-inline-start: var(--espace-4); margin-block: var(--espace-1); }
-.calendrier-menu-mobile li { margin-block-end: var(--espace-2); }
-.calendrier-details-mobile:has(ul) .calendrier-details-vides { display: none; }
-.calendrier-menu-mobile > details > summary { cursor: pointer; font-weight: 600; }
 
 @media (forced-colors: active) {
     .calendrier-mois-selection {

@@ -39,16 +39,20 @@ def verifier_source(chemin):
         raise CommandError("Fournissez une sauvegarde SQLite autonome, sans fichier journal annexe.")
 
 
+# Migrations postérieures au statut système IND sans effet sur les tables régénérées.
+MIGRATIONS_AVEC_IND = (
+    "0036_statut_systeme_ind", "0037_longueur_code_statut_disponibilite",
+    "0038_affichage_matrices", "0039_preference_calendrier_mobile",
+)
+
+
 def inventaire(db):
     migration = db.execute(
         "SELECT name FROM django_migrations WHERE app = 'planning' ORDER BY name DESC LIMIT 1",
     ).fetchone()
     ancienne = migration == ("0035_ecritures_disponibilites",)
-    if not ancienne and migration not in {
-        ("0036_statut_systeme_ind",), ("0037_longueur_code_statut_disponibilite",),
-        ("0038_affichage_matrices",),
-    }:
-        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036, 0037 ou 0038.")
+    if not ancienne and migration not in {(nom,) for nom in MIGRATIONS_AVEC_IND}:
+        raise CommandError("La sauvegarde doit être à la migration planning 0035, 0036, 0037, 0038 ou 0039.")
     if not ancienne:
         noms = {nom for nom, in db.execute(
             "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?",

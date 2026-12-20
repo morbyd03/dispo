@@ -278,10 +278,26 @@ lecteur d’écran réel reste ouvert. C6.4a est intégré dans
 `fonctionnalite/c6-4b`. La barre de commandes PC unique (G6) sert la
 Semaine, en lecture et en édition, et le Mois. Elle comprend le bouton de
 période, « Copie dates » et « + Déclarer ». La légende PC est supprimée
-(G8). D3 (VER-01) et VER-16 sont vérifiés, et C6.4b-O01 est résolue. Le
-commit de clôture, sa publication et l’intégration dans `developpement`
-restent soumis à validation. Le prochain lot prévu est C6.4c.
+(G8). D3 (VER-01) et VER-16 sont vérifiés, et C6.4b-O01 est résolue.
+C6.4b est intégré dans `developpement` (`6b2bd86`).
 [Rapport C6.4b](docs/LIVRAISON_MISSION_05_C6_4B.md)
+
+**C6.4c est validé en recette humaine et consolidé techniquement.** Les
+calendriers mobiles ont désormais :
+- une barre basse à deux lignes avec un sélecteur Jour · Semaine · Mois
+  masquable (G7) ;
+- un menu « … » compact, sans légende ni détail général (G8, C6-O04) ;
+- un `+` flottant et une puce d’agent ;
+- des créneaux G16 et un calendrier bord à bord ;
+- des destinations du toucher d’une journée et un masquage du sélecteur,
+  réglés par compte (C6-O03, migration `0039`) ;
+- un sélecteur Date / Heure / Minute dans le formulaire mobile (G17).
+
+VER-02, VER-18 et VER-19 sont vérifiés. La recette physique Android et
+iPhone (VER-17) est reportée à C6.7. VER-20 reste ouvert. Les aperçus D
+et la convention des hachures passent en C6.6. Le prochain lot prévu est
+C6.5.
+[Rapport C6.4c](docs/LIVRAISON_MISSION_05_C6_4C.md)
 
 | Sous-lot | Objet |
 |---|---|
@@ -291,9 +307,9 @@ restent soumis à validation. Le prochain lot prévu est C6.4c.
 | C6.3b | Composants communs, interfaces administratives et navigation générale (G10, G15) |
 | C6.4a | Frises PC communes et correction validée de C6.3a-O01 |
 | C6.4b | Commandes des calendriers PC (G6, G8) et contrôle D3, validés |
-| C6.4c | Calendriers mobiles, mini-frises et aperçus |
+| C6.4c | Calendriers mobiles, commandes, navigation et préférences (G7, G8, G16, G17, C6-O03, C6-O04), validés |
 | C6.5 | Identité visuelle |
-| C6.6 | Corrections résiduelles et ergonomie tactile ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06) |
+| C6.6 | Corrections résiduelles et ergonomie tactile ; aperçus D et convention commune des hachures (reportés de C6.4c) ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06) |
 | C6.7 | Consolidation et recette |
 
 **Identité visuelle.** Examiner avec le responsable le nouvel emblème

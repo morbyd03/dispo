@@ -1,4 +1,5 @@
 import {afficherHeure, lireHeure} from "./composition_hebdomadaire.mjs";
+import {libelleDate, monterSelecteurRoues} from "./selecteur_roues.mjs";
 import {cleConfirmationClassique, lireConfirmationClassique, ecrireConfirmationClassique,
     effacerConfirmationClassique, confirmationHebdomadaireEnCours, confirmationClassiqueEnCours}
     from "./confirmation_classique.mjs";
@@ -27,6 +28,12 @@ export function monterDeclaration(page, {fermer, succes} = {}) {
     let version = 0;
     let minuteHorloge = null;
 
+    // G17 : sur mobile, les bornes s'ouvrent dans le sélecteur à trois roues ; la saisie au
+    // clavier reste disponible en alternative repliée. Le PC garde sa saisie actuelle.
+    const dialogueRoues = page.querySelector("[data-selecteur-roues]");
+    const selecteurRoues = formulaire && dialogueRoues
+        ? monterSelecteurRoues(dialogueRoues, {aujourdhui: page.dataset.aujourdHui, fuseau: page.dataset.fuseau || "Europe/Paris"})
+        : null;
     const heures = bornes.map(borne => borne.querySelector('input[type="text"]'));
     const dates = bornes.map(borne => borne.querySelector('input[type="date"]'));
     const parts = () => heures.map((champ, index) => lireHeure(champ.value, index === 1));
@@ -484,10 +491,75 @@ export function monterDeclaration(page, {fermer, succes} = {}) {
             fermerRoue(true);
         });
 
+        if (selecteurRoues) relierRoues(borne, index, modifierDate);
+    }
+
+    // Deux commandes par borne, Date et Heure, sans champ de saisie : aucun clavier virtuel.
+    function relierRoues(borne, index, modifierDate) {
+        const date = dates[index], heure = heures[index], fin = index === 1;
+        const nom = fin ? "Fin" : "Début";
+        const commandes = document.createElement("div");
+        commandes.className = "declaration-bornes-roues";
+        const creer = (cle, titre, icone) => {
+            const bouton = document.createElement("button");
+            bouton.type = "button";
+            bouton.className = "declaration-champ-roue";
+            bouton.dataset.roueInitiale = cle;
+            const libelle = document.createElement("span");
+            libelle.className = "declaration-champ-titre";
+            libelle.textContent = titre;
+            const valeur = document.createElement("span");
+            valeur.className = "declaration-champ-valeur";
+            bouton.append(libelle, valeur, icone.cloneNode(true));
+            commandes.append(bouton);
+            return {bouton, valeur};
+        };
+        const boutonDate = creer("date", "Date", borne.querySelector(".declaration-date .dispo-icone"));
+        const boutonHeure = creer("heure", "Heure", borne.querySelector("[data-ouvrir-roues] .dispo-icone"));
+        borne.querySelector(".declaration-borne").after(commandes);
+
+        function afficher() {
+            const jour = date.value ? libelleDate(date.value, page.dataset.aujourdHui) : "Choisir";
+            const minute = lireHeure(heure.value, fin);
+            const texte = minute === null ? (heure.value ? heure.value : "--:--") : afficherHeure(minute);
+            boutonDate.valeur.textContent = jour;
+            boutonHeure.valeur.textContent = texte;
+            boutonDate.bouton.setAttribute("aria-label", `Date de ${nom.toLowerCase()} · ${jour} · Ouvrir le sélecteur`);
+            boutonHeure.bouton.setAttribute("aria-label", `Heure de ${nom.toLowerCase()} · ${minute === null ? "à choisir" : texte} · Ouvrir le sélecteur`);
+        }
+        for (const champ of [...dates, ...heures]) champ.addEventListener("input", afficher, {signal});
+        afficher();
+
+        for (const {bouton} of [boutonDate, boutonHeure]) {
+            bouton.addEventListener("click", async () => {
+                fermerSelecteurs();
+                const choix = await selecteurRoues.ouvrir({
+                    titre: nom, fin, declencheur: bouton, roueInitiale: bouton.dataset.roueInitiale,
+                    date: date.value || page.dataset.aujourdHui, minutes: lireHeure(heure.value, fin) ?? 0,
+                });
+                if (!choix || signal.aborted) return;
+                date.value = choix.date;
+                modifierDate();
+                heure.value = afficherHeure(choix.minutes);
+                heure.dispatchEvent(new Event("input", {bubbles: true}));
+            }, {signal});
+        }
     }
 
     if (formulaire) {
         for (const [index, borne] of bornes.entries()) relierBorne(borne, index);
+        const modeSaisie = formulaire.querySelector("[data-mode-saisie]");
+        if (selecteurRoues && modeSaisie) {
+            formulaire.classList.add("declaration-avec-roues");
+            modeSaisie.hidden = false;
+            modeSaisie.addEventListener("click", () => {
+                const clavier = !formulaire.classList.contains("declaration-saisie-clavier");
+                fermerSelecteurs();
+                formulaire.classList.toggle("declaration-saisie-clavier", clavier);
+                modeSaisie.setAttribute("aria-pressed", String(clavier));
+                modeSaisie.querySelector("span").textContent = clavier ? "Utiliser le sélecteur" : "Saisir les horaires au clavier";
+            }, {signal});
+        }
         formulaire.addEventListener("input", () => {
             erreurs.textContent = "";
             formulaire.querySelector("[data-libelle-statut]").textContent =

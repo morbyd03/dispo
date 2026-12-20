@@ -21,12 +21,12 @@
                 <span class="calendrier-lecteur" id="mois-{{ jour.date|date:'Y-m-d' }}">
                     {{ jour.date|date:"l j F Y" }}{% if jour.aujourd_hui %} · Aujourd’hui{% endif %}{% if jour.date == contexte.ancre %} · Date sélectionnée{% endif %}{% if jour.hors_mois %} · Jour hors du mois affiché{% endif %}
                     · {{ jour.etat }}{% for statut in jour.statuts %} · {{ statut.code }}{% if statut.libelle != statut.code %}, {{ statut.libelle }}{% endif %}{% if statut.archive %}, archivé{% endif %}{% endfor %}
-                    {% if jour.zone %} · {{ jour.zone.libelle }}{% if jour.zone.type == "repetition" %}, première occurrence en haut, seconde en bas{% endif %}{% elif jour.axe_indisponible %} · Transition atypique, consulter le détail{% endif %}
+                    {% if jour.zone %} · {{ jour.zone.libelle }}{% if jour.zone.type == "repetition" %}, première occurrence en haut, seconde en bas{% endif %}{% elif jour.axe_indisponible %} · Transition atypique, horaires détaillés dans la vue Jour ou Semaine{% endif %}
                 </span>
                 {% if jour.url_jour %}
                 <a class="calendrier-mois-lien calendrier-mois-lien-pc" href="{{ jour.url_semaine }}" aria-labelledby="mois-{{ jour.date|date:'Y-m-d' }}"
                    title="{{ jour.date|date:'l j F Y' }} · {{ jour.etat }}{% if jour.zone %} · {{ jour.zone.libelle }}{% endif %}"></a>
-                <a class="calendrier-mois-lien calendrier-mois-lien-mobile" href="{{ jour.url_jour }}" aria-labelledby="mois-{{ jour.date|date:'Y-m-d' }}"></a>
+                <a class="calendrier-mois-lien calendrier-mois-lien-mobile" href="{{ jour.url_journee }}" aria-labelledby="mois-{{ jour.date|date:'Y-m-d' }}"></a>
                 {% endif %}
                 <time datetime="{{ jour.date|date:'Y-m-d' }}" aria-hidden="true">{{ jour.date|date:"j" }}</time>
                 {% include "planning/_mini_frise_personnelle.html" %}

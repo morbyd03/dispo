@@ -14,7 +14,6 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
     const viewport = window.visualViewport;
     const entete = document.querySelector(".dispo-entete");
     const navigationPrincipale = document.querySelector(".dispo-barre-mobile");
-    const versLeBas = !selecteur.closest(".calendrier-avec-surface");
     let visibles = choix;
     let actif = null;
 
@@ -56,14 +55,13 @@ for (const selecteur of document.querySelectorAll("[data-selecteur-calendrier]")
         const haut = Math.max(hautVisible, entete?.getBoundingClientRect().bottom ?? hautVisible) + marge;
         const basNavigation = navigationPrincipale?.getBoundingClientRect().top || basVisible;
         const bas = Math.min(basVisible, basNavigation) - marge;
-        const hautAncre = versLeBas ? Math.max(haut, support.bottom + marge) : haut;
-        const basAncre = versLeBas ? bas : Math.min(bas, support.top - marge);
-        // Garder le champ et des résultats ensemble lorsque la place près du bouton se réduit.
-        const espaceAncre = basAncre - hautAncre >= Math.min(3 * champ.offsetHeight, bas - haut);
-        const hauteur = espaceAncre ? basAncre - hautAncre : bas - haut;
-        const sousBouton = espaceAncre && versLeBas;
+        // Sur mobile, le sélecteur est sous l'en-tête (puce G7, C6.4c) : la liste s'ouvre vers le bas.
+        const hautAncre = Math.max(haut, support.bottom + marge);
+        // Garder le champ et des résultats ensemble lorsque la place sous le bouton se réduit.
+        const sousBouton = bas - hautAncre >= Math.min(3 * champ.offsetHeight, bas - haut);
+        const hauteur = sousBouton ? bas - hautAncre : bas - haut;
         menu.style.setProperty("--selecteur-agent-haut", sousBouton ? `${hautAncre - support.top}px` : "auto");
-        menu.style.setProperty("--selecteur-agent-bas", sousBouton ? "auto" : `${support.bottom - (espaceAncre ? basAncre : bas)}px`);
+        menu.style.setProperty("--selecteur-agent-bas", sousBouton ? "auto" : `${support.bottom - bas}px`);
         menu.style.setProperty("--selecteur-agent-hauteur", `${Math.max(0, hauteur)}px`);
     }
 

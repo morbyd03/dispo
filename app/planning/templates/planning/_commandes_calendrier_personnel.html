@@ -25,7 +25,7 @@
         {% endif %}
 
         {% if autrui or selecteur %}
-        <div class="calendrier-agent-actif{% if autrui %} calendrier-cible{% endif %}">
+        <div class="calendrier-agent-actif{% if autrui %} calendrier-cible{% endif %}" id="calendrier-agent-actif">
             {% if autrui %}
                 <span class="calendrier-contexte-autrui">{% if peut_modifier %}Gestion d’autrui{% else %}Consultation d’autrui{% endif %}</span>
             {% endif %}

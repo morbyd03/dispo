@@ -58,6 +58,19 @@ class DeclarationDisponibiliteTests(TestCase):
         self.assertTrue(response.context["ancre_passee"])
         self.assertEqual(response.context["formulaire"]["debut"].value(), [date(2027, 1, 3), "12:03"])
 
+    def test_selecteur_a_trois_roues_sans_changer_les_champs_envoyes(self):
+        # G17 : la feuille mobile complète la page ; les champs soumis restent la saisie classique.
+        response = self.client.get(self.ajout, {"ancre": "2027-01-04", "vue": "jour"}, secure=True)
+        self.assertContains(response, 'data-fuseau="Europe/Paris"')
+        self.assertContains(response, "data-selecteur-roues", count=1)
+        self.assertContains(response, "Valider l’heure")
+        self.assertContains(response, 'id="selecteur-roues-calendrier"')
+        self.assertContains(response, "data-mode-saisie")
+        self.assertContains(response, "Saisir les horaires au clavier")
+        for nom in ("debut_0", "debut_1", "fin_0", "fin_1"):
+            self.assertContains(response, f'name="{nom}"', count=1)
+        self.assertNotContains(response, 'name="occurrence')
+
     def test_prefill_explicite_deux_bornes(self):
         formulaire = self.client.get(self.ajout, {
             "date": "2027-01-04", "heure": "23:59", "fin_date": "2027-01-06", "fin_heure": "24:00",

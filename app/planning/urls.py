@@ -5,6 +5,7 @@ from . import gestion_agents, habilitations, matrices_habilitations
 from . import import_export_agents
 from .journal_actions import consulter_journal
 from .navigation import menu_mobile
+from .preferences_calendrier import preference_calendrier_mobile
 from .preferences_matrices import preference_matrice
 from . import profil
 from . import qualifications_collectives
@@ -14,6 +15,7 @@ from .securite_vues import deconnecter_toutes_sessions
 
 urlpatterns = [
     path("preferences/matrices/<str:mode>/", preference_matrice, name="preference_matrice"),
+    path("preferences/calendrier-mobile/", preference_calendrier_mobile, name="preference_calendrier_mobile"),
     path("menu/", menu_mobile, name="menu_mobile"),
     path("journal/", consulter_journal, name="journal_actions"),
     path("profil/telephone/", profil.telephone_personnel, name="telephone_personnel"),

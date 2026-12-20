@@ -23,6 +23,7 @@ from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm, CopieJourneeForm
 from .frise_civile import couleur_texte_evenement, projeter_frise
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
+from .preferences_calendrier import JOINTURE_PREFERENCES, destinations_menu, lire_preferences, vue_destination
 from .services import ecritures_disponibilites as service
 from .services.temps_disponibilites import ErreurTemporelle, Intervalle, intervalle_jour, projeter_jours, resoudre_borne
 
@@ -202,7 +203,9 @@ def mes_disponibilites(request):
     selecteur = cat.DISPONIBILITES_AUTRUI in droits
     cible = request.GET.get("agent")
     if not cible:
-        profil = (ProfilAgent.objects.select_related("utilisateur").filter(utilisateur=request.user).first()
+        # Le compte et ses préférences mobiles (C6-O03) sont lus avec le profil, en une requête.
+        profil = (ProfilAgent.objects.select_related("utilisateur", JOINTURE_PREFERENCES)
+                  .filter(utilisateur=request.user).first()
                   if not request.user.is_staff and not request.user.is_superuser else None)
         if profil is None and not selecteur:
             return redirect("planning_hebdomadaire" if peut_consulter_planning(
@@ -240,9 +243,13 @@ def mes_disponibilites(request):
     autrui = profil is not None and profil.utilisateur_id != request.user.pk
     agent = profil.pk if autrui else None
     peut_modifier = profil is not None and profil.utilisateur.is_active and (not autrui or selecteur)
+    # C6-O03 : un toucher sur une journée (bandeau, case du mois) ouvre la vue choisie
+    # par l'agent pour la vue courante, à la date touchée. Mobile uniquement.
+    preferences_mobiles = lire_preferences(profil.utilisateur if profil is not None and not autrui else request.user)
+    destination = vue_destination(preferences_mobiles, vue)
     liens_bandeau = [
         {**jour, "jour": date.fromisoformat(jour["date"]),
-         "url": _url_calendrier(replace(contexte, ancre=date.fromisoformat(jour["date"])), agent)}
+         "url": _url_calendrier(ContexteCalendrier(date.fromisoformat(jour["date"]), destination), agent)}
         for jour in calendrier["bandeau"]
     ] if calendrier else []
     semaine = ancre.isocalendar()
@@ -258,6 +265,9 @@ def mes_disponibilites(request):
             {"objet": statut, "texte": couleur_texte_evenement(statut.couleur_affichage)}
             for statut in StatutDisponibilite.objects.filter(Q(actif=True) | Q(pk__in=statuts_visibles))
         ]
+    for jour in frise["jours"] if frise else ():
+        if not jour.get("inexistante"):
+            jour["url_journee"] = _url_calendrier(ContexteCalendrier(jour["date"], destination), agent)
     mois = _mois_personnel(frise, contexte, agent) if frise and vue == "mois" else None
     url_ajouter = _url_cible("ajouter_disponibilite", profil, contexte=contexte) if peut_modifier else ""
     url_declarer = f"{url_ajouter}&declarer_ancre=1" if url_ajouter and frise else ""
@@ -289,6 +299,8 @@ def mes_disponibilites(request):
         "bandeau": liens_bandeau,
         "url_ajouter": url_ajouter, "url_declarer": url_declarer,
         "url_copier": _url_cible("copier_journee", profil, contexte=contexte) if peut_modifier else "",
+        "selecteur_vues_masque": preferences_mobiles["selecteur_vues"] == "masque",
+        "destinations_journee": destinations_menu(preferences_mobiles, vue),
     })
 
 
@@ -573,6 +585,7 @@ def _formulaire_disponibilite(request, pk=None, *, suppression=False):
         "formulaire": formulaire, "modification": origine is not None, "retour": retour,
         "ancre_passee": ancre_passee,
         "aujourd_hui": timezone.localdate(instant),
+        "fuseau": timezone.get_current_timezone_name(),
         "cle_confirmation": _cle_confirmation_classique(request.user.pk),
         "statuts": [{"objet": statut, "texte": couleur_texte_evenement(statut.couleur_affichage)}
                     for statut in formulaire.fields["statut"].queryset],

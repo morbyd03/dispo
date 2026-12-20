@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from django.core.management.base import CommandError
 from django.test import SimpleTestCase
 
 from .recette.isolation import BASE, MANIFESTE, sha256_fichier
@@ -102,6 +103,28 @@ class GenerateurDisponibilitesTests(SimpleTestCase):
             refuse = self.commande("mesurer_disponibilites", "--jeu", str(base.parent))
             self.assertNotEqual(refuse.returncode, 0)
             self.assertIn("empreinte", refuse.stderr)
+
+    def test_versions_de_sauvegarde_acceptees_par_la_regeneration(self):
+        from .management.commands.regenerer_disponibilites_fictives import inventaire
+
+        def verifier(migration):
+            db = sqlite3.connect(":memory:")
+            db.execute("CREATE TABLE django_migrations (app TEXT, name TEXT)")
+            db.execute("CREATE TABLE planning_statutdisponibilite (code, libelle, actif, mobilisable)")
+            db.execute("INSERT INTO django_migrations VALUES ('planning', ?)", (migration,))
+            with self.assertRaises(CommandError) as erreur:
+                inventaire(db)
+            return str(erreur.exception)
+
+        # 0036 à 0039 franchissent le contrôle de version et vérifient ensuite le statut IND protégé.
+        for migration in ("0036_statut_systeme_ind", "0037_longueur_code_statut_disponibilite",
+                          "0038_affichage_matrices", "0039_preference_calendrier_mobile"):
+            with self.subTest(migration=migration):
+                self.assertIn("statut système IND", verifier(migration))
+        for migration in ("0034_journal_index", "0040_inconnue"):
+            with self.subTest(migration=migration):
+                self.assertEqual(verifier(migration),
+                                 "La sauvegarde doit être à la migration planning 0035, 0036, 0037, 0038 ou 0039.")
 
     def test_c0_preserve_la_source_et_invalide_les_anciennes_confirmations(self):
         with TemporaryDirectory() as espace:

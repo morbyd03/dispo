@@ -27,8 +27,8 @@
             {% include "planning/_indicateur_navigation.html" with indicateur="attente" only %}
         </a>
     {% endif %}
-    {% if dispo_navigation.arrivee and calendrier %}
-        {% include "planning/_commandes_calendrier_mobile.html" %}
-    {% endif %}
+    {% if dispo_navigation.arrivee and calendrier %}{% if autrui or selecteur %}
+        {% include "planning/_puce_agent_calendrier.html" %}
+    {% endif %}{% endif %}
     {% include "planning/_menu_personnel.html" %}
 </header>

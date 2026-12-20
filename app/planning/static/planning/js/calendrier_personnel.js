@@ -22,10 +22,12 @@
     if (!barreTemps) return;
     const entete = document.querySelector(".dispo-entete");
     const barrePrincipale = document.querySelector(".dispo-barre-mobile");
-    const options = entete.querySelector(".calendrier-options");
-    const indicateurs = barreTemps.querySelector("[data-vue-active]");
-    const vues = [...indicateurs.querySelectorAll("[data-lien-vue]")];
-    const indexVue = vues.findIndex(lien => lien.dataset.lienVue === indicateurs.dataset.vueActive);
+    // Menu « … » de la barre (G7). Les liens de vue sont ceux du sélecteur, ou ceux du menu
+    // lorsque l'agent a masqué le sélecteur : le balayage de la barre change toujours de vue.
+    const options = barreTemps.querySelector(".calendrier-options");
+    const vueActive = barreTemps.dataset.vueActive;
+    const vues = [...barreTemps.querySelectorAll("[data-lien-vue]")];
+    const indexVue = vues.findIndex(lien => lien.dataset.lienVue === vueActive);
     const mini = document.getElementById("mini-calendrier-personnel");
     const defilementCalendrier = page.querySelector(".calendrier-mois, [data-frise-mobile]");
     const defilementEditeur = page.querySelector(".calendrier-espace-editeur");
@@ -37,6 +39,8 @@
     let ignorerClicJusqua = 0;
 
     function mesurerPage() {
+        // Le menu « … » s'ouvre au-dessus de la barre : sa hauteur utile en dépend.
+        page.style.setProperty("--hauteur-barre-calendrier", `${barreTemps.getBoundingClientRect().height}px`);
         const fenetre = window.visualViewport;
         if (!mobile.matches || !fenetre || fenetre.scale !== 1) {
             page.style.removeProperty("--hauteur-calendrier-mobile");
@@ -49,6 +53,7 @@
 
     const cadre = new ResizeObserver(mesurerPage);
     cadre.observe(entete);
+    cadre.observe(barreTemps);
     if (barrePrincipale) cadre.observe(barrePrincipale);
     window.visualViewport?.addEventListener("resize", mesurerPage);
     mobile.addEventListener("change", mesurerPage);
@@ -60,7 +65,7 @@
         if (!hauteur || !defilement.clientHeight) return;
         try {
             sessionStorage.setItem(cleRetour, JSON.stringify({
-                vue: indicateurs.dataset.vueActive, position: defilement.scrollTop / hauteur,
+                vue: vueActive, position: defilement.scrollTop / hauteur,
             }));
         } catch {}
     }
@@ -75,7 +80,7 @@
             sessionStorage.removeItem(cleRetour);
         } catch {}
         const position = window.history.state?.positionCalendrier ??
-            (window.location.search && retour?.vue === indicateurs.dataset.vueActive ? retour.position : null);
+            (window.location.search && retour?.vue === vueActive ? retour.position : null);
         if (Number.isFinite(position)) defilement.scrollTop = position * hauteurUtile(defilement);
     });
     window.addEventListener("pagehide", () => {
@@ -92,16 +97,48 @@
             !evenement.altKey && !evenement.shiftKey && evenement.target.closest(
                 ".calendrier-plus, .calendrier-declarer, a.frise-segment, [data-retour-calendrier], [data-editeur-classique]",
             )) memoriserPosition();
-        if (options.open && !options.contains(evenement.target)) options.open = false;
-    });
-    options.addEventListener("keydown", evenement => {
-        if (evenement.key !== "Escape") return;
-        evenement.preventDefault();
-        options.open = false;
-        options.querySelector("summary").focus();
     });
 
+    // Puce d'agent de l'en-tête (G7) : sur mobile, la ligne du sélecteur d'agent reste repliée
+    // jusqu'à son ouverture. Sans ce script, la ligne reste affichée.
+    const puceAgent = document.querySelector("[data-puce-agent]");
+    const ligneAgent = page.querySelector(".calendrier-agent-actif");
+    function deplierAgent(ouvert, {focus = false} = {}) {
+        page.classList.toggle("calendrier-agent-replie", !ouvert);
+        puceAgent.setAttribute("aria-expanded", String(ouvert));
+        if (!ouvert) {
+            if (focus) puceAgent.focus();
+            return;
+        }
+        const liste = ligneAgent.querySelector(".calendrier-combobox:not([hidden]) .calendrier-combobox-liste");
+        if (liste?.getClientRects().length) {
+            liste.focus({preventScroll: true});
+            liste.click();
+        } else {
+            ligneAgent.querySelector("a, button:not([hidden]), select")?.focus();
+        }
+    }
+    if (puceAgent && ligneAgent) {
+        page.classList.add("calendrier-agent-replie");
+        puceAgent.hidden = false;
+        puceAgent.addEventListener("click", () => deplierAgent(page.classList.contains("calendrier-agent-replie")));
+        document.addEventListener("pointerdown", evenement => {
+            if (!page.classList.contains("calendrier-agent-replie") && !ligneAgent.contains(evenement.target) &&
+                !puceAgent.contains(evenement.target)) deplierAgent(false);
+        });
+        for (const element of [ligneAgent, puceAgent]) {
+            element.addEventListener("keydown", evenement => {
+                if (evenement.key === "Escape" && !evenement.defaultPrevented && mobile.matches &&
+                    !page.classList.contains("calendrier-agent-replie")) {
+                    evenement.preventDefault();
+                    deplierAgent(false, {focus: true});
+                }
+            });
+        }
+    }
+
     function modeDuGeste(cible) {
+        if (cible.closest(".calendrier-options")) return null;
         if (barreTemps.contains(cible) && !cible.closest("form")) return "vue";
         if (cible.closest("button, input, select, textarea, label, details, dialog, .calendrier-menu, .calendrier-plus, .calendrier-agent-actif, .dispo-barre-mobile")) return null;
         if (cible.closest("[data-geste-periode]")) return "periode";

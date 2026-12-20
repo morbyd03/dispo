@@ -216,6 +216,52 @@ défilement vertical et le pincement des frises horaires gardent leur
 usage. Le bouton `+` du mois flotte dans la surface et dégage la dernière
 mini-frise et ses repères. [Livraison C4](../../LIVRAISON_MISSION_05_C4.md)
 
+## Calendriers mobiles · C6.4c
+
+Ces règles remplacent celles de C4 sur la barre, le menu et le
+sélecteur d’agent. Le balayage, les densités et le pincement sont
+inchangés.
+
+- **Barre (G7).** Barre basse fixe au-dessus de la navigation
+  principale. Ligne 1 : `‹`, libellé de période ouvrant le
+  mini-calendrier, `›`, « … ». Ligne 2 : sélecteur segmenté Jour ·
+  Semaine · Mois en toutes lettres, 44 px. Une seule ligne en paysage.
+- **Sélecteur masquable.** Il peut être masqué par une préférence du
+  compte. Les trois vues passent alors dans le menu « … » et le
+  balayage de la barre change toujours de vue.
+- **Menu « … » (C6-O04).** Liste ancrée sur le composant
+  `menu_secondaire`, qui ouvre vers le haut et défile si la hauteur
+  manque. Il contient Aujourd’hui, Aller à une date, Affichage détaillé
+  (case cochée), le réglage du sélecteur, « Toucher une journée ouvre »
+  et Copie dates. Ni légende, ni détail général des créneaux (G8) : le
+  détail reste individuel, au toucher d’un créneau et dans la vue Jour.
+  Pas de « … » sur PC (R-04).
+- **Déclarer.** Le `+` rond de 56 px flotte dans la surface, sous la
+  barre et son menu.
+- **Surface (G16).** Calendrier bord à bord. Créneaux en retrait de
+  4 px avec un rayon de 4 px. Mini-frise de 24 h sous le numéro du jour
+  dans le Mois.
+- **Toucher d’une journée (C6-O03).** Il ouvre la vue choisie par
+  l’agent pour la vue courante, à la date touchée. Valeurs par défaut :
+  Jour → vue actuelle, Semaine → Jour, Mois → Jour. Ces réglages sont
+  rattachés au compte, mobiles uniquement, et accessibles depuis le menu
+  et depuis Mon profil. La densité reste mémorisée par le navigateur.
+- **Agent consulté.** Une puce compacte de l’en-tête (nom, icône de
+  mode, avertissement orange pour autrui) déplie la ligne du sélecteur,
+  dont la liste s’ouvre vers le bas. Toucher ailleurs ou Échap la
+  replie.
+- **Saisie des bornes (G17).** Sur mobile, chaque borne présente Date
+  et Heure. Elles ouvrent une feuille basse à trois roues
+  indépendantes, au pas d’une minute, avec « Valider l’heure »
+  explicite. Fermer annule sans modification. 24:00 n’existe qu’en fin.
+  Les dates éloignées passent par le mini-calendrier. Heure inexistante
+  barrée. Heure répétée en une entrée, avec une note sur la seconde
+  occurrence retenue (VER-20 ouvert). La saisie au clavier reste
+  accessible derrière « Saisir les horaires au clavier » (R-06). Le PC
+  garde sa saisie.
+
+[Livraison C6.4c](../../LIVRAISON_MISSION_05_C6_4C.md)
+
 
 ## Semaine personnelle PC · Arbitrages C5.2-D
 

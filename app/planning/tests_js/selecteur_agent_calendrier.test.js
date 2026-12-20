@@ -132,28 +132,34 @@ test("le bouton mobile expose la liste complète sans donner le focus à la rech
     assert.equal(destination().searchParams.get("agent"), "17");
 });
 
-test("le panneau mobile suit la hauteur et le décalage du viewport sans réinitialiser la recherche", () => {
+test("le panneau mobile s’ouvre sous la puce et suit la hauteur et le décalage du viewport sans réinitialiser la recherche", () => {
+    // C6.4c : la ligne du sélecteur est sous l’en-tête, la liste s’ouvre vers le bas.
     const {bouton, saisir, champ, geometrie, viewport, support, navigation} = installer(true);
+    Object.assign(support, {top: 105, bottom: 149});
     bouton.emettre("click");
-    assert.equal(geometrie.get("--selecteur-agent-bas"), "48px");
-    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "502px");
+    assert.equal(geometrie.get("--selecteur-agent-haut"), "48px");
+    assert.equal(geometrie.get("--selecteur-agent-bas"), "auto");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "523px");
     saisir("00017");
-    Object.assign(support, {top: 174, bottom: 218});
     navigation.top = 302;
     viewport.height = 340;
     viewport.emettre("resize");
-    assert.equal(geometrie.get("--selecteur-agent-bas"), "-80px");
-    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "204px");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "145px");
     viewport.offsetTop = 118;
     viewport.emettre("scroll");
-    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "176px");
+    assert.equal(geometrie.get("--selecteur-agent-haut"), "48px");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "145px");
     assert.equal(champ.value, "00017");
-    Object.assign(support, {top: 600, bottom: 644});
-    navigation.top = 680;
-    Object.assign(viewport, {offsetTop: 0, height: 740});
+    // Trop peu de place sous le bouton : le panneau occupe toute la hauteur visible.
+    navigation.top = 250;
     viewport.emettre("resize");
-    assert.equal(geometrie.get("--selecteur-agent-bas"), "48px");
-    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "502px");
+    assert.equal(geometrie.get("--selecteur-agent-haut"), "auto");
+    assert.equal(geometrie.get("--selecteur-agent-bas"), "-97px");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "124px");
+    Object.assign(viewport, {offsetTop: 0, height: 740});
+    navigation.top = 680;
+    viewport.emettre("resize");
+    assert.equal(geometrie.get("--selecteur-agent-hauteur"), "523px");
 });
 
 test("une première cible s’ouvre sous le bouton et le panneau PC conserve son positionnement CSS", () => {

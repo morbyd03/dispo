@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{% static 'planning/css/frise_civile.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
 <link rel="stylesheet" href="{% static 'planning/css/declaration_disponibilite.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/selecteur_roues.css' %}">
 <script defer src="{% static 'planning/js/mini_calendrier.js' %}"></script>
 <script type="module" src="{% static 'planning/js/declaration_disponibilite.mjs' %}"></script>
 {% endblock %}
@@ -15,7 +16,7 @@
 {% block content %}
 <main class="dispo-page dispo-formulaire declaration-disponibilite" data-declaration
       data-protection-saisie data-protection-navigation
-      data-aujourd-hui="{{ aujourd_hui|date:'Y-m-d' }}" data-url-confirmer="{% url 'confirmer_disponibilite' %}"
+      data-aujourd-hui="{{ aujourd_hui|date:'Y-m-d' }}" data-fuseau="{{ fuseau }}" data-url-confirmer="{% url 'confirmer_disponibilite' %}"
       data-cle-confirmation="{{ cle_confirmation }}">
     <header data-entete-declaration>
         <h1 tabindex="-1">{% if modification %}Modifier une disponibilité{% else %}Déclarer une disponibilité{% endif %}</h1>
@@ -40,7 +41,10 @@
             {{ formulaire.fin }}
             {% include "planning/composants/selecteurs_disponibilite.html" with identifiant="fin-calendrier" borne="fin" aujourd_hui=aujourd_hui only %}
         </fieldset>
-        <p class="declaration-aide" id="horaires-declaration">Par exemple 6:53 ou 653. Pour terminer à minuit, saisissez 24:00.</p>
+        <p class="declaration-aide declaration-aide-clavier" id="horaires-declaration">Par exemple 6:53 ou 653. Pour terminer à minuit, saisissez 24:00.</p>
+        <button type="button" class="dispo-bouton dispo-bouton-neutre declaration-mode-saisie" data-mode-saisie aria-pressed="false" hidden>
+            {% include "planning/_icone.html" with nom="pencil" only %} <span>Saisir les horaires au clavier</span>
+        </button>
         <output data-duree-declaration aria-live="polite" hidden></output>
 
         <fieldset>
@@ -71,5 +75,6 @@
         </div>
     </form>
     <section data-zone-apercu hidden></section>
+    {% include "planning/composants/selecteur_roues.html" with aujourd_hui=aujourd_hui only %}
 </main>
 {% endblock %}

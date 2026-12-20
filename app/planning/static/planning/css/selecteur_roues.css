@@ -1,0 +1,90 @@
+/* Sélecteur intégré Date / Heure / Minute (G17, C6.4c) : feuille basse du formulaire mobile.
+   Valeurs de la galerie C6.2-D (espace 03), sur le composant .dispo-dialogue. */
+html.selecteur-roues-ouvert, html.selecteur-roues-ouvert body { overflow: hidden; overscroll-behavior: none; }
+.selecteur-roues {
+    --s-ligne: 44px;
+    --s-rangs: 5;
+    --s-titre: 1.25rem;
+    position: fixed;
+    inset: auto 0 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: calc(100dvh - env(safe-area-inset-top) - 8px);
+    margin: 0;
+    padding: var(--espace-2) 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    overscroll-behavior: contain;
+}
+.selecteur-roues[open] { display: flex; flex-direction: column; }
+.selecteur-roues .dispo-dialogue-entete { flex: none; margin: 0; padding: 0 var(--espace-2) 0 var(--espace-3); }
+.selecteur-roues .dispo-dialogue-entete h2 { font-size: 1.0625rem; }
+@media (max-height: 680px) { .selecteur-roues { --s-rangs: 3; } }
+@media (prefers-reduced-motion: no-preference) {
+    .selecteur-roues[open] { animation: selecteur-roues-monter .18s ease-out; }
+}
+@keyframes selecteur-roues-monter { from { transform: translateY(1.5rem); opacity: .4; } }
+.s-recapitulatif { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--espace-2); padding: var(--espace-1) var(--espace-3) var(--espace-2); }
+.s-recapitulatif output { min-inline-size: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.s-mois { flex: none; gap: 6px; min-block-size: 44px; padding-inline: var(--espace-2); }
+.s-note { flex: none; margin: 0 var(--espace-3) var(--espace-2); padding: var(--espace-1) var(--espace-2); border-radius: 6px; background: var(--info-bg); font-size: var(--taille-secondaire); }
+.s-zone { position: relative; flex: 1 1 auto; min-block-size: 0; padding: 0 var(--espace-1); overflow: auto; overscroll-behavior: contain; }
+.s-roues {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espace-1);
+}
+.s-roues[hidden] { display: none; }
+.s-colonne { position: relative; z-index: 1; min-inline-size: 0; }
+.s-titre { display: block; block-size: var(--s-titre); margin-block-end: 4px; color: var(--text-muted); font-size: .75rem; font-weight: 600; line-height: var(--s-titre); text-align: center; }
+.s-roue {
+    box-sizing: border-box;
+    block-size: calc(var(--s-ligne) * var(--s-rangs));
+    padding-block: calc(var(--s-ligne) * (var(--s-rangs) - 1) / 2);
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    touch-action: pan-y;
+    border-radius: 8px;
+    outline-offset: -2px;
+    -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / .35) 22%, #000 40%, #000 60%, rgb(0 0 0 / .35) 78%, transparent);
+    mask-image: linear-gradient(transparent, rgb(0 0 0 / .35) 22%, #000 40%, #000 60%, rgb(0 0 0 / .35) 78%, transparent);
+}
+.s-roue::-webkit-scrollbar { display: none; }
+.s-roue:focus-visible { outline: 2px solid var(--focus); }
+.s-ligne {
+    display: grid;
+    place-items: center;
+    block-size: var(--s-ligne);
+    overflow: hidden;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    scroll-snap-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+.s-colonne-date .s-ligne { font-size: 1rem; }
+.s-ligne[aria-disabled] { color: var(--text-muted); text-decoration: line-through; scroll-snap-align: none; cursor: default; }
+.s-figee { opacity: .45; pointer-events: none; }
+.s-bandeau {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--s-titre) + 4px + var(--s-ligne) * (var(--s-rangs) - 1) / 2);
+    block-size: var(--s-ligne);
+    border-block: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    border-radius: 8px;
+    background: var(--primary-soft);
+    pointer-events: none;
+}
+.s-pied { flex: none; padding: var(--espace-2) var(--espace-3) var(--espace-3); }
+.s-pied .dispo-bouton { inline-size: 100%; min-block-size: 48px; justify-content: center; }
+.s-pied .dispo-bouton[hidden] { display: none; }
+.s-zone .mini-calendrier { position: static; inline-size: 100%; max-inline-size: 22rem; margin: 0 auto var(--espace-2); box-shadow: none; }
+@media (forced-colors: active) {
+    .s-bandeau { border: 2px solid Highlight; background: none; }
+    .s-roue { mask-image: none; -webkit-mask-image: none; }
+}

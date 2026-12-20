@@ -1,0 +1,8 @@
+{# Puce compacte de l’agent affiché (G7), mobile uniquement : elle ouvre le sélecteur d’agent du calendrier. #}
+<button type="button" class="dispo-bouton calendrier-puce-agent{% if autrui %} calendrier-puce-autrui{% endif %}" data-puce-agent hidden
+        aria-controls="calendrier-agent-actif" aria-expanded="false"
+        aria-label="{% if autrui %}{% if peut_modifier %}Gestion{% else %}Consultation{% endif %} d’autrui · {{ profil }} · {{ profil.utilisateur.username }}{% else %}Mon calendrier{% endif %} · {% if selecteur %}Changer d’agent{% else %}Afficher l’agent{% endif %}">
+    {% if autrui %}{% if peut_modifier %}{% include "planning/_icone.html" with nom="pencil" only %}{% else %}{% include "planning/_icone.html" with nom="book-open" only %}{% endif %}{% else %}{% include "planning/_icone.html" with nom="user-round" only %}{% endif %}
+    <span>{% if autrui %}{{ profil.utilisateur.last_name|default:profil }}{% else %}Moi{% endif %}</span>
+    {% include "planning/_icone.html" with nom="chevron-down" only %}
+</button>

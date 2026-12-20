@@ -209,8 +209,40 @@ La barre est collante et solidaire de la carte. En édition, elle reprend
 la gouttière de défilement mesurée (`--gouttiere-editeur`). Les couches
 d’une carte qui ont leur propre `z-index` doivent rester isolées pour ne
 pas recouvrir les menus de la barre : la carte du Mois porte `isolation:
-isolate` (C6.4b-O01). Les commandes mobiles sont inchangées jusqu’à C6.4c.
+isolate` (C6.4b-O01). Les commandes mobiles relèvent de C6.4c.
 [Livraison C6.4b](LIVRAISON_MISSION_05_C6_4B.md)
+
+### Évolution Mission 05 · C6.4c
+
+Commandes mobiles du calendrier personnel (G7, G8, G16, C6-O03, C6-O04).
+Composants réutilisables :
+- `_barre_calendrier_mobile.html` : barre basse fixe à deux lignes,
+  période et « … », puis sélecteur segmenté Jour · Semaine · Mois. Une
+  seule ligne en paysage ;
+- `_menu_calendrier_mobile.html` : contenu du menu secondaire commun
+  (`composants/menu_secondaire.html`), en liste ancrée. Les réglages
+  sont des boutons d’envoi du formulaire caché de
+  `_commandes_calendrier_mobile.html` ;
+- `_puce_agent_calendrier.html` : puce compacte de l’en-tête qui déplie
+  la ligne du sélecteur d’agent, en gestion ou consultation d’autrui ;
+- `_details_transition_atypique.html` : détail d’une transition
+  atypique, commun à la Semaine PC et à la frise mobile ;
+- `composants/selecteur_roues.html`, `selecteur_roues.mjs`,
+  `selecteur_roues.css` : feuille basse Date / Heure / Minute (G17) du
+  formulaire de déclaration mobile. Elle calcule les heures civiles dans
+  le fuseau de l’installation (`data-fuseau`) et n’écrit que dans les
+  champs classiques, envoyés inchangés.
+
+`preferences_calendrier.py` lit et valide les préférences mobiles du
+compte et porte la vue d’écriture groupée, utilisée par le menu « … » et
+par la rubrique Préférences de « Mon profil ». Les deux pages lisent les
+préférences avec le profil du compte (`JOINTURE_PREFERENCES`, jointure
+externe), sans requête supplémentaire. `lire_preferences` ne fait sa
+propre requête que si la relation n’a pas été jointe. La vue Mes disponibilités
+calcule `url_journee` pour chaque journée selon la vue de destination.
+Le PC est inchangé, à l’exception du « … » du Mois PC, retiré avec la
+légende (G8).
+[Livraison C6.4c](LIVRAISON_MISSION_05_C6_4C.md)
 
 ### Évolution Mission 05 · C6.3b
 

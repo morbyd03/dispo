@@ -1,0 +1,13 @@
+{# Transition atypique : l’axe civil ne peut pas être dessiné, les horaires restent consultables (semaine PC, vues mobiles). #}
+<details class="frise-etat{% if compact %} frise-etat-compact{% endif %}">
+    <summary{% if compact %} aria-label="Transition atypique · horaires détaillés" title="Transition atypique · horaires détaillés"{% endif %}>{% if compact %}<span aria-hidden="true">…</span>{% else %}Transition atypique · horaires détaillés{% endif %}</summary>
+    {% for element in jour.details %}
+    <p>
+        {% if element.url %}
+        <a href="{{ element.url }}"{% if editeur_hebdomadaire %} {% include "planning/_reference_editeur_hebdomadaire.html" with element=element only %}{% endif %}>{{ element.portion.statut.code }} · {{ element.horaires }}</a>
+        {% elif editeur_hebdomadaire %}
+        <span tabindex="0" {% include "planning/_reference_editeur_hebdomadaire.html" with element=element only %}>{{ element.portion.statut.code }} · {{ element.horaires }}</span>
+        {% else %}{{ element.portion.statut.code }} · {{ element.horaires }}{% endif %}
+    </p>
+    {% empty %}<p>Aucune déclaration</p>{% endfor %}
+</details>

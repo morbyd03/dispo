@@ -50,20 +50,25 @@ function simulerGestes(vueActive = "semaine", autoriser = () => true) {
     const liens = ["jour", "semaine", "mois"].map(vue => ({
         dataset: {lienVue: vue}, href: `/?date=2026-10-25&vue=${vue}&agent=42`,
     }));
-    const indicateurs = {dataset: {vueActive}, querySelectorAll: () => liens};
-    const barre = {
-        contains: cible => commandesBasses.includes(cible.zone) || cible.zone === "formulaire-date",
-        querySelector: selecteur => selecteur === "[data-vue-active]" ? indicateurs : {href: selecteur},
-    };
     const options = {open: false, addEventListener() {}};
-    const page = {dataset: {}, querySelector: () => barre, style: {removeProperty() {}}};
+    // Barre temporelle C6.4c : vue active, liens de vue (sélecteur ou menu) et menu « … ».
+    const barre = {
+        dataset: {vueActive},
+        contains: cible => commandesBasses.includes(cible.zone) || ["formulaire-date", "menu"].includes(cible.zone),
+        querySelectorAll: () => liens, getBoundingClientRect: () => ({height: 107}),
+        querySelector: selecteur => selecteur === ".calendrier-options" ? options : {href: selecteur},
+    };
+    const page = {
+        dataset: {}, style: {removeProperty() {}, setProperty() {}}, classList: {add() {}, toggle() {}, contains: () => true},
+        querySelector: selecteur => selecteur === ".calendrier-barre-temporelle" ? barre : null,
+    };
     const mini = {hidden: true};
-    const entete = {querySelector: () => options};
+    const entete = {querySelector: () => null};
     let dialogue = false;
     runInNewContext(script, {
         document: {
             getElementById: id => id === "calendrier-page" ? page : mini,
-            querySelector: selecteur => selecteur === ".dispo-entete" ? entete : dialogue,
+            querySelector: selecteur => selecteur === ".dispo-entete" ? entete : selecteur === "[data-puce-agent]" ? null : dialogue,
             documentElement: {clientWidth: 390},
             dispatchEvent: autoriser,
             addEventListener: (nom, action) => actions.set(nom, action),
@@ -81,6 +86,7 @@ function simulerGestes(vueActive = "semaine", autoriser = () => true) {
             zone,
             closest: selecteur => (
                 (["bouton", "menu", "libelle", "formulaire-date"].includes(zone) && selecteur.startsWith("button")) ||
+                (zone === "menu" && selecteur === ".calendrier-options") ||
                 (zone === "formulaire-date" && selecteur === "form") ||
                 (zone === "navigation-principale" && selecteur.includes(".dispo-barre-mobile")) ||
                 (["surface", "numero"].includes(zone) && selecteur.includes("[data-geste-periode]")) ||

@@ -16,14 +16,14 @@
     {% else %}
     <nav class="calendrier-bandeau frise-mobile-reperes" aria-label="Ouvrir une journée">
         {% for jour in frise_mobile.jours %}
-        {% if jour.url_jour %}<a href="{{ jour.url_jour }}"{% if jour.date == contexte.ancre %} aria-current="date"{% endif %}
+        {% if jour.url_journee %}<a href="{{ jour.url_journee }}"{% if jour.date == contexte.ancre %} aria-current="date"{% endif %}
             {% if jour.aujourd_hui %}class="calendrier-bandeau-aujourd-hui"{% endif %}
             aria-label="{{ jour.date|date:'l j F Y' }}{% if jour.aujourd_hui %} · Aujourd’hui{% endif %}{% if not jour.lecture_autorisee %} · Consultation non autorisée{% endif %}{% if jour.zone %} · {{ jour.zone.libelle }}{% if jour.zone.type == 'repetition' %} · Première occurrence à gauche, seconde à droite{% endif %}{% endif %}">
         {% else %}<span>{% endif %}
             <span class="calendrier-bandeau-nom">{{ jour.date|date:"D"|cut:"." }}</span>
             <time datetime="{{ jour.date|date:'Y-m-d' }}">{{ jour.date|date:"j" }}</time>
             {% if jour.duree_secondes == 82800 %}<small>23 h</small>{% elif jour.duree_secondes == 90000 %}<small>25 h</small>{% endif %}
-        {% if jour.url_jour %}</a>{% else %}</span>{% endif %}
+        {% if jour.url_journee %}</a>{% else %}</span>{% endif %}
         {% endfor %}
     </nav>
     {% endif %}
@@ -39,10 +39,13 @@
             <div class="frise-mobile-piste{% if jour.aujourd_hui %} frise-aujourdhui{% elif jour.date < aujourd_hui %} frise-passee{% endif %}{% if jour.date == contexte.ancre %} frise-mobile-active{% endif %}{% if jour.date.weekday >= 5 %} frise-mobile-weekend{% endif %}{% if jour.inexistante or jour.axe_indisponible %} frise-saut{% elif not jour.lecture_autorisee %} frise-interdite{% else %} frise-vide{% endif %}"
                  {% if jour.aujourd_hui %}style="--minute-courante: {{ minute_locale }}"{% endif %}
                  {% if url_ajout_frise and jour.lecture_autorisee and jour.date >= aujourd_hui and not jour.inexistante and not jour.axe_indisponible %}data-date-frise="{{ jour.date|date:'Y-m-d' }}"{% endif %}>
-                {% if jour.inexistante or jour.axe_indisponible or not jour.lecture_autorisee %}
+                {% if jour.axe_indisponible and jour.lecture_autorisee and not jour.inexistante %}
+                <div class="frise-mobile-etat">
+                    {% include "planning/_details_transition_atypique.html" with compact=True %}
+                </div>
+                {% elif jour.inexistante or jour.axe_indisponible or not jour.lecture_autorisee %}
                 <span class="frise-mobile-etat">
                     {% if jour.inexistante %}<span class="calendrier-lecteur">Date civile inexistante</span>
-                    {% elif jour.axe_indisponible %}<span class="calendrier-lecteur">Transition atypique · consulter le détail des créneaux</span>
                     {% else %}<span class="calendrier-lecteur">Consultation non autorisée</span>{% endif %}
                     <span aria-hidden="true">—</span>
                 </span>

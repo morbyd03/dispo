@@ -17,6 +17,7 @@ from .edition_fiches import edition_fiche
 from .fiches_agents import afficher_fiche, chargement_fiches, rubrique_matrice, url_profil
 from .formulaires_profil import PhotoPersonnelleForm, TelephonePersonnelForm
 from .models import ProfilAgent
+from .preferences_calendrier import JOINTURE_PREFERENCES
 from .services.profil import charger_profil_personnel, chemin_photo, modifier_photo, modifier_telephone
 
 
@@ -32,7 +33,9 @@ def afficher_profil(request, *, telephone=None, photo=None, compte=None, nouvell
     droits = habilitations_requete(request)
     profil = None
     if not agent.is_staff and not agent.is_superuser:
-        profil = chargement_fiches(ProfilAgent.objects.filter(utilisateur=agent), droits).first()
+        profil = chargement_fiches(
+            ProfilAgent.objects.filter(utilisateur=agent).select_related(JOINTURE_PREFERENCES), droits,
+        ).first()
     if nouvelle_demande is not None:
         return afficher_fiche(request, profil, personnel=True, droits=droits, rubrique="mes-demandes",
                              nouvelle_demande=nouvelle_demande)
@@ -60,7 +63,7 @@ def afficher_profil(request, *, telephone=None, photo=None, compte=None, nouvell
         if cat.MODIFIER in droits:
             return redirect(url_profil(request, rubrique="identite", edition="identite"))
         return afficher_fiche(request, profil, personnel=True, droits=droits, edition_telephone=True)
-    rubrique = request.GET.get("rubrique") if request.GET.get("rubrique") in {"compte-securite", "mes-demandes"} else rubrique_matrice(request)
+    rubrique = request.GET.get("rubrique") if request.GET.get("rubrique") in {"compte-securite", "mes-demandes", "preferences"} else rubrique_matrice(request)
     return afficher_fiche(request, profil, personnel=True, droits=droits, rubrique=rubrique)
 
 

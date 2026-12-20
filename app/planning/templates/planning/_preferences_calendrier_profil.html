@@ -1,0 +1,22 @@
+{# C6-O03 : préférences du calendrier sur smartphone, rattachées au compte. Le PC n’est pas concerné. #}
+<section class="fiche-preferences-calendrier" aria-labelledby="preferences-calendrier-titre">
+    <h3 id="preferences-calendrier-titre">Calendrier sur smartphone</h3>
+    <p class="dispo-texte-secondaire">Ces réglages sont aussi accessibles depuis le menu « … » du calendrier. La date affichée est toujours conservée.</p>
+    <form method="post" action="{% url 'preference_calendrier_mobile' %}" class="dispo-formulaire-vertical">
+        {% csrf_token %}
+        <input type="hidden" name="retour" value="profil">
+        {% for cle, intitule, choix in reglages_calendrier %}
+        <div class="dispo-champ">
+            <label for="preference-{{ cle }}">{{ intitule }}</label>
+            <select id="preference-{{ cle }}" name="reglage">
+                {% for valeur, libelle, active in choix %}
+                <option value="{{ cle }}:{{ valeur }}"{% if active %} selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endfor %}
+        <div class="dispo-actions">
+            <button class="dispo-bouton dispo-bouton-principal" type="submit">Enregistrer</button>
+        </div>
+    </form>
+</section>

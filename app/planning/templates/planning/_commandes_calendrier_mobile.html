@@ -1,52 +1,8 @@
-<details class="calendrier-options">
-    <summary class="dispo-bouton" aria-label="Options du calendrier" title="Options du calendrier">
-        {% include "planning/_icone.html" with nom="ellipsis" only %}
-    </summary>
-    <div class="dispo-surface calendrier-menu calendrier-menu-mobile">
-        <div class="calendrier-options-navigation">
-            <a class="dispo-bouton" href="{{ url_aujourd_hui }}">Aujourd’hui</a>
-            <button type="button" class="dispo-bouton" data-commande-mini="mini-calendrier-personnel"
-                    aria-expanded="false" aria-controls="mini-calendrier-personnel" hidden>Choisir une date</button>
-            <nav aria-label="Vues du calendrier">
-                {% for cle, libelle, url in vues %}
-                <a class="dispo-bouton" href="{{ url }}"{% if cle == contexte.vue %} aria-current="page"{% endif %}>{{ libelle }}</a>
-                {% endfor %}
-            </nav>
-            {% if frise_mobile %}<button type="button" class="dispo-bouton" data-basculer-densite hidden></button>{% endif %}
-        </div>
-        {% if url_copier %}
-        <a class="dispo-bouton calendrier-options-copie" href="{{ url_copier }}" data-retour-calendrier>
-            {% include "planning/_icone.html" with nom="copy" only %} Copier une journée
-        </a>
-        {% endif %}
-        <details class="calendrier-details-mobile">
-            <summary>Détail des créneaux</summary>
-            {% for jour in frise_personnelle.jours %}
-                {% if jour.details %}
-                <p><strong>{{ jour.date|date:"l j M"|capfirst }}</strong></p>
-                <ul>
-                    {% for element in jour.details %}
-                    <li>
-                        {% if element.url %}<a href="{{ element.url }}" data-retour-calendrier>{% endif %}
-                        {{ element.portion.statut.code }} · {{ element.portion.statut.libelle }}{% if element.portion.statut.archive %} · Archivé{% endif %}
-                        · {{ element.horaires }}
-                        {% if element.url %}</a>{% endif %}
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-            {% endfor %}
-            <p class="calendrier-details-vides">Aucune déclaration accessible.</p>
-        </details>
-        <details class="calendrier-options-legende">
-            <summary>Légende</summary>
-            {% for statut in frise_personnelle.statuts %}
-            <p><span class="frise-echantillon{% if mois_personnel and statut.archive %} mini-frise-archive{% endif %}" style="--couleur-statut: {{ statut.couleur }}"></span>
-               {{ statut.code }} · {{ statut.libelle }} · {% if statut.mobilisable %}Disponibilité{% else %}Indisponibilité{% endif %}{% if statut.archive %} · Archivé{% endif %}
-            </p>
-            {% endfor %}
-            <p>Fond neutre · Non renseigné</p>
-            <p>Fond ombré · Consultation non autorisée</p>
-        </details>
-    </div>
-</details>
+{# Menu « … » mobile du calendrier (G7, C6-O04) : liste compacte ancrée au bouton, au-dessus de la barre temporelle. #}
+{% include "planning/composants/menu_secondaire.html" with libelle="Options du calendrier" contenu="planning/_menu_calendrier_mobile.html" classe_menu="calendrier-options" declencheur="dispo-bouton dispo-bouton-neutre dispo-bouton-icone calendrier-options-bouton" %}
+<form method="post" action="{% url 'preference_calendrier_mobile' %}" id="preference-calendrier-mobile" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="date" value="{{ contexte.ancre|date:'Y-m-d' }}">
+    <input type="hidden" name="vue" value="{{ contexte.vue }}">
+    {% if agent_selectionne %}<input type="hidden" name="agent" value="{{ agent_selectionne }}">{% endif %}
+</form>

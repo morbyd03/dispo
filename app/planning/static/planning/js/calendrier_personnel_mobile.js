@@ -37,10 +37,12 @@
         return calendrier.dataset.densite === "compacte" ? "detaillee" : "compacte";
     }
 
+    // Entrée à coche du menu « … » : cochée en affichage détaillé.
     function actualiserBouton() {
         if (bouton) {
-            bouton.textContent = densiteOpposee() === "compacte" ? "Affichage compact" : "Affichage détaillé";
+            bouton.setAttribute("aria-pressed", String(calendrier.dataset.densite === "detaillee"));
             bouton.hidden = false;
+            if (bouton.parentElement) bouton.parentElement.hidden = false;
         }
     }
 

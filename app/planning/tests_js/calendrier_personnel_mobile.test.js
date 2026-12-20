@@ -25,9 +25,17 @@ function installer(surcharge = {}) {
     };
     const calendrier = {dataset: donnees, querySelector: () => defilement};
     const page = {style: {removeProperty() {}}};
+    const attributs = new Map();
+    const entree = {hidden: true};
+    const resume = {focus() { resume.focusee = true; }};
+    const bouton = {
+        hidden: true, parentElement: entree, setAttribute: (nom, valeur) => attributs.set(nom, valeur),
+        addEventListener: (nom, action) => { bouton.action = action; },
+    };
+    const options = {open: true, querySelector: selecteur => ({"[data-basculer-densite]": bouton, summary: resume})[selecteur]};
     runInNewContext(script, {
         document: {querySelector: selecteur => ({
-            "[data-calendrier-mobile]": calendrier, ".calendrier-avec-frise-mobile": page,
+            "[data-calendrier-mobile]": calendrier, ".calendrier-avec-frise-mobile": page, ".calendrier-options": options,
         })[selecteur], addEventListener() {}},
         window: {
             addEventListener() {},
@@ -63,8 +71,24 @@ function installer(surcharge = {}) {
         hauteur = taille;
         observateurs.get(defilement)();
     }
-    return {donnees, preferences, destination, clic, emettre, defilement, redimensionner, avancer: () => { horloge += 500; }};
+    return {
+        donnees, preferences, destination, clic, emettre, defilement, redimensionner, avancer: () => { horloge += 500; },
+        menu: {attributs, entree, resume, bouton, options},
+    };
 }
+
+test("le menu « … » présente la densité comme une case cochée et se referme après bascule", () => {
+    const {donnees, preferences, menu} = installer();
+    assert.equal(menu.attributs.get("aria-pressed"), "true");
+    assert.equal(menu.bouton.hidden, false);
+    assert.equal(menu.entree.hidden, false);
+    menu.bouton.action();
+    assert.equal(donnees.densite, "compacte");
+    assert.equal(preferences.get("dispo-calendrier-personnel-densite-jour"), "compacte");
+    assert.equal(menu.attributs.get("aria-pressed"), "false");
+    assert.equal(menu.options.open, false);
+    assert.equal(menu.resume.focusee, true);
+});
 
 test("le pincement change uniquement la densité Jour et neutralise le clic de fin de geste", () => {
     const {donnees, preferences, destination, clic, emettre, defilement} = installer();

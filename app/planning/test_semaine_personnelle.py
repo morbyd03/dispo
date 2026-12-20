@@ -239,7 +239,8 @@ class SemainePersonnelleTests(TestCase):
         })
         edition = page.context["frise_mobile"]["jours"][4]["segments"][0]["url"]
         self.assertEqual(urlsplit(edition).path, reverse("modifier_disponibilite", args=[futur.pk]))
-        self.assertContains(page, f'href="{edition.replace("&", "&amp;")}"', count=3)
+        # Frise PC et frise mobile ; le détail général du menu « … » est retiré (G8, C6-O04).
+        self.assertContains(page, f'href="{edition.replace("&", "&amp;")}"', count=2)
         self.assertTrue(self.client.get(edition, secure=True).context["modification"])
 
         self.auteur.user_permissions.clear()

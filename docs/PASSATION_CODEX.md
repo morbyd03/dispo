@@ -29,14 +29,17 @@ contradictoires présentes dans cette passation.
 - Méthode de travail :
   [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
 
-**Point de reprise** · C6.4a est clôturé et intégré dans `developpement`
-(`1d9f0c9`). C6.4b (commandes et navigation PC, G6, G8, D3) est validé
-en recette humaine, contre-recette de C6.4b-O01 comprise, et consolidé
-techniquement sur `fonctionnalite/c6-4b`. Les suites complètes sont
-réussies. Le commit de clôture, sa publication et l’intégration dans
-`developpement` restent soumis à validation. Le prochain lot est C6.4c :
-calendriers mobiles, légende et commandes mobiles (G7, G8 mobile,
-« Copie dates » mobile, G16, G17, C6-O03, VER-17 à VER-20).
+**Point de reprise** · C6.4c est clôturé : calendriers mobiles,
+commandes, navigation et préférences (G7, G8 mobile, G16, G17, C6-O03,
+C6-O04, VER-02, VER-18, VER-19). Sa recette humaine, R-04, R-06 et R-08
+sont validés. Les suites complètes sont réussies, après les corrections
+C-01 (migration 0039 acceptée par `regenerer_disponibilites_fictives`)
+et C-02 (préférences lues avec le profil, plafonds de requêtes
+inchangés). Le lot est intégré dans `developpement`. VER-17 est reporté
+à C6.7 et VER-20 reste ouvert. Les aperçus D et les hachures passent en
+C6.6. Le prochain lot est C6.5, identité visuelle, sur demande explicite
+du responsable.
+[Journal C6.4c](LIVRAISON_MISSION_05_C6_4C.md) ·
 [Journal C6.4b](LIVRAISON_MISSION_05_C6_4B.md) ·
 [Journal C6.4a](LIVRAISON_MISSION_05_C6_4A.md)
 
