@@ -1,0 +1,152 @@
+/* Calendrier de sélection de dates du lot E. Réutilise l'en-tête et le choix
+   des mois du mini-calendrier (mini_calendrier.css) et les mini-frises du
+   calendrier mensuel (calendrier_personnel.css). */
+
+.selection-dates {
+    --selection-dates-cadre: var(--signal-attention);
+    --selection-dates-fond: color-mix(in srgb, var(--signal-attention) 14%, var(--surface));
+    --selection-dates-cellule: 3.5rem;
+    --selection-dates-frise: 12px;
+    display: grid;
+    gap: var(--espace-2);
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--espace-3);
+    font-size: var(--taille-secondaire);
+}
+
+.selection-dates-entete { margin-block-end: 0; }
+.selection-dates-entete .dispo-bouton { min-block-size: var(--cible-tactile, 2.75rem); min-inline-size: var(--cible-tactile, 2.75rem); }
+.selection-dates-titre { flex: 1; text-transform: capitalize; font-weight: 700; }
+.selection-dates-titre[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary-text); }
+
+.selection-dates-outils {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2);
+}
+.selection-dates-outils .dispo-bouton[aria-pressed="true"] {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    box-shadow: inset 0 0 0 1px var(--primary-text);
+}
+.selection-dates-compteur { flex: 1; min-inline-size: 10rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.selection-dates-consigne:empty, .selection-dates-etat:empty { display: none; }
+.selection-dates-consigne, .selection-dates-etat { margin: 0; color: var(--text-muted); }
+
+.selection-dates-choix-mois button { display: grid; gap: 2px; min-block-size: var(--cible-tactile, 2.75rem); text-transform: capitalize; }
+.selection-dates-choix-mois button[aria-current] { background: var(--primary-soft); color: var(--primary-text); }
+.selection-dates-badge { font-size: .72rem; color: var(--signal-attention); font-weight: 700; font-variant-numeric: tabular-nums; }
+.selection-dates-badge:empty { display: none; }
+
+.selection-dates-lecteur {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+}
+
+.selection-dates-grille {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 2px;
+    /* Le défilement vertical reste natif ; l'appui long est géré en JavaScript. */
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.selection-dates-grille th { color: var(--text-muted); font-weight: 550; padding-block: var(--espace-1); }
+.selection-dates-grille thead th:first-child { inline-size: 2.5rem; }
+.selection-dates-grille td, .selection-dates-grille tbody th { padding: 0; }
+
+.selection-dates-semaine, .selection-jour {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-block-size: var(--selection-dates-cellule);
+    margin: 0;
+    padding: var(--espace-1);
+    border: 1px solid var(--border);
+    border-radius: var(--rayon-controle);
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    cursor: pointer;
+}
+.selection-dates-semaine {
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+.selection-dates-semaine[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 2px var(--selection-dates-cadre); }
+.selection-jour time { align-self: flex-start; font-weight: 680; font-variant-numeric: tabular-nums; }
+.selection-jour .mini-frise-personnelle { block-size: var(--selection-dates-frise); margin-block-start: auto; inline-size: 100%; flex: none; }
+.selection-jour-weekend { background: var(--surface-alt); }
+.selection-jour-hors { background: var(--bg); }
+.selection-jour-hors time { color: var(--text-muted); }
+.selection-jour-aujourdhui time {
+    padding-inline: .24rem;
+    border-radius: var(--rayon-controle);
+    color: var(--primary-fg);
+    background: var(--primary);
+}
+.selection-jour:hover { border-color: var(--text-muted); }
+.selection-jour[aria-disabled="true"] {
+    cursor: not-allowed;
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--text) 7%, transparent) 5px 6px);
+}
+.selection-jour[aria-disabled="true"] time { color: var(--text-muted); }
+.selection-jour-aujourdhui[aria-disabled="true"] time { color: var(--primary-fg); }
+
+/* Cadre orange continu de la sélection (G11), sans masquer les couleurs des créneaux. */
+.selection-jour[aria-pressed="true"] {
+    border-color: var(--selection-dates-cadre);
+    background-color: var(--selection-dates-fond);
+    box-shadow: inset 0 0 0 1px var(--selection-dates-cadre);
+}
+/* Aperçu du geste avant relâchement. */
+.selection-jour[data-apercu="ajout"] { border: 2px dashed var(--selection-dates-cadre); background-color: var(--selection-dates-fond); }
+.selection-jour[data-apercu="retrait"] { border: 2px dashed var(--text-muted); background-color: var(--surface); box-shadow: none; }
+.selection-jour[data-debut-periode] { outline: 2px solid var(--selection-dates-cadre); outline-offset: 1px; }
+.selection-dates-semaine:focus-visible, .selection-jour:focus-visible { outline: var(--contour-focus); outline-offset: 1px; }
+.selection-dates-geste { cursor: grabbing; }
+
+@media (max-width: 800px), (pointer: coarse) {
+    .selection-dates {
+        --selection-dates-cellule: var(--cible-tactile, 2.75rem);
+        --selection-dates-frise: 8px;
+        padding: var(--espace-2);
+    }
+    .selection-dates-grille { border-spacing: 1px; }
+    .selection-dates-grille thead th:first-child { inline-size: 1.75rem; font-size: 0; }
+    .selection-dates-grille thead th:first-child::after { content: "S"; font-size: .68rem; }
+    .selection-dates-grille th { font-size: .72rem; }
+    .selection-dates-semaine, .selection-jour { padding: 2px; }
+    .selection-dates-semaine { font-size: .72rem; }
+    .selection-dates-outils > :last-child { margin-inline-start: auto; }
+    .selection-dates-compteur { order: 3; flex-basis: 100%; }
+}
+
+@media (forced-colors: active) {
+    .selection-jour[aria-pressed="true"], .selection-dates-semaine[aria-pressed="true"] {
+        outline: 3px solid Highlight;
+        outline-offset: -3px;
+    }
+    .selection-jour[data-apercu] { border-color: Highlight; }
+    .selection-jour[aria-disabled="true"] time { text-decoration: line-through; }
+    .selection-jour-aujourdhui time { text-decoration: underline; }
+}
+
+/* Support de recette temporaire de EA (à retirer en EB). */
+.selection-dates-recette { display: grid; gap: var(--espace-3); max-inline-size: 48rem; }
+.selection-dates-recette-entete { display: grid; gap: var(--espace-2); }
+.selection-dates-recette-entete :is(h1, p) { margin: 0; }
+.selection-dates-recette-resultat { padding: var(--espace-3); overflow-wrap: anywhere; }
+.selection-dates-recette-resultat h2 { margin: 0 0 var(--espace-2); font-size: var(--taille-section); }

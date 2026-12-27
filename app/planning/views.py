@@ -1,14 +1,15 @@
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from types import SimpleNamespace
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -18,12 +19,15 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import catalogue_habilitations as cat
 from .autorisations import exiger_cible_operationnelle, habilitations_requete, peut_consulter_planning
-from .calendrier_personnel import ContexteCalendrier, VUES, decrire_borne, projeter_calendrier, transitions_du_jour
+from .calendrier_personnel import (
+    ContexteCalendrier, VUES, decrire_borne, projeter_calendrier, resumer_jour_mois, transitions_du_jour,
+)
 from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm, CopieJourneeForm
 from .frise_civile import couleur_texte_evenement, projeter_frise
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
 from .preferences_calendrier import JOINTURE_PREFERENCES, destinations_menu, lire_preferences, vue_destination
+from .selection_dates import USAGES as USAGES_SELECTION, projeter_mois_selection
 from .services import ecritures_disponibilites as service
 from .services.temps_disponibilites import ErreurTemporelle, Intervalle, intervalle_jour, projeter_jours, resoudre_borne
 
@@ -164,34 +168,10 @@ def _mois_personnel(frise, contexte, agent):
             "jours": ligne,
         })
         for jour in ligne:
-            portions = jour["portions"]
             date_jour = jour["date"]
-            duree = sum(
-                (datetime.fromisoformat(p["fin"]["utc"]) - datetime.fromisoformat(p["debut"]["utc"])
-                 for p in portions), timedelta(),
-            )
-            if jour.get("inexistante"):
-                etat = "Date civile inexistante"
-            elif not jour["lecture_autorisee"]:
-                etat = "Consultation non autorisée"
-            elif not portions:
-                etat = "Non renseigné"
-            elif duree == timedelta(seconds=jour["duree_secondes"]):
-                etat = "Entièrement renseigné"
-            else:
-                etat = "Partiellement renseigné"
             jour.update(
-                etat=etat, hors_mois=date_jour.month != contexte.ancre.month,
+                resumer_jour_mois(jour), hors_mois=date_jour.month != contexte.ancre.month,
                 url_semaine=_url_calendrier(ContexteCalendrier(date_jour, "semaine"), agent),
-                statuts={p["statut"]["id"]: p["statut"] for p in portions}.values(),
-                mini_frise={
-                    "zone": jour["zone"], "axe_indisponible": jour["axe_indisponible"],
-                    "segments": [{
-                        "gauche": s["gauche"], "largeur": s["largeur"], "niveau": s["niveau"],
-                        "couleur": s["portion"]["statut"]["couleur"],
-                        "archive": s["portion"]["statut"]["archive"], "frontiere": s.get("frontiere"),
-                    } for s in jour["segments"]],
-                },
             )
     return {**frise, "semaines": semaines}
 
@@ -713,6 +693,61 @@ def copier_journee_disponibilites(request):
         "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
         "archives": archives,
         "statuts_actifs": StatutDisponibilite.objects.filter(actif=True) if archives else (),
+    })
+
+
+def _mois_selection(valeur):
+    """Mois civil ``AAAA-MM`` ; les années extrêmes restent refusées par la projection."""
+    if not isinstance(valeur, str) or len(valeur) != 7 or valeur[4] != "-":
+        raise ValueError
+    annee, mois = valeur[:4], valeur[5:]
+    if not (annee.isascii() and annee.isdecimal() and mois.isascii() and mois.isdecimal()):
+        raise ValueError
+    return date(int(annee), int(mois), 1)
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET"])
+def selection_dates_mois(request):
+    """Lecture bornée à un mois des mini-frises d'un agent pour le calendrier de sélection (lot E)."""
+    profil = _cible(request, ecriture=True)
+    usage = request.GET.get("usage")
+    if usage not in USAGES_SELECTION:
+        return JsonResponse({"erreur": "Usage de sélection inconnu."}, status=400)
+    try:
+        mois = _mois_selection(request.GET.get("mois"))
+        donnees = projeter_mois_selection(
+            request.user, habilitations_requete(request), profil, mois, usage,
+            timezone.now(), timezone.get_current_timezone(),
+        )
+    except (ValueError, OverflowError, ErreurTemporelle):
+        return JsonResponse({"erreur": "Mois invalide (format AAAA-MM)."}, status=400)
+    return JsonResponse(donnees)
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET"])
+def selection_dates_recette(request):
+    """Support de recette temporaire de EA, servi uniquement en préproduction. À retirer en EB."""
+    if not settings.DISPO_PREPRODUCTION:
+        raise Http404
+    profil = _cible(request, ecriture=True)
+    usage = request.GET.get("usage", "source")
+    if usage not in USAGES_SELECTION:
+        usage = "source"
+    contexte = _contexte_retour(request)
+    aujourd_hui = timezone.localdate()
+    mois = (contexte.ancre if contexte else aujourd_hui).replace(day=1)
+    autrui = profil.utilisateur_id != request.user.pk
+    return render(request, "planning/selection_dates_recette.html", {
+        "profil_cible": profil if autrui else None,
+        "agent": profil.pk if autrui else "",
+        "usage": usage, "usages": (("source", "Sources de copie"), ("cible", "Cibles de copie"),
+                                   ("suppression", "Suppression")),
+        "mois_initial": f"{mois.year:04d}-{mois.month:02d}",
+        "retour": _url_calendrier(contexte, profil.pk if autrui else None),
     })
 
 

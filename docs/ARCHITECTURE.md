@@ -291,6 +291,43 @@ Le PC est inchangé, à l’exception du « … » du Mois PC, retiré avec la
 légende (G8).
 [Livraison C6.4c](LIVRAISON_MISSION_05_C6_4C.md)
 
+### Évolution Mission 05 · lot E, EA
+
+Calendrier de sélection de dates commun aux parcours « Copie dates » et
+« Supprimer dates » du lot E.
+[CDC E](CDC_MISSION_05_E.md) · [Livraison EA](LIVRAISON_MISSION_05_EA.md)
+- `selection_dates.py` : `projeter_mois_selection` réutilise
+  `projeter_calendrier` et `projeter_frise` sur un seul mois (six
+  semaines ISO au plus) et applique `bornes_selection` par usage
+  (`source`, `cible`, `suppression`). Aucun identifiant de créneau ni
+  borne horaire exacte n’est exposé. `resumer_jour_mois`
+  (`calendrier_personnel.py`) est partagé avec le calendrier mensuel.
+- `GET api/disponibilites/selection/mois/?usage=…&mois=AAAA-MM[&agent=…]`
+  (`selection_dates_mois`) : droits d’écriture vérifiés par `_cible`
+  (gestion d’autrui, agent actif), historique d’autrui selon
+  `HISTORIQUE_DISPONIBILITES`, réponse non mise en cache, 400 pour un
+  usage ou un mois invalide.
+- `selection_dates.mjs` et `selection_dates.css` : montage automatique sur
+  `[data-selection-dates]` (`data-url`, `data-usage`, `data-mois`,
+  `data-agent`, `data-semaine="basculer|evenement"`). Sélection
+  conservée entre les mois, clic, clic glissé, Maj + clic, semaine ISO,
+  appui long puis glissement, mode « Période » par deux appuis, clavier
+  (flèches, Début/Fin, Page précédente/suivante, Espace, Maj + flèche).
+  Sur mobile, le balayage horizontal change de mois avec les règles du
+  calendrier personnel (`axeDuGeste`, `pasDuBalayage`, `BALAYAGE`).
+  L’appui long prime sur le balayage, et le défilement vertical reste
+  natif (EA-O01).
+  Événements `selection-dates:changement` et `selection-dates:semaine` ;
+  interface `racine.selectionDates` (`dates`, `definir`, `effacer`,
+  `mois`). Les fonctions de sélection sont pures et testées.
+  L’en-tête et le choix des mois reprennent les classes de
+  `mini_calendrier.css`, les cases les mini-frises de
+  `calendrier_personnel.css`. `mini_calendrier.js` n’est pas réutilisé :
+  il est lié à son panneau et à la navigation par lien.
+- `selection_dates_recette.html` (vue `selection_dates_recette`) : support
+  de recette temporaire servi uniquement si `DISPO_PREPRODUCTION`, à
+  retirer en EB.
+
 ### Évolution Mission 05 · C6.5
 
 Identité visuelle de diSPo et du centre (G13 b, G14 b, D1, D3).

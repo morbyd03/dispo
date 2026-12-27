@@ -3,6 +3,53 @@
 
 Cadrage fonctionnel et ergonomique consolidé le 12 décembre 2026.
 Réalisation maintenue dans le périmètre v0.2.
+Cadrage technique clôturé le 27 décembre 2026 : les arbitrages de la
+section 0 prévalent sur les dispositions contraires des sections suivantes,
+qui ont été actualisées en conséquence.
+
+## 0. Arbitrages du 27 décembre 2026
+
+Décisions du responsable du projet à l'issue du cadrage du lot E.
+
+| Réf. | Décision |
+|---|---|
+| Q1 | Deux commandes distinctes : **« Copie dates »** et **« Supprimer dates »**. Composants, mécanismes de sélection et d'aperçu mutualisés au maximum ; libellés, commandes et confirmations propres à chaque opération. |
+| Q2 | Aucune présélection de date source ou cible, quelle que soit la vue d'origine. Le calendrier source s'ouvre sur le mois correspondant au contexte de navigation. |
+| Q3 | « Copie dates » est conservée. L'ancienne commande « Copier une journée » du panneau du mini-calendrier n'existe plus dans l'application (retirée en C6.4b et C6.4c). Le code transitoire devenu inutile est retiré pendant E, sans supprimer les composants mutualisés encore nécessaires. |
+| Q4 | Confirmation explicite obligatoire du décalage des jours de la semaine, contrôlée côté serveur. |
+| Q5 | Route existante `copier-journee/` (nom `copier_journee`) conservée. |
+| DEC-08 | Correction des mentions obsolètes de l'échéance de janvier 2027 lors de la clôture du lot E. |
+
+Conséquences à rendre particulièrement explicites dans l'aperçu et la
+confirmation : l'effacement d'une cible par une journée source vide et
+le remplacement intégral des journées cibles renseignées.
+
+Précision ergonomique du responsable (27 décembre 2026), pour
+l'intégration de EB, EC et ED :
+
+- Sur PC, une **modale large** contient les deux calendriers côte à côte
+  (sources et cibles), sans onglets, chacun avec sa navigation mensuelle
+  indépendante.
+- **Prévisualiser** ouvre la prévisualisation dans la même modale, sur
+  plusieurs mois si nécessaire.
+- Revenir à la sélection conserve les choix. Seule la confirmation
+  finale déclenche l'écriture.
+- Sur mobile, parcours séquentiel adapté (sources, cibles, aperçu).
+- Les composants EA sont réutilisés ; les règles métier arbitrées sont
+  inchangées.
+- Aucune légende permanente (G8), y compris sur PC.
+- Les compteurs et la commande « Tout désélectionner » du composant EA
+  sont conservés.
+- Dans les interfaces définitives de EB et ED, aucun cadre « Dates sélectionnées » ni liste exhaustive des dates
+  sélectionnées. Les compteurs du composant (total, dates hors du mois
+  affiché, nombre par mois) et les indications visuelles du calendrier
+  suffisent. La liste n'appartient qu'au support de recette EA.
+
+Organisation validée : découpage EA à EE (section 16), branche dédiée
+`fonctionnalite/lot-e` créée au lancement du développement, recette
+physique Android intermédiaire après EA, tests ciblés pendant la
+réalisation, suites globales et consolidation à la clôture de E. Aucune
+anticipation du lot F ni de la mission 06.
 
 ## 1. Références contractuelles
 
@@ -39,24 +86,34 @@ Hors périmètre v0.2 :
 
 ## 3. Parcours de copie
 
+Point d'entrée : commande « Copie dates » des vues du calendrier
+personnel, selon les droits d'écriture, à la place existante
+(barre PC, menu « … » mobile).
+
 Sur ordinateur :
 
-- Deux calendriers côte à côte.
+- Modale large, sans onglets (précision du 27 décembre 2026).
+- Deux calendriers côte à côte, à navigation mensuelle indépendante.
 - Sources à gauche, destinations à droite.
-- Prévisualisation puis validation globale.
+- Sélection volontaire des sources, puis des destinations.
+- Prévisualisation calculée côté serveur, dans la même modale.
+- Retour à la sélection sans perte des choix.
+- Confirmation explicite de la copie et de ses conséquences ;
+  seule la confirmation finale écrit.
 
 Sur smartphone :
 
 - Premier écran : sélection des sources.
 - Deuxième écran : sélection des destinations.
-- Troisième écran : aperçu et validation.
+- Troisième écran : aperçu et confirmation explicite finale.
 
 Conserver les sélections lors des retours entre écrans
 et des changements de mois ou d'année.
 
 Réutiliser les composants de navigation temporelle existants.
-Préremplir selon le contexte d'ouverture, sans imposer
-une sélection définitive à l'utilisateur.
+Aucune date source ou cible n'est présélectionnée, quelle que
+soit la vue d'origine (Q2). Le calendrier source s'ouvre sur le
+mois correspondant au contexte de navigation.
 
 ## 4. Présentation des calendriers
 
@@ -69,7 +126,8 @@ mini-frises du calendrier mensuel personnel.
 - Couleurs des statuts configurées dans l'instance.
 - Distinction entre absence de déclaration et indisponibilité.
 - Sélection visible sans masquer les couleurs des créneaux.
-- Légende commune aux deux calendriers sur ordinateur.
+- Aucune légende permanente, conformément à G8 (arbitrage de clôture de EA,
+  27 décembre 2026).
 - Compatibilité avec les thèmes clair et sombre.
 - Navigation sur plusieurs mois et années.
 - Conservation des sélections hors du mois affiché.
@@ -172,6 +230,10 @@ Pas de regroupement des créneaux contigus distincts.
 
 Conserver les portions hors des journées effectivement ciblées.
 
+Rendre particulièrement explicites, dans l'aperçu et la
+confirmation, l'effacement des cibles correspondant à des
+sources vides et le remplacement intégral des cibles renseignées.
+
 ## 8. Décalage des jours de la semaine
 
 Autoriser la copie sur un jour de semaine différent.
@@ -182,6 +244,9 @@ Afficher un avertissement explicite dans l'aperçu final,
 avec identification du décalage et confirmation volontaire.
 
 Une seule confirmation du décalage pour l'opération globale.
+Cette confirmation est contrôlée côté serveur (Q4) : une
+opération comportant un décalage est refusée sans accusé
+explicite.
 
 Conserver la possibilité de corriger les ancres.
 Le recalage proposé par le moteur ne doit jamais être
@@ -219,7 +284,8 @@ Présenter le calendrier mensuel prévisionnel correspondant
 - Vue après opération affichée par défaut.
 - Bascule Avant / Après.
 - Mise en évidence des journées cibles.
-- Navigation entre les mois concernés.
+- Navigation entre les mois concernés ; sur PC, affichage de plusieurs
+  mois dans la modale si nécessaire.
 - Consultation du détail journalier avant/après au clic.
 - Représentation explicite des journées devenues non renseignées.
 - Identification des remplacements et corrections.
@@ -247,8 +313,13 @@ indépendamment du mois actuellement affiché.
 
 ## 11. Suppression collective
 
+Commande distincte **« Supprimer dates »** (Q1), placée à côté
+de « Copie dates » selon les droits d'écriture : barre PC et
+menu « … » mobile, conformément à G6, G7 et B-R05.
+
 Réutiliser le calendrier de sélection enrichi des mini-frises
-et le parcours d'aperçu collectif.
+et le parcours d'aperçu collectif, avec des libellés, commandes
+et confirmations propres à la suppression.
 
 - Sélection libre des journées, semaines et périodes.
 - Navigation sur plusieurs mois et années.
@@ -379,4 +450,39 @@ La réalisation du lot E reste postérieure à C5.4, C6 et D.
 Ce document ne constitue pas une autorisation de développer
 ni de modifier les données de l'instance.
 
-Travaux de conception réalisés avec ChatGPT (OpenAI).
+Les vérifications préalables ci-dessus ont été réalisées lors
+du cadrage du 27 décembre 2026 (section 16).
+
+## 16. Cadrage technique et découpage (27 décembre 2026)
+
+### Constats sur les sources de `5e71840`
+
+- Le calculateur B1 et les services B2/B3 couvrent déjà la copie
+  multi-sources et multi-ancres (`motif_copie`,
+  `CalculateurDisponibilites.copier`), la suppression par journées
+  (`supprimer_jours`, commande du même nom), les substitutions
+  obligatoires, l'avertissement `decalage_jour_semaine` avec recalage
+  proposé, le plafond de 1 500 journées, la preuve de 20 minutes, le
+  contrôle ABA, les reçus et le rejeu. Aucune migration n'est prévue.
+- Évolution serveur attendue : contrôle de l'accusé de décalage (Q4).
+- Raccordements transitoires à remplacer : vue `copier_journee_disponibilites`,
+  gabarit `copier_journee.html` (une seule source), `CopieJourneeForm`
+  (limite de 100 dates), libellé « Copier une journée » de `navigation.py`.
+  Le gabarit `base_copie_integree.html` n'est plus référencé.
+- Aucune interface n'emploie encore la commande `supprimer_jours`.
+- Le calendrier mensuel personnel est rendu côté serveur : une lecture
+  en lecture seule des mini-frises par mois, avec contrôle des droits et
+  période bornée, sera probablement nécessaire pour conserver les
+  sélections pendant la navigation.
+
+### Découpage validé
+
+| Sous-lot | Contenu |
+|---|---|
+| EA | Calendrier de sélection mutualisé : mini-frises, navigation sur plusieurs mois et années, clic, semaine ISO, clic glissé, Maj + clic, appui long, clavier ; lecture mensuelle des mini-frises. Recette physique Android intermédiaire. |
+| EB | Parcours « Copie dates » PC et mobile : motif, ancres, collisions, ouverture sur le mois du contexte sans présélection, substitutions, accusé de décalage (Q4), remplacement du formulaire transitoire et retrait du code inutile (Q3). |
+| EC | Aperçu collectif : calendrier mensuel Avant / Après, détail journalier, semaine ISO repliable, journées inchangées masquables, synthèse, conséquences explicites, conflits et réponses incertaines. |
+| ED | Parcours « Supprimer dates » réutilisant EA et EC. |
+| EE | Recette (changements d'heure, concurrence, volumes, PC et Android), suites globales, documentation, DEC-08, clôture de B9 et B10 de T01. |
+
+Travaux de conception réalisés avec ChatGPT (OpenAI) et Claude (Anthropic).

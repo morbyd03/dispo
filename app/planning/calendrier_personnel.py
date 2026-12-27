@@ -2,7 +2,7 @@
 
 from calendar import monthrange
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from . import catalogue_habilitations as cat
 from .frise_civile import projeter_mini_frise
@@ -86,6 +86,40 @@ def transitions_du_jour(fenetre, fuseau):
                 fin = milieu
         transitions.append(transition(fin))
     return transitions
+
+
+def resumer_jour_mois(jour):
+    """État, statuts et mini-frise d'un jour projeté puis passé à ``projeter_frise``.
+
+    Partagé par le calendrier mensuel et le calendrier de sélection du lot E.
+    """
+    portions = jour["portions"]
+    duree = sum(
+        (datetime.fromisoformat(p["fin"]["utc"]) - datetime.fromisoformat(p["debut"]["utc"]) for p in portions),
+        timedelta(),
+    )
+    if jour.get("inexistante"):
+        etat = "Date civile inexistante"
+    elif not jour["lecture_autorisee"]:
+        etat = "Consultation non autorisée"
+    elif not portions:
+        etat = "Non renseigné"
+    elif duree == timedelta(seconds=jour["duree_secondes"]):
+        etat = "Entièrement renseigné"
+    else:
+        etat = "Partiellement renseigné"
+    return {
+        "etat": etat,
+        "statuts": {p["statut"]["id"]: p["statut"] for p in portions}.values(),
+        "mini_frise": {
+            "zone": jour["zone"], "axe_indisponible": jour["axe_indisponible"],
+            "segments": [{
+                "gauche": s["gauche"], "largeur": s["largeur"], "niveau": s["niveau"],
+                "couleur": s["portion"]["statut"]["couleur"],
+                "archive": s["portion"]["statut"]["archive"], "frontiere": s.get("frontiere"),
+            } for s in jour["segments"]],
+        },
+    }
 
 
 def projeter_calendrier(auteur, droits, profil, contexte, reference, fuseau):

@@ -40,9 +40,21 @@ Comparer le rendu réel aux références avant livraison.
 - Dans la semaine PC éditable de la mission 05, le mini-calendrier
   reprend le panneau ancré de la vue mensuelle. Le **+** rouge de déclaration
   classique suit **Semaine** et **Mois**, avec la même hauteur et le même
-  rayon. **Copier une journée**
-  dans le panneau d’édition. Le parcours de copie et l’ancre viennent
-  du calendrier existant. [Décisions C52B-O09 à O11](../../LIVRAISON_MISSION_05_C5_2_C.md)
+  rayon. « Copier une journée » a quitté le panneau d’édition en C6.4b
+  au profit de **Copie dates** dans la barre. [Décisions C52B-O09 à O11](../../LIVRAISON_MISSION_05_C5_2_C.md)
+- Lot E (arbitrages du 27 décembre 2026) : deux commandes distinctes,
+  **Copie dates** et **Supprimer dates**, côte à côte selon les droits
+  d’écriture, sur un calendrier de sélection et un aperçu mutualisés.
+  Aucune date n’est présélectionnée ; le calendrier source s’ouvre sur
+  le mois du contexte. Sur PC, modale large sans onglets : calendriers
+  des sources et des cibles côte à côte, navigations mensuelles
+  indépendantes, puis prévisualisation dans la même modale (plusieurs
+  mois si nécessaire) ; le retour à la sélection conserve les choix et
+  seule la confirmation finale écrit. Sur mobile, parcours séquentiel.
+  Pas de cadre « Dates sélectionnées » ni de liste exhaustive : les
+  compteurs (total, hors du mois affiché, par mois) et les repères du
+  calendrier suffisent.
+  [CDC E §0](../../CDC_MISSION_05_E.md#0-arbitrages-du-27-décembre-2026)
 
 ## B04 · Formulaires et confirmations
 
@@ -199,7 +211,7 @@ barre unique, collante et solidaire du haut de la carte, sert la
 Semaine en lecture et en édition et le Mois : les flèches encadrent le
 bouton de période, qui donne accès à une date. « Aujourd’hui » suit la
 période. Viennent ensuite le contexte d’autrui et les onglets Semaine et
-Mois. « Copie dates » et « + Déclarer » sont à droite, selon les droits.
+Mois. « Copie dates », « Supprimer dates » (lot E) et « + Déclarer » sont à droite, selon les droits.
 La barre passe à la ligne plutôt que de chevaucher. Aucune légende
 n’est affichée (G8). Le bouton de période replie aussi le panneau
 latéral du mini-calendrier en grand format. La frise et le
@@ -266,8 +278,8 @@ inchangés.
 - **Menu « … » (C6-O04).** Liste ancrée sur le composant
   `menu_secondaire`, qui ouvre vers le haut et défile si la hauteur
   manque. Il contient Aujourd’hui, Aller à une date, Affichage détaillé
-  (case cochée), le réglage du sélecteur, « Toucher une journée ouvre »
-  et Copie dates. Ni légende, ni détail général des créneaux (G8) : le
+  (case cochée), le réglage du sélecteur, « Toucher une journée ouvre »,
+  Copie dates et Supprimer dates (lot E). Ni légende, ni détail général des créneaux (G8) : le
   détail reste individuel, au toucher d’un créneau et dans la vue Jour.
   Pas de « … » sur PC (R-04).
 - **Déclarer.** Le `+` rond de 56 px flotte dans la surface, sous la

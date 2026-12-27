@@ -528,9 +528,24 @@ Maintenu dans la v0.2 par décision du 11 décembre 2026.
 - [ ] Recette des changements d'heure.
 - [ ] Recette de concurrence et performances.
 
-Les exigences avancées pourront être précisées pendant
-le cadrage du lot, sans suppression implicite des
-fonctionnalités validées.
+Cadrage clôturé le 27 décembre 2026 (arbitrages Q1 à Q5 et
+DEC-08) : deux commandes distinctes « Copie dates » et
+« Supprimer dates » sur des composants mutualisés, aucune
+présélection de dates, accusé de décalage des jours de la semaine
+contrôlé côté serveur, route existante conservée, correction des
+mentions de janvier 2027 à la clôture de E. Découpage EA à EE,
+branche `fonctionnalite/lot-e`, recette Android intermédiaire
+après EA.
+[Cahier des charges et arbitrages du lot E](docs/CDC_MISSION_05_E.md)
+
+- [x] EA · Calendrier de sélection mutualisé et recette Android intermédiaire.
+      Validé le 27 décembre 2026 : recette EA-R01 à R16 (16/16, PC et Android),
+      EA-O01 corrigée et contre-recettée, aucune légende permanente (G8).
+      [Livraison EA](docs/LIVRAISON_MISSION_05_EA.md)
+- [ ] EB · Parcours « Copie dates » PC et mobile.
+- [ ] EC · Aperçu collectif mensuel Avant / Après.
+- [ ] ED · Parcours « Supprimer dates ».
+- [ ] EE · Recette, suites globales, documentation et DEC-08.
 
 Les modèles réutilisables, récurrences automatiques et
 copies entre agents restent des évolutions ultérieures.

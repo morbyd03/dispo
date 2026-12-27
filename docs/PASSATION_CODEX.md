@@ -49,8 +49,41 @@ en vue par agent ; composant commun de gestion des images (recadrage,
 prévisualisation, appareil photo ou galerie sur mobile, caméra frontale
 pour les photos de profil), après la v0.2. Reportés à un futur lot ergonomique : revue des parcours
 au regard de la règle des confirmations ; refonte de Mes demandes et du
-dépôt côté agent. Le prochain lot prévu est E, sur demande explicite du
-responsable.
+dépôt côté agent.
+
+**Point de reprise du lot E** · cadrage clôturé le 27 décembre 2026.
+**EA validé** le 27 décembre 2026 (recette 16/16, EA-O01 contre-recettée,
+aucune légende permanente), commité et poussé sur `fonctionnalite/lot-e`
+avec le cadrage : [Livraison EA](LIVRAISON_MISSION_05_EA.md).
+EB est en cours sur la même branche.
+- Référence : branche `fonctionnalite/lot-e` créée depuis `developpement`
+  sur `5e71840`, avec les modifications documentaires du cadrage.
+  Arbitrages Q1 à Q5 et DEC-08, constats et découpage EA à EE :
+  [CDC E §0 et §16](CDC_MISSION_05_E.md#0-arbitrages-du-27-décembre-2026).
+- EA : composant `selection_dates.mjs` monté sur `[data-selection-dates]`,
+  lecture `selection_dates_mois`, interface `racine.selectionDates`
+  destinée à EB et ED ([architecture](ARCHITECTURE.md#évolution-mission-05--lot-e-ea)).
+  Le support de recette `selection_dates_recette` est à retirer en EB,
+  avec son cadre « Dates sélectionnées », à ne pas reproduire en EB et ED.
+- EB/EC/ED : sur PC, modale large sans onglets avec deux instances
+  `[data-selection-dates]` (navigations indépendantes, montage explicite
+  par `monterSelectionDates`, identifiants distincts) et
+  prévisualisation multimois dans la même modale ; retour à la sélection
+  sans perte ; écriture à la seule confirmation. Parcours séquentiel sur
+  mobile. Réutiliser les modales et protections existantes
+  (`dialogues.js`, `_formulaire_modal.html`, `modale_disponibilite.mjs`,
+  protections C5 et D) après vérification de leurs contrats.
+  Sur la page Mes disponibilités, le balayage de `calendrier_personnel.js`
+  s’écoute sur tout le document : la modale doit être un `dialog[open]` ou
+  un `.modal-overlay` visible pour qu’il s’efface devant celui du composant.
+- Le moteur (`motif_copie`, `copier`, `supprimer_jours`) et les services
+  d’écriture ne sont pas à recréer. Seule évolution serveur prévue :
+  l’accusé de décalage (Q4, en EB), à répercuter sur l’outil de test
+  `tests_outils_disponibilites.copier_journee` sans affaiblir les tests.
+- Q3 : le code transitoire (`copier_journee.html`, `CopieJourneeForm`,
+  libellé de `navigation.py`, `base_copie_integree.html` orphelin) est
+  retiré en EB.
+- Aucune migration prévue. Ni lot F ni mission 06.
 [Journal C6.7](LIVRAISON_MISSION_05_C6_7.md) ·
 [Journal C6.6](LIVRAISON_MISSION_05_C6_6.md) ·
 [Journal C6.5](LIVRAISON_MISSION_05_C6_5.md) ·

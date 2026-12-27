@@ -776,7 +776,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 | DEC-05 | Orientation de confidentialité de C52D-O06 | T01 B3 |
 | DEC-06 | Politique de conservation | T01 B14 |
 | DEC-07 | Fenêtre de l'historique collectif (mission 06) | T01 B22 |
-| DEC-08 | Absorption éventuelle de E1 par la mise à jour documentaire C6.7. Non tranchée en C6.7 : reste ouverte pour le cadrage de E. | T04 §3 (B18) |
+| DEC-08 | Absorption éventuelle de E1 par la mise à jour documentaire C6.7. Non tranchée en C6.7. **Tranchée le 27 décembre 2026** : correction des mentions obsolètes de janvier 2027 lors de la clôture du lot E ([CDC E §0](../../CDC_MISSION_05_E.md#0-arbitrages-du-27-décembre-2026)). | T04 §3 (B18) |
 
 ## Vérifications restant à réaliser
 
