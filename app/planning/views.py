@@ -3,13 +3,12 @@ from datetime import date, timedelta
 from types import SimpleNamespace
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
-from django.http import Http404, HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -23,7 +22,7 @@ from .calendrier_personnel import (
     ContexteCalendrier, VUES, decrire_borne, projeter_calendrier, resumer_jour_mois, transitions_du_jour,
 )
 from .filtres_agents import FiltresNomsComposesForm
-from .forms import DisponibiliteForm, CopieJourneeForm
+from .forms import DisponibiliteForm
 from .frise_civile import couleur_texte_evenement, projeter_frise
 from .models import Disponibilite, ProfilAgent, StatutDisponibilite
 from .preferences_calendrier import JOINTURE_PREFERENCES, destinations_menu, lire_preferences, vue_destination
@@ -387,6 +386,7 @@ def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None, r
         "touche_autrui": bool(apercu and service.touche_autre_declaration(apercu.plan)),
         "direct": direct,
         "comparaison": comparaison,
+        "decalages": [a for a in apercu.plan.avertissements if a.code == "decalage_jour_semaine"] if apercu else [],
     }, status=statut)
 
 
@@ -407,7 +407,12 @@ def confirmer_disponibilite(request):
         resultat = service.confirmer_disponibilites(
             auteur_id=request.user.pk, preuve=preuve,
             automatique=classique and request.POST.get("automatique") == "1",
+            accuse_decalage=request.POST.get("accuse_decalage") == "1",
         )
+    except service.AccuseDecalageRequis as erreur:
+        if classique:
+            return JsonResponse({"etat": "accuse_decalage_requis"}, status=400)
+        return _apercu(request, None, retour, message=erreur.message, statut=400)
     except PermissionDenied:
         if classique:
             return JsonResponse({"etat": "acces_refuse"}, status=403)
@@ -660,40 +665,73 @@ def planning_hebdomadaire(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def copier_journee_disponibilites(request):
+    """« Copie dates » (lot E, EB) : sélection des sources et des ancres, puis aperçu serveur.
+
+    La route historique ``copier-journee/`` est conservée (Q5). Aucune écriture ici :
+    la préparation renvoie l'aperçu signé, seule la confirmation écrit.
+    """
     profil = _cible(request, ecriture=True)
-    retour = _url_calendrier(_contexte_retour(request), profil.pk)
-    formulaire = CopieJourneeForm(request.POST if request.method == "POST" else None)
-    archives = []
-    substitutions = {}
-    if request.method == "POST" and formulaire.is_valid():
-        donnees = formulaire.cleaned_data
-        substitutions = {
-            nom.removeprefix("substitution_"): int(valeur)
-            for nom, valeur in request.POST.items()
-            if nom.startswith("substitution_") and nom.removeprefix("substitution_").isascii()
-            and nom.removeprefix("substitution_").isdecimal() and valeur.isascii() and valeur.isdecimal()
-            and len(nom) <= 31 and len(valeur) <= 18
-        }
-        commande = {
-            "type": "copier", "sources": [donnees["date_source"].isoformat()],
-            "ancres": [d.isoformat() for d in donnees["dates_destination"]],
-            "substitutions": substitutions,
-        }
+    contexte = _contexte_retour(request)
+    retour = _url_calendrier(contexte, profil.pk)
+    erreur, archives = None, []
+    if request.method == "POST":
+        substitutions = _substitutions_copie(request.POST)
         try:
+            sources = _dates_copie(request.POST.get("sources", ""))
+            ancres = _dates_copie(request.POST.get("ancres", ""))
+            if not sources or not ancres:
+                raise ValidationError("Sélectionnez au moins une date source et une date cible.")
+            commande = {
+                "type": "copier", "sources": [d.isoformat() for d in sources],
+                "ancres": [d.isoformat() for d in ancres], "substitutions": substitutions,
+            }
             return _preparer_apercu(request, profil, commande, retour)
-        except ValidationError as erreur:
-            formulaire.add_error(None, erreur)
-            ids = getattr(erreur, "statuts_archives", ())
+        except ValidationError as exception:
+            erreur = " ".join(exception.messages)
+            ids = getattr(exception, "statuts_archives", ())
             if ids:
-                archives = list(StatutDisponibilite.objects.filter(actif=False, pk__in=set(ids) | set(substitutions)))
+                archives = list(StatutDisponibilite.objects.filter(actif=False, pk__in=set(ids)).order_by("code"))
                 for archive in archives:
-                    archive.substitution = substitutions.get(str(archive.pk))
-    return render(request, "planning/copier_journee.html", {
-        "formulaire": formulaire, "retour": retour, "gabarit_copie": "planning/base.html",
+                    archive.substitution = str(substitutions.get(str(archive.pk), ""))
+    statuts_actifs = [
+        {"objet": statut, "texte": couleur_texte_evenement(statut.couleur_affichage)}
+        for statut in StatutDisponibilite.objects.filter(actif=True)
+    ] if archives else []
+    mois_initial = (contexte.ancre if contexte else timezone.localdate()).strftime("%Y-%m")
+    return render(request, "planning/copier_dates.html", {
+        "retour": retour, "profil": profil,
         "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
-        "archives": archives,
-        "statuts_actifs": StatutDisponibilite.objects.filter(actif=True) if archives else (),
+        "mois_initial": mois_initial, "plafond": PLAFOND_COPIE,
+        "cle_confirmation": _cle_confirmation_classique(request.user.pk),
+        "erreur": erreur, "archives": archives, "statuts_actifs": statuts_actifs,
+        "url_preparer": request.get_full_path(),
     })
+
+
+PLAFOND_COPIE = 1500
+
+
+def _dates_copie(valeur):
+    """Liste de dates ISO séparées par des virgules, dédoublonnée et bornée avant tout calcul."""
+    if len(valeur) > 11 * PLAFOND_COPIE:
+        raise ValidationError("La copie est limitée à 1 500 journées cibles par opération.")
+    dates = set()
+    for element in filter(None, (morceau.strip() for morceau in valeur.split(","))):
+        try:
+            dates.add(date.fromisoformat(element))
+        except ValueError:
+            raise ValidationError("Une date sélectionnée est invalide.") from None
+    return sorted(dates)
+
+
+def _substitutions_copie(donnees):
+    return {
+        nom.removeprefix("substitution_"): int(valeur)
+        for nom, valeur in donnees.items()
+        if nom.startswith("substitution_") and nom.removeprefix("substitution_").isascii()
+        and nom.removeprefix("substitution_").isdecimal() and valeur.isascii() and valeur.isdecimal()
+        and len(nom) <= 31 and len(valeur) <= 18
+    }
 
 
 def _mois_selection(valeur):
@@ -724,31 +762,6 @@ def selection_dates_mois(request):
     except (ValueError, OverflowError, ErreurTemporelle):
         return JsonResponse({"erreur": "Mois invalide (format AAAA-MM)."}, status=400)
     return JsonResponse(donnees)
-
-
-@login_required
-@never_cache
-@require_http_methods(["GET"])
-def selection_dates_recette(request):
-    """Support de recette temporaire de EA, servi uniquement en préproduction. À retirer en EB."""
-    if not settings.DISPO_PREPRODUCTION:
-        raise Http404
-    profil = _cible(request, ecriture=True)
-    usage = request.GET.get("usage", "source")
-    if usage not in USAGES_SELECTION:
-        usage = "source"
-    contexte = _contexte_retour(request)
-    aujourd_hui = timezone.localdate()
-    mois = (contexte.ancre if contexte else aujourd_hui).replace(day=1)
-    autrui = profil.utilisateur_id != request.user.pk
-    return render(request, "planning/selection_dates_recette.html", {
-        "profil_cible": profil if autrui else None,
-        "agent": profil.pk if autrui else "",
-        "usage": usage, "usages": (("source", "Sources de copie"), ("cible", "Cibles de copie"),
-                                   ("suppression", "Suppression")),
-        "mois_initial": f"{mois.year:04d}-{mois.month:02d}",
-        "retour": _url_calendrier(contexte, profil.pk if autrui else None),
-    })
 
 
 @login_required

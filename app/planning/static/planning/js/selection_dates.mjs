@@ -38,10 +38,11 @@ export function dansBornes(iso, bornes) {
 // Le geste porte sur toutes les dates comprises entre ses deux extrémités,
 // à partir de l'état de base : revenir en arrière réduit la période sans
 // altérer les autres sélections préexistantes.
+// Le prédicat reçoit aussi la sélection en cours de construction (contraintes progressives, EB).
 export function appliquerPlage(base, origine, extremite, ajouter, selectionnable) {
     const selection = new Set(base);
     for (const iso of joursEntre(origine, extremite)) {
-        if (!selectionnable(iso)) continue;
+        if (!selectionnable(iso, selection)) continue;
         if (ajouter) selection.add(iso);
         else selection.delete(iso);
     }
@@ -59,7 +60,7 @@ export function basculer(base, iso, selectionnable) {
 // toute la semaine lorsqu'ils sont déjà tous sélectionnés.
 export function basculerSemaine(base, lundi, selectionnable) {
     const jours = joursEntre(lundi, decalerIso(lundi, 6));
-    const eligibles = jours.filter(selectionnable);
+    const eligibles = jours.filter(iso => selectionnable(iso));
     const complete = eligibles.length > 0 && eligibles.every(iso => base.has(iso));
     const selection = new Set(base);
     for (const iso of complete ? jours : eligibles) {
@@ -152,7 +153,11 @@ function miniFrise(donnees) {
     return frise;
 }
 
-export function monterSelectionDates(racine) {
+// Options des parcours (EB, ED) : ``contrainte(iso, selection)`` renvoie la raison pour laquelle
+// une date ne peut pas rejoindre (ou rester dans) la sélection, ``decorer(cellule, iso)`` ajoute
+// des repères propres au parcours (avec la sélection validée), ``libelleNombre(n)`` remplace le
+// libellé du compteur.
+export function monterSelectionDates(racine, {contrainte = null, decorer = null, libelleNombre: libelle = libelleNombre} = {}) {
     const {url, usage, agent} = racine.dataset;
     const semaineMode = racine.dataset.semaine || "basculer";
     const cache = new Map();
@@ -223,11 +228,20 @@ export function monterSelectionDates(racine) {
     const jourConnu = iso => cache.get(moisDe(iso))?.jours.get(iso);
     const jourVisible = iso => corps.querySelector(`[data-date="${iso}"]`);
 
-    function selectionnable(iso) {
+    function selectionnableBase(iso) {
         const connu = jourConnu(iso);
         if (connu) return connu.selectionnable;
         return dansBornes(iso, bornes);
     }
+
+    function selectionnable(iso, base = selection) {
+        return selectionnableBase(iso) && !contrainte?.(iso, base);
+    }
+
+    // Les retraits ne dépendent que des bornes : une date contrainte reste toujours retirable.
+    const plage = (base, origine, extremite, ajouter) => appliquerPlage(
+        base, origine, extremite, ajouter, (iso, courant) => ajouter ? selectionnable(iso, courant) : selectionnableBase(iso),
+    );
 
     function annoncer(texte) {
         consigne.textContent = texte;
@@ -236,7 +250,7 @@ export function monterSelectionDates(racine) {
     function publier() {
         const dates = [...selection].sort();
         const horsMois = dates.filter(iso => moisDe(iso) !== mois).length;
-        compteur.textContent = libelleNombre(dates.length) + (horsMois && dates.length !== horsMois
+        compteur.textContent = libelle(dates.length) + (horsMois && dates.length !== horsMois
             ? ` · dont ${horsMois} hors de ce mois` : horsMois ? " · hors de ce mois" : "");
         effacer.disabled = dates.length === 0;
         racine.dispatchEvent(new CustomEvent("selection-dates:changement", {detail: {dates}, bubbles: true}));
@@ -250,11 +264,29 @@ export function monterSelectionDates(racine) {
             const futur = apercu ? apercu.has(iso) : choisie;
             cellule.dataset.apercu = apercu && futur !== choisie ? (futur ? "ajout" : "retrait") : "";
             cellule.toggleAttribute("data-debut-periode", iso === debutPeriode);
+            if (contrainte) {
+                const raison = selectionnableBase(iso) ? contrainte(iso, selection) : null;
+                cellule.toggleAttribute("data-incompatible", Boolean(raison) && !choisie);
+                cellule.toggleAttribute("data-collision", Boolean(raison) && choisie);
+                if (selectionnableBase(iso)) {
+                    if (raison && !choisie) cellule.setAttribute("aria-disabled", "true");
+                    else cellule.removeAttribute("aria-disabled");
+                }
+                cellule.setAttribute("aria-label", cellule.dataset.libelle + (raison ? ` · ${choisie ? "" : "non sélectionnable : "}${raison}` : ""));
+            }
+            decorer?.(cellule, iso, selection);
         }
         for (const ligne of corps.rows) {
             const semaine = ligne.querySelector("[data-semaine]");
             const lundi = semaine.dataset.semaine;
-            const eligibles = joursEntre(lundi, decalerIso(lundi, 6)).filter(selectionnable);
+            if (semaineMode === "evenement") {
+                // Le parcours décide de l'effet ; en copie (EB), le numéro ancre le motif au lundi.
+                const ancre = selection.has(lundi);
+                semaine.setAttribute("aria-pressed", String(ancre));
+                semaine.setAttribute("aria-label", `${semaine.dataset.libelle} : ${ancre ? "retirer le lundi" : "choisir le lundi"}`);
+                continue;
+            }
+            const eligibles = joursEntre(lundi, decalerIso(lundi, 6)).filter(iso => selectionnable(iso));
             const complete = eligibles.length > 0 && eligibles.every(iso => selection.has(iso));
             semaine.setAttribute("aria-pressed", String(complete));
             semaine.setAttribute("aria-label", `${semaine.dataset.libelle} : ${complete ? "désélectionner" : "sélectionner"} la semaine`);
@@ -307,7 +339,8 @@ export function monterSelectionDates(racine) {
                 const commandeJour = cellule.appendChild(bouton(classes.join(" ")));
                 commandeJour.dataset.date = jour.date;
                 commandeJour.tabIndex = -1;
-                commandeJour.setAttribute("aria-label", libelleJour(jour));
+                commandeJour.dataset.libelle = libelleJour(jour);
+                commandeJour.setAttribute("aria-label", commandeJour.dataset.libelle);
                 if (!jour.selectionnable) commandeJour.setAttribute("aria-disabled", "true");
                 if (jour.aujourd_hui) commandeJour.setAttribute("aria-current", "date");
                 const numero = commandeJour.appendChild(element("time", "", String(date.getUTCDate())));
@@ -417,7 +450,7 @@ export function monterSelectionDates(racine) {
             const ajouter = intentionDepuis(selection, debutPeriode);
             const origine = debutPeriode;
             debutPeriode = null;
-            changer(appliquerPlage(selection, origine, iso, ajouter, selectionnable),
+            changer(plage(selection, origine, iso, ajouter),
                 `Période du ${formatJourCourt.format(depuisIso(origine <= iso ? origine : iso))} au ${formatJourCourt.format(depuisIso(origine <= iso ? iso : origine))} ${ajouter ? "sélectionnée" : "désélectionnée"}.`);
             ancre = iso;
             return;
@@ -429,11 +462,13 @@ export function monterSelectionDates(racine) {
             return;
         }
         if (etendre && ancre) {
-            changer(appliquerPlage(selection, ancre, iso, true, selectionnable));
+            changer(plage(selection, ancre, iso, true));
             return;
         }
         if (!selectionnable(iso) && !selection.has(iso)) {
-            annoncer("Date non sélectionnable : " + raisonIndisponible(jourConnu(iso)?.raison, usage, iso, bornes) + ".");
+            const raison = selectionnableBase(iso) ? contrainte(iso, selection)
+                : raisonIndisponible(jourConnu(iso)?.raison, usage, iso, bornes);
+            annoncer("Date non sélectionnable : " + raison + ".");
             return;
         }
         ancre = iso;
@@ -446,7 +481,7 @@ export function monterSelectionDates(racine) {
 
     function commencerGeste(iso) {
         geste = {origine: iso, extremite: iso, ajouter: intentionDepuis(selection, iso), base: selection};
-        actualiserCellules(appliquerPlage(selection, iso, iso, geste.ajouter, selectionnable));
+        actualiserCellules(plage(selection, iso, iso, geste.ajouter));
         racine.classList.add("selection-dates-geste");
     }
 
@@ -454,7 +489,7 @@ export function monterSelectionDates(racine) {
         const cellule = celluleSous(x, y);
         if (!geste || !cellule || cellule.dataset.date === geste.extremite) return;
         geste.extremite = cellule.dataset.date;
-        actualiserCellules(appliquerPlage(geste.base, geste.origine, geste.extremite, geste.ajouter, selectionnable));
+        actualiserCellules(plage(geste.base, geste.origine, geste.extremite, geste.ajouter));
     }
 
     function terminerGeste(valider) {
@@ -472,7 +507,7 @@ export function monterSelectionDates(racine) {
             activer(origine, false);
             return;
         }
-        changer(appliquerPlage(base, origine, extremite, ajouter, selectionnable));
+        changer(plage(base, origine, extremite, ajouter));
     }
 
     // Souris et stylet : clic glissé et Maj + clic.
@@ -576,7 +611,7 @@ export function monterSelectionDates(racine) {
             clicApresGeste = false;
             return;
         }
-        const semaine = evenement.target.closest("[data-semaine]");
+        const semaine = evenement.target.closest(".selection-dates-semaine");
         if (semaine) {
             if (semaineMode === "evenement") {
                 racine.dispatchEvent(new CustomEvent("selection-dates:semaine", {detail: {lundi: semaine.dataset.semaine}, bubbles: true}));
@@ -603,7 +638,7 @@ export function monterSelectionDates(racine) {
         if (pas !== undefined) {
             evenement.preventDefault();
             const destination = decalerIso(iso, pas);
-            if (evenement.shiftKey) changer(appliquerPlage(selection, ancre ?? iso, destination, true, selectionnable));
+            if (evenement.shiftKey) changer(plage(selection, ancre ?? iso, destination, true));
             focaliserJour(destination);
         } else if (evenement.key === "PageUp" || evenement.key === "PageDown") {
             evenement.preventDefault();
@@ -611,6 +646,7 @@ export function monterSelectionDates(racine) {
             const jour = Math.min(Number(iso.slice(8)), new Date(Date.UTC(+autre.slice(0, 4), +autre.slice(5), 0)).getUTCDate());
             focaliserJour(`${autre}-${String(jour).padStart(2, "0")}`);
         } else if (evenement.key === "Escape" && debutPeriode) {
+            evenement.preventDefault();
             debutPeriode = null;
             actualiserCellules();
             annoncer("Période annulée.");
@@ -633,6 +669,7 @@ export function monterSelectionDates(racine) {
     }
     choixMois.addEventListener("keydown", evenement => {
         if (evenement.key === "Escape") {
+            evenement.preventDefault();
             afficherVue("jours");
             titre.focus();
         }
@@ -657,11 +694,18 @@ export function monterSelectionDates(racine) {
         definir: dates => changer(new Set(dates)),
         effacer: () => changer(new Set()),
         mois: () => mois,
+        // Bascule une date comme un appui simple, avec les mêmes annonces (semaine cible, EB).
+        basculer: iso => activer(iso, false),
+        actualiser: () => {
+            actualiserCellules();
+            publier();
+        },
     };
     charger(mois);
     return racine.selectionDates;
 }
 
 if (typeof document !== "undefined") {
-    for (const racine of document.querySelectorAll("[data-selection-dates]")) monterSelectionDates(racine);
+    // Les parcours qui fournissent des options montent eux-mêmes leurs calendriers.
+    for (const racine of document.querySelectorAll("[data-selection-dates]:not([data-montage-differe])")) monterSelectionDates(racine);
 }

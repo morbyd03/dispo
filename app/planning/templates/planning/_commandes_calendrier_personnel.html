@@ -53,7 +53,7 @@
         {% if url_copier or url_declarer %}
         <div class="calendrier-commandes calendrier-commandes-secondaires calendrier-actions-secondaires">
             {% if url_copier %}
-            <a class="dispo-bouton" href="{{ url_copier }}" data-retour-calendrier>
+            <a class="dispo-bouton" href="{{ url_copier }}" data-retour-calendrier data-formulaire-calendrier>
                 {% include "planning/_icone.html" with nom="copy" only %} Copie dates
             </a>
             {% endif %}

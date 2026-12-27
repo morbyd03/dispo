@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -138,27 +138,3 @@ class SelectionDatesMoisTests(TestCase):
     def test_authentification_requise(self):
         self.client.logout()
         self.assertEqual(self.lire().status_code, 302)
-
-
-class SelectionDatesRecetteTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        cls.auteur = get_user_model().objects.create_user("001")
-        ProfilAgent.objects.create(utilisateur=cls.auteur)
-
-    def setUp(self):
-        self.client.force_login(self.auteur)
-        self.url = reverse("selection_dates_recette")
-
-    def test_page_absente_hors_preproduction(self):
-        self.assertEqual(self.client.get(self.url, secure=True).status_code, 404)
-
-    @override_settings(DISPO_PREPRODUCTION=True)
-    def test_page_de_recette_en_preproduction(self):
-        reponse = self.client.get(self.url, {"usage": "cible", "ancre": "2027-03-14", "vue": "semaine"}, secure=True)
-        self.assertEqual(reponse.status_code, 200)
-        self.assertContains(reponse, 'data-selection-dates')
-        self.assertContains(reponse, 'data-usage="cible"')
-        # Q2 : ouverture sur le mois du contexte, sans présélection.
-        self.assertContains(reponse, 'data-mois="2027-03"')
-        self.assertNotContains(reponse, 'aria-pressed="true"')

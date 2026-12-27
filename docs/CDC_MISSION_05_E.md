@@ -246,7 +246,9 @@ avec identification du décalage et confirmation volontaire.
 Une seule confirmation du décalage pour l'opération globale.
 Cette confirmation est contrôlée côté serveur (Q4) : une
 opération comportant un décalage est refusée sans accusé
-explicite.
+explicite. Réalisation EB : case obligatoire dans l'aperçu,
+champ `accuse_decalage` vérifié à la confirmation sur le plan
+recalculé, refus 400 sans écriture.
 
 Conserver la possibilité de corriger les ancres.
 Le recalage proposé par le moteur ne doit jamais être

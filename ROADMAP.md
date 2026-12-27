@@ -542,7 +542,12 @@ après EA.
       Validé le 27 décembre 2026 : recette EA-R01 à R16 (16/16, PC et Android),
       EA-O01 corrigée et contre-recettée, aucune légende permanente (G8).
       [Livraison EA](docs/LIVRAISON_MISSION_05_EA.md)
-- [ ] EB · Parcours « Copie dates » PC et mobile.
+- [x] EB · Parcours « Copie dates » PC et mobile.
+      Validé le 27 décembre 2026 sur revue visuelle : modale large PC,
+      parcours mobile en trois étapes, collisions, substitutions, accusé
+      Q4 côté serveur, retrait du code transitoire. Observations
+      EB-O01 à EB-O04 traitées en EC. Recette humaine commune avec EC.
+      [Livraison EB](docs/LIVRAISON_MISSION_05_EB.md)
 - [ ] EC · Aperçu collectif mensuel Avant / Après.
 - [ ] ED · Parcours « Supprimer dates ».
 - [ ] EE · Recette, suites globales, documentation et DEC-08.

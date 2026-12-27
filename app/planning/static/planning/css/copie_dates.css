@@ -1,0 +1,100 @@
+/* Parcours « Copie dates » (lot E, EB). Deux calendriers de sélection EA côte à côte
+   dans une modale large sur PC ; parcours séquentiel sources, cibles, aperçu sur mobile. */
+
+.dispo-dialogue.copie-dates-modale {
+    inline-size: min(78rem, calc(100% - 2 * var(--espace-4)));
+    overscroll-behavior: contain;
+}
+
+.copie-dates { display: grid; gap: var(--espace-3); min-inline-size: 0; }
+.copie-dates-page { max-inline-size: 78rem; }
+.copie-dates-entete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2) var(--espace-3); }
+.copie-dates-entete h1 { margin: 0; }
+.copie-dates-entete .dispo-message { margin: 0; }
+.copie-dates-etapes { display: none; }
+.copie-dates-formulaire { display: grid; gap: var(--espace-3); margin: 0; }
+
+.copie-dates-volets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-4);
+    align-items: start;
+}
+.copie-dates-volet { display: grid; gap: var(--espace-2); min-inline-size: 0; }
+.copie-dates-volet h2 { margin: 0; }
+.copie-dates-aide { margin: 0; min-block-size: 2.6em; color: var(--text-muted); }
+.copie-dates-volet .selection-dates { box-shadow: none; border: 1px solid var(--border); }
+
+/* Cibles : l'ancre garde le cadre continu de la sélection (G11) ; les journées copiées
+   automatiquement à partir d'une ancre ont un cadre pointillé distinct de l'aperçu du geste. */
+.selection-jour[data-cible="calculee"] {
+    border: 2px dotted var(--selection-dates-cadre);
+    background-color: color-mix(in srgb, var(--signal-attention) 7%, var(--surface));
+}
+.selection-jour[data-collision] {
+    border-color: var(--danger);
+    background-color: var(--danger-bg);
+    box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.copie-dates-substitutions:empty { display: none; }
+.copie-dates-substitutions { display: grid; gap: var(--espace-2); }
+.copie-dates-substitutions fieldset { margin: 0; }
+.copie-dates-substitutions p { margin: 0; }
+.copie-dates-erreurs { margin: 0; color: var(--danger); }
+.copie-dates-erreurs:empty { display: none; }
+.copie-dates-actions { justify-content: flex-end; }
+.copie-dates-actions [data-annuler-copie] { margin-inline-end: auto; }
+.copie-dates-actions :is([data-etape-precedente], [data-etape-suivante]) { display: none; }
+
+.copie-dates[data-etape="apercu"] .copie-dates-entete h1 { display: none; }
+.copie-dates-apercu { display: grid; gap: var(--espace-2); }
+.copie-dates-apercu h1 { margin: 0; }
+/* L'accusé occupe sa propre ligne ; les commandes restent alignées dessous. */
+.copie-dates-apercu [data-actions-apercu] form { display: contents; }
+.apercu-accuse {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espace-2);
+    flex-basis: 100%;
+    font-weight: 600;
+}
+.apercu-accuse input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; flex: none; }
+[data-decalage-jour-semaine] :is(p, ul) { margin: 0; }
+[data-decalage-jour-semaine] { display: grid; gap: var(--espace-1); }
+
+@media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
+    .copie-dates-volets { grid-template-columns: minmax(0, 1fr); }
+    .copie-dates[data-etape="sources"] [data-volet="cibles"],
+    .copie-dates[data-etape="cibles"] [data-volet="sources"] { display: none; }
+    .copie-dates-etapes {
+        display: flex;
+        flex-basis: 100%;
+        gap: var(--espace-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: etape;
+        color: var(--text-muted);
+        font-size: var(--taille-secondaire);
+    }
+    .copie-dates-etapes li {
+        flex: 1;
+        padding-block-end: var(--espace-1);
+        border-block-end: 3px solid var(--border);
+        counter-increment: etape;
+    }
+    .copie-dates-etapes li::before { content: counter(etape) ". "; }
+    .copie-dates-etapes [aria-current] { color: var(--text); font-weight: 700; border-color: var(--primary); }
+    .copie-dates-actions [data-annuler-copie] { margin-inline-end: 0; }
+    .copie-dates[data-etape="sources"] .copie-dates-actions :is([data-etape-precedente], [data-previsualiser]) { display: none; }
+    .copie-dates[data-etape="sources"] .copie-dates-actions [data-etape-suivante] { display: inline-flex; }
+    .copie-dates[data-etape="cibles"] .copie-dates-actions [data-etape-precedente] { display: inline-flex; }
+    .copie-dates[data-etape="cibles"] .copie-dates-actions [data-annuler-copie] { display: none; }
+    .copie-dates-actions > * { flex: 1; justify-content: center; }
+}
+
+@media (forced-colors: active) {
+    .selection-jour[data-cible="calculee"] { border-color: Highlight; }
+    .selection-jour[data-collision] { border: 3px double CanvasText; }
+}

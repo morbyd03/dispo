@@ -175,6 +175,8 @@ export function monterDeclaration(page, {fermer, succes} = {}) {
                 body: new URLSearchParams({
                     csrfmiddlewaretoken: jeton, parcours: "classique",
                     preuve: envoi.preuve, automatique: envoi.automatique ? "1" : "0",
+                    // Reprise d'une copie confirmée avec l'accusé de décalage (lot E, Q4).
+                    ...(envoi.accuseDecalage ? {accuse_decalage: "1"} : {}),
                 }),
             });
             if (reponse.status === 200 && reponse.headers.get("Content-Type")?.includes("application/json")) {

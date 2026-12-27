@@ -271,6 +271,20 @@ applicative avant de clôturer un chantier qui modifie l’application.
 Pour un chantier documentaire ou isolé, vérifier le périmètre du diff
 et tester les livrables concernés.
 
+Validation des interfaces par sous-lot (décision du 27/12/2026) :
+
+- Privilégier les tests automatisés ciblés et les contrôles visuels
+  automatisés sur ordinateur et smartphone émulé.
+- Fournir des captures représentatives de l’interface réellement
+  intégrée, dans les deux thèmes si pertinent et avec des états
+  représentatifs, pour la revue visuelle intermédiaire de ChatGPT.
+- Ne pas préparer systématiquement d’instance de recette humaine
+  intermédiaire. Réserver la recette humaine au parcours fonctionnel
+  complet, par exemple EB et EC ensemble pour la copie de dates.
+- Ne demander une recette physique intermédiaire que lorsqu’un risque
+  concret ne peut pas être suffisamment couvert par les contrôles
+  automatisés et visuels, en le justifiant.
+
 Ne jamais supprimer, ignorer ou assouplir un test dans
 le seul but de masquer une anomalie.
 

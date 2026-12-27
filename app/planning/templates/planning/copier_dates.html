@@ -1,0 +1,87 @@
+{% extends "planning/base.html" %}
+{% load static %}
+
+{% block title %}Copie dates · {{ dispo_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/frise_civile.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/mini_calendrier.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/declaration_disponibilite.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/selection_dates.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/copie_dates.css' %}">
+<script type="module" src="{% static 'planning/js/copie_dates.mjs' %}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="dispo-page dispo-operationnel copie-dates-page">
+{# Parcours « Copie dates » (lot E, EB). Le même contenu est ouvert dans la modale large sur PC. #}
+<div class="copie-dates" data-copie-dates data-protection-saisie data-protection-navigation data-etape="sources"
+     data-url-confirmer="{% url 'confirmer_disponibilite' %}" data-cle-confirmation="{{ cle_confirmation }}"
+     data-plafond="{{ plafond }}">
+    <template id="selection-dates-icone-precedent">{% include "planning/_icone.html" with nom="chevron-left" only %}</template>
+    <template id="selection-dates-icone-suivant">{% include "planning/_icone.html" with nom="chevron-right" only %}</template>
+    <header class="copie-dates-entete">
+        <h1 tabindex="-1">Copie dates</h1>
+        {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
+        <ol class="copie-dates-etapes" aria-label="Étapes de la copie">
+            <li data-indicateur-etape="sources" aria-current="step">Sources</li>
+            <li data-indicateur-etape="cibles">Cibles</li>
+            <li data-indicateur-etape="apercu">Aperçu</li>
+        </ol>
+    </header>
+    <noscript><p class="dispo-message dispo-ton-alerte">La copie de dates nécessite JavaScript.</p></noscript>
+    <form method="post" action="{{ url_preparer }}" class="copie-dates-formulaire" data-formulaire-copie data-modifications>
+        {% csrf_token %}
+        <input type="hidden" name="parcours" value="classique" data-hors-saisie>
+        <input type="hidden" name="sources" value="">
+        <input type="hidden" name="ancres" value="">
+        <div class="copie-dates-volets">
+            <section class="copie-dates-volet" data-volet="sources" aria-labelledby="copie-sources-titre">
+                <h2 id="copie-sources-titre" tabindex="-1">Dates sources</h2>
+                <p class="copie-dates-aide" data-resume-sources aria-live="polite">Choisissez les journées à reproduire.</p>
+                <div id="copie-sources" class="dispo-surface" data-selection-dates data-montage-differe
+                     data-url="{% url 'selection_dates_mois' %}" data-usage="source" data-agent="{{ profil.pk }}"
+                     data-mois="{{ mois_initial }}" role="group" aria-labelledby="copie-sources-titre"></div>
+            </section>
+            <section class="copie-dates-volet" data-volet="cibles" aria-labelledby="copie-cibles-titre">
+                <h2 id="copie-cibles-titre" tabindex="-1">Dates cibles</h2>
+                <p class="copie-dates-aide" data-resume-cibles aria-live="polite">Choisissez d’abord les dates sources.</p>
+                <div id="copie-cibles" class="dispo-surface" data-selection-dates data-montage-differe data-semaine="evenement"
+                     data-url="{% url 'selection_dates_mois' %}" data-usage="cible" data-agent="{{ profil.pk }}"
+                     data-mois="{{ mois_initial }}" role="group" aria-labelledby="copie-cibles-titre"></div>
+            </section>
+        </div>
+        <div class="copie-dates-substitutions" data-substitutions-copie>
+            {% if archives %}
+            <p class="apercu-avertissement">Des statuts archivés figurent dans les sources. Choisissez un statut actif de remplacement pour chacun. Les déclarations sources restent inchangées.</p>
+            {% for archive in archives %}
+            <fieldset>
+                <legend>Remplacer {{ archive }}</legend>
+                <div class="dispo-tuiles-statuts declaration-statuts">
+                    {% for statut in statuts_actifs %}
+                    {% with objet=statut.objet cle=statut.objet.pk|stringformat:"s" %}
+                    <label class="declaration-statut">
+                        <input type="radio" name="substitution_{{ archive.pk }}" value="{{ cle }}" required aria-label="{{ objet }}"
+                               {% if cle == archive.substitution %}checked{% endif %}>
+                        <span class="dispo-tuile-statut" style="--couleur-statut:{{ objet.couleur_affichage }};--texte-statut:{{ statut.texte }}">{{ objet.code }}</span>
+                    </label>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </fieldset>
+            {% endfor %}
+            {% endif %}
+        </div>
+        <p class="copie-dates-erreurs" role="alert" data-erreurs-copie>{% if erreur %}{{ erreur }}{% endif %}</p>
+        <div class="declaration-actions copie-dates-actions">
+            <a class="dispo-bouton dispo-bouton-neutre" href="{{ retour }}" data-annuler-copie>Annuler</a>
+            <button type="button" class="dispo-bouton" data-etape-precedente>Précédent</button>
+            <button type="button" class="dispo-bouton dispo-bouton-principal" data-etape-suivante disabled>Suivant</button>
+            <button type="submit" class="dispo-bouton dispo-bouton-principal" data-previsualiser disabled>Prévisualiser</button>
+        </div>
+    </form>
+    <section class="copie-dates-apercu" data-zone-apercu-copie hidden></section>
+</div>
+</main>
+{% endblock %}

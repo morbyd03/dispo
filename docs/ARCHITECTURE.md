@@ -324,9 +324,47 @@ Calendrier de sélection de dates commun aux parcours « Copie dates » et
   `mini_calendrier.css`, les cases les mini-frises de
   `calendrier_personnel.css`. `mini_calendrier.js` n’est pas réutilisé :
   il est lié à son panneau et à la navigation par lien.
-- `selection_dates_recette.html` (vue `selection_dates_recette`) : support
-  de recette temporaire servi uniquement si `DISPO_PREPRODUCTION`, à
-  retirer en EB.
+- Le support de recette temporaire de EA (`selection_dates_recette`) a
+  été retiré en EB.
+
+### Évolution Mission 05 · lot E, EB
+
+Parcours « Copie dates » sur la route conservée `copier-journee/`
+(`copier_journee`, Q5).
+[CDC E](CDC_MISSION_05_E.md) · [Livraison EB](LIVRAISON_MISSION_05_EB.md)
+- `copier_dates.html` : contenu `[data-copie-dates]`, page autonome sur
+  mobile et contenu de la modale sur PC. Deux instances EA à montage
+  différé (`#copie-sources`, `#copie-cibles`,
+  `data-semaine="evenement"` pour les cibles). Le formulaire porte
+  `sources` et `ancres` (ISO séparées par des virgules) et les
+  `substitution_<id>` demandées par le serveur. La vue
+  `copier_journee_disponibilites` borne et dédoublonne les dates, puis
+  passe par `_preparer_apercu` : aucune écriture avant la confirmation.
+- `copie_dates.mjs` : motif (`decalagesMotif`), écarts interdits entre
+  ancres (`ecartsInterdits`, `ancreEnConflit`, `ancresEnCollision`) et
+  journées calculées (`joursCibles`), en fonctions pures et testées.
+  Étapes mobiles (`data-etape`), aperçu dans la même surface, et
+  confirmation selon le contrat classique (`confirmation_classique.mjs`,
+  409, 403, incertitude, rejeu). Retourne `{peutFermer, terminer}` à la
+  modale.
+- `modale_disponibilite.mjs` ouvre `[data-declaration]` ou
+  `[data-copie-dates]`, cette dernière en `dialog.copie-dates-modale`
+  large. Un `dialog[open]` neutralise le balayage du calendrier personnel
+  et les raccourcis de l’éditeur hebdomadaire.
+- Extension de `monterSelectionDates(racine, options)` :
+  - `contrainte(iso, selection)` renvoie la raison d’un refus. Une date
+    non choisie est alors désactivée (`data-incompatible`), une date déjà
+    choisie est signalée (`data-collision`). Les ajouts par période sont
+    évalués progressivement ; les retraits ne dépendent que des bornes.
+  - `decorer(cellule, iso, selection)` ajoute les repères du parcours.
+  - `libelleNombre(n)` remplace le libellé du compteur.
+  - Méthodes `basculer(iso)` et `actualiser()`. Le montage automatique
+    ignore `[data-montage-differe]`.
+- Q4 : `confirmer_disponibilites(..., accuse_decalage=False)`. Pour une
+  copie dont le plan recalculé contient `decalage_jour_semaine`,
+  `_confirmer` lève `AccuseDecalageRequis` sans accusé. La vue répond 400
+  (JSON `accuse_decalage_requis` en parcours classique). L’aperçu fournit
+  la case obligatoire `accuse_decalage`.
 
 ### Évolution Mission 05 · C6.5
 

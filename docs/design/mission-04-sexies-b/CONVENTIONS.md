@@ -55,6 +55,14 @@ Comparer le rendu réel aux références avant livraison.
   compteurs (total, hors du mois affiché, par mois) et les repères du
   calendrier suffisent.
   [CDC E §0](../../CDC_MISSION_05_E.md#0-arbitrages-du-27-décembre-2026)
+- Repères des cibles de copie (EB) : l’ancre garde le cadre orange
+  continu de la sélection (G11), les journées copiées automatiquement un
+  cadre orange pointillé, les départs incompatibles les hachures des
+  dates non sélectionnables. Une ancre devenue en collision après un
+  changement de sources est encadrée en rouge et bloque la
+  prévisualisation. Sur mobile, un indicateur à trois étapes (Sources,
+  Cibles, Aperçu) accompagne le parcours.
+  [Livraison EB](../../LIVRAISON_MISSION_05_EB.md)
 
 ## B04 · Formulaires et confirmations
 

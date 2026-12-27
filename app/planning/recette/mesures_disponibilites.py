@@ -167,7 +167,10 @@ def volumes_apercu(apercu, auteur, commande, fuseau):
 
 
 def confirmer(auteur, apercu):
-    return service.confirmer_disponibilites(auteur_id=auteur.utilisateur_id, preuve=apercu.preuve)
+    # Les copies de référence modélisent une confirmation volontaire, accusé de décalage compris (Q4).
+    return service.confirmer_disponibilites(
+        auteur_id=auteur.utilisateur_id, preuve=apercu.preuve, accuse_decalage=True,
+    )
 
 
 def preparer(auteur, commande):

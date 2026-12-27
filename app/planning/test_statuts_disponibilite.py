@@ -321,7 +321,7 @@ class StatutsDesDeclarationsTests(TestCase):
         self.declarer(self.a2, instant(4, 8), instant(4, 10))
         destination = self.declarer(self.a1, instant(6, 8), instant(6, 10))
         reponse = self.client.post(reverse("copier_journee"), {
-            "date_source": "2027-01-04", "dates_destination": "2027-01-06,2027-01-07",
+            "sources": "2027-01-04", "ancres": "2027-01-06,2027-01-07",
         }, secure=True, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertContains(reponse, "Choisissez une substitution active")
         self.assertEqual(Disponibilite.objects.count(), 2)

@@ -19,7 +19,17 @@
             {% elif avertissement.code == "seconde_occurrence" %}
                 <p class="apercu-avertissement">La seconde occurrence de l’heure répétée est utilisée.</p>
             {% elif avertissement.code == "decalage_jour_semaine" %}
-                <p class="apercu-avertissement">Décalage du jour de semaine pour le {{ avertissement.jour|date:"d/m/Y" }}.</p>
+                {% ifchanged avertissement.code %}
+                <div class="apercu-avertissement" data-decalage-jour-semaine>
+                    <p>Copie sur un jour de semaine différent. Le motif source commence un {{ avertissement.apres|date:"l" }}.</p>
+                    <ul>
+                        {% for decalage in decalages %}
+                        <li>Ancre du {{ decalage.avant|date:"l d/m/Y" }}. Même jour de semaine que la source : {{ decalage.apres|date:"l d/m/Y" }}.</li>
+                        {% endfor %}
+                    </ul>
+                    <p>Pour conserver les jours de semaine, revenez à la sélection et corrigez les ancres.</p>
+                </div>
+                {% endifchanged %}
             {% elif avertissement.code == "remplacement_jour" %}
                 <p class="apercu-avertissement">Les déclarations du {{ avertissement.jour|date:"d/m/Y" }} seront remplacées.</p>
             {% endif %}
@@ -56,6 +66,12 @@
         {% csrf_token %}
         <input type="hidden" name="preuve" value="{{ preuve }}">
         {% if classique %}<input type="hidden" name="parcours" value="classique">{% endif %}
+        {% if decalages %}
+        <label class="apercu-accuse">
+            <input type="checkbox" name="accuse_decalage" value="1" required data-accuse-decalage>
+            Je confirme la copie sur un jour de semaine différent.
+        </label>
+        {% endif %}
         <button type="submit" class="dispo-bouton dispo-bouton-principal">
             {% if direct %}Enregistrer{% elif apercu %}Confirmer{% else %}Vérifier le résultat{% endif %}
         </button>

@@ -173,7 +173,6 @@ urlpatterns = [
     ),
     path("disponibilites/confirmer/", views.confirmer_disponibilite, name="confirmer_disponibilite"),
     path("api/disponibilites/selection/mois/", views.selection_dates_mois, name="selection_dates_mois"),
-    path("disponibilites/selection-dates/recette/", views.selection_dates_recette, name="selection_dates_recette"),
     path("api/disponibilites/brouillon/ouvrir/", brouillon_http.ouvrir, name="ouvrir_brouillon"),
     path("api/disponibilites/brouillon/preparer/", brouillon_http.preparer, name="preparer_brouillon"),
     path("api/disponibilites/brouillon/synchroniser/", brouillon_http.synchroniser, name="synchroniser_brouillon"),

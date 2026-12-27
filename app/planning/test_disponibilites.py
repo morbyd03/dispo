@@ -236,8 +236,8 @@ class CopieJourneeVueTests(TestCase):
         reponse = self.client.post(
             self.url,
             {
-                "date_source": "2026-11-23",
-                "dates_destination": "2026-11-24",
+                "sources": "2026-11-23",
+                "ancres": "2026-11-24",
             },
             secure=True,
         )
@@ -262,8 +262,8 @@ class CopieJourneeVueTests(TestCase):
         reponse = self.client.post(
             self.url,
             {
-                "date_source": "2026-11-23",
-                "dates_destination": "date-invalide",
+                "sources": "2026-11-23",
+                "ancres": "date-invalide",
             },
             secure=True,
         )
@@ -271,7 +271,7 @@ class CopieJourneeVueTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(
             reponse,
-            "Une date de destination est invalide.",
+            "Une date sélectionnée est invalide.",
         )
 
     def test_copie_vers_plusieurs_dates(self):
@@ -286,8 +286,8 @@ class CopieJourneeVueTests(TestCase):
         reponse = self.client.post(
             self.url,
             {
-                "date_source": "2026-11-23",
-                "dates_destination": (
+                "sources": "2026-11-23",
+                "ancres": (
                     "2026-11-24,2026-11-25,"
                     "2026-11-26,2026-11-30"
                 ),

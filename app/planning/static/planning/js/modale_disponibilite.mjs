@@ -1,4 +1,5 @@
 import {monterDeclaration} from "./declaration_disponibilite.mjs";
+import {monterCopieDates} from "./copie_dates.mjs";
 
 const calendrier = document.querySelector("#calendrier-page");
 const modale = document.querySelector("[data-modale-declaration]");
@@ -16,6 +17,7 @@ if (calendrier && modale?.showModal) {
         arreterCalendriers?.();
         requete = controle = arreterCalendriers = undefined;
         modale.replaceChildren();
+        modale.classList.remove("copie-dates-modale");
     }
 
     function replacerFocus() {
@@ -96,15 +98,22 @@ if (calendrier && modale?.showModal) {
                 signal, cache: "no-store", redirect: "error", headers: {"X-Requested-With": "XMLHttpRequest"},
             });
             if (!reponse.ok) throw new Error();
-            const source = new DOMParser().parseFromString(await reponse.text(), "text/html").querySelector("[data-declaration]");
+            // Même modale pour la déclaration et pour « Copie dates » (lot E, EB), en version large.
+            const source = new DOMParser().parseFromString(await reponse.text(), "text/html")
+                .querySelector("[data-declaration], [data-copie-dates]");
             if (signal.aborted) return;
             if (!source) throw new Error();
             const contenu = document.createElement("div");
             for (const {name, value} of source.attributes) contenu.setAttribute(name, value);
             contenu.replaceChildren(...source.childNodes);
             modale.replaceChildren(contenu);
-            arreterCalendriers = window.monterMiniCalendriers(contenu);
-            controle = monterDeclaration(contenu, {fermer, succes: actualiser});
+            if (contenu.hasAttribute("data-copie-dates")) {
+                modale.classList.add("copie-dates-modale");
+                controle = monterCopieDates(contenu, {fermer, succes: actualiser});
+            } else {
+                arreterCalendriers = window.monterMiniCalendriers(contenu);
+                controle = monterDeclaration(contenu, {fermer, succes: actualiser});
+            }
             contenu.querySelector("h1")?.focus({preventScroll: true});
         } catch {
             if (signal.aborted) return;

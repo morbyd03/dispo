@@ -1400,8 +1400,9 @@ function monterEditeur(panneau) {
     verifier.addEventListener("click", () => resoudreConfirmation(true));
     rejouer.addEventListener("click", () => resoudreConfirmation(false));
     document.addEventListener("keydown", evenement => {
+        // Une modale ouverte (déclaration, copie de dates) neutralise les raccourcis de la page.
         if (formatMobile.matches || evenement.defaultPrevented || evenement.altKey ||
-            !(evenement.ctrlKey || evenement.metaKey) ||
+            !(evenement.ctrlKey || evenement.metaKey) || document.querySelector("dialog[open]") ||
             evenement.target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])")) return;
         const touche = evenement.key.toLowerCase();
         const reprendre = touche === "y" || (touche === "z" && evenement.shiftKey);

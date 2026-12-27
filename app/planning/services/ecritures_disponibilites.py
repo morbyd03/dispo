@@ -50,6 +50,10 @@ class ResultatDisponibilitesIncertain(ValidationError):
     pass
 
 
+class AccuseDecalageRequis(ValidationError):
+    """Copie vers un autre jour de semaine confirmée sans accusé explicite (lot E, Q4)."""
+
+
 def _empreinte(donnees):
     return sha256(json.dumps(donnees, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
@@ -473,7 +477,7 @@ def _renouveler(auteur, profil, droits, commande, reference, origine):
 
 
 @transaction.atomic
-def _confirmer(auteur_id, donnees, preuve, profil_id, *, automatique=False):
+def _confirmer(auteur_id, donnees, preuve, profil_id, *, automatique=False, accuse_decalage=False):
     reference = timezone.now()
     auteur = charger_auteur(auteur_id)
     if donnees["auteur"] != auteur.pk or (profil_id is not None and donnees["profil"] != profil_id):
@@ -517,6 +521,13 @@ def _confirmer(auteur_id, donnees, preuve, profil_id, *, automatique=False):
         plan, _, _ = _calculer(profil, auteur, droits, commande, reference, origine=origine)
     except (ErreurPlan, ErreurTemporelle, OverflowError):
         return _renouveler(auteur, profil, droits, commande, reference, origine)
+    if commande["type"] == "copier" and not accuse_decalage and any(
+        a.code == "decalage_jour_semaine" for a in plan.avertissements
+    ):
+        # Q4 : le décalage des jours de la semaine exige un accusé explicite à la confirmation.
+        raise AccuseDecalageRequis(
+            "Confirmez explicitement la copie sur un jour de semaine différent.", code="accuse_decalage_requis",
+        )
     fragment = ancien_plan.portee.origine
     devenu_entame = fragment and reference_signee < fragment.intervalle.debut <= reference
     debut_devenu_ecoule = (
@@ -547,13 +558,14 @@ def _enregistrer_plan(auteur, profil, operation, plan, reference, identifiant, e
     return resultat
 
 
-def confirmer_disponibilites(*, auteur_id, preuve, profil_id=None, automatique=False):
+def confirmer_disponibilites(*, auteur_id, preuve, profil_id=None, automatique=False, accuse_decalage=False):
     try:
         donnees = signing.loads(preuve, salt=SEL)
     except signing.BadSignature as erreur:
         raise PermissionDenied from erreur
     try:
-        return _confirmer(auteur_id, donnees, preuve, profil_id, automatique=automatique)
+        return _confirmer(auteur_id, donnees, preuve, profil_id, automatique=automatique,
+                          accuse_decalage=accuse_decalage)
     except OperationalError as erreur:
         raise ResultatDisponibilitesIncertain(
             "Le résultat n’a pas pu être confirmé. Réessayez avec la même confirmation pour le retrouver."

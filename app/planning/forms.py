@@ -1,4 +1,3 @@
-from datetime import date
 import re
 
 from django import forms
@@ -59,48 +58,3 @@ class DisponibiliteForm(forms.Form):
     def __init__(self, *args, statut_initial=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["statut"].queryset = StatutDisponibilite.objects.filter(Q(actif=True) | Q(pk=statut_initial))
-
-
-class CopieJourneeForm(forms.Form):
-    date_source = forms.DateField(
-        label="Date source",
-        widget=forms.DateInput(
-            attrs={"type": "date"},
-            format="%Y-%m-%d",
-        ),
-        input_formats=["%Y-%m-%d"],
-    )
-
-    dates_destination = forms.CharField(
-        widget=forms.HiddenInput(),
-        required=True,
-    )
-
-    def clean_dates_destination(self):
-        valeur = self.cleaned_data["dates_destination"]
-
-        dates = []
-
-        for element in valeur.split(","):
-            element = element.strip()
-
-            try:
-                dates.append(date.fromisoformat(element))
-            except ValueError:
-                raise forms.ValidationError(
-                    "Une date de destination est invalide."
-                )
-
-        dates = sorted(set(dates))
-
-        if not dates:
-            raise forms.ValidationError(
-                "Sélectionnez au moins une date."
-            )
-
-        if len(dates) > 100:
-            raise forms.ValidationError(
-                "Vous pouvez sélectionner au maximum 100 dates."
-            )
-
-        return dates

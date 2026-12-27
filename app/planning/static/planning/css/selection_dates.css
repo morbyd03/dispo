@@ -143,10 +143,3 @@
     .selection-jour[aria-disabled="true"] time { text-decoration: line-through; }
     .selection-jour-aujourdhui time { text-decoration: underline; }
 }
-
-/* Support de recette temporaire de EA (à retirer en EB). */
-.selection-dates-recette { display: grid; gap: var(--espace-3); max-inline-size: 48rem; }
-.selection-dates-recette-entete { display: grid; gap: var(--espace-2); }
-.selection-dates-recette-entete :is(h1, p) { margin: 0; }
-.selection-dates-recette-resultat { padding: var(--espace-3); overflow-wrap: anywhere; }
-.selection-dates-recette-resultat h2 { margin: 0 0 var(--espace-2); font-size: var(--taille-section); }

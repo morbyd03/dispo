@@ -110,10 +110,12 @@ class NavigationTests(BaseHabilitations, TestCase):
         self.assertEqual(navigateur.post(reverse("logout"), secure=True, HTTP_X_CSRFTOKEN=jeton,
                                         HTTP_ORIGIN="https://testserver").status_code, 302)
 
-    def test_copie_autonome_et_ancien_lien_integre(self):
+    def test_copie_dates_autonome_et_ancien_lien_integre(self):
         self.client.force_login(self.cible.utilisateur)
         url = reverse("copier_journee")
         self.assertContains(self.client.get(url, secure=True), 'aria-label="Navigation mobile"')
+        # L'ancien paramètre d'intégration n'a plus d'effet : même page « Copie dates ».
         integree = self.client.get(url + "?integree=1", secure=True)
-        self.assertContains(integree, 'id="formulaire-copie"')
+        self.assertContains(integree, "data-copie-dates")
+        self.assertNotContains(integree, 'id="formulaire-copie"')
         self.assertContains(integree, 'aria-label="Navigation mobile"')
