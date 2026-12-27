@@ -207,6 +207,12 @@ urlpatterns = [
     ),
 
     path(
+        "supprimer-dates/",
+        views.supprimer_dates_disponibilites,
+        name="supprimer_dates",
+    ),
+
+    path(
         "api/couverture-ssuap/",
         views.couverture_ssuap_calendrier,
         name="couverture_ssuap_calendrier",

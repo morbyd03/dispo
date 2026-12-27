@@ -35,6 +35,7 @@ PAGES_SECONDAIRES = {
     "modifier_disponibilite": ("mes_disponibilites", "Modifier la disponibilité"),
     "supprimer_disponibilite": ("mes_disponibilites", "Supprimer la disponibilité"),
     "copier_journee": ("mes_disponibilites", "Copie dates"),
+    "supprimer_dates": ("mes_disponibilites", "Supprimer dates"),
     "confirmer_disponibilite": ("mes_disponibilites", "Vérifier les disponibilités"),
     "ajouter_agent": ("liste_agents", "Ajouter un agent"),
     "modifier_agent": ("liste_agents", "Fiche agent"),

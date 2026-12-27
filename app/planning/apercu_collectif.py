@@ -21,6 +21,14 @@ EFFETS = {
 }
 
 
+
+def _libelle_effet(effet, operation):
+    # ED : la journée en cours ne perd que ses heures à venir.
+    if effet == "remplacement" and operation != "copier":
+        return "Suppression partielle"
+    return EFFETS[effet]
+
+
 def _statut_inconnu(pk):
     return {"id": pk, "code": "?", "libelle": "Statut indisponible", "couleur": "#888888",
             "archive": False, "mobilisable": False, "ordre": None}
@@ -61,7 +69,7 @@ def _resumer(jour, fuseau):
 
 
 def _libelle_jour(civil, effet, source, avant, apres, operation):
-    morceaux = [f"{civil:%d/%m/%Y}", EFFETS[effet].lower()]
+    morceaux = [f"{civil:%d/%m/%Y}", _libelle_effet(effet, operation).lower()]
     if source and operation == "copier":
         morceaux.append(f"copie du {source:%d/%m/%Y}")
     if effet == "effacement" and operation == "copier":
@@ -93,7 +101,7 @@ def projeter_apercu_collectif(auteur, droits, profil, plan, statuts, reference, 
                 avant = _etat(jour, apercu.avant, statuts, fuseau)
                 apres = _etat(jour, apercu.apres, statuts, fuseau)
                 effet = apercu.effet
-                cellule.update(effet=effet, libelle_effet=EFFETS[effet], source=apercu.source, avant=avant, apres=apres,
+                cellule.update(effet=effet, libelle_effet=_libelle_effet(effet, operation), source=apercu.source, avant=avant, apres=apres,
                                avant_apres=(("Avant", avant), ("Après", apres)),
                                libelle=_libelle_jour(civil, effet, apercu.source, avant, apres, operation))
                 details[civil] = cellule
@@ -147,9 +155,11 @@ def _alertes(effets, plan, changements_heure, operation):
     alertes = []
     if effets.get("remplacement"):
         n = effets["remplacement"]
+        # ED : seule la journée en cours garde sa partie passée.
         alertes.append(_pluriel(n, "remplacée", "remplacées") if operation == "copier"
-                       else _pluriel(n, "partiellement conservée", "partiellement conservées"))
-    if effets.get("effacement"):
+                       else "aujourd’hui : heures passées conservées")
+    if effets.get("effacement") and operation == "copier":
+        # En suppression, vider les journées est l'effet demandé : ce n'est pas une réserve (ED).
         n = effets["effacement"]
         alertes.append(_pluriel(n, "vidée", "vidées"))
     # ECbis-O02 : synthèse brève, le détail reste dépliable et l'accusé obligatoire.

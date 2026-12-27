@@ -561,7 +561,9 @@ après EA.
       Validé sur revue visuelle le 27 décembre 2026 (ECbis-O01 et
       ECbis-O02 corrigées).
       [Livraison EC bis](docs/LIVRAISON_MISSION_05_EC_BIS.md)
-- [ ] ED · Parcours « Supprimer dates ».
+- [x] ED · Parcours « Supprimer dates ».
+      Validé sur revue visuelle le 27 décembre 2026.
+      [Livraison ED](docs/LIVRAISON_MISSION_05_ED.md)
 - [ ] EE · Recette, suites globales, documentation et DEC-08.
       Commence par la recette humaine commune à EB, EC et ED, suivie des
       éventuelles corrections et de l’harmonisation finale du lot E.

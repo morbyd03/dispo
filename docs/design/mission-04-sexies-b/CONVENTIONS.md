@@ -104,6 +104,12 @@ Comparer le rendu réel aux références avant livraison.
   détail en une phrase par nature, dates courtes et listes limitées. La
   taille des caractères n’est jamais réduite pour gagner de la place ;
   le calendrier garde la priorité visuelle.
+- « Supprimer dates » (ED) : commande distincte après « Copie dates »
+  (icône corbeille), un seul calendrier dans une modale resserrée,
+  aide d’une ligne, action principale « Prévisualiser » puis
+  « Confirmer la suppression ». Seules les réserves réelles sont des
+  avertissements ; l’effet demandé (journées vidées) figure dans la
+  synthèse. [Livraison ED](../../LIVRAISON_MISSION_05_ED.md)
   [Livraison EC bis](../../LIVRAISON_MISSION_05_EC_BIS.md)
 
 ## B04 · Formulaires et confirmations

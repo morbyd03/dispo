@@ -6,11 +6,12 @@
         <p class="apercu-collectif-synthese-total">
             {% if s.changees %}<strong>{{ s.changees }} journée{{ s.changees|pluralize }} modifiée{{ s.changees|pluralize }}</strong>
             {% else %}<strong>Aucune disponibilité ne changera</strong>{% endif %}
-            sur {{ s.journees }} journée{{ s.journees|pluralize }} cible{{ s.journees|pluralize }}{% if s.mois > 1 %}, {{ s.mois }} mois{% endif %}.
+            sur {{ s.journees }} journée{{ s.journees|pluralize }} {% if copie == "copier" %}cible{{ s.journees|pluralize }}{% else %}sélectionnée{{ s.journees|pluralize }}{% endif %}{% if s.mois > 1 %}, {{ s.mois }} mois{% endif %}.
+            {% if copie != "copier" and s.changees %}Elles deviennent non renseignées, sans statut d’indisponibilité.{% endif %}
         </p>
         <ul class="apercu-collectif-effets">
             {% if s.ajout %}<li data-effet="ajout"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.ajout }} ajout{{ s.ajout|pluralize }}</li>{% endif %}
-            {% if s.remplacement %}<li data-effet="remplacement"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.remplacement }} remplacement{{ s.remplacement|pluralize }}</li>{% endif %}
+            {% if s.remplacement %}<li data-effet="remplacement"><span class="apercu-collectif-marque" aria-hidden="true"></span>{% if copie == "copier" %}{{ s.remplacement }} remplacement{{ s.remplacement|pluralize }}{% else %}{{ s.remplacement }} suppression{{ s.remplacement|pluralize }} partielle{{ s.remplacement|pluralize }}{% endif %}</li>{% endif %}
             {% if s.effacement %}<li data-effet="effacement"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.effacement }} effacement{{ s.effacement|pluralize }}</li>{% endif %}
             {% if s.inchange %}<li data-effet="inchange"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.inchange }} inchangée{{ s.inchange|pluralize }}</li>{% endif %}
         </ul>
@@ -21,9 +22,9 @@
         <summary><strong>À vérifier :</strong> {{ collectif.alertes|join:" · " }}. <span class="apercu-collectif-deplier">Détails</span></summary>
         <ul>
             {% if s.remplacement %}
-            <li>{% if copie == "copier" %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} renseignée{{ s.remplacement|pluralize }} intégralement remplacée{{ s.remplacement|pluralize }}.{% else %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} : seule la portion passée est conservée.{% endif %}</li>
+            <li>{% if copie == "copier" %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} renseignée{{ s.remplacement|pluralize }} intégralement remplacée{{ s.remplacement|pluralize }}.{% else %}Aujourd’hui, seules les heures à venir sont supprimées.{% endif %}</li>
             {% endif %}
-            {% if s.effacement %}
+            {% if s.effacement and copie == "copier" %}
             <li>{{ s.effacement }} journée{{ s.effacement|pluralize }} vidée{{ s.effacement|pluralize }}{% if copie == "copier" %} (source vide){% endif %}, sans statut d’indisponibilité :
                 {% for jour in collectif.effacements|slice:":5" %}{{ jour.date|date:"d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if s.effacement > 5 %}…{% else %}.{% endif %}</li>
             {% endif %}

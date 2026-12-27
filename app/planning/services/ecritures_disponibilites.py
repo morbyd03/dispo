@@ -154,6 +154,7 @@ def message_erreur_saisie(erreur):
         "statut_archive": "Ce changement créerait une disponibilité avec un statut archivé.",
         "substitution_active_requise": "Choisissez une substitution active pour chaque statut archivé à copier.",
         "copie_invalide": "La copie contient des journées invalides ou superposées.",
+        "jour_passe": "Les journées passées ne peuvent pas être supprimées.",
         "periode_invalide": "Une période de répétition se termine avant de commencer.",
         "periodes_chevauchantes": "Deux périodes de répétition se chevauchent.",
         "hors_periode": "La répétition sortirait de sa période.",
@@ -550,7 +551,7 @@ def _confirmer(auteur_id, donnees, preuve, profil_id, *, automatique=False, accu
 
 def _enregistrer_plan(auteur, profil, operation, plan, reference, identifiant, empreinte, *, contexte=None):
     resultat = {
-        "sans_effet": plan.sans_effet, "profil_id": profil.pk,
+        "sans_effet": plan.sans_effet, "profil_id": profil.pk, "operation": operation,
         "creations": len(plan.crees), "modifications": len(plan.modifies), "suppressions": len(plan.supprimes),
         "avertissements": [a.code for a in plan.avertissements],
     }

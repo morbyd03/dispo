@@ -57,6 +57,11 @@
                 {% include "planning/_icone.html" with nom="copy" only %} Copie dates
             </a>
             {% endif %}
+            {% if url_supprimer_dates %}
+            <a class="dispo-bouton" href="{{ url_supprimer_dates }}" data-retour-calendrier data-formulaire-calendrier>
+                {% include "planning/_icone.html" with nom="trash-2" only %} Supprimer dates
+            </a>
+            {% endif %}
             {% if url_declarer %}{% include "planning/_bouton_declarer_calendrier.html" with libelle=True %}{% endif %}
         </div>
         {% endif %}

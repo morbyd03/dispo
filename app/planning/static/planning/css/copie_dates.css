@@ -69,6 +69,11 @@
     box-shadow: inset 0 0 0 2px var(--danger);
 }
 
+/* « Supprimer dates » (ED) : un seul calendrier, au premier plan ; modale resserrée. */
+.dispo-dialogue.copie-dates-modale.supprimer-dates-modale { inline-size: min(48rem, calc(100% - 2 * var(--espace-4))); }
+.supprimer-dates-volet { grid-row: auto; grid-template-rows: none; gap: var(--espace-2); }
+.copie-dates-actions [data-annuler-suppression] { margin-inline-end: auto; }
+
 .copie-dates-substitutions:empty { display: none; }
 .copie-dates-substitutions { display: grid; gap: var(--espace-2); }
 .copie-dates-substitutions fieldset { margin: 0; }

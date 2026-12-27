@@ -21,3 +21,6 @@
 {% if url_copier %}
 <li class="dispo-separateur-menu"><a class="dispo-entree-menu" href="{{ url_copier }}" data-retour-calendrier>{% include "planning/_icone.html" with nom="copy" only %} Copie dates</a></li>
 {% endif %}
+{% if url_supprimer_dates %}
+<li><a class="dispo-entree-menu" href="{{ url_supprimer_dates }}" data-retour-calendrier>{% include "planning/_icone.html" with nom="trash-2" only %} Supprimer dates</a></li>
+{% endif %}

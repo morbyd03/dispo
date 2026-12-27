@@ -435,6 +435,33 @@ Répétition bornée des motifs sur les cibles de copie.
   `data-cible="periode"` et `data-debut-occurrence`, non retirables au
   clic.
 
+### Évolution Mission 05 · lot E, ED
+
+Parcours « Supprimer dates ».
+[CDC E §11](CDC_MISSION_05_E.md#11-suppression-collective) ·
+[Livraison ED](LIVRAISON_MISSION_05_ED.md)
+- Route `supprimer-dates/` (nom `supprimer_dates`), vue
+  `supprimer_dates_disponibilites` : page ou contenu de modale (GET),
+  préparation de la commande existante `supprimer_jours` (POST, `jours`
+  ISO, plafond de 1 500, aucune écriture). `navigation.py` la rattache à
+  « Mes dispos ». Commande « Supprimer dates » après « Copie dates »
+  (`url_supprimer_dates`, barre PC et menu « … » mobile).
+- `parcours_collectif.mjs` : `monterConfirmationCollective(page, …)`,
+  extrait de `copie_dates.mjs` sans changement de comportement (aperçu
+  serveur, confirmation chiffrée dans l’onglet, 200, 409, 400, 403,
+  incertain, reprise). Utilisé par la copie et la suppression ;
+  paramètres `nom`, `etapeSelection`, `selecteurAnnuler`, `apresErreur`.
+- `supprimer_dates.mjs` : `monterSupprimerDates(page, {fermer, succes})`,
+  un calendrier EA `data-usage="suppression"` sans option (sélection
+  date par date), compteur « N dates à vider ».
+  `modale_disponibilite.mjs` l’ouvre dans la modale
+  (`supprimer-dates-modale`, 48 rem).
+- Aperçu collectif : pour une suppression, synthèse « journées
+  sélectionnées » et « non renseignées, sans statut d’indisponibilité » ;
+  effet `remplacement` libellé « Suppression partielle » ; seule alerte
+  « aujourd’hui : heures passées conservées ». Le résultat enregistré
+  porte `operation`, d’où le retour « Dates supprimées. ».
+
 ### Évolution Mission 05 · C6.5
 
 Identité visuelle de diSPo et du centre (G13 b, G14 b, D1, D3).

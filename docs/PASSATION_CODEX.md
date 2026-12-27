@@ -61,9 +61,13 @@ sur `fonctionnalite/lot-e` : [Livraison EB](LIVRAISON_MISSION_05_EB.md).
 sur `fonctionnalite/lot-e` : [Livraison EC](LIVRAISON_MISSION_05_EC.md).
 **EC bis validé** (répétition bornée des motifs) sur revue visuelle le
 27 décembre 2026, commité et poussé sur `fonctionnalite/lot-e` :
-[Livraison EC bis](LIVRAISON_MISSION_05_EC_BIS.md). **ED en cours.** La recette
-humaine est commune à EB, EC et ED, au début de EE, suivie des
-éventuelles corrections et de l’harmonisation finale du lot E.
+[Livraison EC bis](LIVRAISON_MISSION_05_EC_BIS.md). **ED validé** sur revue
+visuelle le 27 décembre 2026, commité et poussé sur `fonctionnalite/lot-e` :
+[Livraison ED](LIVRAISON_MISSION_05_ED.md). **EE non lancé** : la recette
+globale (recette humaine commune à EB, EC et ED, suites globales,
+téléphone physique) reprendra à la disponibilité du responsable du
+projet ; elle sera suivie des éventuelles corrections et de
+l’harmonisation finale du lot E.
 - Référence : branche `fonctionnalite/lot-e` créée depuis `developpement`
   sur `5e71840`, avec les modifications documentaires du cadrage.
   Arbitrages Q1 à Q5 et DEC-08, constats et découpage EA à EE :

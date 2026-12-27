@@ -279,6 +279,7 @@ def mes_disponibilites(request):
         "bandeau": liens_bandeau,
         "url_ajouter": url_ajouter, "url_declarer": url_declarer,
         "url_copier": _url_cible("copier_journee", profil, contexte=contexte) if peut_modifier else "",
+        "url_supprimer_dates": _url_cible("supprimer_dates", profil, contexte=contexte) if peut_modifier else "",
         "selecteur_vues_masque": preferences_mobiles["selecteur_vues"] == "masque",
         "destinations_journee": destinations_menu(preferences_mobiles, vue),
     })
@@ -437,7 +438,10 @@ def confirmer_disponibilite(request):
     if isinstance(resultat, service.ConflitDisponibilites):
         return _apercu(request, resultat.apercu, retour, message=resultat.message, statut=409,
                        restauration_base=resultat.restauration_base, operation=resultat.commande.get("type"))
-    retour_message = "Aucune disponibilité modifiée." if resultat["sans_effet"] else "Disponibilités enregistrées."
+    # ED : message propre à la suppression ; les reçus antérieurs n'ont pas d'opération.
+    retour_message = ("Aucune disponibilité modifiée." if resultat["sans_effet"]
+                      else "Dates supprimées." if resultat.get("operation") == "supprimer_jours"
+                      else "Disponibilités enregistrées.")
     if not classique or request.headers.get("X-Dispo-Affichage") != "modale":
         messages.success(request, retour_message)
     destination = _url_calendrier(contexte, resultat["profil_id"])
@@ -728,10 +732,43 @@ def copier_journee_disponibilites(request):
 PLAFOND_COPIE = 1500
 
 
-def _dates_copie(valeur):
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def supprimer_dates_disponibilites(request):
+    """« Supprimer dates » (lot E, ED) : sélection libre des journées, puis aperçu serveur.
+
+    Aucune écriture ici : la préparation renvoie l'aperçu signé, seule la confirmation écrit.
+    Le moteur refuse les journées passées et ne supprime que les portions futures d'aujourd'hui.
+    """
+    profil = _cible(request, ecriture=True)
+    contexte = _contexte_retour(request)
+    retour = _url_calendrier(contexte, profil.pk)
+    erreur = None
+    if request.method == "POST":
+        try:
+            jours = _dates_copie(request.POST.get("jours", ""), operation="suppression")
+            if not jours:
+                raise ValidationError("Sélectionnez au moins une date.")
+            commande = {"type": "supprimer_jours", "jours": [d.isoformat() for d in jours]}
+            return _preparer_apercu(request, profil, commande, retour)
+        except ValidationError as exception:
+            erreur = " ".join(exception.messages)
+    mois_initial = (contexte.ancre if contexte else timezone.localdate()).strftime("%Y-%m")
+    return render(request, "planning/supprimer_dates.html", {
+        "retour": retour, "profil": profil,
+        "profil_cible": profil if profil.utilisateur_id != request.user.pk else None,
+        "mois_initial": mois_initial, "plafond": PLAFOND_COPIE,
+        "cle_confirmation": _cle_confirmation_classique(request.user.pk),
+        "erreur": erreur, "url_preparer": request.get_full_path(),
+    })
+
+
+def _dates_copie(valeur, *, operation="copie"):
     """Liste de dates ISO séparées par des virgules, dédoublonnée et bornée avant tout calcul."""
     if len(valeur) > 11 * PLAFOND_COPIE:
-        raise ValidationError("La copie est limitée à 1 500 journées cibles par opération.")
+        raise ValidationError("La suppression est limitée à 1 500 journées par opération." if operation == "suppression"
+                              else "La copie est limitée à 1 500 journées cibles par opération.")
     dates = set()
     for element in filter(None, (morceau.strip() for morceau in valeur.split(","))):
         try:

@@ -385,6 +385,23 @@ et confirmations propres à la suppression.
 La suppression produit une absence de déclaration,
 et non une déclaration du statut système Indisponible.
 
+Réalisation ED (27 décembre 2026), selon le principe ergonomique
+rappelé au lancement : priorité au calendrier, aux informations
+essentielles et à l'action principale ; avertissements concis et
+secondaires, protections inchangées.
+
+- Un seul calendrier, au premier plan, dans une modale resserrée sur PC ;
+  sur mobile, deux étapes (Dates, Aperçu).
+- Sélection du composant commun inchangée : clic, semaine ISO,
+  « Du… au… », clic glissé, Maj + clic et appui long, date par date.
+- Aperçu collectif commun (EC). La synthèse indique que les journées
+  deviennent non renseignées, sans statut d'indisponibilité. Vider les
+  journées est l'effet demandé : ce n'est pas un avertissement. Seule
+  réserve affichée : « aujourd'hui : heures passées conservées ».
+- Aperçu et confirmation partagés avec la copie
+  (`parcours_collectif.mjs`) : preuve, conflits 409, réponses
+  incertaines et rejeu inchangés.
+
 ## 12. Temps civil et changements d'heure
 
 Réutiliser les règles validées dans A et B1.
@@ -534,7 +551,7 @@ du cadrage du 27 décembre 2026 (section 16).
 | EB | Parcours « Copie dates » PC et mobile : motif, ancres, collisions, ouverture sur le mois du contexte sans présélection, substitutions, accusé de décalage (Q4), remplacement du formulaire transitoire et retrait du code inutile (Q3). |
 | EC | Aperçu collectif : calendrier mensuel Avant / Après, détail journalier, semaine ISO repliable, journées inchangées masquables, synthèse, conséquences explicites, conflits et réponses incertaines. |
 | EC bis | Répétition bornée des motifs sur les cibles de copie (section 6), arbitrée le 27 décembre 2026 après la validation de EC. |
-| ED | Parcours « Supprimer dates » réutilisant EA et EC. |
+| ED | Parcours « Supprimer dates » réutilisant EA et EC (section 11, réalisation du 27 décembre 2026). |
 | EE | Recette (changements d'heure, concurrence, volumes, PC et Android), suites globales, documentation, DEC-08, clôture de B9 et B10 de T01. |
 
 Travaux de conception réalisés avec ChatGPT (OpenAI) et Claude (Anthropic).

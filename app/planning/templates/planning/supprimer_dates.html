@@ -1,0 +1,54 @@
+{% extends "planning/base.html" %}
+{% load static %}
+
+{% block title %}Supprimer dates · {{ dispo_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'planning/css/frise_civile.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/mini_calendrier.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/declaration_disponibilite.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/selection_dates.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/copie_dates.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/apercu_collectif.css' %}">
+<script type="module" src="{% static 'planning/js/supprimer_dates.mjs' %}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="dispo-page dispo-operationnel copie-dates-page">
+{# Parcours « Supprimer dates » (lot E, ED). Même contenu dans la modale du calendrier sur PC. Réutilise les composants de « Copie dates ». #}
+<div class="copie-dates supprimer-dates" data-supprimer-dates data-protection-saisie data-protection-navigation data-etape="dates"
+     data-url-confirmer="{% url 'confirmer_disponibilite' %}" data-cle-confirmation="{{ cle_confirmation }}"
+     data-plafond="{{ plafond }}">
+    <template id="selection-dates-icone-precedent">{% include "planning/_icone.html" with nom="chevron-left" only %}</template>
+    <template id="selection-dates-icone-suivant">{% include "planning/_icone.html" with nom="chevron-right" only %}</template>
+    <header class="copie-dates-entete">
+        <h1 tabindex="-1">Supprimer dates</h1>
+        {% if profil_cible %}<p class="dispo-message dispo-ton-alerte">Agent concerné · {{ profil_cible }}</p>{% endif %}
+        <ol class="copie-dates-etapes" aria-label="Étapes de la suppression">
+            <li data-indicateur-etape="dates" aria-current="step">Dates</li>
+            <li data-indicateur-etape="apercu">Aperçu</li>
+        </ol>
+    </header>
+    <noscript><p class="dispo-message dispo-ton-alerte">La suppression de dates nécessite JavaScript.</p></noscript>
+    <form method="post" action="{{ url_preparer }}" class="copie-dates-formulaire" data-formulaire-suppression data-modifications>
+        {% csrf_token %}
+        <input type="hidden" name="parcours" value="classique" data-hors-saisie>
+        <input type="hidden" name="jours" value="">
+        <section class="copie-dates-volet supprimer-dates-volet" data-volet="dates" aria-labelledby="suppression-dates-titre">
+            <h2 id="suppression-dates-titre" tabindex="-1">Dates à vider</h2>
+            <p class="copie-dates-aide" data-resume-suppression aria-live="polite">Toutes les déclarations des journées choisies seront supprimées. Aujourd’hui, seules les heures à venir.</p>
+            <div id="suppression-dates" class="dispo-surface" data-selection-dates data-montage-differe
+                 data-url="{% url 'selection_dates_mois' %}" data-usage="suppression" data-agent="{{ profil.pk }}"
+                 data-mois="{{ mois_initial }}" role="group" aria-labelledby="suppression-dates-titre"></div>
+        </section>
+        <p class="copie-dates-erreurs" role="alert" data-erreurs-collectif="suppression">{% if erreur %}{{ erreur }}{% endif %}</p>
+        <div class="declaration-actions copie-dates-actions">
+            <a class="dispo-bouton dispo-bouton-neutre" href="{{ retour }}" data-annuler-suppression>Annuler</a>
+            <button type="submit" class="dispo-bouton dispo-bouton-principal" data-previsualiser disabled>Prévisualiser</button>
+        </div>
+    </form>
+    <section class="copie-dates-apercu" data-zone-apercu-copie hidden></section>
+</div>
+</main>
+{% endblock %}
