@@ -266,7 +266,8 @@ B4 : PC 1440 px et mobile 390 px, en thème clair et sombre.
   appui long créent aujourd’hui une suite d’ancres espacées de
   l’étendue du motif ; la dernière copie, complète, peut dépasser la
   date de fin. Ce dépassement est exclu par arbitrage et traité en
-  EC bis (répétition strictement bornée, garantie serveur).
+  EC bis (répétition strictement bornée, garantie serveur) :
+  [Livraison EC bis](LIVRAISON_MISSION_05_EC_BIS.md).
 - **Recette humaine.** Le ressenti tactile et la lisibilité sur un
   smartphone réel restent à vérifier, lors de la recette commune de EE.
 

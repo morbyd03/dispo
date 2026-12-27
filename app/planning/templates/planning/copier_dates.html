@@ -37,6 +37,7 @@
         <input type="hidden" name="parcours" value="classique" data-hors-saisie>
         <input type="hidden" name="sources" value="">
         <input type="hidden" name="ancres" value="">
+        <input type="hidden" name="periodes" value="">
         <div class="copie-dates-volets">
             <section class="copie-dates-volet" data-volet="sources" aria-labelledby="copie-sources-titre">
                 <h2 id="copie-sources-titre" tabindex="-1">Dates sources</h2>
@@ -51,6 +52,11 @@
                 <div id="copie-cibles" class="dispo-surface" data-selection-dates data-montage-differe data-semaine="evenement"
                      data-url="{% url 'selection_dates_mois' %}" data-usage="cible" data-agent="{{ profil.pk }}"
                      data-mois="{{ mois_initial }}" role="group" aria-labelledby="copie-cibles-titre"></div>
+                <div class="copie-dates-periodes" data-periodes-copie hidden>
+                    <h3 id="copie-periodes-titre">Périodes de répétition</h3>
+                    <p class="copie-dates-aide" data-rythme></p>
+                    <ul aria-labelledby="copie-periodes-titre"></ul>
+                </div>
             </section>
         </div>
         <div class="copie-dates-substitutions" data-substitutions-copie>

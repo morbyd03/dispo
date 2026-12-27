@@ -21,20 +21,20 @@
         <summary><strong>À vérifier :</strong> {{ collectif.alertes|join:" · " }}. <span class="apercu-collectif-deplier">Détails</span></summary>
         <ul>
             {% if s.remplacement %}
-            <li>{% if copie == "copier" %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} déjà renseignée{{ s.remplacement|pluralize }} {{ s.remplacement|pluralize:"sera,seront" }} intégralement remplacée{{ s.remplacement|pluralize }} par {{ s.remplacement|pluralize:"sa,leur" }} journée source.{% else %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} {{ s.remplacement|pluralize:"conserve,conservent" }} seulement {{ s.remplacement|pluralize:"sa,leurs" }} portion{{ s.remplacement|pluralize }} passée{{ s.remplacement|pluralize }}.{% endif %}</li>
+            <li>{% if copie == "copier" %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} renseignée{{ s.remplacement|pluralize }} intégralement remplacée{{ s.remplacement|pluralize }}.{% else %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} : seule la portion passée est conservée.{% endif %}</li>
             {% endif %}
             {% if s.effacement %}
-            <li>{{ s.effacement }} journée{{ s.effacement|pluralize }} {{ s.effacement|pluralize:"sera,seront" }} vidée{{ s.effacement|pluralize }}{% if copie == "copier" %} car {{ s.effacement|pluralize:"sa,leur" }} journée source est vide{% endif %} :
-                {% for jour in collectif.effacements|slice:":8" %}{{ jour.date|date:"d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if s.effacement > 8 %}…{% endif %}.
-                La suppression laisse la journée non renseignée, sans statut d’indisponibilité.</li>
+            <li>{{ s.effacement }} journée{{ s.effacement|pluralize }} vidée{{ s.effacement|pluralize }}{% if copie == "copier" %} (source vide){% endif %}, sans statut d’indisponibilité :
+                {% for jour in collectif.effacements|slice:":5" %}{{ jour.date|date:"d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if s.effacement > 5 %}…{% else %}.{% endif %}</li>
             {% endif %}
             {% if decalages %}
-            <li data-decalage-jour-semaine>Copie sur un autre jour de semaine : le motif source commence un {{ decalages.0.apres|date:"l" }}.
-                {% for decalage in decalages %}{% if forloop.first %}Copie{% else %}copie{% endif %} commençant le {{ decalage.avant|date:"l d/m/Y" }} (même jour de semaine que la source : {{ decalage.apres|date:"l d/m/Y" }}){% if not forloop.last %} ; {% endif %}{% endfor %}.
-                Pour conserver les jours de semaine, revenez à la sélection.</li>
+            <li data-decalage-jour-semaine>Motif source commençant un {{ decalages.0.apres|date:"l" }}, {{ decalages|length|pluralize:"copie décalée,copies décalées" }} : {% for decalage in decalages|slice:":4" %}{{ decalage.avant|date:"D d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if decalages|length > 4 %}…{% else %}.{% endif %} Accord requis.</li>
+            {% endif %}
+            {% if collectif.motifs_incomplets %}
+            <li data-motifs-incomplets>Motif incomplet en fin de période : {% for motif in collectif.motifs_incomplets %}copie du {{ motif.avant|date:"d/m" }} {% if motif.avant == motif.apres %}réduite à cette journée{% else %}arrêtée au {{ motif.apres|date:"d/m" }}{% endif %}{% if not forloop.last %} ; {% endif %}{% endfor %}.</li>
             {% endif %}
             {% if collectif.changements_heure %}
-            <li>Changement d’heure le {% for jour in collectif.changements_heure %}{{ jour.date|date:"d/m/Y" }}{% if not forloop.last %}, {% endif %}{% endfor %} : les horaires civils sont transposés. Vérifiez le détail de la journée.</li>
+            <li>Changement d’heure le {% for jour in collectif.changements_heure %}{{ jour.date|date:"d/m/Y" }}{% if not forloop.last %}, {% endif %}{% endfor %} : horaires transposés, voir le détail du jour.</li>
             {% endif %}
         </ul>
     </details>

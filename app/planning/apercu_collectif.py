@@ -132,6 +132,8 @@ def projeter_apercu_collectif(auteur, droits, profil, plan, statuts, reference, 
         # Journées concernées par un changement d'heure : durée civile de 23 ou 25 heures.
         "changements_heure": changements_heure,
         "effacements": [c for c in details.values() if c["effet"] == "effacement"],
+        # EC bis : motifs tronqués par la fin de leur période de répétition.
+        "motifs_incomplets": [a for a in plan.avertissements if a.code == "motif_incomplet"],
         # EC-O02 : synthèse explicite des avertissements, toujours visible ; le détail est dépliable.
         "alertes": _alertes(effets, plan, changements_heure, operation),
     }
@@ -145,13 +147,17 @@ def _alertes(effets, plan, changements_heure, operation):
     alertes = []
     if effets.get("remplacement"):
         n = effets["remplacement"]
-        alertes.append(_pluriel(n, "remplacement intégral", "remplacements intégraux") if operation == "copier"
-                       else _pluriel(n, "journée partiellement conservée", "journées partiellement conservées"))
+        alertes.append(_pluriel(n, "remplacée", "remplacées") if operation == "copier"
+                       else _pluriel(n, "partiellement conservée", "partiellement conservées"))
     if effets.get("effacement"):
         n = effets["effacement"]
-        alertes.append(_pluriel(n, "journée vidée", "journées vidées") + (" (source vide)" if operation == "copier" else ""))
+        alertes.append(_pluriel(n, "vidée", "vidées"))
+    # ECbis-O02 : synthèse brève, le détail reste dépliable et l'accusé obligatoire.
     if any(a.code == "decalage_jour_semaine" for a in plan.avertissements):
-        alertes.append("autre jour de semaine, accord requis")
+        alertes.append("jours de semaine décalés")
+    incomplets = sum(1 for a in plan.avertissements if a.code == "motif_incomplet")
+    if incomplets:
+        alertes.append(_pluriel(incomplets, "motif incomplet", "motifs incomplets"))
     if changements_heure:
         alertes.append("changement d’heure")
     return alertes

@@ -21,7 +21,9 @@ from ..models import (
     SecuriteCompte, StatutDisponibilite,
 )
 from .agents import charger_auteur
-from .disponibilites import CalculateurDisponibilites, Creneau, ErreurPlan, PlanDisponibilites, motif_copie
+from .disponibilites import (
+    CalculateurDisponibilites, Creneau, ErreurPlan, PlanDisponibilites, motif_copie, nombre_journees_cibles,
+)
 from .journal import journaliser
 from .temps_disponibilites import BorneCivile, ErreurTemporelle, Intervalle, intervalle_jour, projeter_jours, resoudre_borne
 
@@ -152,6 +154,9 @@ def message_erreur_saisie(erreur):
         "statut_archive": "Ce changement créerait une disponibilité avec un statut archivé.",
         "substitution_active_requise": "Choisissez une substitution active pour chaque statut archivé à copier.",
         "copie_invalide": "La copie contient des journées invalides ou superposées.",
+        "periode_invalide": "Une période de répétition se termine avant de commencer.",
+        "periodes_chevauchantes": "Deux périodes de répétition se chevauchent.",
+        "hors_periode": "La répétition sortirait de sa période.",
         "snapshot_superpose": "Les disponibilités enregistrées se superposent.",
     }
     message = messages.get(getattr(erreur, "code", None), "Les dates, heures ou disponibilités de cette opération sont invalides.")
@@ -212,18 +217,20 @@ def _calculer(profil, auteur, droits, commande, reference, *, origine=None):
     debut = borne_civile_saisie(commande.get("debut"), fuseau)
     fin = borne_civile_saisie(commande.get("fin"), fuseau, fin=True)
     fenetres = [intervalle_jour(jour, fuseau)] if jour else []
-    sources, ancres, jours, substitutions = [], [], [], {}
+    sources, ancres, periodes, jours, substitutions = [], [], [], [], {}
     if type_operation == "copier":
         sources = [date.fromisoformat(d) for d in commande["sources"]]
         ancres = [date.fromisoformat(d) for d in commande["ancres"]]
-        if len(set(sources)) * len(set(ancres)) > 1500:
+        # EC bis : périodes de répétition bornée, absentes des commandes antérieures.
+        periodes = [(date.fromisoformat(d), date.fromisoformat(f)) for d, f in commande.get("periodes", ())]
+        if nombre_journees_cibles(sources, ancres, periodes) > 1500:
             raise ValidationError("La copie est limitée à 1 500 journées cibles par opération.")
         aujourd_hui = reference.astimezone(fuseau).date()
         if auteur.pk != profil.utilisateur_id and cat.HISTORIQUE_DISPONIBILITES not in droits:
             if any(j < aujourd_hui for j in sources):
                 raise PermissionDenied
         substitutions = {int(k): int(v) for k, v in commande.get("substitutions", {}).items()}
-        motif = motif_copie(sources, ancres)
+        motif = motif_copie(sources, ancres, periodes)
         jours = sorted({j.source for j in motif} | {j.destination for j in motif})
     elif type_operation == "supprimer_jours":
         jours = sorted({date.fromisoformat(d) for d in commande["jours"]})
@@ -266,7 +273,7 @@ def _calculer(profil, auteur, droits, commande, reference, *, origine=None):
         case "supprimer_jours":
             plan = moteur.supprimer_jours(jours)
         case "copier":
-            plan = moteur.copier(sources, ancres, substitutions)
+            plan = moteur.copier(sources, ancres, substitutions, periodes)
         case _:
             raise ValidationError("Opération inconnue.")
     return plan, statuts, moteur

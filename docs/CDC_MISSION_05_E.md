@@ -45,6 +45,12 @@ l'intégration de EB, EC et ED :
   affiché, nombre par mois) et les indications visuelles du calendrier
   suffisent. La liste n'appartient qu'au support de recette EA.
 
+Arbitrage du 27 décembre 2026, après la validation de EC : le
+dépassement de la période cible constaté avec « Du… au… » sur les cibles
+est exclu. Le sous-lot **EC bis — Répétition bornée des motifs** est
+engagé avant ED (section 6, « Répétition bornée »). L'option consistant
+à supprimer la sélection par période sur les cibles n'est pas retenue.
+
 Organisation validée : découpage EA à EE (section 16), branche dédiée
 `fonctionnalite/lot-e` créée au lancement du développement, recette
 physique Android intermédiaire après EA, tests ciblés pendant la
@@ -208,12 +214,44 @@ Les destinations sont autorisées à partir de demain uniquement.
 Le chevauchement entre sources et destinations est autorisé.
 Le calcul utilise un instantané préalable de toutes les sources.
 
-Ne pas ajouter de commande de répétition périodique,
-de fréquence ou de génération automatique d'ancres.
+Ne pas ajouter de commande de répétition périodique ni de
+fréquence configurable. Seule exception : la répétition bornée
+ci-dessous (EC bis).
 
 Si la sélection source change après la sélection de cibles,
 recalculer leurs compatibilités. Ne jamais conserver
 silencieusement une opération devenue ambiguë ou invalide.
+
+### Répétition bornée (EC bis, arbitrage du 27 décembre 2026)
+
+Sur le calendrier des cibles, « Du… au… », le clic glissé, Maj + clic,
+Maj + flèche et l'appui long définissent une **période de répétition**,
+et non une suite d'ancres.
+
+- Rythme de répétition égal à l'**étendue calendaire du motif source**
+  (de la première à la dernière source incluses), sans arrondi à la
+  semaine ni fréquence configurable. Il est affiché explicitement.
+- Répétition à partir du **début** de chaque période ; les espacements
+  des motifs discontinus sont conservés.
+- **Aucun dépassement** : une journée au-delà de la fin n'est jamais
+  copiée. Le dernier motif peut donc être **incomplet** ; il est
+  signalé dans la sélection et dans l'aperçu. Garantie serveur : la
+  commande porte les périodes, le serveur recalcule les journées cibles
+  et refuse toute journée hors de sa période.
+- Les **collisions** sont refusées explicitement, jamais résolues en
+  silence : période chevauchant une autre période ou une copie
+  manuelle, au poste comme au serveur. Un changement de sources qui
+  crée une collision la signale et bloque la prévisualisation.
+- Les périodes figurent dans une **liste compacte** sous le calendrier
+  des cibles, avec retrait individuel explicite. Un clic sur une
+  journée couverte ne retire pas la période.
+- Les ancres manuelles (clic, appui simple) et le numéro de semaine
+  sont inchangés. Le plafond de 1 500 journées cibles compte les
+  journées réellement copiées.
+- Le changement de jour de semaine des occurrences reste soumis à
+  l'accusé explicite (Q4).
+- Les calendriers des sources et le parcours « Supprimer dates » (ED)
+  conservent la sélection par période date par date.
 
 ## 7. Règles de remplacement
 
@@ -229,6 +267,10 @@ Pas de priorité entre occurrences concurrentes.
 Pas de regroupement des créneaux contigus distincts.
 
 Conserver les portions hors des journées effectivement ciblées.
+
+Dans une période de répétition (section 6), les journées sources
+au-delà de la fin de la période ne sont pas copiées : seules les
+journées comprises dans la période sont remplacées.
 
 Rendre particulièrement explicites, dans l'aperçu et la
 confirmation, l'effacement des cibles correspondant à des
@@ -491,6 +533,7 @@ du cadrage du 27 décembre 2026 (section 16).
 | EA | Calendrier de sélection mutualisé : mini-frises, navigation sur plusieurs mois et années, clic, semaine ISO, clic glissé, Maj + clic, appui long, clavier ; lecture mensuelle des mini-frises. Recette physique Android intermédiaire. |
 | EB | Parcours « Copie dates » PC et mobile : motif, ancres, collisions, ouverture sur le mois du contexte sans présélection, substitutions, accusé de décalage (Q4), remplacement du formulaire transitoire et retrait du code inutile (Q3). |
 | EC | Aperçu collectif : calendrier mensuel Avant / Après, détail journalier, semaine ISO repliable, journées inchangées masquables, synthèse, conséquences explicites, conflits et réponses incertaines. |
+| EC bis | Répétition bornée des motifs sur les cibles de copie (section 6), arbitrée le 27 décembre 2026 après la validation de EC. |
 | ED | Parcours « Supprimer dates » réutilisant EA et EC. |
 | EE | Recette (changements d'heure, concurrence, volumes, PC et Android), suites globales, documentation, DEC-08, clôture de B9 et B10 de T01. |
 

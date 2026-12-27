@@ -10,6 +10,7 @@ import {cleConfirmationClassique, lireConfirmationClassique, ecrireConfirmationC
 const JOUR_MS = 86400000;
 const MEDIA_MOBILE = "(max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape)";
 const formatJour = new Intl.DateTimeFormat("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
+const formatCourt = new Intl.DateTimeFormat("fr-FR", {weekday: "short", day: "numeric", month: "short", timeZone: "UTC"});
 
 export const ecartJours = (a, b) => Math.round((depuisIso(b) - depuisIso(a)) / JOUR_MS);
 
@@ -60,12 +61,67 @@ export function joursCibles(ancres, decalages) {
     return cibles;
 }
 
+// EC bis : rythme de répétition = étendue calendaire du motif, sans arrondi.
+export const rythmeMotif = decalages => decalages.length ? decalages.at(-1) + 1 : 0;
+
+// Journées d'une période : le motif repart de son début tous les ``rythme`` jours, écarts
+// conservés, et s'arrête à la fin (dernier motif éventuellement incomplet). Valeur : début
+// de l'occurrence. Même calcul que le serveur (motif_copie).
+export function joursPeriode(debut, fin, decalages) {
+    const jours = new Map();
+    const rythme = rythmeMotif(decalages);
+    if (!rythme) return jours;
+    for (let occurrence = debut; occurrence <= fin; occurrence = decalerIso(occurrence, rythme)) {
+        for (const decalage of decalages) {
+            const jour = decalerIso(occurrence, decalage);
+            if (jour <= fin) jours.set(jour, occurrence);
+        }
+    }
+    return jours;
+}
+
+// Couverture des périodes : jour → {periode, occurrence}.
+export function couverturePeriodes(periodes, decalages) {
+    const couverture = new Map();
+    for (const periode of periodes) {
+        for (const [jour, occurrence] of joursPeriode(periode.debut, periode.fin, decalages)) {
+            couverture.set(jour, {periode, occurrence});
+        }
+    }
+    return couverture;
+}
+
+// Occurrences tronquées par la fin de leur période.
+export function motifsIncomplets(periodes, decalages) {
+    const incomplets = [];
+    for (const periode of periodes) {
+        const parOccurrence = new Map();
+        for (const occurrence of joursPeriode(periode.debut, periode.fin, decalages).values()) {
+            parOccurrence.set(occurrence, (parOccurrence.get(occurrence) ?? 0) + 1);
+        }
+        for (const [occurrence, nombre] of parOccurrence) if (nombre < decalages.length) incomplets.push(occurrence);
+    }
+    return incomplets;
+}
+
+// Raison du refus d'une nouvelle période, jamais résolue en silence : chevauchement d'une
+// période existante ou d'une journée cible d'une copie manuelle.
+export function refusPeriode(debut, fin, periodes, ciblesManuelles) {
+    const autre = periodes.find(p => p.debut <= fin && debut <= p.fin);
+    if (autre) return {periode: autre};
+    for (const [jour, ancre] of ciblesManuelles) if (jour >= debut && jour <= fin) return {ancre};
+    return null;
+}
+
 // Vocabulaire visible (EB-O04) : « début de copie » et « copie » plutôt qu'« ancre ».
-export function libelleCibles(ancres, sources) {
-    if (!ancres) return "Aucune copie";
-    const ancre = ancres === 1 ? "1 copie" : `${ancres} copies`;
-    const jours = ancres * sources;
-    return sources ? `${ancre} · ${jours === 1 ? "1 journée cible" : `${jours} journées cibles`}` : ancre;
+export function libelleCibles(ancres, sources, {periodes = 0, journeesPeriodes = 0} = {}) {
+    if (!ancres && !periodes) return "Aucune copie";
+    const parties = [];
+    if (ancres) parties.push(ancres === 1 ? "1 copie" : `${ancres} copies`);
+    if (periodes) parties.push(periodes === 1 ? "1 période" : `${periodes} périodes`);
+    const jours = ancres * sources + journeesPeriodes;
+    if (sources) parties.push(jours === 1 ? "1 journée cible" : `${jours} journées cibles`);
+    return parties.join(" · ");
 }
 
 export function monterCopieDates(page, {fermer, succes} = {}) {
@@ -82,6 +138,9 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
     const precedent = page.querySelector("[data-etape-precedente]");
     const racineSources = page.querySelector("#copie-sources");
     const racineCibles = page.querySelector("#copie-cibles");
+    const zonePeriodes = page.querySelector("[data-periodes-copie]");
+    const listePeriodes = zonePeriodes?.querySelector("ul");
+    const rythmePeriodes = zonePeriodes?.querySelector("[data-rythme]");
     const plafond = Number(page.dataset.plafond) || 1500;
     const endpoint = page.dataset.urlConfirmer;
     const compte = document.body.dataset.compteBrouillon;
@@ -91,6 +150,8 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
     const choixSubstitutions = new Map();
 
     let sources = [], ancres = [];
+    // EC bis : périodes de répétition bornée, tenues hors de la sélection du calendrier.
+    let periodes = [], couverture = new Map();
     let decalages = [], ecarts = new Set();
     let ciblesMemo = {selection: null, cibles: new Map()};
     let enCours = false, confirmationEnCours = false;
@@ -98,6 +159,85 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
 
     const plural = (n, un, plusieurs) => n === 1 ? un : `${n} ${plusieurs}`;
     const jourLong = iso => formatJour.format(depuisIso(iso));
+    const jourCourt = iso => formatCourt.format(depuisIso(iso));
+    const libellePeriode = p => `du ${jourCourt(p.debut)} au ${jourCourt(p.fin)}`;
+    // Raisons de refus : dates en toutes lettres (pas d'abréviation avant le point final).
+    const periodeLongue = p => `du ${jourLong(p.debut)} au ${jourLong(p.fin)}`;
+    const libelleRythme = () => {
+        const rythme = rythmeMotif(decalages);
+        return rythme === 1 ? "chaque jour" : `tous les ${rythme} jours`;
+    };
+
+    function majCouverture() {
+        couverture = couverturePeriodes(periodes, decalages);
+    }
+
+    // Collision d'une copie manuelle avec une période : signalée et bloquante, jamais résolue.
+    function periodeTouchee(iso) {
+        for (const decalage of decalages) {
+            const couvert = couverture.get(decalerIso(iso, decalage));
+            if (couvert) return couvert.periode;
+        }
+        return null;
+    }
+
+    function ajouterPeriode(debut, fin) {
+        if (!sources.length) return "Choisissez d’abord une date source.";
+        const refus = refusPeriode(debut, fin, periodes, ciblesDe(new Set(ancres)));
+        if (refus?.periode) return `Période refusée : elle chevauche la période ${periodeLongue(refus.periode)}.`;
+        if (refus) return `Période refusée : elle chevauche la copie commençant le ${jourLong(refus.ancre)}.`;
+        const candidates = [...periodes, {debut, fin}].sort((a, b) => a.debut < b.debut ? -1 : 1);
+        if (ancres.length * sources.length + couverturePeriodes(candidates, decalages).size > plafond) {
+            return "Période refusée : plafond de 1 500 journées cibles atteint.";
+        }
+        periodes = candidates;
+        majCouverture();
+        ciblesCal.actualiser();
+        majEtat();
+        const incomplet = motifsIncomplets([{debut, fin}], decalages).length ? " Le dernier motif est incomplet." : "";
+        return `Période ${periodeLongue({debut, fin})} ajoutée : motif répété ${libelleRythme()}.${incomplet}`;
+    }
+
+    function retirerPeriode(index) {
+        const [retiree] = periodes.splice(index, 1);
+        majCouverture();
+        ciblesCal.actualiser();
+        ciblesCal.effacerMessage();
+        majEtat();
+        erreurs.textContent = "";
+        resumeCibles.textContent = `Période ${periodeLongue(retiree)} retirée.`;
+        (listePeriodes.querySelector(`li:nth-child(${Math.min(index + 1, periodes.length)}) button`)
+            ?? racineCibles.querySelector('.selection-dates-grille [tabindex="0"]'))?.focus();
+    }
+
+    function afficherPeriodes() {
+        if (!zonePeriodes) return;
+        zonePeriodes.hidden = !periodes.length;
+        rythmePeriodes.textContent = sources.length
+            ? `Motif de ${plural(rythmeMotif(decalages), "1 jour", "jours")}, répété ${libelleRythme()} depuis le début de chaque période, sans la dépasser.`
+            : "";
+        const incomplets = new Set(motifsIncomplets(periodes, decalages));
+        const enCollision = new Set(ancres.map(periodeTouchee).filter(Boolean));
+        listePeriodes.replaceChildren(...periodes.map((periode, index) => {
+            const element = document.createElement("li");
+            const texte = element.appendChild(document.createElement("span"));
+            texte.textContent = libellePeriode(periode).replace(/^d/, "D");
+            const tronque = [...joursPeriode(periode.debut, periode.fin, decalages).values()].some(o => incomplets.has(o));
+            if (tronque) {
+                const note = element.appendChild(document.createElement("span"));
+                note.className = "dispo-etiquette";
+                note.textContent = "dernier motif incomplet";
+            }
+            if (enCollision.has(periode)) element.dataset.collision = "";
+            const retrait = element.appendChild(document.createElement("button"));
+            retrait.type = "button";
+            retrait.className = "dispo-bouton dispo-bouton-neutre dispo-bouton-icone";
+            retrait.textContent = "×";
+            retrait.setAttribute("aria-label", `Retirer la période ${libellePeriode(periode)}`);
+            retrait.addEventListener("click", () => retirerPeriode(index));
+            return element;
+        }));
+    }
 
     function ciblesDe(selection) {
         if (ciblesMemo.selection !== selection || ciblesMemo.decalages !== decalages) {
@@ -107,20 +247,35 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
     }
 
     function contrainteSources(iso, base) {
-        const nombre = base.has(iso) ? base.size : base.size + 1;
-        return ancres.length && nombre * ancres.length > plafond ? "plafond de 1 500 journées cibles atteint" : null;
+        if (!ancres.length && !periodes.length) return null;
+        const futur = base.has(iso) ? base : new Set([...base, iso]);
+        const total = futur.size * ancres.length + (periodes.length ? couverturePeriodes(periodes, decalagesMotif([...futur])).size : 0);
+        return total > plafond ? "plafond de 1 500 journées cibles atteint" : null;
     }
 
     function contrainteCibles(iso, base) {
         if (!sources.length) return "choisissez d’abord une date source";
+        const couvert = couverture.get(iso);
+        // Un appui sur une journée couverte ne retire jamais la période (retrait par la liste).
+        if (couvert && !base.has(iso)) return `couverte par la période ${periodeLongue(couvert.periode)}`;
         const nombre = base.has(iso) ? base.size : base.size + 1;
-        if (nombre * sources.length > plafond) return "plafond de 1 500 journées cibles atteint";
+        if (nombre * sources.length + couverture.size > plafond) return "plafond de 1 500 journées cibles atteint";
         const autre = ancreEnConflit(iso, base, ecarts);
-        return autre ? `chevauche la copie commençant le ${jourLong(autre)}` : null;
+        if (autre) return `chevauche la copie commençant le ${jourLong(autre)}`;
+        const periode = periodeTouchee(iso);
+        return periode ? `chevauche la période ${periodeLongue(periode)}` : null;
     }
 
     function decorerCible(cellule, iso, selection) {
         const ancre = ciblesDe(selection).get(iso);
+        const couvert = couverture.get(iso);
+        cellule.toggleAttribute("data-debut-occurrence", couvert?.occurrence === iso);
+        if (couvert && !selection.has(iso) && !ancre) {
+            cellule.dataset.cible = "periode";
+            // Le libellé porte déjà la raison « couverte par la période… » (contrainte).
+            if (couvert.occurrence === iso) cellule.setAttribute("aria-label", `${cellule.getAttribute("aria-label")} · début d’un motif`);
+            return;
+        }
         const role = selection.has(iso) ? "ancre" : ancre ? "calculee" : "";
         cellule.dataset.cible = role;
         if (role === "calculee") {
@@ -137,7 +292,18 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
     const ciblesCal = monterSelectionDates(racineCibles, {
         contrainte: contrainteCibles,
         decorer: decorerCible,
-        libelleNombre: n => libelleCibles(n, sources.length),
+        libelleNombre: n => libelleCibles(n, sources.length, {periodes: periodes.length, journeesPeriodes: couverture.size}),
+        // EC bis : Du… au…, clic glissé, Maj + clic et appui long créent une période bornée.
+        plage: ajouterPeriode,
+        complement: {
+            nombre: () => periodes.length,
+            effacer: () => {
+                periodes = [];
+                ciblesCal.effacerMessage();
+                majCouverture();
+                majEtat();
+            },
+        },
     });
 
     function etape(nom, {focus = true} = {}) {
@@ -157,9 +323,12 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
 
     function majEtat() {
         const collisions = ancresEnCollision(ancres, ecarts);
-        const depasse = sources.length * ancres.length > plafond;
+        for (const ancre of ancres) if (periodeTouchee(ancre)) collisions.add(ancre);
+        const depasse = sources.length * ancres.length + couverture.size > plafond;
         formulaire.elements.sources.value = sources.join(",");
         formulaire.elements.ancres.value = ancres.join(",");
+        formulaire.elements.periodes.value = periodes.map(p => `${p.debut}/${p.fin}`).join(",");
+        afficherPeriodes();
         // La protection de saisie compare les valeurs du formulaire : signaler le changement.
         formulaire.dispatchEvent(new Event("change", {bubbles: true}));
         if (!sources.length) {
@@ -172,11 +341,11 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         if (!sources.length) {
             resumeCibles.textContent = "Choisissez d’abord les dates sources.";
         } else if (collisions.size) {
-            resumeCibles.textContent = `${plural(collisions.size, "1 copie en chevauche une autre", "copies se chevauchent")} avec le motif actuel. Retirez les débuts de copie signalés.`;
+            resumeCibles.textContent = `${plural(collisions.size, "1 copie en chevauche une autre", "copies chevauchent d’autres copies ou des périodes")} avec le motif actuel. Retirez les débuts de copie signalés.`;
         } else if (depasse) {
             resumeCibles.textContent = "La copie est limitée à 1 500 journées cibles. Retirez des sources ou des débuts de copie.";
-        } else if (!ancres.length) {
-            resumeCibles.textContent = "Chaque date choisie marque le début d’une copie complète du motif. Le numéro de semaine la fait commencer le lundi.";
+        } else if (!ancres.length && !periodes.length) {
+            resumeCibles.textContent = `Chaque date choisie marque le début d’une copie complète du motif. Une période répète le motif ${libelleRythme()}.`;
         } else {
             resumeCibles.textContent = "Chaque journée cible sera remplacée par sa journée source, même vide.";
         }
@@ -185,7 +354,7 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         const substitutionsIncompletes = [...zoneSubstitutions.querySelectorAll("fieldset")]
             .some(groupe => !groupe.querySelector("input:checked"));
         boutonApercu.disabled = enCours || Boolean(attente) || !stockageLisible ||
-            !sources.length || !ancres.length || collisions.size > 0 || depasse || substitutionsIncompletes;
+            !sources.length || !(ancres.length || periodes.length) || collisions.size > 0 || depasse || substitutionsIncompletes;
     }
 
     racineSources.addEventListener("selection-dates:changement", evenement => {
@@ -194,6 +363,9 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         if (sources.join() === avant) return;
         decalages = decalagesMotif(sources);
         ecarts = ecartsInterdits(decalages);
+        // Le rythme suit le motif : les périodes gardent leurs bornes, leur contenu est recalculé.
+        majCouverture();
+        ciblesCal?.effacerMessage();
         // Les statuts archivés dépendent des sources : le choix est redemandé par le serveur.
         for (const choix of zoneSubstitutions.querySelectorAll("input:checked")) choixSubstitutions.set(choix.name, choix.value);
         zoneSubstitutions.replaceChildren();

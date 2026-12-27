@@ -157,7 +157,14 @@ function miniFrise(donnees) {
 // une date ne peut pas rejoindre (ou rester dans) la sélection, ``decorer(cellule, iso)`` ajoute
 // des repères propres au parcours (avec la sélection validée), ``libelleNombre(n)`` remplace le
 // libellé du compteur.
-export function monterSelectionDates(racine, {contrainte = null, decorer = null, libelleNombre: libelle = libelleNombre} = {}) {
+// ``plage(debut, fin, origine)`` (EC bis, cibles de copie) reçoit les ajouts par plage (Du… au…,
+// clic glissé, Maj + clic, Maj + flèche, appui long) au lieu de les appliquer date par date ;
+// elle renvoie le message à afficher. ``complement`` ({nombre(), effacer()}) associe à
+// « Tout désélectionner » les sélections tenues par le parcours. Sans ces options (sources, ED),
+// le comportement est inchangé.
+export function monterSelectionDates(racine, {
+    contrainte = null, decorer = null, libelleNombre: libelle = libelleNombre, plage: surPlage = null, complement = null,
+} = {}) {
     const {url, usage, agent} = racine.dataset;
     const semaineMode = racine.dataset.semaine || "basculer";
     const cache = new Map();
@@ -247,6 +254,23 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         base, origine, extremite, ajouter, (iso, courant) => ajouter ? selectionnable(iso, courant) : selectionnableBase(iso),
     );
 
+    // Ajout par plage : confié au parcours lorsqu'il le demande (EC bis), sinon date par date.
+    function ajouterPlage(base, origine, extremite, ajouter, message = null) {
+        if (ajouter && surPlage) {
+            const [debut, fin] = origine <= extremite ? [origine, extremite] : [extremite, origine];
+            const reponse = surPlage(debut, fin, origine);
+            actualiserCellules();
+            return reponse;
+        }
+        changer(plage(base, origine, extremite, ajouter), message);
+        return null;
+    }
+
+    // Aperçu d'un geste confié au parcours : la plage brute, sans contrainte.
+    const apercuGeste = (base, origine, extremite, ajouter) => ajouter && surPlage
+        ? new Set([...base, ...joursEntre(origine, extremite)])
+        : plage(base, origine, extremite, ajouter);
+
     function annoncer(texte, {discret = false, visible = null} = {}) {
         // Une annonce discrète efface aussi la consigne visible, devenue caduque ;
         // ``visible`` affiche une autre consigne que le texte annoncé.
@@ -259,7 +283,7 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         const horsMois = dates.filter(iso => moisDe(iso) !== mois).length;
         compteur.textContent = libelle(dates.length) + (horsMois && dates.length !== horsMois
             ? ` · dont ${horsMois} hors de ce mois` : horsMois ? " · hors de ce mois" : "");
-        effacer.disabled = dates.length === 0;
+        effacer.disabled = dates.length === 0 && !complement?.nombre();
         racine.dispatchEvent(new CustomEvent("selection-dates:changement", {detail: {dates}, bubbles: true}));
     }
 
@@ -311,7 +335,9 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         selection = nouvelle;
         actualiserCellules();
         publier();
+        // ECbis-O01 : un message contextuel ne survit pas à une sélection qui l'a rendu caduc.
         if (message) annoncer(message);
+        else if (!debutPeriode) annoncer("", {discret: true});
     }
 
     function libelleJour(jour) {
@@ -457,10 +483,10 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
             const ajouter = intentionDepuis(selection, debutPeriode);
             const origine = debutPeriode;
             debutPeriode = null;
-            changer(plage(selection, origine, iso, ajouter));
-            const message = `Du ${formatJourCourt.format(depuisIso(origine <= iso ? origine : iso))} au ${formatJourCourt.format(depuisIso(origine <= iso ? iso : origine))} : ${ajouter ? "sélectionnés" : "désélectionnés"}.`;
+            const reponse = ajouterPlage(selection, origine, iso, ajouter);
+            const message = reponse ?? `Du ${formatJourCourt.format(depuisIso(origine <= iso ? origine : iso))} au ${formatJourCourt.format(depuisIso(origine <= iso ? iso : origine))} : ${ajouter ? "sélectionnés" : "désélectionnés"}.`;
             // Mode Du… au… toujours actif : la consigne revient à la date de début.
-            annoncer(message, {visible: periode.getAttribute("aria-pressed") === "true" ? "Choisissez la date de début." : ""});
+            annoncer(message, {visible: reponse ?? (periode.getAttribute("aria-pressed") === "true" ? "Choisissez la date de début." : "")});
             ancre = iso;
             return;
         }
@@ -471,7 +497,8 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
             return;
         }
         if (etendre && ancre) {
-            changer(plage(selection, ancre, iso, true));
+            const reponse = ajouterPlage(selection, ancre, iso, true);
+            if (reponse) annoncer(reponse);
             return;
         }
         if (!selectionnable(iso) && !selection.has(iso)) {
@@ -490,7 +517,7 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
 
     function commencerGeste(iso) {
         geste = {origine: iso, extremite: iso, ajouter: intentionDepuis(selection, iso), base: selection};
-        actualiserCellules(plage(selection, iso, iso, geste.ajouter));
+        actualiserCellules(apercuGeste(selection, iso, iso, geste.ajouter));
         racine.classList.add("selection-dates-geste");
     }
 
@@ -498,7 +525,7 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         const cellule = celluleSous(x, y);
         if (!geste || !cellule || cellule.dataset.date === geste.extremite) return;
         geste.extremite = cellule.dataset.date;
-        actualiserCellules(plage(geste.base, geste.origine, geste.extremite, geste.ajouter));
+        actualiserCellules(apercuGeste(geste.base, geste.origine, geste.extremite, geste.ajouter));
     }
 
     function terminerGeste(valider) {
@@ -516,7 +543,8 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
             activer(origine, false);
             return;
         }
-        changer(plage(base, origine, extremite, ajouter));
+        const reponse = ajouterPlage(base, origine, extremite, ajouter);
+        if (reponse) annoncer(reponse);
     }
 
     // Souris et stylet : clic glissé et Maj + clic.
@@ -647,7 +675,10 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         if (pas !== undefined) {
             evenement.preventDefault();
             const destination = decalerIso(iso, pas);
-            if (evenement.shiftKey) changer(plage(selection, ancre ?? iso, destination, true));
+            if (evenement.shiftKey) {
+                const reponse = ajouterPlage(selection, ancre ?? iso, destination, true);
+                if (reponse) annoncer(reponse);
+            }
             focaliserJour(destination);
         } else if (evenement.key === "PageUp" || evenement.key === "PageDown") {
             evenement.preventDefault();
@@ -694,6 +725,7 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
     effacer.addEventListener("click", () => {
         debutPeriode = null;
         ancre = null;
+        complement?.effacer();
         changer(new Set(), "Toutes les dates ont été désélectionnées.");
     });
     reessayer.addEventListener("click", () => charger(mois));
@@ -710,6 +742,8 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
             actualiserCellules();
             publier();
         },
+        // Efface le message contextuel devenu caduc après un changement tenu par le parcours.
+        effacerMessage: () => { if (!debutPeriode) annoncer("", {discret: true}); },
     };
     charger(mois);
     return racine.selectionDates;

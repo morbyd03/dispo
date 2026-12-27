@@ -63,14 +63,13 @@ class ApercuCollectifTests(TestCase):
                          (1, 1, 1, 1))
         # Conséquences regroupées : un seul avertissement par nature, pas une bannière par jour.
         self.assertContains(reponse, "3 journées modifiées")
-        self.assertContains(reponse, "1 journée sera vidée car sa journée source est vide", html=False)
-        self.assertContains(reponse, "sans statut d’indisponibilité")
-        self.assertContains(reponse, "1 journée déjà renseignée sera intégralement remplacée")
+        self.assertContains(reponse, "1 journée vidée (source vide), sans statut d’indisponibilité", html=False)
+        self.assertContains(reponse, "1 journée renseignée intégralement remplacée.")
         self.assertNotContains(reponse, "est déjà renseignée et sera remplacée")
         # EC-O02 : synthèse des avertissements visible, détail dépliable fermé par défaut.
-        self.assertEqual(reponse.context["collectif"]["alertes"], ["1 remplacement intégral", "1 journée vidée (source vide)"])
+        self.assertEqual(reponse.context["collectif"]["alertes"], ["1 remplacée", "1 vidée"])
         self.assertContains(reponse, '<details class="apercu-avertissement apercu-collectif-consequences">')
-        self.assertContains(reponse, "1 remplacement intégral · 1 journée vidée (source vide).")
+        self.assertContains(reponse, "1 remplacée · 1 vidée.")
         self.assertContains(reponse, 'data-nombre-mois="1"')
         self.assertContains(reponse, "data-masquer-inchangees")
         self.assertContains(reponse, 'data-etat="apres"')
@@ -116,10 +115,12 @@ class ApercuCollectifTests(TestCase):
         self.creer("2027-01-04T08:00", "2027-01-04T10:00")
         reponse = self.preparer(["2027-01-04"], ["2027-01-13", "2027-01-20"])
         self.assertContains(reponse, "data-decalage-jour-semaine", count=1)
-        self.assertContains(reponse, "mercredi 13/01/2027")
-        self.assertContains(reponse, "mercredi 20/01/2027")
-        self.assertContains(reponse, "Copie sur un autre jour de semaine : le motif source commence un lundi.")
-        self.assertEqual(reponse.context["collectif"]["alertes"], ["autre jour de semaine, accord requis"])
+        # ECbis-O02 : explication brève, dates essentielles, accord rappelé.
+        self.assertContains(reponse, "Motif source commençant un lundi, copies décalées : mer 13/01, mer 20/01. Accord requis.")
+        # Au-delà de quatre copies décalées : points de suspension, sans point final redoublé.
+        reponse = self.preparer(["2027-01-04"], [f"2027-01-{j:02d}" for j in (13, 20, 27)] + ["2027-02-03", "2027-02-10"])
+        self.assertContains(reponse, "mer 27/01, mer 03/02… Accord requis.")
+        self.assertEqual(reponse.context["collectif"]["alertes"], ["jours de semaine décalés"])
 
     def test_changement_heure_signale(self):
         self.creer("2027-03-21T08:00", "2027-03-21T10:00")

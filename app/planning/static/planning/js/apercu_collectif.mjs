@@ -16,6 +16,8 @@ function synchroniserConfirmation(formulaire) {
 export function monterApercuCollectif(racine) {
     if (!racine || racine.dataset.monte) return;
     racine.dataset.monte = "";
+    // ECbis-O02 : avertissements toujours repliés à l'ouverture, le calendrier passe d'abord.
+    for (const avertissements of racine.querySelectorAll(".apercu-collectif-consequences")) avertissements.open = false;
     const zone = racine.querySelector("[data-detail-jour]");
     let ouvert = null;
 

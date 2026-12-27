@@ -59,7 +59,9 @@ avec le cadrage : [Livraison EA](LIVRAISON_MISSION_05_EA.md).
 sur `fonctionnalite/lot-e` : [Livraison EB](LIVRAISON_MISSION_05_EB.md).
 **EC validé** sur revue visuelle le 27 décembre 2026, commité et poussé
 sur `fonctionnalite/lot-e` : [Livraison EC](LIVRAISON_MISSION_05_EC.md).
-**EC bis en cours** (répétition bornée des motifs), avant ED. La recette
+**EC bis validé** (répétition bornée des motifs) sur revue visuelle le
+27 décembre 2026, commité et poussé sur `fonctionnalite/lot-e` :
+[Livraison EC bis](LIVRAISON_MISSION_05_EC_BIS.md). **ED en cours.** La recette
 humaine est commune à EB, EC et ED, au début de EE, suivie des
 éventuelles corrections et de l’harmonisation finale du lot E.
 - Référence : branche `fonctionnalite/lot-e` créée depuis `developpement`

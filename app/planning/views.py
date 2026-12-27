@@ -692,12 +692,16 @@ def copier_journee_disponibilites(request):
         try:
             sources = _dates_copie(request.POST.get("sources", ""))
             ancres = _dates_copie(request.POST.get("ancres", ""))
-            if not sources or not ancres:
+            periodes = _periodes_copie(request.POST.get("periodes", ""))
+            if not sources or not (ancres or periodes):
                 raise ValidationError("Sélectionnez au moins une date source et une date cible.")
             commande = {
                 "type": "copier", "sources": [d.isoformat() for d in sources],
                 "ancres": [d.isoformat() for d in ancres], "substitutions": substitutions,
             }
+            if periodes:
+                # EC bis : répétition bornée ; absente des commandes sans période (empreintes inchangées).
+                commande["periodes"] = [[d.isoformat(), f.isoformat()] for d, f in periodes]
             return _preparer_apercu(request, profil, commande, retour)
         except ValidationError as exception:
             erreur = " ".join(exception.messages)
@@ -735,6 +739,28 @@ def _dates_copie(valeur):
         except ValueError:
             raise ValidationError("Une date sélectionnée est invalide.") from None
     return sorted(dates)
+
+
+def _periodes_copie(valeur):
+    """Périodes « début/fin » séparées par des virgules (EC bis), bornées avant tout calcul.
+
+    Bornes inversées et chevauchements sont refusés explicitement, jamais corrigés.
+    """
+    if len(valeur) > 22 * PLAFOND_COPIE:
+        raise ValidationError("La copie est limitée à 1 500 journées cibles par opération.")
+    periodes = set()
+    for element in filter(None, (morceau.strip() for morceau in valeur.split(","))):
+        try:
+            debut, fin = (date.fromisoformat(borne) for borne in element.split("/"))
+        except ValueError:
+            raise ValidationError("Une période sélectionnée est invalide.") from None
+        if debut > fin:
+            raise ValidationError("Une période de répétition se termine avant de commencer.")
+        periodes.add((debut, fin))
+    periodes = sorted(periodes)
+    if any(suivante[0] <= precedente[1] for precedente, suivante in zip(periodes, periodes[1:])):
+        raise ValidationError("Deux périodes de répétition se chevauchent.")
+    return periodes
 
 
 def _substitutions_copie(donnees):

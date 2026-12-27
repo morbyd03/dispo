@@ -51,14 +51,72 @@ class JourCopie:
     ancre: date
 
 
-def motif_copie(sources: Iterable[date], ancres: Iterable[date]) -> tuple[JourCopie, ...]:
-    """Associe les jours sélectionnés sans interpréter leur contenu."""
+def rythme_motif(sources: Iterable[date]) -> int:
+    """Étendue calendaire du motif : rythme de répétition dans une période (EC bis)."""
+    sources = sorted(set(sources))
+    return (sources[-1] - sources[0]).days + 1
+
+
+def _repetitions(sources, periode):
+    """Occurrences du motif depuis le début de la période, sans jamais en dépasser la fin.
+
+    Le dernier motif peut être incomplet ; les écarts des motifs discontinus sont conservés.
+    """
+    debut, fin = periode
+    rythme = rythme_motif(sources)
+    ancre = debut
+    while ancre <= fin:
+        for source in sources:
+            destination = ancre + (source - sources[0])
+            if destination <= fin:
+                yield JourCopie(source, destination, ancre)
+        ancre += timedelta(days=rythme)
+
+
+def periodes_disjointes(periodes: Iterable[tuple[date, date]]) -> tuple[tuple[date, date], ...]:
+    """Périodes triées ; refus explicite des bornes inversées et des chevauchements."""
+    periodes = tuple(sorted(set(periodes)))
+    for debut, fin in periodes:
+        if debut > fin:
+            raise ErreurPlan("periode_invalide")
+    for (_, fin), (debut, _) in zip(periodes, periodes[1:]):
+        if debut <= fin:
+            raise ErreurPlan("periodes_chevauchantes")
+    return periodes
+
+
+def nombre_journees_cibles(sources: Iterable[date], ancres: Iterable[date], periodes=()) -> int:
+    """Journées cibles d'une copie, sans construire le motif (contrôle du plafond)."""
+    sources = sorted(set(sources))
+    if not sources:
+        return 0
+    decalages = [(s - sources[0]).days for s in sources]
+    rythme = decalages[-1] + 1
+    total = len(sources) * len(set(ancres))
+    for debut, fin in set(periodes):
+        duree = (fin - debut).days + 1
+        if duree > 0:
+            total += duree // rythme * len(sources) + sum(1 for d in decalages if d < duree % rythme)
+    return total
+
+
+def motif_copie(sources: Iterable[date], ancres: Iterable[date], periodes=()) -> tuple[JourCopie, ...]:
+    """Associe les jours sélectionnés sans interpréter leur contenu.
+
+    ``periodes`` (EC bis) : couples (début, fin) dans lesquels le motif est répété au rythme
+    de son étendue calendaire, sans dépasser la fin. Les ancres manuelles sont inchangées.
+    """
     sources, ancres = sorted(set(sources)), sorted(set(ancres))
-    if not sources or not ancres:
+    periodes = periodes_disjointes(periodes)
+    if not sources or not (ancres or periodes):
         raise ErreurPlan("selection_vide")
+    repetitions = [jour for periode in periodes for jour in _repetitions(sources, periode)]
+    # Garantie serveur : aucune journée hors de sa période.
+    if any(not any(d <= j.destination <= f for d, f in periodes) for j in repetitions):
+        raise ErreurPlan("hors_periode")
     correspondances = tuple(sorted(
-        (JourCopie(source, ancre + (source - sources[0]), ancre)
-         for ancre in ancres for source in sources),
+        [*(JourCopie(source, ancre + (source - sources[0]), ancre) for ancre in ancres for source in sources),
+         *repetitions],
         key=lambda jour: jour.destination,
     ))
     collisions = [
@@ -330,8 +388,9 @@ class CalculateurDisponibilites:
 
     def copier(
         self, sources: Iterable[date], ancres: Iterable[date], substitutions: Mapping[int, int] | None = None,
+        periodes=(),
     ) -> PlanDisponibilites:
-        correspondances = motif_copie(sources, ancres)
+        correspondances = motif_copie(sources, ancres, periodes)
         substitutions = dict(substitutions or {})
         aujourd_hui = self.reference.astimezone(self.fuseau).date()
         fenetres = {}
@@ -376,6 +435,12 @@ class CalculateurDisponibilites:
         if problemes:
             raise ErreurPlan("copie_invalide", problemes=problemes)
         origine_motif = min(source)
+        # EC bis : motif tronqué par la fin de sa période.
+        par_ancre = Counter(j.ancre for j in correspondances)
+        for ancre, nombre in sorted(par_ancre.items()):
+            if nombre < len(source):
+                derniere = max(j.destination for j in correspondances if j.ancre == ancre)
+                avertissements.append(Avertissement("motif_incomplet", ancre, avant=ancre, apres=derniere))
         for ancre in sorted({j.ancre for j in correspondances}):
             if ancre.weekday() != origine_motif.weekday():
                 recalage = ancre + timedelta(days=(origine_motif.weekday() - ancre.weekday()) % 7)

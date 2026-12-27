@@ -20,6 +20,7 @@
                 <p class="apercu-avertissement">Changement d’heure. Heure corrigée à {{ avertissement.apres|date:"d/m/Y H:i" }}.</p>
             {% elif avertissement.code == "seconde_occurrence" %}
                 <p class="apercu-avertissement">La seconde occurrence de l’heure répétée est utilisée.</p>
+            {% elif avertissement.code == "motif_incomplet" %}
             {% elif avertissement.code == "remplacement_jour" %}
                 <p class="apercu-avertissement">Les déclarations du {{ avertissement.jour|date:"d/m/Y" }} seront remplacées.</p>
             {% endif %}

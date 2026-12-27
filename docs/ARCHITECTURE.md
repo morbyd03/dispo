@@ -401,6 +401,40 @@ suppression (ED) de dates.
   `collectif.alertes` fournit la synthèse des avertissements, affichée
   dans le résumé d’un `details`.
 
+### Évolution Mission 05 · lot E, EC bis
+
+Répétition bornée des motifs sur les cibles de copie.
+[CDC E §6](CDC_MISSION_05_E.md#répétition-bornée-ec-bis-arbitrage-du-27-décembre-2026) ·
+[Livraison EC bis](LIVRAISON_MISSION_05_EC_BIS.md)
+- Commande `copier` : champ facultatif `periodes` (`[[debut, fin], …]`),
+  absent des commandes sans période, dont l’empreinte est inchangée.
+  La vue lit `periodes=debut/fin,…` (`_periodes_copie` : format, bornes
+  inversées et chevauchements refusés, longueur bornée).
+- `services/disponibilites.py` : `rythme_motif`, `periodes_disjointes`,
+  `nombre_journees_cibles` (plafond compté sur les journées réelles) et
+  `motif_copie(sources, ancres, periodes=())`. Chaque période répète le
+  motif depuis son début tous les `rythme` jours et s’arrête à sa fin ;
+  les collisions passent par le contrôle existant des destinations en
+  double (`collision_ancres`) ; toute journée hors période lève
+  `hors_periode`. `copier(..., periodes=())` ajoute l’avertissement
+  `motif_incomplet(ancre, avant=ancre, apres=dernière journée)`.
+- L’aperçu collectif ajoute `collectif.motifs_incomplets` à la synthèse
+  « À vérifier » et au détail (`li[data-motifs-incomplets]`). La liste
+  des décalages de jour de semaine est limitée à quatre dates (ECbis-O02 :
+  synthèse et détail raccourcis, avertissements repliés au montage).
+- `selection_dates.mjs` : options `plage(debut, fin, origine)` et
+  `complement {nombre, effacer}`. Sans elles (sources, ED), le
+  comportement est inchangé. Avec elles, tout ajout par plage est confié
+  au parcours, qui renvoie le message à afficher. ECbis-O01 : `changer`
+  sans message efface le message caduc ; `effacerMessage()` fait de même
+  pour les changements tenus par le parcours.
+- `copie_dates.mjs` : état `periodes`, fonctions pures `rythmeMotif`,
+  `joursPeriode`, `couverturePeriodes`, `motifsIncomplets` et
+  `refusPeriode`, identiques au calcul serveur ; liste
+  `[data-periodes-copie]` avec retrait individuel ; journées couvertes
+  `data-cible="periode"` et `data-debut-occurrence`, non retirables au
+  clic.
+
 ### Évolution Mission 05 · C6.5
 
 Identité visuelle de diSPo et du centre (G13 b, G14 b, D1, D3).

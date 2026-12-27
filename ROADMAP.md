@@ -557,7 +557,10 @@ après EA.
       ciblés et contrôles automatisés conformes. Validé sur revue
       visuelle le 27 décembre 2026.
       [Livraison EC](docs/LIVRAISON_MISSION_05_EC.md)
-- [ ] EC bis · Répétition bornée des motifs sur les cibles de copie.
+- [x] EC bis · Répétition bornée des motifs sur les cibles de copie.
+      Validé sur revue visuelle le 27 décembre 2026 (ECbis-O01 et
+      ECbis-O02 corrigées).
+      [Livraison EC bis](docs/LIVRAISON_MISSION_05_EC_BIS.md)
 - [ ] ED · Parcours « Supprimer dates ».
 - [ ] EE · Recette, suites globales, documentation et DEC-08.
       Commence par la recette humaine commune à EB, EC et ED, suivie des

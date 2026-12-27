@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {appliquerPlage} from "../static/planning/js/selection_dates.mjs";
 import {
-    ancreEnConflit, ancresEnCollision, decalagesMotif, ecartJours, ecartsInterdits, joursCibles, libelleCibles,
+    ancreEnConflit, ancresEnCollision, couverturePeriodes, decalagesMotif, ecartJours, ecartsInterdits, joursCibles,
+    joursPeriode, libelleCibles, motifsIncomplets, refusPeriode, rythmeMotif,
 } from "../static/planning/js/copie_dates.mjs";
 
 const trie = ensemble => [...ensemble].sort();
@@ -35,14 +35,40 @@ test("collisions : écarts interdits entre ancres, détection et ancre en cause"
     assert.deepEqual(trie(ancresEnCollision(["2027-01-11", "2027-01-13", "2027-01-25"], ecarts)), ["2027-01-11", "2027-01-13"]);
 });
 
-test("ancres par période : contrainte progressive, retrait toujours possible", () => {
-    const ecarts = ecartsInterdits(decalagesMotif(["2027-01-04", "2027-01-05"]));
-    const admissible = (iso, courant) => !ancreEnConflit(iso, courant, ecarts);
-    // Glisser du 11 au 16 avec un motif de deux jours : une ancre sur deux est retenue.
-    const ajout = appliquerPlage(new Set(), "2027-01-11", "2027-01-16", true, admissible);
-    assert.deepEqual(trie(ajout), ["2027-01-11", "2027-01-13", "2027-01-15"]);
-    const retrait = appliquerPlage(ajout, "2027-01-11", "2027-01-13", false, () => true);
-    assert.deepEqual(trie(retrait), ["2027-01-15"]);
+test("période bornée (EC bis) : rythme du motif, dernier motif incomplet, aucun dépassement", () => {
+    // Exemple de l'analyse : motif de 3 jours (4 → 6 janvier), période du 11 au 24 janvier.
+    const decalages = decalagesMotif(["2027-01-04", "2027-01-05", "2027-01-06"]);
+    assert.equal(rythmeMotif(decalages), 3);
+    const jours = joursPeriode("2027-01-11", "2027-01-24", decalages);
+    assert.equal(jours.size, 14, "toute la période, rien au-delà");
+    assert.ok(!jours.has("2027-01-25"));
+    assert.deepEqual([...new Set(jours.values())], ["2027-01-11", "2027-01-14", "2027-01-17", "2027-01-20", "2027-01-23"]);
+    assert.deepEqual(motifsIncomplets([{debut: "2027-01-11", fin: "2027-01-24"}], decalages), ["2027-01-23"]);
+    // Période multiple du rythme : aucun motif incomplet.
+    assert.deepEqual(motifsIncomplets([{debut: "2027-01-11", fin: "2027-01-22"}], decalages), []);
+});
+
+test("période bornée : motif discontinu, écarts conservés, sans arrondi à la semaine", () => {
+    // Sources lundi, mercredi et vendredi : étendue de 5 jours, répétée tous les 5 jours.
+    const decalages = decalagesMotif(["2027-01-04", "2027-01-06", "2027-01-08"]);
+    assert.equal(rythmeMotif(decalages), 5);
+    const jours = joursPeriode("2027-01-11", "2027-01-23", decalages);
+    assert.deepEqual([...jours.keys()].sort(),
+        ["2027-01-11", "2027-01-13", "2027-01-15", "2027-01-16", "2027-01-18", "2027-01-20", "2027-01-21", "2027-01-23"]);
+    assert.equal(jours.get("2027-01-23"), "2027-01-21", "dernier motif tronqué après sa deuxième journée");
+    // Période plus courte que le motif : seules les journées incluses.
+    assert.deepEqual([...joursPeriode("2027-01-11", "2027-01-12", decalages).keys()], ["2027-01-11"]);
+});
+
+test("période bornée : collisions refusées explicitement", () => {
+    const decalages = decalagesMotif(["2027-01-04", "2027-01-05"]);
+    const periodes = [{debut: "2027-01-11", fin: "2027-01-17"}];
+    assert.equal(couverturePeriodes(periodes, decalages).size, 7);
+    assert.deepEqual(refusPeriode("2027-01-17", "2027-01-20", periodes, new Map()), {periode: periodes[0]});
+    assert.equal(refusPeriode("2027-01-18", "2027-01-20", periodes, new Map()), null, "périodes adjacentes admises");
+    const manuelles = joursCibles(["2027-01-20"], decalages);
+    assert.deepEqual(refusPeriode("2027-01-18", "2027-01-21", periodes, manuelles), {ancre: "2027-01-20"});
+    assert.equal(refusPeriode("2027-01-18", "2027-01-19", periodes, manuelles), null);
 });
 
 test("compteur des cibles", () => {
@@ -50,4 +76,6 @@ test("compteur des cibles", () => {
     assert.equal(libelleCibles(1, 1), "1 copie · 1 journée cible");
     assert.equal(libelleCibles(2, 3), "2 copies · 6 journées cibles");
     assert.equal(libelleCibles(2, 0), "2 copies");
+    assert.equal(libelleCibles(0, 3, {periodes: 1, journeesPeriodes: 14}), "1 période · 14 journées cibles");
+    assert.equal(libelleCibles(1, 3, {periodes: 2, journeesPeriodes: 10}), "1 copie · 2 périodes · 13 journées cibles");
 });

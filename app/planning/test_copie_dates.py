@@ -10,6 +10,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from .models import Disponibilite, ProfilAgent, RecuDisponibilite, StatutDisponibilite
+from .services.disponibilites import ErreurPlan, motif_copie, nombre_journees_cibles
 from .test_calcul_disponibilites import utc
 
 
@@ -176,8 +177,8 @@ class CopieDatesTests(TestCase):
         reponse = self.preparer(["2027-01-04"], ["2027-01-13", "2027-01-18"])
         self.assertContains(reponse, "data-decalage-jour-semaine", count=1)
         self.assertContains(reponse, 'name="accuse_decalage" value="1" required')
-        self.assertContains(reponse, "mercredi 13/01/2027")
-        self.assertContains(reponse, "lundi 18/01/2027")
+        # Seule la copie du mercredi 13 est décalée ; celle du lundi 18 ne l'est pas.
+        self.assertContains(reponse, "copie décalée : mer 13/01. Accord requis.")
         refus = self.confirmer(reponse)
         self.assertEqual(refus.status_code, 400)
         self.assertEqual(refus.json(), {"etat": "accuse_decalage_requis"})
@@ -195,6 +196,97 @@ class CopieDatesTests(TestCase):
         self.creer("2027-01-04T08:00", "2027-01-04T10:00")
         reponse = self.preparer(["2027-01-04"], ["2027-01-11"])
         self.assertEqual(self.confirmer(reponse).json()["etat"], "confirme")
+
+    # EC bis : répétition bornée des motifs
+
+    def jours_copies(self):
+        return sorted({d.astimezone(ZoneInfo("Europe/Paris")).day for d, _ in self.plages()})
+
+    def test_periode_bornee_sans_depassement_dernier_motif_incomplet(self):
+        for jour in (4, 5, 6):
+            self.creer(f"2027-01-{jour:02d}T08:00", f"2027-01-{jour:02d}T10:00")
+        temoin = self.creer("2027-01-25T14:00", "2027-01-25T16:00")
+        reponse = self.preparer(["2027-01-04", "2027-01-05", "2027-01-06"], [], periodes="2027-01-11/2027-01-24")
+        self.assertContains(reponse, "data-apercu-declaration")
+        self.assertEqual(len(reponse.context["apercu"].plan.apercus_jours), 14)
+        self.assertContains(reponse, "1 motif incomplet.")
+        self.assertContains(reponse, "data-motifs-incomplets")
+        self.assertContains(reponse, "Motif incomplet en fin de période : copie du 23/01 arrêtée au 24/01.")
+        # Rythme de 3 jours : les occurrences changent de jour de semaine, accord requis (Q4).
+        self.assertContains(reponse, "data-decalage-jour-semaine", count=1)
+        self.assertEqual(self.confirmer(reponse).status_code, 400)
+        self.assertEqual(self.confirmer(reponse, accuse=True).json()["etat"], "confirme")
+        self.assertEqual(self.jours_copies(), [4, 5, 6, *range(11, 26)])
+        # Aucune modification hors période : le 25 garde sa disponibilité, rien d'autre ce jour-là.
+        self.assertTrue(Disponibilite.objects.filter(pk=temoin.pk, debut=utc("2027-01-25T14:00")).exists())
+        self.assertEqual(Disponibilite.objects.filter(debut__gte=utc("2027-01-24T23:00")).count(), 1)
+
+    def test_periode_motif_reduit_a_une_journee(self):
+        reponse = self.preparer(["2027-01-04", "2027-01-05", "2027-01-06"], [], periodes="2027-01-11/2027-01-14")
+        self.assertContains(reponse, "copie du 14/01 réduite à cette journée.")
+
+    def test_periode_motif_discontinu_espacements_conserves(self):
+        for jour in (4, 6):
+            self.creer(f"2027-01-{jour:02d}T08:00", f"2027-01-{jour:02d}T10:00")
+        reponse = self.preparer(["2027-01-04", "2027-01-06"], ["2027-02-01"], periodes="2027-01-11/2027-01-20")
+        self.assertContains(reponse, "data-apercu-declaration")
+        self.confirmer(reponse, accuse=True)
+        # Rythme 3 : occurrences 11, 14, 17 et 20 ; la dernière s'arrête au 20. Ancre manuelle inchangée.
+        self.assertEqual(self.jours_copies(), [1, 3, 4, 6, 11, 13, 14, 16, 17, 19, 20])
+
+    def test_periode_collisions_et_bornes_refusees_explicitement(self):
+        sources = ["2027-01-04", "2027-01-05"]
+        cas = {
+            "superposées": dict(ancres=["2027-01-15"], periodes="2027-01-11/2027-01-16"),
+            "se chevauchent": dict(ancres=[], periodes="2027-01-11/2027-01-16,2027-01-16/2027-01-20"),
+            "se termine avant de commencer": dict(ancres=[], periodes="2027-01-16/2027-01-11"),
+            "Une période sélectionnée est invalide.": dict(ancres=[], periodes="2027-01-11"),
+            "03/01/2027": dict(ancres=[], periodes="2027-01-03/2027-01-05"),
+        }
+        for message, donnees in cas.items():
+            with self.subTest(message):
+                reponse = self.preparer(sources, donnees["ancres"], periodes=donnees["periodes"])
+                self.assertContains(reponse, message)
+                self.assertNotContains(reponse, "data-apercu-declaration")
+        # Périodes adjacentes admises.
+        self.assertContains(self.preparer(sources, [], periodes="2027-01-11/2027-01-15,2027-01-16/2027-01-20"),
+                            "data-apercu-declaration")
+        self.assertFalse(RecuDisponibilite.objects.exists())
+
+    def test_periode_plafond_compte_les_journees_reelles(self):
+        reponse = self.preparer(["2027-01-04"], [], periodes="2027-01-11/2031-02-19")
+        self.assertEqual(nombre_journees_cibles([date(2027, 1, 4)], [], [(date(2027, 1, 11), date(2031, 2, 19))]), 1501)
+        self.assertContains(reponse, "1 500 journées")
+        self.assertContains(self.preparer(["2027-01-04"], [], periodes="2027-01-11/2027-01-11," * 1600), "1 500 journées")
+
+    def test_moteur_repetition_bornee(self):
+        jours = lambda *n: [date(2027, 1, j) for j in n]
+        motif = motif_copie(jours(4, 5, 7), [], [(date(2027, 1, 11), date(2027, 1, 22))])
+        # Étendue de 4 jours : occurrences 11, 15 et 19, motifs complets jusqu'au 22.
+        self.assertEqual([(j.destination.day, j.source.day, j.ancre.day) for j in motif], [
+            (11, 4, 11), (12, 5, 11), (14, 7, 11), (15, 4, 15), (16, 5, 15), (18, 7, 15),
+            (19, 4, 19), (20, 5, 19), (22, 7, 19),
+        ])
+        tronque = motif_copie(jours(4, 5, 7), [], [(date(2027, 1, 11), date(2027, 1, 21))])
+        self.assertEqual(max(j.destination for j in tronque), date(2027, 1, 20))
+        # Sans période : résultat identique au moteur antérieur.
+        self.assertEqual(motif_copie(jours(4, 5), jours(11)), motif_copie(jours(4, 5), jours(11), ()))
+        for periodes, code in (
+            ([(date(2027, 1, 12), date(2027, 1, 11))], "periode_invalide"),
+            ([(date(2027, 1, 11), date(2027, 1, 14)), (date(2027, 1, 14), date(2027, 1, 20))], "periodes_chevauchantes"),
+        ):
+            with self.subTest(code), self.assertRaises(ErreurPlan) as erreur:
+                motif_copie(jours(4), [], periodes)
+            self.assertEqual(erreur.exception.code, code)
+        with self.assertRaises(ErreurPlan) as erreur:
+            motif_copie(jours(4, 5), jours(13), [(date(2027, 1, 11), date(2027, 1, 20))])
+        self.assertEqual(erreur.exception.code, "copie_invalide")
+        # Le décompte du plafond correspond au motif réellement construit.
+        for sources in (jours(4), jours(4, 5, 7), jours(4, 9)):
+            for fin in range(11, 31):
+                periodes = [(date(2027, 1, 11), date(2027, 1, fin)), (date(2027, 2, 1), date(2027, 2, 3))]
+                self.assertEqual(nombre_journees_cibles(sources, jours(1), periodes),
+                                 len(motif_copie(sources, jours(1), periodes)))
 
     # Droits
 

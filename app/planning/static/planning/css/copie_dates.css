@@ -19,11 +19,11 @@
 .copie-dates-volets {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
     gap: var(--espace-2) var(--espace-4);
     align-items: start;
 }
-.copie-dates-volet { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: start; min-inline-size: 0; }
+.copie-dates-volet { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-items: start; min-inline-size: 0; }
 .copie-dates-volet .selection-dates { align-content: start; }
 .copie-dates-volet h2 { margin: 0; }
 .copie-dates-aide { margin: 0; color: var(--text-muted); }
@@ -36,6 +36,33 @@
     border: 2px dotted var(--selection-dates-cadre);
     background-color: color-mix(in srgb, var(--signal-attention) 7%, var(--surface));
 }
+/* EC bis : journées d'une période de répétition, sans cadre d'ancre (un appui ne les retire
+   pas) ; le début de chaque occurrence porte un trait plein à gauche. */
+.selection-jour[data-cible="periode"] {
+    border: 2px dashed var(--selection-dates-cadre);
+    background-color: color-mix(in srgb, var(--signal-attention) 14%, var(--surface));
+}
+/* Couverte, pas incompatible : ni hachures ni curseur d'interdiction ; l'appui reste sans effet. */
+.selection-jour[data-cible="periode"][aria-disabled="true"] { background-image: none; cursor: default; }
+.selection-jour[data-cible="periode"][aria-disabled="true"] time { color: var(--text); }
+.selection-jour[data-cible="periode"][data-debut-occurrence] {
+    border-inline-start-style: solid;
+    border-inline-start-width: 4px;
+}
+.copie-dates-periodes { display: grid; gap: var(--espace-1); min-inline-size: 0; }
+.copie-dates-periodes[hidden] { display: none; }
+.copie-dates-periodes h3 { margin: 0; font-size: var(--taille-secondaire); }
+.copie-dates-periodes ul { display: flex; flex-wrap: wrap; gap: var(--espace-1) var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.copie-dates-periodes li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-1);
+    padding-inline-start: var(--espace-2);
+    border: 1px solid var(--border);
+    border-radius: var(--rayon-controle);
+    background: var(--surface);
+}
+.copie-dates-periodes li[data-collision] { border-color: var(--danger); background: var(--danger-bg); }
 .selection-jour[data-collision] {
     border-color: var(--danger);
     background-color: var(--danger-bg);
@@ -111,5 +138,6 @@
 
 @media (forced-colors: active) {
     .selection-jour[data-cible="calculee"] { border-color: Highlight; }
+    .selection-jour[data-cible="periode"] { border-color: Highlight; }
     .selection-jour[data-collision] { border: 3px double CanvasText; }
 }

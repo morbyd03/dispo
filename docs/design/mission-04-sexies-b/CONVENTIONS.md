@@ -86,6 +86,25 @@ Comparer le rendu réel aux références avant livraison.
   suppression) : commande « Du… au… ». Pendant le choix seulement, la
   consigne affiche « Choisissez la date de début. » puis « Choisissez la
   date de fin. » ; aucune aide permanente (EC-O03).
+- Copie, calendrier des cibles (EC bis) : « Du… au… », clic glissé,
+  Maj + clic et appui long créent une période de répétition bornée. Les
+  journées couvertes ont un cadre en tirets et une teinte d’attention,
+  sans hachures ; un trait plein marque le début de chaque motif. Un
+  appui sur une journée couverte ne retire pas la période. Les périodes
+  figurent sous le calendrier dans une liste compacte (bouton « × »
+  libellé « Retirer la période … »), précédée du rythme « Motif de N
+  jours, répété tous les N jours ». Le dernier motif incomplet porte une
+  étiquette. Les refus commencent par « Période refusée : » et nomment
+  l’élément en cause, avec les dates en toutes lettres.
+- Messages contextuels (composant commun, ECbis-O01) : un message
+  devenu caduc après une modification de la sélection est effacé ; il
+  n’est jamais laissé à côté d’une sélection qui le contredit.
+- Avertissements d’aperçu (ECbis-O02) : repliés à l’ouverture, synthèse
+  en mots brefs (« 1 remplacée · 4 vidées · jours de semaine décalés »),
+  détail en une phrase par nature, dates courtes et listes limitées. La
+  taille des caractères n’est jamais réduite pour gagner de la place ;
+  le calendrier garde la priorité visuelle.
+  [Livraison EC bis](../../LIVRAISON_MISSION_05_EC_BIS.md)
 
 ## B04 · Formulaires et confirmations
 
