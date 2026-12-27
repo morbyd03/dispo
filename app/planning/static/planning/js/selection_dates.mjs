@@ -185,15 +185,19 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
     suivant.append(icone("suivant"));
 
     const outils = racine.appendChild(element("div", "selection-dates-outils"));
-    const periode = outils.appendChild(bouton("dispo-bouton", "Période"));
+    // EC-O03 : « Du… au… » ; les consignes de début et de fin ne s'affichent que pendant le choix.
+    const periode = outils.appendChild(bouton("dispo-bouton", "Du… au…"));
     periode.setAttribute("aria-pressed", "false");
-    periode.title = "Choisir une période par deux appuis : première puis dernière date";
+    periode.title = "Choisir une période : date de début, puis date de fin";
     const compteur = outils.appendChild(element("span", "selection-dates-compteur"));
     compteur.setAttribute("aria-live", "polite");
     const effacer = outils.appendChild(bouton("dispo-bouton", "Tout désélectionner"));
 
     const consigne = racine.appendChild(element("p", "selection-dates-consigne"));
     consigne.setAttribute("aria-live", "polite");
+    // Annonces de navigation pour les technologies d'assistance seules (EB-O03).
+    const annonce = racine.appendChild(element("p", "selection-dates-lecteur"));
+    annonce.setAttribute("aria-live", "polite");
 
     const choixMois = racine.appendChild(element("div", "mini-calendrier-mois selection-dates-choix-mois"));
     choixMois.hidden = true;
@@ -243,8 +247,11 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         base, origine, extremite, ajouter, (iso, courant) => ajouter ? selectionnable(iso, courant) : selectionnableBase(iso),
     );
 
-    function annoncer(texte) {
-        consigne.textContent = texte;
+    function annoncer(texte, {discret = false, visible = null} = {}) {
+        // Une annonce discrète efface aussi la consigne visible, devenue caduque ;
+        // ``visible`` affiche une autre consigne que le texte annoncé.
+        consigne.textContent = visible ?? (discret ? "" : texte);
+        annonce.textContent = discret || visible !== null ? texte : "";
     }
 
     function publier() {
@@ -450,15 +457,17 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
             const ajouter = intentionDepuis(selection, debutPeriode);
             const origine = debutPeriode;
             debutPeriode = null;
-            changer(plage(selection, origine, iso, ajouter),
-                `Période du ${formatJourCourt.format(depuisIso(origine <= iso ? origine : iso))} au ${formatJourCourt.format(depuisIso(origine <= iso ? iso : origine))} ${ajouter ? "sélectionnée" : "désélectionnée"}.`);
+            changer(plage(selection, origine, iso, ajouter));
+            const message = `Du ${formatJourCourt.format(depuisIso(origine <= iso ? origine : iso))} au ${formatJourCourt.format(depuisIso(origine <= iso ? iso : origine))} : ${ajouter ? "sélectionnés" : "désélectionnés"}.`;
+            // Mode Du… au… toujours actif : la consigne revient à la date de début.
+            annoncer(message, {visible: periode.getAttribute("aria-pressed") === "true" ? "Choisissez la date de début." : ""});
             ancre = iso;
             return;
         }
         if (periode.getAttribute("aria-pressed") === "true") {
             debutPeriode = iso;
             actualiserCellules();
-            annoncer(`Début de période : ${formatJourCourt.format(depuisIso(iso))}. Choisissez la dernière date.`);
+            annoncer(`Début : ${formatJourCourt.format(depuisIso(iso))}. Choisissez la date de fin.`, {visible: "Choisissez la date de fin."});
             return;
         }
         if (etendre && ancre) {
@@ -559,7 +568,7 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         if (evenement.cancelable) evenement.preventDefault();
         focus = null;
         charger(decalerMois(mois, pas));
-        annoncer(pas > 0 ? "Mois suivant." : "Mois précédent.");
+        annoncer(pas > 0 ? "Mois suivant." : "Mois précédent.", {discret: true});
     }
     tableau.addEventListener("touchstart", evenement => {
         clicApresGeste = false;
@@ -649,7 +658,7 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
             evenement.preventDefault();
             debutPeriode = null;
             actualiserCellules();
-            annoncer("Période annulée.");
+            annoncer("Période annulée.", {visible: periode.getAttribute("aria-pressed") === "true" ? "Choisissez la date de début." : ""});
         }
     });
 
@@ -679,7 +688,8 @@ export function monterSelectionDates(racine, {contrainte = null, decorer = null,
         periode.setAttribute("aria-pressed", String(actif));
         debutPeriode = null;
         actualiserCellules();
-        annoncer(actif ? "Mode période : choisissez la première date, puis la dernière." : "Mode période désactivé.");
+        if (actif) annoncer("Choisissez la date de début.");
+        else annoncer("Choix Du… au… désactivé.", {discret: true});
     });
     effacer.addEventListener("click", () => {
         debutPeriode = null;

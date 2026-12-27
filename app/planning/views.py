@@ -21,6 +21,7 @@ from .autorisations import exiger_cible_operationnelle, habilitations_requete, p
 from .calendrier_personnel import (
     ContexteCalendrier, VUES, decrire_borne, projeter_calendrier, resumer_jour_mois, transitions_du_jour,
 )
+from .apercu_collectif import projeter_apercu_collectif
 from .filtres_agents import FiltresNomsComposesForm
 from .forms import DisponibiliteForm
 from .frise_civile import couleur_texte_evenement, projeter_frise
@@ -328,7 +329,8 @@ def _frises_apercu(comparaison, limite):
                "frises": tuple(zip(("Avant", "Après"), frises))}
 
 
-def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None, restauration_base=False, direct=False):
+def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None, restauration_base=False, direct=False,
+            operation=None):
     avant, apres, jours = (), (), ()
     comparaison = ()
     profil_cible = None
@@ -375,6 +377,13 @@ def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None, r
     if parametres:
         url_confirmer += "?" + urlencode(parametres)
     classique = request.POST.get("parcours") == "classique" or request.resolver_match.url_name == "supprimer_disponibilite"
+    # Lot E (EC) : copie et suppression collectives présentées en calendriers mensuels Avant / Après.
+    collectif = None
+    if apercu and operation in OPERATIONS_COLLECTIVES:
+        collectif = projeter_apercu_collectif(
+            request.user, habilitations_requete(request), profil_cible, apercu.plan, statuts,
+            timezone.now(), timezone.get_current_timezone(), operation=operation,
+        )
     return render(request, "planning/apercu_disponibilites.html", {
         "apercu": apercu, "retour": retour, "message": message,
         "profil_cible": profil_cible if profil_cible and (not classique or profil_cible.utilisateur_id != request.user.pk) else None,
@@ -387,12 +396,16 @@ def _apercu(request, apercu, retour, *, message=None, statut=200, preuve=None, r
         "direct": direct,
         "comparaison": comparaison,
         "decalages": [a for a in apercu.plan.avertissements if a.code == "decalage_jour_semaine"] if apercu else [],
+        "collectif": collectif,
     }, status=statut)
+
+
+OPERATIONS_COLLECTIVES = ("copier", "supprimer_jours")
 
 
 def _preparer_apercu(request, profil, commande, retour):
     apercu = service.preparer_disponibilites(auteur_id=request.user.pk, profil_id=profil.pk, commande=commande)
-    return _apercu(request, apercu, retour)
+    return _apercu(request, apercu, retour, operation=commande["type"])
 
 
 @login_required
@@ -423,7 +436,7 @@ def confirmer_disponibilite(request):
         return _apercu(request, None, retour, message=erreur.message, statut=503, preuve=preuve)
     if isinstance(resultat, service.ConflitDisponibilites):
         return _apercu(request, resultat.apercu, retour, message=resultat.message, statut=409,
-                       restauration_base=resultat.restauration_base)
+                       restauration_base=resultat.restauration_base, operation=resultat.commande.get("type"))
     retour_message = "Aucune disponibilité modifiée." if resultat["sans_effet"] else "Disponibilités enregistrées."
     if not classique or request.headers.get("X-Dispo-Affichage") != "modale":
         messages.success(request, retour_message)

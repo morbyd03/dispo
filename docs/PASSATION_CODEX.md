@@ -57,8 +57,11 @@ aucune légende permanente), commité et poussé sur `fonctionnalite/lot-e`
 avec le cadrage : [Livraison EA](LIVRAISON_MISSION_05_EA.md).
 **EB validé** sur revue visuelle le 27 décembre 2026, commité et poussé
 sur `fonctionnalite/lot-e` : [Livraison EB](LIVRAISON_MISSION_05_EB.md).
-**EC en cours**, avec les observations EB-O01 à EB-O04. Recette humaine
-commune EB et EC sur le parcours de copie complet.
+**EC validé** sur revue visuelle le 27 décembre 2026, commité et poussé
+sur `fonctionnalite/lot-e` : [Livraison EC](LIVRAISON_MISSION_05_EC.md).
+**EC bis en cours** (répétition bornée des motifs), avant ED. La recette
+humaine est commune à EB, EC et ED, au début de EE, suivie des
+éventuelles corrections et de l’harmonisation finale du lot E.
 - Référence : branche `fonctionnalite/lot-e` créée depuis `developpement`
   sur `5e71840`, avec les modifications documentaires du cadrage.
   Arbitrages Q1 à Q5 et DEC-08, constats et découpage EA à EE :
@@ -83,11 +86,15 @@ commune EB et EC sur le parcours de copie complet.
   d’écriture ne sont pas à recréer. L’accusé de décalage (Q4) est réalisé
   en EB : champ `accuse_decalage` à la confirmation, contrôlé par
   `_confirmer` ([architecture](ARCHITECTURE.md#évolution-mission-05--lot-e-eb)).
-- EC remplacera l’aperçu classique provisoire de EB dans la même zone
-  (`[data-zone-apercu-copie]`) et pourra mutualiser la boucle de
-  confirmation de `copie_dates.mjs` et de `declaration_disponibilite.mjs`.
-  ED réutilise `copier_dates.html` comme modèle, avec un seul calendrier
-  `suppression` et la commande `supprimer_jours`.
+- EC : l’aperçu collectif (`projeter_apercu_collectif`,
+  `composants/apercu_collectif.html`, `apercu_collectif.mjs`) est inclus
+  par le gabarit d’aperçu commun dès que `_apercu` reçoit une opération
+  de `OPERATIONS_COLLECTIVES` (`copier`, `supprimer_jours`)
+  ([architecture](ARCHITECTURE.md#évolution-mission-05--lot-e-ec)).
+  ED réutilise `copier_dates.html` et la boucle de confirmation de
+  `copie_dates.mjs` comme modèle, avec un seul calendrier `suppression`
+  et la commande `supprimer_jours` : l’aperçu collectif suit sans
+  développement supplémentaire, hors vérification des libellés.
 - Q3 : le code transitoire (`copier_journee.html`, `CopieJourneeForm`,
   libellé de `navigation.py`, `base_copie_integree.html` orphelin) a été
   retiré en EB.
@@ -184,14 +191,19 @@ Un intervenant principal conserve la responsabilité d’un lot, du cadrage
 jusqu’à sa clôture. Les contre-expertises sont ponctuelles, indépendantes
 et menées en lecture seule.
 
-Méthode de validation des sous-lots d’interface, décidée le
-27 décembre 2026 : tests automatisés ciblés, contrôles visuels sur
-ordinateur et smartphone émulé, captures représentatives de
-l’interface intégrée dans les deux thèmes si pertinent pour la revue
-visuelle intermédiaire de ChatGPT. Pas d’instance de recette humaine
-intermédiaire systématique ; recette humaine du parcours fonctionnel
-complet (lot E : EB et EC ensemble). Une recette physique intermédiaire
-n’est demandée que pour un risque concret non couvert par ces contrôles.
+Méthode de validation, décidée le 27 décembre 2026 et généralisée à
+toutes les missions ([AGENTS.md](../AGENTS.md#tests),
+[CONTRIBUTING.md](../CONTRIBUTING.md)) : tests automatisés ciblés
+pendant le développement et contrôles visuels sur ordinateur et
+smartphone émulé ; captures pertinentes pour une revue visuelle rapide ;
+pas de recettes humaines intermédiaires multipliées ; observations
+ergonomiques mineures regroupées pour l’harmonisation finale ;
+correction immédiate des anomalies bloquantes, métier ou compromettant
+la suite ; suites globales et recette humaine complète à la clôture de
+la mission (lot E : EB, EC et ED ensemble au début de EE) ; recette
+physique intermédiaire seulement pour un risque concret, non couvert par
+les tests automatisés et conditionnant la suite ; points de contrôle Git
+et traçabilité documentaire maintenus.
 
 ### Ordre de reprise de la mission 05
 

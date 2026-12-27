@@ -311,7 +311,7 @@ Calendrier de sélection de dates commun aux parcours « Copie dates » et
   `[data-selection-dates]` (`data-url`, `data-usage`, `data-mois`,
   `data-agent`, `data-semaine="basculer|evenement"`). Sélection
   conservée entre les mois, clic, clic glissé, Maj + clic, semaine ISO,
-  appui long puis glissement, mode « Période » par deux appuis, clavier
+  appui long puis glissement, mode « Du… au… » (ex-« Période », EC-O03) par deux appuis, clavier
   (flèches, Début/Fin, Page précédente/suivante, Espace, Maj + flèche).
   Sur mobile, le balayage horizontal change de mois avec les règles du
   calendrier personnel (`axeDuGeste`, `pasDuBalayage`, `BALAYAGE`).
@@ -365,6 +365,41 @@ Parcours « Copie dates » sur la route conservée `copier-journee/`
   `_confirmer` lève `AccuseDecalageRequis` sans accusé. La vue répond 400
   (JSON `accuse_decalage_requis` en parcours classique). L’aperçu fournit
   la case obligatoire `accuse_decalage`.
+
+### Évolution Mission 05 · lot E, EC
+
+Aperçu collectif mensuel Avant / Après, commun à la copie (EB) et à la
+suppression (ED) de dates.
+[CDC E §10](CDC_MISSION_05_E.md#10-prévisualisation-collective) ·
+[Livraison EC](LIVRAISON_MISSION_05_EC.md)
+- `apercu_collectif.py` : `projeter_apercu_collectif(auteur, droits,
+  profil, plan, statuts, reference, fuseau, operation=)`. Pour chaque
+  mois contenant une journée de `plan.apercus_jours`, grille ISO lue par
+  `projeter_calendrier` (droits et bornes de lecture inchangés). Les
+  journées concernées reçoivent l’effet du calculateur, les mini-frises
+  et plages Avant / Après issues de `ApercuJour`, et la source. Retourne
+  aussi les semaines ISO, la synthèse par effet, les effacements et les
+  changements d’heure.
+- `_apercu(..., operation=)` ajoute `collectif` au contexte lorsque
+  l’opération appartient à `OPERATIONS_COLLECTIVES` ; la préparation et
+  le conflit 409 transmettent l’opération. Le gabarit d’aperçu commun
+  inclut alors `composants/apercu_collectif.html` à la place de la liste
+  classique.
+- `apercu_collectif.mjs` : `monterApercuCollectif(racine)` (bascule
+  `data-etat`, `data-masquer-inchangees`, détail cloné depuis
+  `[data-detail]`) et synchronisation de la commande de confirmation sur
+  les champs obligatoires (`conditionsRemplies`). Montage automatique
+  sur la page autonome, explicite dans `copie_dates.mjs`.
+- `apercu_collectif.css` : effets `data-effet` (couleur, bordure,
+  symbole), barre de commandes collante `.apercu-actions-collectives`.
+- EB-O03 et EC-O03 : `selection_dates.mjs` distingue
+  `annoncer(texte, {discret, visible})` : le texte peut être annoncé dans
+  une région vivante masquée tandis que la consigne visible est effacée
+  ou remplacée (« Choisissez la date de début. », « Choisissez la date
+  de fin. »).
+- EC-O01 et EC-O02 : `data-nombre-mois` règle la disposition des mois ;
+  `collectif.alertes` fournit la synthèse des avertissements, affichée
+  dans le résumé d’un `details`.
 
 ### Évolution Mission 05 · C6.5
 

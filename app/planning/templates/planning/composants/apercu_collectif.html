@@ -1,0 +1,122 @@
+{# Aperçu collectif du lot E (EC), commun à la copie et à la suppression de dates. Données calculées par le serveur. #}
+{% with s=collectif.synthese copie=collectif.operation|stringformat:"s" %}
+<div class="apercu-collectif" data-apercu-collectif data-etat="apres">
+    <section class="apercu-collectif-synthese" aria-labelledby="apercu-collectif-synthese-titre">
+        <h2 id="apercu-collectif-synthese-titre" class="apercu-collectif-lecteur">Synthèse</h2>
+        <p class="apercu-collectif-synthese-total">
+            {% if s.changees %}<strong>{{ s.changees }} journée{{ s.changees|pluralize }} modifiée{{ s.changees|pluralize }}</strong>
+            {% else %}<strong>Aucune disponibilité ne changera</strong>{% endif %}
+            sur {{ s.journees }} journée{{ s.journees|pluralize }} cible{{ s.journees|pluralize }}{% if s.mois > 1 %}, {{ s.mois }} mois{% endif %}.
+        </p>
+        <ul class="apercu-collectif-effets">
+            {% if s.ajout %}<li data-effet="ajout"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.ajout }} ajout{{ s.ajout|pluralize }}</li>{% endif %}
+            {% if s.remplacement %}<li data-effet="remplacement"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.remplacement }} remplacement{{ s.remplacement|pluralize }}</li>{% endif %}
+            {% if s.effacement %}<li data-effet="effacement"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.effacement }} effacement{{ s.effacement|pluralize }}</li>{% endif %}
+            {% if s.inchange %}<li data-effet="inchange"><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ s.inchange }} inchangée{{ s.inchange|pluralize }}</li>{% endif %}
+        </ul>
+    </section>
+
+    {% if collectif.alertes %}
+    <details class="apercu-avertissement apercu-collectif-consequences">
+        <summary><strong>À vérifier :</strong> {{ collectif.alertes|join:" · " }}. <span class="apercu-collectif-deplier">Détails</span></summary>
+        <ul>
+            {% if s.remplacement %}
+            <li>{% if copie == "copier" %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} déjà renseignée{{ s.remplacement|pluralize }} {{ s.remplacement|pluralize:"sera,seront" }} intégralement remplacée{{ s.remplacement|pluralize }} par {{ s.remplacement|pluralize:"sa,leur" }} journée source.{% else %}{{ s.remplacement }} journée{{ s.remplacement|pluralize }} {{ s.remplacement|pluralize:"conserve,conservent" }} seulement {{ s.remplacement|pluralize:"sa,leurs" }} portion{{ s.remplacement|pluralize }} passée{{ s.remplacement|pluralize }}.{% endif %}</li>
+            {% endif %}
+            {% if s.effacement %}
+            <li>{{ s.effacement }} journée{{ s.effacement|pluralize }} {{ s.effacement|pluralize:"sera,seront" }} vidée{{ s.effacement|pluralize }}{% if copie == "copier" %} car {{ s.effacement|pluralize:"sa,leur" }} journée source est vide{% endif %} :
+                {% for jour in collectif.effacements|slice:":8" %}{{ jour.date|date:"d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if s.effacement > 8 %}…{% endif %}.
+                La suppression laisse la journée non renseignée, sans statut d’indisponibilité.</li>
+            {% endif %}
+            {% if decalages %}
+            <li data-decalage-jour-semaine>Copie sur un autre jour de semaine : le motif source commence un {{ decalages.0.apres|date:"l" }}.
+                {% for decalage in decalages %}{% if forloop.first %}Copie{% else %}copie{% endif %} commençant le {{ decalage.avant|date:"l d/m/Y" }} (même jour de semaine que la source : {{ decalage.apres|date:"l d/m/Y" }}){% if not forloop.last %} ; {% endif %}{% endfor %}.
+                Pour conserver les jours de semaine, revenez à la sélection.</li>
+            {% endif %}
+            {% if collectif.changements_heure %}
+            <li>Changement d’heure le {% for jour in collectif.changements_heure %}{{ jour.date|date:"d/m/Y" }}{% if not forloop.last %}, {% endif %}{% endfor %} : les horaires civils sont transposés. Vérifiez le détail de la journée.</li>
+            {% endif %}
+        </ul>
+    </details>
+    {% endif %}
+
+    <div class="apercu-collectif-commandes">
+        <div class="apercu-collectif-bascule" role="group" aria-label="État affiché">
+            <button type="button" class="dispo-bouton" data-etat-apercu="avant" aria-pressed="false">Avant</button>
+            <button type="button" class="dispo-bouton" data-etat-apercu="apres" aria-pressed="true">Après</button>
+        </div>
+        {% if s.inchange %}
+        <label class="apercu-collectif-masquer"><input type="checkbox" data-masquer-inchangees> Masquer les journées inchangées</label>
+        {% endif %}
+    </div>
+
+    <div class="apercu-collectif-mois-liste" data-nombre-mois="{% if s.mois > 3 %}3+{% else %}{{ s.mois }}{% endif %}">
+        {% for mois in collectif.mois %}
+        <section class="apercu-collectif-mois" aria-labelledby="apercu-collectif-mois-{{ mois.cle }}">
+            <h3 id="apercu-collectif-mois-{{ mois.cle }}">{{ mois.premier|date:"F Y" }}</h3>
+            <table class="apercu-collectif-grille">
+                <thead><tr><th scope="col" abbr="Semaine ISO">S</th><th scope="col" abbr="Lundi">L</th><th scope="col" abbr="Mardi">M</th><th scope="col" abbr="Mercredi">M</th><th scope="col" abbr="Jeudi">J</th><th scope="col" abbr="Vendredi">V</th><th scope="col" abbr="Samedi">S</th><th scope="col" abbr="Dimanche">D</th></tr></thead>
+                <tbody>
+                {% for semaine in mois.semaines %}
+                <tr>
+                    <th scope="row">{{ semaine.numero }}</th>
+                    {% for jour in semaine.jours %}
+                    <td>
+                        {% if jour.hors_mois %}
+                        <span class="apercu-collectif-jour apercu-collectif-jour-hors" aria-hidden="true"><time>{{ jour.date.day }}</time></span>
+                        {% elif jour.effet %}
+                        <button type="button" class="apercu-collectif-jour" data-effet="{{ jour.effet }}" data-date="{{ jour.date|date:'Y-m-d' }}"
+                                aria-label="{{ jour.libelle }}" aria-controls="apercu-collectif-detail-jour">
+                            <time datetime="{{ jour.date|date:'Y-m-d' }}">{{ jour.date.day }}</time>
+                            <span class="apercu-collectif-marque" aria-hidden="true"></span>
+                            <span class="apercu-collectif-etat-avant">{% include "planning/_mini_frise_personnelle.html" with jour=jour.avant only %}</span>
+                            <span class="apercu-collectif-etat-apres">{% include "planning/_mini_frise_personnelle.html" with jour=jour.apres only %}</span>
+                        </button>
+                        {% else %}
+                        <span class="apercu-collectif-jour apercu-collectif-jour-neutre{% if jour.aujourd_hui %} apercu-collectif-jour-aujourdhui{% endif %}" role="img" aria-label="{{ jour.libelle }}">
+                            <time>{{ jour.date.day }}</time>
+                            {% include "planning/_mini_frise_personnelle.html" with jour=jour.avant only %}
+                        </span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endfor %}
+    </div>
+
+    <section id="apercu-collectif-detail-jour" class="apercu-collectif-detail-jour" data-detail-jour aria-live="polite" hidden></section>
+
+    <details class="apercu-collectif-semaines">
+        <summary>Détail par semaine ISO ({{ collectif.semaines|length }})</summary>
+        {% for semaine in collectif.semaines %}
+        <details class="apercu-collectif-semaine" data-changees="{{ semaine.changees }}">
+            <summary>Semaine {{ semaine.numero }} · {{ semaine.annee }} — {{ semaine.changees }} modifiée{{ semaine.changees|pluralize }} sur {{ semaine.jours|length }}</summary>
+            {% for jour in semaine.jours %}
+            <article class="apercu-collectif-jour-detail" data-detail="{{ jour.date|date:'Y-m-d' }}" data-effet="{{ jour.effet }}">
+                <h4><span class="apercu-collectif-marque" aria-hidden="true"></span>{{ jour.date|date:"l j F Y"|capfirst }} · {{ jour.libelle_effet }}{% if jour.source and copie == "copier" %} · copie du {{ jour.source|date:"l j F" }}{% endif %}</h4>
+                <div class="apercu-collectif-comparaison">
+                    {% for titre, etat in jour.avant_apres %}
+                    <div>
+                        <h5>{{ titre }}</h5>
+                        <ul>
+                            {% for plage in etat.plages %}
+                            <li><span class="dispo-tuile-statut" style="--couleur-statut:{{ plage.statut.couleur }};--texte-statut:{{ plage.texte }}">{{ plage.statut.code }}</span>
+                                {{ plage.horaires }}{% if plage.statut.libelle != plage.statut.code %} · {{ plage.statut.libelle }}{% endif %}{% if plage.statut.archive %} (archivé){% endif %}</li>
+                            {% empty %}
+                            <li class="apercu-collectif-vide">Aucune disponibilité déclarée</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </details>
+        {% endfor %}
+    </details>
+</div>
+{% endwith %}

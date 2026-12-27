@@ -14,15 +14,20 @@
 .copie-dates-etapes { display: none; }
 .copie-dates-formulaire { display: grid; gap: var(--espace-3); margin: 0; }
 
+/* EB-O02 : titres, aides et calendriers partagent les mêmes lignes (sous-grille) ; les
+   messages de restriction passent sous la grille des jours pour ne pas décaler les calendriers. */
 .copie-dates-volets {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espace-4);
+    grid-template-rows: auto auto auto;
+    gap: var(--espace-2) var(--espace-4);
     align-items: start;
 }
-.copie-dates-volet { display: grid; gap: var(--espace-2); min-inline-size: 0; }
+.copie-dates-volet { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: start; min-inline-size: 0; }
+.copie-dates-volet .selection-dates { align-content: start; }
 .copie-dates-volet h2 { margin: 0; }
-.copie-dates-aide { margin: 0; min-block-size: 2.6em; color: var(--text-muted); }
+.copie-dates-aide { margin: 0; color: var(--text-muted); }
+.copie-dates-volet .selection-dates-consigne { order: 1; }
 .copie-dates-volet .selection-dates { box-shadow: none; border: 1px solid var(--border); }
 
 /* Cibles : l'ancre garde le cadre continu de la sélection (G11) ; les journées copiées
@@ -48,7 +53,7 @@
 .copie-dates-actions :is([data-etape-precedente], [data-etape-suivante]) { display: none; }
 
 .copie-dates[data-etape="apercu"] .copie-dates-entete h1 { display: none; }
-.copie-dates-apercu { display: grid; gap: var(--espace-2); }
+.copie-dates-apercu { display: grid; gap: var(--espace-3); }
 .copie-dates-apercu h1 { margin: 0; }
 /* L'accusé occupe sa propre ligne ; les commandes restent alignées dessous. */
 .copie-dates-apercu [data-actions-apercu] form { display: contents; }
@@ -60,11 +65,21 @@
     font-weight: 600;
 }
 .apercu-accuse input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; flex: none; }
-[data-decalage-jour-semaine] :is(p, ul) { margin: 0; }
-[data-decalage-jour-semaine] { display: grid; gap: var(--espace-1); }
 
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (orientation: landscape) {
-    .copie-dates-volets { grid-template-columns: minmax(0, 1fr); }
+    .copie-dates { scroll-margin-block-start: calc(var(--dispo-hauteur-entete, 0px) + var(--dispo-hauteur-bandeau, 0px) + var(--espace-2)); }
+    .copie-dates-volets { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .copie-dates-volet { grid-row: auto; grid-template-rows: none; gap: var(--espace-2); }
+    /* EB-O01 : le titre reste dans l'en-tête général et l'étape dans les indicateurs ;
+       les titres du contenu sont conservés pour les technologies d'assistance. */
+    .copie-dates-entete h1, .copie-dates-volet h2, .copie-dates-apercu h1 {
+        position: absolute;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
     .copie-dates[data-etape="sources"] [data-volet="cibles"],
     .copie-dates[data-etape="cibles"] [data-volet="sources"] { display: none; }
     .copie-dates-etapes {

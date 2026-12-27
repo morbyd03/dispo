@@ -10,6 +10,11 @@
 <link rel="stylesheet" href="{% static 'planning/css/declaration_disponibilite.css' %}">
 <script type="module" src="{% static 'planning/js/declaration_disponibilite.mjs' %}"></script>
 {% endif %}
+{% if collectif %}
+<link rel="stylesheet" href="{% static 'planning/css/calendrier_personnel.css' %}">
+<link rel="stylesheet" href="{% static 'planning/css/apercu_collectif.css' %}">
+<script type="module" src="{% static 'planning/js/apercu_collectif.mjs' %}"></script>
+{% endif %}
 {% endblock %}
 
 {% block content %}

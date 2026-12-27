@@ -46,8 +46,8 @@ test("ancres par période : contrainte progressive, retrait toujours possible", 
 });
 
 test("compteur des cibles", () => {
-    assert.equal(libelleCibles(0, 3), "Aucune ancre");
-    assert.equal(libelleCibles(1, 1), "1 ancre · 1 journée cible");
-    assert.equal(libelleCibles(2, 3), "2 ancres · 6 journées cibles");
-    assert.equal(libelleCibles(2, 0), "2 ancres");
+    assert.equal(libelleCibles(0, 3), "Aucune copie");
+    assert.equal(libelleCibles(1, 1), "1 copie · 1 journée cible");
+    assert.equal(libelleCibles(2, 3), "2 copies · 6 journées cibles");
+    assert.equal(libelleCibles(2, 0), "2 copies");
 });

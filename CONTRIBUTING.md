@@ -132,13 +132,24 @@ docker run --rm --pull never --network none --tmpfs /data:rw,mode=1777 \
 
 Consigner séparément les réussites, les échecs et les tests ignorés.
 
-Pour les chantiers d’interface découpés en sous-lots, la validation
-intermédiaire repose sur les tests automatisés ciblés, les contrôles
-visuels sur ordinateur et smartphone émulé et des captures
-représentatives de l’interface intégrée, dans les deux thèmes si
-pertinent. La recette humaine porte sur le parcours fonctionnel complet.
-Une recette physique intermédiaire n’est demandée que pour un risque
-concret que ces contrôles ne couvrent pas suffisamment.
+Méthode de validation de toutes les missions (décidée le
+27 décembre 2026) :
+
+- pendant le développement, tests automatisés ciblés et, pour les
+  interfaces, contrôles visuels sur ordinateur et smartphone émulé ;
+- captures pertinentes de l’interface intégrée, dans les deux thèmes si
+  pertinent, pour une revue visuelle rapide ;
+- pas de multiplication des recettes humaines intermédiaires ;
+- observations ergonomiques mineures regroupées pour l’harmonisation
+  finale ;
+- correction immédiate des anomalies bloquantes, métier ou susceptibles
+  de compromettre les étapes suivantes ;
+- suites globales et recette humaine complète réservées à la clôture de
+  la mission ;
+- recette physique intermédiaire uniquement pour un risque concret, non
+  couvert par les tests automatisés et conditionnant la suite du
+  développement ;
+- points de contrôle Git et traçabilité documentaire maintenus.
 
 ## Confidentialité
 

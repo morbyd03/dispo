@@ -313,6 +313,13 @@ intégrés à cet aperçu.
 La validation porte sur l'opération entière,
 indépendamment du mois actuellement affiché.
 
+Réalisation EC (27 décembre 2026), arbitrage validé : tous les mois
+concernés sont affichés ensemble, sans navigation mensuelle
+supplémentaire. Sur PC : un mois agrandi, deux mois équilibrés, jusqu'à
+trois mois par ligne au-delà ; empilés sur mobile. Les avertissements
+présentent une synthèse toujours visible et un détail dépliable. Voir la
+[livraison EC](LIVRAISON_MISSION_05_EC.md).
+
 ## 11. Suppression collective
 
 Commande distincte **« Supprimer dates »** (Q1), placée à côté

@@ -2,6 +2,7 @@
 // cibles, puis aperçu et confirmation serveur. Le calcul du motif et des collisions ne sert
 // qu'à guider la sélection ; le serveur reste seul juge à l'aperçu et à la confirmation.
 import {monterSelectionDates, decalerIso, depuisIso} from "./selection_dates.mjs";
+import {monterApercuCollectif} from "./apercu_collectif.mjs";
 import {cleConfirmationClassique, lireConfirmationClassique, ecrireConfirmationClassique,
     effacerConfirmationClassique, confirmationHebdomadaireEnCours, confirmationClassiqueEnCours}
     from "./confirmation_classique.mjs";
@@ -31,7 +32,7 @@ export function ecartsInterdits(decalages) {
     return ecarts;
 }
 
-// Première ancre de ``ancres`` dont l'occurrence chevaucherait celle ancrée en ``iso``.
+// Premier début de copie (« ancre » en interne) dont l'occurrence chevaucherait celle commençant en ``iso``.
 export function ancreEnConflit(iso, ancres, ecarts) {
     if (!ecarts.size) return null;
     if (ancres.size < ecarts.size) {
@@ -59,9 +60,10 @@ export function joursCibles(ancres, decalages) {
     return cibles;
 }
 
+// Vocabulaire visible (EB-O04) : « début de copie » et « copie » plutôt qu'« ancre ».
 export function libelleCibles(ancres, sources) {
-    if (!ancres) return "Aucune ancre";
-    const ancre = ancres === 1 ? "1 ancre" : `${ancres} ancres`;
+    if (!ancres) return "Aucune copie";
+    const ancre = ancres === 1 ? "1 copie" : `${ancres} copies`;
     const jours = ancres * sources;
     return sources ? `${ancre} · ${jours === 1 ? "1 journée cible" : `${jours} journées cibles`}` : ancre;
 }
@@ -114,7 +116,7 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         const nombre = base.has(iso) ? base.size : base.size + 1;
         if (nombre * sources.length > plafond) return "plafond de 1 500 journées cibles atteint";
         const autre = ancreEnConflit(iso, base, ecarts);
-        return autre ? `chevauche la copie ancrée le ${jourLong(autre)}` : null;
+        return autre ? `chevauche la copie commençant le ${jourLong(autre)}` : null;
     }
 
     function decorerCible(cellule, iso, selection) {
@@ -122,7 +124,9 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         const role = selection.has(iso) ? "ancre" : ancre ? "calculee" : "";
         cellule.dataset.cible = role;
         if (role === "calculee") {
-            cellule.setAttribute("aria-label", `${cellule.getAttribute("aria-label")} · journée cible de la copie ancrée le ${jourLong(ancre)}`);
+            cellule.setAttribute("aria-label", `${cellule.getAttribute("aria-label")} · journée cible de la copie commençant le ${jourLong(ancre)}`);
+        } else if (role === "ancre") {
+            cellule.setAttribute("aria-label", `${cellule.getAttribute("aria-label")} · début de copie`);
         }
     }
 
@@ -168,17 +172,20 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         if (!sources.length) {
             resumeCibles.textContent = "Choisissez d’abord les dates sources.";
         } else if (collisions.size) {
-            resumeCibles.textContent = `${plural(collisions.size, "1 ancre se chevauche", "ancres se chevauchent")} avec le motif actuel. Retirez les ancres signalées.`;
+            resumeCibles.textContent = `${plural(collisions.size, "1 copie en chevauche une autre", "copies se chevauchent")} avec le motif actuel. Retirez les débuts de copie signalés.`;
         } else if (depasse) {
-            resumeCibles.textContent = "La copie est limitée à 1 500 journées cibles. Retirez des sources ou des ancres.";
+            resumeCibles.textContent = "La copie est limitée à 1 500 journées cibles. Retirez des sources ou des débuts de copie.";
         } else if (!ancres.length) {
-            resumeCibles.textContent = "Chaque date choisie ancre une copie complète du motif. Le numéro de semaine l’ancre au lundi.";
+            resumeCibles.textContent = "Chaque date choisie marque le début d’une copie complète du motif. Le numéro de semaine la fait commencer le lundi.";
         } else {
             resumeCibles.textContent = "Chaque journée cible sera remplacée par sa journée source, même vide.";
         }
         suivant.disabled = !sources.length;
+        // Substitution d'un statut archivé : chaque choix est obligatoire avant l'aperçu.
+        const substitutionsIncompletes = [...zoneSubstitutions.querySelectorAll("fieldset")]
+            .some(groupe => !groupe.querySelector("input:checked"));
         boutonApercu.disabled = enCours || Boolean(attente) || !stockageLisible ||
-            !sources.length || !ancres.length || collisions.size > 0 || depasse;
+            !sources.length || !ancres.length || collisions.size > 0 || depasse || substitutionsIncompletes;
     }
 
     racineSources.addEventListener("selection-dates:changement", evenement => {
@@ -194,6 +201,7 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         ciblesCal?.actualiser();
         majEtat();
     });
+    zoneSubstitutions.addEventListener("change", majEtat);
     racineCibles.addEventListener("selection-dates:changement", evenement => {
         ancres = evenement.detail.dates;
         signaler("");
@@ -252,6 +260,7 @@ export function monterCopieDates(page, {fermer, succes} = {}) {
         }
         zoneApercu.replaceChildren(contenu);
         zoneApercu.hidden = false;
+        monterApercuCollectif(zoneApercu.querySelector("[data-apercu-collectif]"));
         etape("apercu");
         page.dispatchEvent(new Event("saisie:actualiser"));
         const titre = zoneApercu.querySelector("h1, h2");

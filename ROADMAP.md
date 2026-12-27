@@ -546,11 +546,22 @@ après EA.
       Validé le 27 décembre 2026 sur revue visuelle : modale large PC,
       parcours mobile en trois étapes, collisions, substitutions, accusé
       Q4 côté serveur, retrait du code transitoire. Observations
-      EB-O01 à EB-O04 traitées en EC. Recette humaine commune avec EC.
+      EB-O01 à EB-O04 traitées en EC. Recette humaine commune à EB, EC
+      et ED au début de EE.
       [Livraison EB](docs/LIVRAISON_MISSION_05_EB.md)
-- [ ] EC · Aperçu collectif mensuel Avant / Après.
+- [x] EC · Aperçu collectif mensuel Avant / Après.
+      Réalisé le 27 décembre 2026 : calendriers mensuels en mini-frises
+      calculés par le serveur, bascule Avant / Après, effets distincts,
+      détail journalier, semaines ISO, synthèse et conséquences
+      regroupées ; EB-O01 à EB-O04 puis EC-O01 à EC-O03 traitées. Tests
+      ciblés et contrôles automatisés conformes. Validé sur revue
+      visuelle le 27 décembre 2026.
+      [Livraison EC](docs/LIVRAISON_MISSION_05_EC.md)
+- [ ] EC bis · Répétition bornée des motifs sur les cibles de copie.
 - [ ] ED · Parcours « Supprimer dates ».
 - [ ] EE · Recette, suites globales, documentation et DEC-08.
+      Commence par la recette humaine commune à EB, EC et ED, suivie des
+      éventuelles corrections et de l’harmonisation finale du lot E.
 
 Les modèles réutilisables, récurrences automatiques et
 copies entre agents restent des évolutions ultérieures.

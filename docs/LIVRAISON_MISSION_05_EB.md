@@ -3,7 +3,7 @@
 Réalisé le 27 décembre 2026 sur `fonctionnalite/lot-e`, après le commit
 de EA (`3a33969`, CI « Tests Dispo » réussie).
 
-**EB est clos.** La revue visuelle des captures a été validée par le
+**EB est clos** : commit `98ad39a`, CI « Tests Dispo » réussie. La revue visuelle des captures a été validée par le
 responsable du projet le 27 décembre 2026. Le commit et le push sur
 `fonctionnalite/lot-e` sont autorisés. Aucune recette humaine
 intermédiaire n’est nécessaire ; la recette humaine sera commune à EB et
@@ -271,8 +271,9 @@ Les données sont fictives (jeu B4).
 
 ## Suite
 
-EC est autorisé et intègre EB-O01 à EB-O04. La recette humaine sera
-commune à EB et EC.
+EC est autorisé et intègre EB-O01 à EB-O04 :
+[Livraison EC](LIVRAISON_MISSION_05_EC.md). La recette humaine sera
+commune à EB, EC et ED, au début de EE.
 
 Conception avec ChatGPT (OpenAI) et Codex ; réalisation de EB avec
 Claude (Anthropic).

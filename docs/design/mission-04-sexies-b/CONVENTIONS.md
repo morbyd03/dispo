@@ -61,8 +61,31 @@ Comparer le rendu réel aux références avant livraison.
   dates non sélectionnables. Une ancre devenue en collision après un
   changement de sources est encadrée en rouge et bloque la
   prévisualisation. Sur mobile, un indicateur à trois étapes (Sources,
-  Cibles, Aperçu) accompagne le parcours.
+  Cibles, Aperçu) accompagne le parcours. Sur mobile, cet indicateur et
+  l’en-tête général portent le titre : les titres du contenu sont
+  masqués visuellement mais conservés pour l’accessibilité (EB-O01).
+  Vocabulaire visible : « début de copie » et « copie », jamais
+  « ancre » (EB-O04). Les annonces de navigation ne restent pas affichées
+  (EB-O03).
   [Livraison EB](../../LIVRAISON_MISSION_05_EB.md)
+- Aperçu collectif (EC) : calendriers mensuels en mini-frises, état
+  Après par défaut avec bascule Avant / Après. Les effets combinent
+  couleur, bordure et symbole : ajout vert « + », remplacement orangé
+  « ⇄ », effacement rouge « − », inchangée neutre tiretée « = ». Les
+  conséquences sont regroupées en un seul bloc d’avertissement, jamais
+  une bannière par journée. Commandes de confirmation dans l’ordre
+  Annuler, Revenir à la sélection, Confirmer, dans une barre collante ;
+  une commande indisponible est désactivée visuellement, le serveur
+  restant seul juge. Sur PC, un mois est agrandi dans une modale
+  resserrée, deux mois sont équilibrés, au-delà trois mois par ligne ;
+  empilement sur mobile (EC-O01). Les avertissements se résument en une
+  ligne « À vérifier : … » toujours visible, leur détail est dépliable
+  (EC-O02).
+  [Livraison EC](../../LIVRAISON_MISSION_05_EC.md)
+- Sélection d’une plage de dates (composant commun, copie et
+  suppression) : commande « Du… au… ». Pendant le choix seulement, la
+  consigne affiche « Choisissez la date de début. » puis « Choisissez la
+  date de fin. » ; aucune aide permanente (EC-O03).
 
 ## B04 · Formulaires et confirmations
 
