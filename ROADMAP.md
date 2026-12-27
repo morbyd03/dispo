@@ -303,7 +303,8 @@ C6.5.
 L'identité visuelle G13 b et G14 b est intégrée :
 - emblème B08 et gamme 16 / 24-32 / 40 px validée (D2) ;
 - logo du centre à la place de l'emblème, avec la mention « diSPo » ;
-  forme déduite des proportions (D3), pastille claire en sombre ;
+  forme déduite des proportions (D3) ; pastille claire en sombre,
+  supprimée en C6.7 (transparence d'origine respectée) ;
 - graphie « diSPo » fixe, `DISPO_NAME` obsolète et sans effet ;
 - objet des courriels « diSPo · Nom du centre » (D1) ;
 - favicons SVG et ICO (D4), page Menu avec le nom complet du centre.
@@ -325,6 +326,35 @@ lecteurs d'écran), VER-17, VER-20 et VER-22, relèvent de C6.7. Le
 prochain lot prévu est C6.7.
 [Rapport C6.6](docs/LIVRAISON_MISSION_05_C6_6.md)
 
+**C6.7 est validé et C6 est clôturé.** Consolidation et recette globale
+du 27 décembre 2026 :
+- revue transversale automatisée sans écart (pages, formats, thèmes,
+  contraste forcé, tactile) ;
+- recette physique Android sur le réseau local, avec une instance
+  isolée et des données fictives, P0 à P10, P13 et P14 satisfaisants ;
+- correction C6.7-O01 (cibles « Hérité » des matrices d'habilitations à
+  44 px en tactile) ;
+- arbitrage C6.7-A01 : transparence d'origine des logos de centre dans
+  les deux thèmes, pastille claire supprimée ;
+- le zoom à 200 % et TalkBack sont retirés des critères de recette, sans
+  chantier dédié ; les acquis d'accessibilité sont conservés.
+
+Les parts iPhone et Windows ne sont pas réalisées faute d'appareil et
+reviennent au lot F. Les contrôles d'installation PWA relèvent du jalon
+PWA. VER-20 reste suivi. Le prochain lot prévu par la feuille de route
+est E, sur demande explicite du responsable.
+[Rapport C6.7](docs/LIVRAISON_MISSION_05_C6_7.md) ·
+[Vérifications](docs/audits/mission-05-c6/ARBITRAGES.md#vérifications-restant-à-réaliser)
+
+**Évolutions inscrites en C6.7, non réalisées :**
+- catégories repliables dans les matrices en vue par agent, toutes
+  repliées par défaut sur mobile et ouvertes sur PC ;
+- composant commun de gestion des images (logos et photos de profil) :
+  redimensionnement, recadrage et prévisualisation ; sur mobile, prise de
+  photo ou sélection dans la galerie, caméra frontale privilégiée pour
+  les photos de profil ; après la v0.2
+  ([programme d'évolutions](#composants-communs-de-médias)).
+
 | Sous-lot | Objet |
 |---|---|
 | C6.1 | Cadrage et consolidation |
@@ -336,7 +366,7 @@ prochain lot prévu est C6.7.
 | C6.4c | Calendriers mobiles, commandes, navigation et préférences (G7, G8, G16, G17, C6-O03, C6-O04), validés |
 | C6.5 | Identité visuelle (G13 b, G14 b, D1 à D4), validée |
 | C6.6 | Corrections résiduelles et ergonomie tactile ; aperçus D et convention commune des hachures (reportés de C6.4c) ; cartes par catégorie mutualisées (matrices, Mon profil, fiches agents) ; traitement compact des demandes administratives (C6-O06), validés |
-| C6.7 | Consolidation et recette |
+| C6.7 | Consolidation et recette globale, validées ; C6 clôturé |
 
 **Identité visuelle.** Réalisée en C6.5 : emblème, gamme des petites
 tailles, logo du centre, graphie « diSPo » et favicons validés et
@@ -470,8 +500,9 @@ conséquences sur les créneaux. [Complément au cahier des charges du lot D](do
       techniques ciblées.
 - [x] Déploiement de l’image finale sur Morbox. Démarrage, HTTPS,
       migrations et contrôles Django confirmés par le responsable.
-- [ ] Recette tactile sur smartphone physique en HTTPS commencée.
-      Poursuite et validation finale prévues en C6.
+- [x] Recette tactile sur smartphone physique Android validée en C6.7
+      (réseau local, instance isolée, données fictives). La part iPhone
+      revient au lot F.
 
 D-O07, amélioration ergonomique non bloquante de la saisie horaire,
 est affectée à C6.
@@ -761,6 +792,15 @@ et d'autres événements sans modifier les déclarations.
 - Identification personnalisée des besoins de renfort.
 - Rappels et relances ciblées.
 - Statistiques prévisionnelles.
+
+### Composants communs de médias
+
+- Composant commun de gestion des images pour les logos de centre et les
+  photos de profil (inscrit en C6.7) :
+  - redimensionnement, recadrage et prévisualisation ;
+  - sur mobile, prise de photo directe avec l'appareil photo ou sélection
+    dans la galerie ;
+  - pour les photos de profil, caméra frontale privilégiée.
 
 ### Complémentarité avec NexSIS
 

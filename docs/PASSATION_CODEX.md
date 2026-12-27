@@ -29,22 +29,29 @@ contradictoires présentes dans cette passation.
 - Méthode de travail :
   [branches et synchronisation](../CONTRIBUTING.md#branches-et-synchronisation).
 
-**Point de reprise** · C6.6 est clôturé.
-- Aperçus D et hachures (G2).
-- Cartes par catégorie communes, en colonnes adaptées à la largeur, avec
-  les états des matrices (O01).
-- C6-O06 : décision par élément, classement sans suite, migration `0040`.
-  Décisions depuis la liste, une carte par agent (O02).
-- Retrait de l'onglet « Mes responsabilités » (O03).
-- Règle transversale des confirmations consignée.
-- Recette et contre-recette validées le 20 décembre 2026, suites
-  complètes réussies, lot intégré dans `developpement`.
+**Point de reprise** · C6.7 est validé, **C6 est clôturé** (27 décembre
+2026).
+- Revue transversale automatisée sans écart ; recette physique Android
+  par le réseau local (instance isolée, données fictives) : P0 à P10,
+  P13 et P14 satisfaisants.
+- C6.7-O01 : cibles « Hérité » des matrices d'habilitations à 44 px en
+  tactile.
+- C6.7-A01 : logos de centre sans fond imposé, transparence d'origine
+  dans les deux thèmes.
+- Zoom à 200 % et TalkBack retirés des critères de recette, sans
+  chantier dédié ; acquis d'accessibilité conservés.
+- Suites complètes réussies, lot intégré dans `developpement`.
 
-Restent pour C6.7 : VER-21 (appareils réels, zoom à 200 %, lecteurs
-d'écran), VER-17, VER-20 et VER-22. Reportés à un futur lot ergonomique :
-revue des parcours au regard de la règle des confirmations ; refonte de
-Mes demandes et du dépôt côté agent. Le prochain lot est C6.7
-(consolidation et recette), sur demande explicite du responsable.
+Restent : parts iPhone et Windows (VER-06, VER-07, VER-17, VER-22) au
+lot F ; contrôles d'installation au jalon PWA ; VER-20 en suivi.
+Évolutions inscrites, non réalisées : catégories repliables des matrices
+en vue par agent ; composant commun de gestion des images (recadrage,
+prévisualisation, appareil photo ou galerie sur mobile, caméra frontale
+pour les photos de profil), après la v0.2. Reportés à un futur lot ergonomique : revue des parcours
+au regard de la règle des confirmations ; refonte de Mes demandes et du
+dépôt côté agent. Le prochain lot prévu est E, sur demande explicite du
+responsable.
+[Journal C6.7](LIVRAISON_MISSION_05_C6_7.md) ·
 [Journal C6.6](LIVRAISON_MISSION_05_C6_6.md) ·
 [Journal C6.5](LIVRAISON_MISSION_05_C6_5.md) ·
 [Journal C6.4c](LIVRAISON_MISSION_05_C6_4C.md) ·
@@ -240,15 +247,17 @@ présenter le planning collectif aux agents. La présentation V6 destinée
    - **C6.5** est validé : identité visuelle G13 b et G14 b, D1 à D4.
      Ressources dans `static/planning/identite/`, documentées dans
      l'architecture ; `DISPO_NAME` obsolète et sans effet. VER-22 reste
-     ouvert (C6.7, jalon PWA).
+     ouvert (C6.7, jalon PWA). La pastille claire des logos est
+     supprimée en C6.7 (C6.7-A01).
      [Rapport C6.5](LIVRAISON_MISSION_05_C6_5.md)
    - **C6.6** reçoit la mutualisation des cartes par catégorie entre les
      matrices, Mon profil et les fiches agents, ainsi que le traitement
      compact des demandes administratives (C6-O06). Obligatoires avant la
      clôture de C6, vérifiés en C6.7.
      [Décisions de pilotage](audits/mission-05-c6/ARBITRAGES.md#décisions-de-pilotage-du-17-décembre-2026)
-   - Vérifications ouvertes : VER-06, VER-07, VER-21 (recette physique
-     des matrices) et recette transversale de VER-08, en C6.6 et C6.7.
+   - **C6.7** est validé : consolidation et recette globale, C6 clôturé.
+     Les vérifications ont leur statut final dans le registre.
+     [Rapport C6.7](LIVRAISON_MISSION_05_C6_7.md)
    [Découpage C6](../ROADMAP.md#c6--consolidation-graphique-ergonomique-et-fonctionnelle)
 5. Réaliser E, puis F, et clôturer la mission 05 après C6.
 6. Commencer la mission 06.

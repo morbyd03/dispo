@@ -110,8 +110,9 @@
     background: var(--surface-hover);
 }
 @media (max-width: 800px), (pointer: coarse) {
-    .commande-cellule-habilitation, [data-matrice-droits] .sources-habilitation summary,
-    [data-matrice-droits] .droit-nouveau-profil {
+    /* C6.7 : la forme longue reprend la spécificité de la règle des cellules (1,55 rem) pour garantir 44 px en tactile. */
+    .commande-cellule-habilitation, [data-matrice-droits] .cellule-qualification .sources-habilitation summary,
+    [data-matrice-droits] .sources-habilitation summary, [data-matrice-droits] .droit-nouveau-profil {
         min-block-size: 2.75rem;
     }
 }

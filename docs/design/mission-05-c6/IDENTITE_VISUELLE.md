@@ -123,10 +123,17 @@ information.
 | Connexion | Logotype diSPo de 56 px, puis logo et nom du centre | Logo du centre en tête, nom, puis logotype diSPo de 28 px | Comme a |
 | Favicon, icônes PWA | Toujours diSPo | Toujours diSPo | Toujours diSPo |
 
-Les logos ne sont jamais déformés (`object-fit: contain`). En thème
-sombre, ils reposent sur une **pastille claire**. Un logo fourni par un
-centre n’est en effet pas conçu pour les deux thèmes : sans elle, le logo
-fictif bleu marine disparaît sur la surface sombre.
+Les logos ne sont jamais déformés (`object-fit: contain`).
+
+**Arbitrage C6.7 (27 décembre 2026)** : la pastille claire en thème
+sombre, retenue en C6.5, est supprimée. La recette physique avec le logo
+réel d’un centre a montré un fond blanc ajouté autour d’un PNG
+transparent. Les logos de centre gardent désormais leur transparence
+d’origine dans les deux thèmes, à tous les emplacements (connexion,
+récupération de compte, navigation PC, en-tête mobile, page Menu). Les
+dimensions et proportions de C6.5 sont conservées ; l’emblème diSPo
+n’est pas concerné. La lisibilité sur fond sombre relève du logo fourni
+par le centre.
 
 ### Graphie (G14)
 
@@ -183,9 +190,10 @@ Orientation à mettre en œuvre en C6.5, et non avant :
     symbolique, copie à l’entrée) est conservé ;
   - format conseillé à documenter : fond transparent, au moins 256 px
     sur le petit côté, proportions de 1:1 à 4:1.
-- **Lisibilité en thème sombre** : la pastille claire est le moyen de
-  référence. Une variante sombre fournie par le centre reste une
-  évolution possible, non décidée.
+- **Lisibilité en thème sombre** : la pastille claire, moyen de
+  référence en C6.5, est supprimée par l’arbitrage C6.7 (transparence
+  d’origine respectée). Une variante sombre fournie par le centre reste
+  une évolution possible, non décidée.
 
 ## Points à reprendre à l’intégration
 

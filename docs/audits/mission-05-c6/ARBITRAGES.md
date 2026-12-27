@@ -703,6 +703,41 @@ La refonte de Mes demandes et du dépôt côté agent est reportée.
 [Conventions](../../design/mission-04-sexies-b/CONVENTIONS.md#confirmations-et-prévisualisations--règle-transversale-c66)
 [Rapport de livraison C6.6](../../LIVRAISON_MISSION_05_C6_6.md)
 
+## Recette et clôture C6.7
+
+Plan validé le 27 décembre 2026, avec les précisions suivantes : pas
+d'anticipation du jalon PWA, suites globales réservées à la
+consolidation, logo réel utilisé uniquement dans l'instance temporaire,
+exposition réseau limitée à la recette, et quatre statuts (validée, non
+conforme, non réalisée, reportée).
+
+- **C6.7-O01** (anomalie avérée, revue automatisée) : dans les matrices
+  d'habilitations, la commande « Hérité » des sources du droit restait à
+  25 px de haut en tactile, au lieu de 44 px. Une règle de C5 plus
+  spécifique l'emportait. Corrigée dans `habilitations.css`, sans effet
+  sur PC.
+- **C6.7-A01** (arbitrage du responsable, 27 décembre 2026) : la recette
+  physique avec le logo réel d'un centre a révélé un fond blanc ajouté en
+  thème sombre. La pastille claire de C6.5 est supprimée : les logos de
+  centre gardent leur transparence d'origine dans les deux thèmes, à tous
+  les emplacements, avec les dimensions et proportions de C6.5. L'emblème
+  diSPo n'est pas concerné.
+- **Critères de recette** (décision du 27 décembre 2026) : le zoom à
+  200 % et TalkBack sont retirés des critères, sans chantier dédié. Les
+  acquis d'accessibilité existants sont conservés. C52C-O02 (restitution
+  des glissières par un lecteur d'écran réel) est classée avec eux.
+- **Évolutions inscrites, non réalisées** : catégories repliables dans
+  les matrices en vue par agent (repliées par défaut sur mobile, ouvertes
+  sur PC) ; composant commun de gestion des images (logos et photos de
+  profil) après la v0.2 : redimensionnement, recadrage et
+  prévisualisation, et sur mobile prise de photo ou sélection dans la
+  galerie, caméra frontale privilégiée pour les photos de profil.
+
+Recette humaine du 27 décembre 2026 validée : P0 à P10, P13 et P14
+satisfaisants. Les arbitrages G1 à G17 et les décisions de C6 sont clos ;
+DEC-02 à DEC-08 restent hors du périmètre de C6. **C6 est clôturé.**
+[Rapport de livraison C6.7](../../LIVRAISON_MISSION_05_C6_7.md)
+
 ## État des arbitrages
 
 ### Arbitrages graphiques G1 à G17
@@ -725,7 +760,7 @@ leurs conséquences figurent dans le rapport de synthèse.
 | G10 | Navigation latérale et en-tête | oui (avec G9) | validé (C6.2-C), liens 13 px, groupes en capitales 10 px, barre active 3 px, en-tête 64 px sur PC ; en-tête mobile de 56 px (C6.2-G) |
 | G11 | Couleur de la sélection | oui | validé pour les frises PC, cadre orange continu seul, compatible avec les deux repères de G4 ; composants administratifs (C6.2-E) : fond neutre et barre latérale foncée |
 | G12 | Bordures | oui (C6.2-E) | validé (C6.2-E), variante a, séparateurs fins, lignes d'au moins 40 px |
-| G13 | Identité : emblème, variantes, usages | oui (C6.2-G) | validé (C6.2-G), variante b : logo du centre à la place de l'emblème avec mention diSPo ; emblème B08 et gamme 16 / 24-32 / 40 px ; favicon et icônes toujours diSPo ; intégré en C6.5 |
+| G13 | Identité : emblème, variantes, usages | oui (C6.2-G) | validé (C6.2-G), variante b : logo du centre à la place de l'emblème avec mention diSPo ; emblème B08 et gamme 16 / 24-32 / 40 px ; favicon et icônes toujours diSPo ; intégré en C6.5 ; pastille claire supprimée en C6.7 (C6.7-A01) |
 | G14 | Graphie et `DISPO_NAME` | oui (C6.2-G) | validé (C6.2-G), variante b : « diSPo » fixe, `DISPO_NAME` hors de l'identité affichée (devenir en C6.5) ; intégré en C6.5 |
 | G15 | 1 024 px : repli de la barre latérale | oui | validé (C6.2-C), repli automatique sous 1 100 px et déploiement superposé au survol (350 ms) ; voir E-01 |
 | G16 | Créneaux mobiles | oui (avec G7) | validé (C6.2-D), retrait et arrondi de 4 px, bord à bord, piste de 24 h |
@@ -741,34 +776,34 @@ leurs conséquences figurent dans le rapport de synthèse.
 | DEC-05 | Orientation de confidentialité de C52D-O06 | T01 B3 |
 | DEC-06 | Politique de conservation | T01 B14 |
 | DEC-07 | Fenêtre de l'historique collectif (mission 06) | T01 B22 |
-| DEC-08 | Absorption éventuelle de E1 par la mise à jour documentaire C6.7 | T04 §3 (B18) |
+| DEC-08 | Absorption éventuelle de E1 par la mise à jour documentaire C6.7. Non tranchée en C6.7 : reste ouverte pour le cadrage de E. | T04 §3 (B18) |
 
 ## Vérifications restant à réaliser
 
 | Réf. | Vérification | Lot proposé | Rapport |
 |---|---|---|---|
-| VER-01 | Rendu à 1 024 × 800 avec panneau ouvert (D3). Mesuré en C6.4b (Chromium) : semaine entière visible lors d’une sélection, panneau ouvert. Recette humaine C6.4b validée. Revue transversale en C6.7. | C6.4b, C6.7 | T02 §6 ; T04 ; [Recette C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#vérifications-ciblées) |
+| VER-01 | Rendu à 1 024 × 800 avec panneau ouvert (D3). Mesuré en C6.4b, recette humaine C6.4b validée. Revue transversale C6.7 à 1 024 × 800 sans débordement ni erreur. | **Validée** (C6.4b, C6.7) | [Recette C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#vérifications-ciblées) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
 | VER-02 | Barre mobile compactée à 320 px, gestes et cibles. En C6.4c, mesures sur 90 cas de 320 × 568 à 430 × 932 et en paysage : aucune cible de la barre sous 44 px, aucun débordement, libellé de période entier. Gestes vérifiés. Recette humaine validée. | C6.4c (fait) | T02 §6 · [Recette C6.4c](../../LIVRAISON_MISSION_05_C6_4C.md#vérifications-ciblées) |
-| VER-03 | Rendu sombre de la piste teintée et des hachures | C6.2, C6.7 | T02 §9 ; T03 §7 |
+| VER-03 | Rendu sombre de la piste teintée et des hachures. Revue sombre C6.7 et recette physique des changements d'heure (P4) satisfaisantes. | **Validée** (C6.7) | T02 §9 ; T03 §7 · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
 | VER-04 | Deux niveaux de l’heure répétée, 42 px par créneau sur une ligne de 104 px, vérifiés en lecture et en édition | C6.4a (fait) | [Recette C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#vérifications-ciblées-c64a-2-et-c64a-3) · T02 §5 |
 | VER-05 | Hauteurs et rendus estimés marqués [H] dans T02 | C6.2 | T02 |
-| VER-06 | Plancher de 16 px vérifié sur les champs mesurés en C6.3a. Lisibilité et clavier virtuel validés sur OnePlus 15. Le zoom au focus reste à vérifier sur iPhone physique. | C6.3a, suivi physique ouvert | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T02 §5 · T03 I10 |
-| VER-07 | Contraste forcé vérifié en émulation Chromium sur le périmètre C6.3a et les frises PC de C6.4a. Essai sous Windows réel et revue transversale à réaliser. | C6.7 (suivi ouvert) | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · [Recette C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#vérifications-ciblées-c64a-2-et-c64a-3) |
-| VER-08 | Seuil de 3:1 atteint sur les bordures de champ et les contours de sélection et de focus mesurés en C6.3a. En C6.3b, calcul sur les couleurs des composants modifiés, clair et sombre : texte secondaire sur fond de sélection 5,34:1 et 6,20:1, focus sur fond de sélection 5,63:1 et 6,75:1, bordure de champ 3,75:1 et 4,56:1. Bordures discrètes des boutons et cadres de cartes décoratifs (G12). Reste la recette transversale. | C6.3b (fait), C6.7 | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · T03 §4 |
+| VER-06 | Plancher de 16 px vérifié en C6.3a ; lisibilité et clavier virtuel validés sur OnePlus 15. Le zoom au focus sur iPhone physique n'est pas réalisé, faute d'appareil. | **Non réalisée** (iPhone), reprise au lot F | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
+| VER-07 | Contraste forcé vérifié en émulation Chromium (C6.3a, C6.4a) et sur la revue transversale C6.7 sans débordement ni erreur. Essai sous Windows réel non réalisé, faute d'appareil. | **Non réalisée** (Windows), reprise au lot F | [Recette C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#vérifications-ciblées-c64a-2-et-c64a-3) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
+| VER-08 | Seuil de 3:1 sur les bordures et contours (C6.3a, C6.3b). Recette transversale C6.7 : aucun texte sous 4,5:1 (3:1 en grand corps), clair et sombre, sur 315 mesures. | **Validée** (C6.3b, C6.7) | [Recette C6.3a](../../LIVRAISON_MISSION_05_C6_3A.md#résultats-de-recette) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
 | VER-09 | Styles présumés inutilisés (I9) avant tout retrait | facultatif | T03 §2 |
-| VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile | C6.7 | T01 A2 à A4 |
-| VER-11 | Recette humaine des changements d'heure pour les calendriers et D | C6.7 | T01 A9 |
-| VER-12 | Suites complètes Django (deux configurations) et JavaScript. Réussies aux consolidations de C6.4a, de C6.4b et de C6.4c, à rejouer à la clôture de C6. | C6.7 | [Validation C6.4a](../../LIVRAISON_MISSION_05_C6_4A.md#validation-technique-finale) · [Validation C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#validation-technique-finale) · [Validation C6.4c](../../LIVRAISON_MISSION_05_C6_4C.md#validation-technique-finale) · T01 A13 |
+| VER-10 | Recette physique D (5 scénarios) et protections de fermeture sur mobile. Réalisée sur OnePlus 15 (Chrome Android) par le réseau local : P2, P3, P5 et P7 satisfaisants. | **Validée** (C6.7, Android) | T01 A2 à A4 · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
+| VER-11 | Recette humaine des changements d'heure pour les calendriers et D (P4). | **Validée** (C6.7) | T01 A9 · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
+| VER-12 | Suites complètes Django (deux configurations) et JavaScript, rejouées à la clôture de C6. | **Validée** (C6.7) | [Validation C6.7](../../LIVRAISON_MISSION_05_C6_7.md#validation-technique-finale) · T01 A13 |
 | VER-13 | `DISPO_ORIGINE` et port ; écrans C1 ter sur smartphone physique | F | T01 D6, D7 |
-| VER-14 | Les cinq matrices à 100 % de zoom aux formats 1 366 × 768, 1 280 × 720, 1 024 × 768, 1 280 × 800 (DPR 1) et 1 280 × 600 (DPR 1). Vérifier la hauteur utile, les deux défilements, les repères et actions de validation, ainsi que le réglage des colonnes et la conservation du contexte de travail. | C6.2 (maquettes), C6.3b (fait : mesures aux formats cités, recette humaine PC à 100 %), C6.7 | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) |
+| VER-14 | Les cinq matrices à 100 % : mesures complètes de C6.3b aux cinq formats ; revue transversale C6.7 à 1 366 × 768, 1 280 × 600 et 1 024 × 800 sans écart. | **Validée** (C6.3b, C6.7) | [C6-O01](#c6-o01--hauteur-des-matrices), [C6-O02](#c6-o02--encombrement-des-colonnes-didentification) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
 | VER-15 | G15 sur appareil réellement tactile : aucun déploiement au survol. Contrôlé sur OnePlus 15 physique en C6.3b-3 (M05). | C6.3b (fait) | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) |
 | VER-16 | Ergonomie des retours à la ligne de la barre de commandes en gestion d'autrui. En C6.4b, les actions passent sur une seconde ligne, alignée à droite, dès 1 280 px avec le sélecteur, sans chevauchement. Rendu accepté en recette humaine C6.4b. | C6.4b (fait) | [COMMANDES_NAVIGATION](../../design/mission-05-c6/COMMANDES_NAVIGATION.md) · [Recette C6.4b](../../LIVRAISON_MISSION_05_C6_4B.md#vérifications-ciblées) |
-| VER-17 | Recette physique Android et iPhone de G7 et G17 : inertie, précision, gestes, accessibilité (TalkBack, VoiceOver), absence de clavier virtuel, zones système en PWA installée. Reportée à C6.7 par le responsable lors de C6.4c. | C6.7 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#à-vérifier-sur-android-et-iphone-réels) |
+| VER-17 | Recette physique de G7 et G17. Android (OnePlus 15) : inertie, précision, gestes et absence de clavier virtuel satisfaisants (P1, P2). TalkBack retiré des critères de recette (C6.7). Zones système en PWA installée : reportées au jalon PWA. iPhone et VoiceOver : non réalisés, faute d'appareil. | **Validée** (Android) ; **reportée** (PWA) ; **non réalisée** (iPhone, lot F) | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#à-vérifier-sur-android-et-iphone-réels) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
 | VER-18 | Vérification humaine des destinations Jour et Semaine depuis le mois (C6-O03). Destinations réglables par vue, vérifiées en C6.4c par tests et parcours ; recette humaine validée. | C6.4c (fait) | [C6-O03](#c6-o03--navigation-depuis-le-mois-sur-mobile) · [Recette C6.4c](../../LIVRAISON_MISSION_05_C6_4C.md#vérifications-ciblées) |
 | VER-19 | Débordement de 8 px du menu « … » de l'application actuelle à 390 px, à confirmer sur l'application réelle. Résolu en C6.4c : nouveau menu en liste, borné par l'espace au-dessus de la barre, jamais hors de l'écran, 320 × 568 et paysage compris. | C6.4c (fait) | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#constat-sur-le-rendu-actuel) |
-| VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : exigence d'intégration à examiner. En C6.4c, le sélecteur G17 annonce que la seconde occurrence est retenue, sans changement de règle (R-08). Toujours ouvert : la transmission de l'occurrence demande un arbitrage. | C6.4, VER-11 | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
-| VER-21 | Recette physique des matrices : tactile réel (redimensionnement, menus, sélection), zoom à 200 %, lecteurs d’écran. Activation réelle au clavier, qui n’est qu’émulée par le banc Firefox headless faute de focus système. Recette C6.3b faite sur PC et en mode adaptatif ; appareil tactile réel non utilisé pour les matrices. Part C6.6 : émulation tactile Chromium, vue par ligne identique au pixel près et cibles de 44 px en pointeur tactile. | C6.6 (émulation faite), C6.7 | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) |
-| VER-22 | Identité visuelle sur appareils et navigateurs réels : favicons (16, 32, SVG et ICO) dans plusieurs navigateurs, masques réels d'Android et d'iOS à l'installation, DPR 2 et 3, lisibilité des logos de centre réels dans les deux thèmes | C6.5, jalon PWA, C6.7 | [IDENTITE_VISUELLE](../../design/mission-05-c6/IDENTITE_VISUELLE.md#vérifications-réalisées-firefox-headless-dpr-1) |
+| VER-20 | Sélection explicite de la première occurrence d'une heure répétée dans le formulaire classique : la transmission de l'occurrence demande un arbitrage. Non rouverte en C6.7. | **Reportée** (suivi, arbitrage à venir) | [CALENDRIERS_MOBILES](../../design/mission-05-c6/CALENDRIERS_MOBILES.md#changements-dheure--maquette-et-application) |
+| VER-21 | Recette physique des matrices. Tactile réel sur OnePlus 15 satisfaisant (P9), après correction C6.7-O01 (cibles « Hérité » à 44 px). Zoom à 200 % et lecteurs d'écran retirés des critères de recette (C6.7), sans chantier dédié. Activation au clavier physique : non rejouée en C6.7, acquis C6.3b conservés. | **Validée** (tactile) ; **retirée** (zoom, lecteurs d'écran) ; clavier au lot F | [MATRICES](../../design/mission-05-c6/MATRICES.md#vérifications-et-recette-humaine) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
+| VER-22 | Identité visuelle réelle. Favicons dans Chromium et Firefox sur PC et Chrome Android (DPR 3) : satisfaisants. Logo réel d'un centre dans les deux thèmes, à tous les emplacements, après l'arbitrage C6.7-A01 : validé (P13). Masques d'installation Android et iOS : reportés au jalon PWA. iOS : non réalisé. | **Validée** (favicons, logo) ; **reportée** (installation, jalon PWA) ; **non réalisée** (iOS) | [IDENTITE_VISUELLE](../../design/mission-05-c6/IDENTITE_VISUELLE.md) · [Rapport C6.7](../../LIVRAISON_MISSION_05_C6_7.md#vérifications) |
 
 ## Corrections et errata
 

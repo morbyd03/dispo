@@ -43,6 +43,16 @@ class FormeLogoTests(TestCase):
         self.assertEqual(objet_courriel("diSPo", "Centre fictif"), "diSPo · Centre fictif")
         self.assertEqual(objet_courriel("diSPo", ""), "diSPo")
 
+    def test_logo_de_centre_sans_fond_impose(self):
+        # Arbitrage C6.7 : transparence d'origine respectée dans les deux thèmes.
+        css = (Path(__file__).parent / "static/planning/css/theme.css").read_text()
+        debut = css.index(".dispo-logo-centre, .dispo-marque-logo {")
+        regle = css[debut:css.index("}", debut)]
+        self.assertIn("background: none;", regle)
+        self.assertNotIn("light-dark", regle)
+        self.assertNotIn("#fff", regle)
+        self.assertIn("padding: 3px;", regle)
+
     def test_image_illisible_sans_blocage(self):
         with TemporaryDirectory() as dossier:
             chemin = Path(dossier) / "logo.png"

@@ -131,7 +131,9 @@ Format conseillé : fond transparent, au moins 256 px sur le petit côté,
 proportions de 1:1 à 4:1. Au-delà de 3:2, le logo est traité comme
 horizontal (une rangée entière dans le menu ; l'emblème diSPo le
 remplace dans le menu réduit). Les proportions d'origine sont toujours
-conservées. En thème sombre, le logo repose sur une pastille claire.
+conservées. La transparence du logo est respectée dans les deux thèmes,
+sans fond ajouté : fournir un logo lisible sur fond clair comme sur
+fond sombre (arbitrage C6.7).
 
 Exemple :
 

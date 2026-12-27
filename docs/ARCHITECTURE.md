@@ -310,7 +310,8 @@ Règles de réutilisation :
   gabarits) ; `DISPO_NAME` est obsolète et sans effet ;
 - un logo de centre remplace l’emblème principal, jamais le favicon ni
   les icônes ; il porte la classe `dispo-logo-centre` (ou
-  `dispo-marque-logo` dans la marque) : pastille claire en thème sombre,
+  `dispo-marque-logo` dans la marque) : transparence d’origine respectée
+  dans les deux thèmes, sans fond imposé (arbitrage C6.7),
   `object-fit: contain`, proportions d’origine conservées ;
 - sa forme (`carre` ou `horizontal`, au-delà de 3:2) est déduite des
   proportions au démarrage (`config/identite.py`), sans réglage. Les
@@ -324,7 +325,7 @@ pour l’emblème mobile), `registration/_identite_compte.html` (en-tête
 des pages de compte ; logotype en titre sur la connexion),
 `menu_mobile.html` (nom complet et logo facultatif), `_theme_head.html`
 (favicons). Styles : `navigation.css` (marque, page Menu) et
-`theme.css` (pastille commune des logos).
+`theme.css` (règle commune des logos de centre).
 [Livraison C6.5](LIVRAISON_MISSION_05_C6_5.md) ·
 [Décisions C6.2-G](design/mission-05-c6/IDENTITE_VISUELLE.md)
 
